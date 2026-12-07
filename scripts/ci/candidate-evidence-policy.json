@@ -240,6 +240,32 @@
       }
     ]
   },
+  "carryForward": {
+    "description": "Carried merge evidence (shadow first). A main push run of ci.yml / e2e.yml whose evidence-carry-forward job succeeded and uploaded carry.json {sourceRunId, sourceAttempt, prNumber, testedTree} may stand on the PR run that tested the merged code instead of re-running the full suites. The verifier never trusts the pointer: it resolves the merged PR itself (GET commits/{C}/pulls: merged, merge_commit_sha == C), the newest run of the SAME workflow id for that PR head with an event in sourceEvents (it must be the run carry.json names, at the attempt it names), and judges that SOURCE run with every existing check (required jobs executed and succeeded, jobPatterns, freshness, bound artifact contents such as the P07 counts) plus: its own tested-tree artifact == tree(C) (GET git/commits/{C}), its plan.json is mode full with a verifying digest, no earlier attempt of it failed, and none of its artifacts expired. mode shadow: both verdicts are computed and recorded (verdict.carryForward, evidence[].carryForward) and the decision is the normal full-run verdict. mode enforce: a valid carry replaces the full-run verdict of these evidence ids; without a valid carry the full run is required as before (a skipped required job is still a HOLD). Ids listed here that a (narrowed) policy does not define are inert: carry never applies to them.",
+    "mode": "shadow",
+    "evidence": [
+      "ci",
+      "db-certification",
+      "e2e-api-ui"
+    ],
+    "sourceEvents": [
+      "pull_request",
+      "pull_request_review"
+    ],
+    "markerJob": "evidence-carry-forward",
+    "carryArtifact": {
+      "name": "evidence-carry-forward",
+      "file": "carry.json"
+    },
+    "testedTreeArtifact": {
+      "name": "tested-tree",
+      "file": "tested-tree.txt"
+    },
+    "planArtifact": {
+      "name": "ci-plan",
+      "file": "plan.json"
+    }
+  },
   "evidence": [
     {
       "id": "build",

@@ -113,6 +113,8 @@ export interface AdaptiveBaselineRunnerProps {
   exitHref?: string;
   /** When true, skip pre-run assent/access beats and resume the in-progress run immediately. */
   autoResume?: boolean;
+  /** Runtime server-passed NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED flag (STU-08 pattern). */
+  discoveryPlayerEnabled?: boolean;
 }
 
 const PROCTOR_FOCUS =
@@ -2439,6 +2441,7 @@ export default function AdaptiveBaselineRunner(props: AdaptiveBaselineRunnerProp
   if (!learnerId) return <p role="status">Choose a learner before opening discovery. <a href={home}>Return home</a></p>;
   const useDiscoveryStudio =
     params.get("discoveryMode") === "studio" ||
+    props.discoveryPlayerEnabled === true ||
     process.env.NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED === "true";
   if (!useDiscoveryStudio) {
     return <LegacyAdaptiveBaselineRunner {...props} autoResume />;

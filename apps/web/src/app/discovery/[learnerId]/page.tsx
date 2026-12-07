@@ -47,6 +47,8 @@ export default async function StaffProctorDiscoveryPage({
   const returnHref = sanitizeStaffReturnHref(sp.returnTo, defaultHome || roleHome(user.role));
   const learnerName = sp.name?.trim() || tc("aLearner");
 
+  const discoveryPlayerEnabled = process.env.NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED === "true";
+
   return (
     <StaffProctorBaselineClient
       learnerId={learnerId}
@@ -55,6 +57,7 @@ export default async function StaffProctorDiscoveryPage({
       staffName={user.name}
       returnHref={returnHref}
       resume={sp.resume === "1"}
+      discoveryPlayerEnabled={discoveryPlayerEnabled}
     />
   );
 }

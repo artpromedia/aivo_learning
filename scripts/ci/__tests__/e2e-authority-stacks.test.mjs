@@ -55,51 +55,64 @@ function loadWorkflow(rel) {
 }
 
 const e2e = loadWorkflow(".github/workflows/e2e.yml");
+const webBuild = e2e.jobs["web-build"];
 const job = e2e.jobs["authority-stacks"];
+const discoveryJob = e2e.jobs["discovery-ui"];
 // PyYAML reads the bare `on:` key as boolean true.
 const triggers = e2e.on ?? e2e[true];
 
-const stepIndex = (pred) => job.steps.findIndex(pred);
+const stepIndex = (steps, pred) => steps.findIndex(pred);
 const runOf = (s) => (typeof s.run === "string" ? s.run : "");
-const buildIdx = stepIndex((s) => /pnpm --filter @aivo\/web build/.test(runOf(s)));
-const fullstackIdx = stepIndex((s) => /pnpm e2e:fullstack/.test(runOf(s)));
-const probeIdx = stepIndex((s) => /scripts\/e2e\/fullstack-authority-probe\.sh/.test(runOf(s)));
-const enquiryIdx = stepIndex((s) => /test:public-enquiry/.test(runOf(s)));
+const buildIdx = stepIndex(webBuild.steps, (s) => /pnpm --filter @aivo\/web build/.test(runOf(s)));
+const unpackIdx = stepIndex(job.steps, (s) => /tar -xf/.test(runOf(s)));
+const fullstackIdx = stepIndex(job.steps, (s) => /pnpm e2e:fullstack/.test(runOf(s)));
+const probeIdx = stepIndex(job.steps, (s) => /scripts\/e2e\/fullstack-authority-probe\.sh/.test(runOf(s)));
+const enquiryIdx = stepIndex(job.steps, (s) => /test:public-enquiry/.test(runOf(s)));
 
 describe("e2e.yml authority-stacks (S14)", () => {
   test("is dispatchable on a branch and runs on every e2e.yml trigger", () => {
+    assert.ok(webBuild, "e2e.yml must define the shared web-build job");
     assert.ok(job, "e2e.yml must define the authority-stacks job");
     assert.ok("workflow_dispatch" in triggers, "e2e.yml must keep workflow_dispatch");
     assert.equal(job.if, undefined, "the job must not be gated by an if:");
     assert.equal(job["continue-on-error"], undefined);
     for (const s of job.steps) assert.equal(s["continue-on-error"], undefined, `step ${s.name} must not continue on error`);
     assert.equal(job["runs-on"], "ubuntu-latest");
+    assert.deepEqual(job.needs, ["web-build"], "authority-stacks consumes the shared web-build artifact");
+    assert.deepEqual(discoveryJob.needs, ["web-build"], "discovery-ui consumes the same shared web-build artifact");
   });
 
-  test("ONE production web build with the measured runner settings and telemetry, before any stack", () => {
-    const builds = job.steps.filter((s) => /pnpm --filter @aivo\/web build/.test(runOf(s)));
-    assert.equal(builds.length, 1, "exactly one web build in the job");
+  test("ONE shared production web build with the measured runner settings and telemetry, before any stack", () => {
+    const builds = webBuild.steps.filter((s) => /pnpm --filter @aivo\/web build/.test(runOf(s)));
+    assert.equal(builds.length, 1, "exactly one web build in web-build");
+    assert.equal(job.steps.filter((s) => /pnpm --filter @aivo\/web build/.test(runOf(s))).length, 0, "authority-stacks must not rebuild @aivo/web");
+    assert.equal(discoveryJob.steps.filter((s) => /pnpm --filter @aivo\/web build/.test(runOf(s))).length, 0, "discovery-ui must not rebuild @aivo/web");
     const build = builds[0];
     assert.equal(build.env.NODE_OPTIONS, "--max-old-space-size=5120");
     assert.equal(build.env.NEXT_BUILD_CACHE, "off");
     assert.equal(build.env.NEXT_BUILD_TARGET, "server");
     assert.equal(build.env.NEXT_SKIP_BUILD_CHECKS, "1");
     assert.ok(build.env.NEXT_DIST_DIR, "the build names its dist dir");
+    for (const k of Object.keys({ ...(webBuild.env ?? {}), ...(build.env ?? {}) })) {
+      assert.ok(!k.startsWith("NEXT_PUBLIC_"), `shared web-build must not bake ${k} at build time`);
+    }
     assert.match(runOf(build), /\/usr\/bin\/time -f '[^']*%M kB'/);
     assert.match(runOf(build), /free -m/);
     for (const idx of [fullstackIdx, probeIdx, enquiryIdx]) {
-      assert.ok(idx > buildIdx, "every stack step comes after the build");
+      assert.ok(idx > unpackIdx, "every stack step comes after unpacking the shared build");
     }
-    assert.ok(buildIdx >= 0 && fullstackIdx > 0 && probeIdx > 0 && enquiryIdx > 0);
+    assert.ok(buildIdx >= 0 && unpackIdx >= 0 && fullstackIdx > 0 && probeIdx > 0 && enquiryIdx > 0);
   });
 
   test("the stacks reuse that build: no second build, no web dev server, one stack at a time", () => {
-    const dist = job.steps[buildIdx].env.NEXT_DIST_DIR;
+    const dist = webBuild.steps[buildIdx].env.NEXT_DIST_DIR;
     const fullstack = job.steps[fullstackIdx];
     assert.equal(fullstack.env.FULLSTACK_SKIP_WEB_BUILD, "1");
-    assert.equal(fullstack.env.NEXT_DIST_DIR, dist, "the fullstack launcher's next start must serve the job's build");
+    assert.equal(fullstack.env.NEXT_DIST_DIR, dist, "the fullstack launcher's next start must serve the shared build");
+    assert.equal(discoveryJob.env.DISCOVERY_UI_SKIP_WEB_BUILD, "1");
+    assert.equal(discoveryJob.env.NEXT_DIST_DIR, dist, "discovery-ui must serve the same shared build");
     const enquiry = job.steps[enquiryIdx];
-    assert.equal(enquiry.env.E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR, dist, "the enquiry harness must serve the job's build");
+    assert.equal(enquiry.env.E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR, dist, "the enquiry harness must serve the shared build");
     assert.ok(enquiry.env.E2E_PUBLIC_ENQUIRY_REDIS_URL, "the production web build needs its rate-limit store");
     for (const s of job.steps) {
       const run = runOf(s);
@@ -137,7 +150,7 @@ describe("e2e.yml authority-stacks (S14)", () => {
 
   test("the other stacks keep their e2e.yml jobs", () => {
     const runs = (jobId) => e2e.jobs[jobId].steps.map(runOf).join("\n");
-    assert.match(runs("api-lanes"), /pnpm e2e:iep-canonical/);
+    assert.match(runs("api-iep-golden"), /pnpm e2e:iep-canonical/);
     assert.match(runs("baseline-readiness"), /pnpm e2e:baseline-readiness/);
     assert.match(runs("lms-passback"), /pnpm e2e:lms-passback/);
   });

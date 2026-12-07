@@ -230,7 +230,32 @@ export const REASON = Object.freeze({
   EVALUATOR_UNTRUSTED: "evaluator-untrusted",
   MODEL_SCOPE_MISMATCH: "model-scope-mismatch",
   CANARY_NOT_BOUND: "canary-not-bound-to-audit",
+  // carried merge evidence (policy carryForward)
+  CARRY_TREE_MISMATCH: "carry-tree-mismatch",
+  CARRY_PR_NOT_MERGED: "carry-pr-not-merged-into-candidate",
+  CARRY_PLAN_NOT_FULL: "carry-plan-not-full",
+  CARRY_EVENT_NOT_ALLOWED: "carry-event-not-allowed",
+  CARRY_SOURCE_ATTEMPT_FAILING: "carry-source-attempt-failing",
+  CARRY_ARTIFACT_EXPIRED: "carry-artifact-expired",
+  CARRY_POINTER_DISAGREES: "carry-pointer-disagrees",
 });
+
+/** carryForward.mode: shadow records the carried verdict beside the normal one; enforce decides on it. */
+export const CARRY_FORWARD_MODES = Object.freeze(["shadow", "enforce"]);
+/** Events whose runs test the PR's code and may be carried onto its merge commit. */
+const CARRY_SOURCE_EVENTS = new Set(["pull_request", "pull_request_review"]);
+/** The plan mode under which every suite runs (anything else, e.g. "affected", is never carried). */
+export const CI_PLAN_FULL_MODE = "full";
+
+/**
+ * The digest a CI plan (plan.json) carries: sha256 over the canonical JSON of
+ * the plan WITHOUT its `digest` member, as "sha256:<hex>". The plan producer
+ * computes it the same way.
+ */
+export function ciPlanDigest(plan) {
+  const { digest: _digest, ...rest } = isObject(plan) ? plan : {};
+  return `sha256:${sha256Hex(canonicalJson(rest))}`;
+}
 
 const SHA40_RE = /^[0-9a-f]{40}$/;
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
@@ -255,6 +280,7 @@ const toMs = (iso) => {
 };
 const round2 = (n) => Math.round(n * 100) / 100;
 const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const isJsonFile = (file) => /\.json$/i.test(String(file));
 
 /**
  * When a run's LATEST attempt started: run_started_at resets on every re-run,
@@ -554,6 +580,45 @@ export function validatePolicy(policy) {
     if (!Array.isArray(rc?.phases) || rc.phases.length === 0 || !rc.phases.every((p) => PHASES.includes(p))) problems.push("releaseCurrency.phases must name known phases");
     else problems.push(...mutatorWatchProblems("releaseCurrency", rc, rc.phases));
   }
+  if (policy.carryForward !== undefined) problems.push(...carryForwardProblems(policy));
+  return problems;
+}
+
+/**
+ * policy.carryForward: {mode, evidence[], sourceEvents[], markerJob,
+ * carryArtifact, testedTreeArtifact, planArtifact} (each artifact {name, file}).
+ * Only head_sha evidence can be carried. An id the policy does not define is
+ * inert (a narrowed policy simply has nothing to carry): carry can only ever
+ * replace the full-run verdict of evidence that is defined here.
+ */
+function carryForwardProblems(policy) {
+  const cf = policy.carryForward;
+  const label = "carryForward";
+  if (!isObject(cf)) return [`${label} must be an object`];
+  const problems = [];
+  if (!CARRY_FORWARD_MODES.includes(cf.mode)) problems.push(`${label}.mode must be one of ${CARRY_FORWARD_MODES.join(", ")}`);
+  if (!Array.isArray(cf.evidence) || cf.evidence.length === 0 || !cf.evidence.every(nonEmptyString) || new Set(cf.evidence).size !== cf.evidence.length) {
+    problems.push(`${label}.evidence must list distinct evidence ids`);
+  } else {
+    for (const id of cf.evidence) {
+      const e = (Array.isArray(policy.evidence) ? policy.evidence : []).find((x) => x?.id === id);
+      if (e && e.shaBinding !== "head_sha") problems.push(`${label}.evidence ${id}: only head_sha evidence can be carried (it is ${e.shaBinding})`);
+    }
+  }
+  if (!Array.isArray(cf.sourceEvents) || cf.sourceEvents.length === 0 || !cf.sourceEvents.every((ev) => CARRY_SOURCE_EVENTS.has(ev)) || new Set(cf.sourceEvents).size !== cf.sourceEvents.length) {
+    problems.push(`${label}.sourceEvents must list distinct events among ${[...CARRY_SOURCE_EVENTS].join(", ")}`);
+  }
+  if (!nonEmptyString(cf.markerJob)) problems.push(`${label}.markerJob must name the carry-forward job of the main push run`);
+  const names = [];
+  for (const key of ["carryArtifact", "testedTreeArtifact", "planArtifact"]) {
+    const a = cf[key];
+    if (!isObject(a) || !nonEmptyString(a.name) || !nonEmptyString(a.file)) problems.push(`${label}.${key} needs {name, file}`);
+    else names.push(a.name);
+  }
+  for (const key of ["carryArtifact", "planArtifact"]) {
+    if (isObject(cf[key]) && nonEmptyString(cf[key].file) && !isJsonFile(cf[key].file)) problems.push(`${label}.${key}.file must be a .json file`);
+  }
+  if (new Set(names).size !== names.length) problems.push(`${label}: the carry, tested-tree and plan artifacts need distinct names`);
   return problems;
 }
 
@@ -1232,7 +1297,7 @@ export function imageRepository(ref) {
 // evidence evaluation
 // ---------------------------------------------------------------------------
 
-function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSha, scope, context, now, currentRun, anchors }) {
+function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSha, contentSha = null, scope, context, now, currentRun, anchors }) {
   const entry = {
     id: def.id,
     component: def.component,
@@ -1512,7 +1577,10 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
         hold(REASON.ARTIFACT_UNREADABLE, `${artifact.name}: ${artifact.contentError ?? `${spec.file} not readable`}`);
       } else {
         const { problems, facts: f } = CONTENT_VALIDATORS[spec.content](artifact.content, {
-          candidateSha,
+          // The commit a content artifact must attest: the candidate, or —
+          // for a carried PR run — the tested commit whose tree equals the
+          // candidate's (evaluateCarriedEvidence checks that binding).
+          candidateSha: contentSha ?? candidateSha,
           candidate,
           run,
           def,
@@ -1535,6 +1603,317 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   if (Object.keys(facts).length) entry.facts = facts;
   entry.status = entry.reasons.length ? "HOLD" : "PASS";
   return entry;
+}
+
+// ---------------------------------------------------------------------------
+// carried merge evidence (policy carryForward)
+// ---------------------------------------------------------------------------
+//
+// A main push run whose carry-forward marker job succeeded and uploaded
+// carry.json {sourceRunId, sourceAttempt, prNumber, testedTree} may stand on
+// the PR run that tested the merged code. The pointer is never trusted: the
+// merged PR, its newest run of the same workflow and the trees are resolved
+// here from what the fetch layer observed, and the SOURCE run is judged with
+// every check a full run gets (evaluateEvidence) plus the carry bindings.
+
+/** Reasons about the candidate from the trusted workflow's own runs that no carry can lift. */
+const CARRY_INHERITED_CODES = new Set([REASON.NEWER_RUN_FAILED, REASON.NEWER_RUN_INCONCLUSIVE, REASON.EVIDENCE_PENDING, REASON.EVIDENCE_UNOBSERVABLE]);
+/** Where a content kind records the commit it attests (the PR run's checkout, not its head). */
+export const CONTENT_SUBJECT_PATH = Object.freeze({ "db-certification": "subject.sha" });
+
+const positiveInt = (v) => (Number.isInteger(v) && v > 0 ? v : typeof v === "string" && /^[1-9]\d{0,15}$/.test(v) ? Number(v) : null);
+
+/** "retention in effect N day(s), expired <iso>" from the artifact's own created/expires times. */
+export function artifactRetentionNote(a) {
+  const created = toMs(a?.createdAt);
+  const expires = toMs(a?.expiresAt);
+  if (!Number.isFinite(created) || !Number.isFinite(expires)) return "the API reported no expiry time, so the retention in effect is unknown";
+  return `retention in effect ${round2((expires - created) / (24 * HOUR_MS))} day(s); expired ${a.expiresAt}`;
+}
+
+function expiredArtifactProblem(run, name) {
+  const a = (run.artifacts ?? []).find((x) => x.name === name && x.workflowRunId === run.id && x.expired === true);
+  return { code: REASON.CARRY_ARTIFACT_EXPIRED, detail: `${name} of run ${run.id} expired (${artifactRetentionNote(a)}) — carried evidence is unobservable; run the suites on main or raise the artifact retention` };
+}
+
+/**
+ * An artifact the run uploaded during its LATEST attempt (no producer job is
+ * pinned): bound to the run and its head, not expired, created no earlier
+ * than the latest attempt started, and unique.
+ */
+function selectAttemptArtifact(spec, run, { skewMs }) {
+  const named = (run.artifacts ?? []).filter((a) => a.name === spec.name);
+  if (named.length === 0) return { problem: { code: REASON.ARTIFACT_MISSING, detail: `${spec.name} not uploaded by run ${run.id}` } };
+  const fromRun = named.filter((a) => a.workflowRunId === run.id && a.workflowRunHeadSha === run.headSha);
+  if (fromRun.length === 0) return { problem: { code: REASON.ARTIFACT_NOT_FROM_RUN, detail: `${spec.name} is not bound to run ${run.id} @ ${run.headSha}` } };
+  const live = fromRun.filter((a) => a.expired !== true);
+  if (live.length === 0) return { problem: expiredArtifactProblem(run, spec.name) };
+  const since = executedAtMs(run);
+  const inAttempt = live.filter((a) => {
+    const t = toMs(a.createdAt);
+    return Number.isFinite(t) && Number.isFinite(since) && t >= since - skewMs;
+  });
+  if (inAttempt.length === 0) return { problem: { code: REASON.ARTIFACT_NOT_FROM_LATEST_ATTEMPT, detail: `${spec.name} was not produced by attempt ${run.runAttempt} of run ${run.id}` } };
+  if (inAttempt.length > 1) return { problem: { code: REASON.ARTIFACT_AMBIGUOUS, detail: `${inAttempt.length} ${spec.name} artifacts in run ${run.id}` } };
+  return { artifact: inAttempt[0] };
+}
+
+/**
+ * The carried verdict for `def`, given its normal (full-run) entry. Returns
+ * {carry: "ABSENT" | "PASS" | "HOLD", reasons, ...facts}. ABSENT: the
+ * accepted run is not a carrier (no marker job) — nothing is carried.
+ */
+function evaluateCarriedEvidence(def, normal, { snapshot, policy, phase, candidate, candidateSha, scope, context, now, currentRun }) {
+  const cf = policy.carryForward;
+  const observed = snapshot?.evidence?.[def.id];
+  const runs = Array.isArray(observed?.runs) ? observed.runs : [];
+  const carrier = normal.runId != null ? runs.find((r) => r.id === normal.runId) ?? null : null;
+  const markers = carrier ? jobsNamed(carrier, cf.markerJob) : [];
+  if (!carrier || markers.length === 0) {
+    return { carry: "ABSENT", reasons: [], detail: carrier ? `run ${carrier.id} has no ${cf.markerJob} job — nothing is carried` : "no accepted run — nothing is carried" };
+  }
+  const out = { carry: "HOLD", carrierRunId: carrier.id, reasons: [] };
+  const hold = (code, detail) => out.reasons.push({ code, detail });
+  const finish = () => {
+    out.carry = out.reasons.length ? "HOLD" : "PASS";
+    return out;
+  };
+  const skewMs = (policy.defaults.artifactClockSkewSeconds ?? 120) * 1000;
+  for (const r of normal.reasons) if (CARRY_INHERITED_CODES.has(r.code)) hold(r.code, r.detail);
+
+  // --- the carrier: the candidate's own main push run ---------------------
+  if (carrier.event !== "push") hold(REASON.IDENTITY_EVENT_MISMATCH, `carrier run ${carrier.id} event ${carrier.event}: only the candidate's main push run carries evidence`);
+  if (carrier.status !== "completed") hold(REASON.EVIDENCE_PENDING, `carrier run ${carrier.id} attempt ${carrier.runAttempt} is ${carrier.status}`);
+  else if (carrier.conclusion !== "success") hold(carrier.conclusion === "cancelled" ? REASON.RUN_CANCELLED : REASON.RUN_FAILED, `carrier run ${carrier.id} attempt ${carrier.runAttempt} concluded ${carrier.conclusion}`);
+  for (const m of markers) {
+    if (m.status !== "completed") hold(REASON.EVIDENCE_PENDING, `marker job "${m.name}" of run ${carrier.id} is ${m.status}`);
+    else {
+      const code = classifyJobConclusion(m.conclusion);
+      if (code) hold(code, `marker job "${m.name}" of run ${carrier.id} concluded ${m.conclusion}`);
+    }
+  }
+  for (const j of evidenceJobs(carrier, def)) {
+    if (j.status === "completed" && j.conclusion !== "success" && j.conclusion !== "skipped") {
+      hold(classifyJobConclusion(j.conclusion), `carrier run ${carrier.id}: "${j.name}" concluded ${j.conclusion} — only a carried (skipped) or green job stands beside a carry`);
+    }
+  }
+
+  const c = observed?.carry;
+  if (!isObject(c) || c.carrierRunId !== carrier.id) {
+    hold(REASON.EVIDENCE_UNOBSERVABLE, `the carried evidence of run ${carrier.id} was not observed`);
+    return finish();
+  }
+  for (const err of c.errors ?? []) hold(REASON.EVIDENCE_UNOBSERVABLE, `carry-forward: ${err}`);
+
+  // --- the pointer (carry.json), produced by the marker job ----------------
+  let pointer = null;
+  const markersOk = markers.filter((j) => j.status === "completed" && j.conclusion === "success");
+  const ptr = selectArtifact({ name: cf.carryArtifact.name, producerJob: cf.markerJob }, carrier, markersOk, { skewMs });
+  if (ptr.problem) {
+    const p = ptr.problem.code === REASON.ARTIFACT_EXPIRED ? expiredArtifactProblem(carrier, cf.carryArtifact.name) : ptr.problem;
+    hold(p.code, p.detail);
+  } else if (ptr.artifact.contentError || !isObject(ptr.artifact.content)) {
+    hold(REASON.ARTIFACT_UNREADABLE, `${ptr.artifact.name}: ${ptr.artifact.contentError ?? `${cf.carryArtifact.file} not readable`}`);
+  } else {
+    const p = ptr.artifact.content;
+    const parsed = { sourceRunId: positiveInt(p.sourceRunId), sourceAttempt: positiveInt(p.sourceAttempt), prNumber: positiveInt(p.prNumber), testedTree: String(p.testedTree ?? "").toLowerCase() };
+    const bad = Object.entries(parsed).filter(([k, v]) => (k === "testedTree" ? !SHA40_RE.test(v) : v === null)).map(([k]) => k);
+    if (bad.length) hold(REASON.ARTIFACT_CONTENT_INVALID, `${ptr.artifact.name}: ${cf.carryArtifact.file} needs ${bad.join(", ")} (positive integers; testedTree a 40-hex tree)`);
+    else pointer = parsed;
+    out.pointer = { sourceRunId: p.sourceRunId ?? null, sourceAttempt: p.sourceAttempt ?? null, prNumber: p.prNumber ?? null, testedTree: p.testedTree ?? null };
+  }
+
+  // --- tree(C) and the PR merged into C (resolved by the verifier) ---------
+  const tree = String(c.candidateTree ?? "").toLowerCase();
+  if (!SHA40_RE.test(tree)) hold(REASON.EVIDENCE_UNOBSERVABLE, `the tree of candidate ${candidateSha} was not observed (git/commits)`);
+  else out.candidateTree = tree;
+  const pulls = Array.isArray(c.pulls) ? c.pulls.filter(isObject) : [];
+  const merged = pulls.filter(
+    (p) => nonEmptyString(p.mergedAt) && String(p.mergeCommitSha ?? "").toLowerCase() === candidateSha && p.baseRepository === policy.repository && def.branches.some((b) => globMatch(b, String(p.baseRef ?? ""))),
+  );
+  const pr = merged.length === 1 ? merged[0] : null;
+  if (!pr) {
+    const seen = pulls.map((p) => `#${p.number} ${p.mergedAt ? `merged into ${p.baseRef ?? "?"} as ${p.mergeCommitSha ?? "?"}` : (p.state ?? "open")}`).join(", ");
+    hold(
+      REASON.CARRY_PR_NOT_MERGED,
+      merged.length
+        ? `${merged.length} PRs (${merged.map((p) => `#${p.number}`).join(", ")}) claim merge commit ${candidateSha} — ambiguous`
+        : `no PR from GET commits/${candidateSha}/pulls was merged into ${def.branches.join("|")} with merge_commit_sha ${candidateSha}${seen ? ` (seen: ${seen})` : ""}`,
+    );
+  } else out.prNumber = pr.number;
+  if (pointer && pr && pointer.prNumber !== pr.number) hold(REASON.CARRY_POINTER_DISAGREES, `carry.json names PR #${pointer.prNumber}; the PR merged into ${candidateSha} is #${pr.number}`);
+
+  // --- the source run carry.json names, and the one the verifier resolves --
+  const src = pointer && isObject(c.sourceRun) && c.sourceRun.id === pointer.sourceRunId ? c.sourceRun : null;
+  if (pointer && !src) hold(REASON.EVIDENCE_UNOBSERVABLE, `source run ${pointer.sourceRunId} named by carry.json was not observed`);
+  let identityOk = false;
+  if (src) {
+    Object.assign(out, { sourceRunId: src.id, sourceAttempt: src.runAttempt, sourceEvent: src.event });
+    const before = out.reasons.length;
+    if (src.repository !== policy.repository || (src.headRepository != null && src.headRepository !== policy.repository)) {
+      hold(REASON.IDENTITY_REPOSITORY_MISMATCH, `source run ${src.id} repository ${src.repository}, head repository ${src.headRepository} — a fork run never carries`);
+    }
+    if (src.path !== def.workflowPath || src.workflowId !== def.workflowId) hold(REASON.IDENTITY_WORKFLOW_MISMATCH, `source run ${src.id} is ${src.path} (id ${src.workflowId}), not ${def.workflowPath} (id ${def.workflowId})`);
+    if (!cf.sourceEvents.includes(src.event)) hold(REASON.CARRY_EVENT_NOT_ALLOWED, `source run ${src.id} is a ${src.event} run on ${src.headBranch}; carried evidence comes only from ${cf.sourceEvents.join("|")} runs`);
+    if (pr && src.headSha !== pr.headSha) hold(REASON.IDENTITY_SHA_MISMATCH, `source run ${src.id} head ${src.headSha} is not PR #${pr.number}'s head ${pr.headSha}`);
+    identityOk = out.reasons.length === before;
+    if (pointer.sourceAttempt !== src.runAttempt) hold(REASON.CARRY_POINTER_DISAGREES, `carry.json names attempt ${pointer.sourceAttempt} of run ${src.id}; its latest attempt is ${src.runAttempt}`);
+  }
+  if (pr) {
+    const resolved = (Array.isArray(c.resolvedRuns) ? c.resolvedRuns : [])
+      .filter(isObject)
+      .filter(
+        (r) =>
+          r.repository === policy.repository &&
+          (r.headRepository == null || r.headRepository === policy.repository) &&
+          r.path === def.workflowPath &&
+          r.workflowId === def.workflowId &&
+          cf.sourceEvents.includes(r.event) &&
+          r.headSha === pr.headSha &&
+          !(r.status === "completed" && r.conclusion === "skipped"),
+      )
+      .sort(byExecutionDesc);
+    const newest = resolved[0] ?? null;
+    out.resolvedSourceRunId = newest?.id ?? null;
+    if (!newest) hold(REASON.EVIDENCE_MISSING, `no ${def.workflowPath} ${cf.sourceEvents.join("|")} run for PR #${pr.number} head ${pr.headSha} was found`);
+    else if (src && newest.id !== src.id) hold(REASON.CARRY_POINTER_DISAGREES, `carry.json names run ${src.id}; the newest ${def.workflowPath} run the verifier finds for PR #${pr.number} head ${pr.headSha} is ${newest.id}`);
+  }
+  if (!src || !identityOk) return finish();
+
+  // --- earlier attempts: a re-run that turned a failure green is not carried
+  if (Number.isInteger(src.runAttempt) && src.runAttempt > 1) {
+    const prev = new Map((Array.isArray(src.previousAttempts) ? src.previousAttempts : []).filter(isObject).map((a) => [a.attempt, a]));
+    for (let k = 1; k < src.runAttempt; k++) {
+      const a = prev.get(k);
+      if (src.previousAttemptsError || !a) {
+        hold(REASON.EVIDENCE_UNOBSERVABLE, `source run ${src.id}: earlier attempt ${k} was not observed${src.previousAttemptsError ? ` (${src.previousAttemptsError})` : ""}`);
+        continue;
+      }
+      if (NEGATIVE_CONCLUSIONS.has(a.conclusion)) {
+        hold(REASON.CARRY_SOURCE_ATTEMPT_FAILING, `source run ${src.id}: attempt ${k} concluded ${a.conclusion} before attempt ${src.runAttempt} — a failure turned green by a re-run is never carried (run the suites on main)`);
+      } else if (a.conclusion !== "success") {
+        if (!Array.isArray(a.jobs)) hold(REASON.EVIDENCE_UNOBSERVABLE, `source run ${src.id}: earlier attempt ${k} concluded ${a.conclusion ?? "?"} and its jobs were not observed`);
+        else {
+          const f = failedBeforeCancellation(a.jobs);
+          if (f.length) hold(REASON.CARRY_SOURCE_ATTEMPT_FAILING, `source run ${src.id}: attempt ${k} concluded ${a.conclusion}, but ${f.map((j) => `"${j.name}" (${j.conclusion})`).join(", ")} failed before it was cancelled`);
+        }
+      }
+    }
+  }
+
+  // --- the source run's own tested tree and plan --------------------------
+  const tt = selectAttemptArtifact(cf.testedTreeArtifact, src, { skewMs });
+  if (tt.problem) hold(tt.problem.code, `source run ${src.id}: ${tt.problem.detail}`);
+  else if (tt.artifact.contentError || typeof tt.artifact.content !== "string") hold(REASON.ARTIFACT_UNREADABLE, `${tt.artifact.name}: ${tt.artifact.contentError ?? `${cf.testedTreeArtifact.file} not readable`}`);
+  else {
+    const t = tt.artifact.content.trim().toLowerCase();
+    if (!SHA40_RE.test(t)) hold(REASON.ARTIFACT_CONTENT_INVALID, `${tt.artifact.name}: ${cf.testedTreeArtifact.file} is not a 40-hex tree id`);
+    else {
+      out.testedTree = t;
+      if (out.candidateTree && t !== out.candidateTree) hold(REASON.CARRY_TREE_MISMATCH, `source run ${src.id} tested tree ${t}; candidate ${candidateSha} has tree ${out.candidateTree} — the merged code is not the code that was tested`);
+      if (pointer && pointer.testedTree !== t) hold(REASON.CARRY_POINTER_DISAGREES, `carry.json records tested tree ${pointer.testedTree}; source run ${src.id}'s own ${tt.artifact.name} says ${t}`);
+    }
+  }
+  const pl = selectAttemptArtifact(cf.planArtifact, src, { skewMs });
+  if (pl.problem) hold(pl.problem.code, `source run ${src.id}: ${pl.problem.detail}`);
+  else if (pl.artifact.contentError || !isObject(pl.artifact.content)) hold(REASON.ARTIFACT_UNREADABLE, `${pl.artifact.name}: ${pl.artifact.contentError ?? `${cf.planArtifact.file} not readable`}`);
+  else {
+    const plan = pl.artifact.content;
+    out.planMode = plan.mode ?? null;
+    if (String(plan.mode ?? "").toLowerCase() !== CI_PLAN_FULL_MODE) hold(REASON.CARRY_PLAN_NOT_FULL, `source run ${src.id} ran plan mode ${plan.mode ?? "unset"} — only a ${CI_PLAN_FULL_MODE}-mode run proves every suite`);
+    if (!DIGEST_RE.test(String(plan.digest ?? "")) || plan.digest !== ciPlanDigest(plan)) {
+      hold(REASON.ARTIFACT_CONTENT_INVALID, `${pl.artifact.name}: digest ${plan.digest ?? "missing"} does not verify (sha256 over the canonical plan without digest)`);
+    }
+  }
+
+  // --- the commit the source run's attestations name ----------------------
+  let contentSha = null;
+  const subjects = new Set();
+  for (const spec of def.artifacts ?? []) {
+    const path = CONTENT_SUBJECT_PATH[spec.content];
+    if (!path) continue;
+    for (const a of src.artifacts ?? []) {
+      if (a.name !== artifactName(spec, src) || a.workflowRunId !== src.id || a.expired || !isObject(a.content)) continue;
+      const s = String(getPath(a.content, path) ?? "").toLowerCase();
+      if (SHA40_RE.test(s)) subjects.add(s);
+    }
+  }
+  if (subjects.size > 1) hold(REASON.ARTIFACT_CONTENT_INVALID, `source run ${src.id}'s attestations name different commits (${[...subjects].join(", ")})`);
+  else if (subjects.size === 1) {
+    [contentSha] = subjects;
+    const st = String(c.commitTrees?.[contentSha] ?? "").toLowerCase();
+    if (!SHA40_RE.test(st)) hold(REASON.EVIDENCE_UNOBSERVABLE, `the tree of attested commit ${contentSha} was not observed`);
+    else if (out.candidateTree && st !== out.candidateTree) hold(REASON.CARRY_TREE_MISMATCH, `source run ${src.id} attested commit ${contentSha} (tree ${st}); candidate ${candidateSha} has tree ${out.candidateTree}`);
+  }
+
+  // --- every existing check, applied to the source run --------------------
+  const srcDef = { ...def, events: [...cf.sourceEvents], branches: ["*"], notBefore: undefined };
+  const sub = evaluateEvidence(srcDef, {
+    snapshot: { ...snapshot, evidence: { ...snapshot.evidence, [def.id]: { runs: [src], errors: [] } } },
+    policy,
+    phase,
+    candidate,
+    candidateSha: src.headSha,
+    contentSha,
+    scope,
+    context,
+    now,
+    currentRun,
+    anchors: new Map(),
+  });
+  for (const r of sub.reasons) {
+    if (r.code === REASON.ARTIFACT_EXPIRED) {
+      const name = String(r.detail).replace(/ expired$/, "");
+      const p = expiredArtifactProblem(src, name);
+      hold(p.code, `source run ${src.id}: ${p.detail}`);
+    } else hold(r.code, `source run ${src.id}: ${r.detail}`);
+  }
+  out.source = {
+    runId: src.id,
+    runAttempt: src.runAttempt,
+    event: src.event,
+    headBranch: src.headBranch ?? null,
+    headSha: src.headSha,
+    completedAt: sub.completedAt ?? null,
+    ageHours: sub.ageHours ?? null,
+    ...(sub.artifacts ? { artifacts: sub.artifacts } : {}),
+    ...(sub.facts ? { facts: sub.facts } : {}),
+  };
+  return finish();
+}
+
+/**
+ * Record the carried verdict on the evidence entry `e` (in place) and return
+ * the reasons each verdict holds for: {decided, other}. shadow: decided =
+ * the normal (full-run) reasons, unchanged. enforce: a valid carry decides
+ * (no reasons); an invalid carry adds its reasons to the full run's; without
+ * a carry the full run decides as before.
+ */
+function applyCarryForward(e, def, args) {
+  const cf = args.policy.carryForward;
+  const carried = evaluateCarriedEvidence(def, e, args);
+  const normalReasons = e.reasons;
+  const key = (r) => `${r.code}\u0000${r.detail}`;
+  let carriedReasons;
+  if (carried.carry === "ABSENT") carriedReasons = normalReasons;
+  else if (carried.carry === "PASS") carriedReasons = [];
+  else {
+    const seen = new Set(normalReasons.map(key));
+    carriedReasons = [...normalReasons, ...carried.reasons.filter((r) => !seen.has(key(r))).map((r) => ({ code: r.code, detail: `carry-forward: ${r.detail}` }))];
+  }
+  const normalStatus = e.status;
+  const carriedStatus = carriedReasons.length ? "HOLD" : "PASS";
+  const { carry, reasons, ...facts } = carried;
+  e.carryForward = { mode: cf.mode, carry, normalStatus, carriedStatus, disagreement: normalStatus !== carriedStatus, ...facts, reasons };
+  if (cf.mode === "enforce") {
+    if (carry !== "ABSENT") {
+      e.carryForward.normalReasons = normalReasons;
+      e.reasons = carriedReasons;
+      e.status = carriedStatus;
+    }
+    return { decided: carriedReasons, other: normalReasons };
+  }
+  return { decided: normalReasons, other: carriedReasons };
 }
 
 function candidateChecks({ candidate, candidateSha, phase, policy }) {
@@ -1807,6 +2186,10 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
 
   const evidence = [];
   const anchors = new Map();
+  // carryForward: the reasons of the verdict NOT decided on, per carried evidence id.
+  const cf = policyProblems.length === 0 && phaseOk && isObject(policy.carryForward) ? policy.carryForward : null;
+  const otherReasons = new Map();
+  const carryRows = [];
   if (policyProblems.length === 0 && phaseOk) {
     const notApplicable = new Map((scope?.notApplicable ?? []).map((n) => [n.component, n]));
     // current-run evidence first: it anchors notBefore constraints.
@@ -1817,9 +2200,16 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
         evidence.push({ id: def.id, component: def.component, workflowPath: def.workflowPath, workflowId: def.workflowId, status: "NOT_APPLICABLE", justification: na.justification, reasons: [] });
         continue;
       }
-      const e = evaluateEvidence(def, { snapshot, policy, phase, candidate: candidate ?? {}, candidateSha, scope: scope ?? { notApplicable: [] }, context, now, currentRun, anchors });
+      const args = { snapshot, policy, phase, candidate: candidate ?? {}, candidateSha, scope: scope ?? { notApplicable: [] }, context, now, currentRun, anchors };
+      const e = evaluateEvidence(def, args);
       evidence.push(e);
-      for (const r of e.reasons) push(def.id, r);
+      if (cf && cf.evidence.includes(def.id)) {
+        const { decided, other } = applyCarryForward(e, def, args);
+        for (const r of decided) push(def.id, r);
+        otherReasons.set(def.id, other);
+        const cfe = e.carryForward;
+        carryRows.push({ id: def.id, carry: cfe.carry, normalStatus: cfe.normalStatus, carriedStatus: cfe.carriedStatus, disagreement: cfe.disagreement, carrierRunId: cfe.carrierRunId ?? null, sourceRunId: cfe.sourceRunId ?? null, prNumber: cfe.prNumber ?? null });
+      } else for (const r of e.reasons) push(def.id, r);
     }
     evidence.sort((a, b) => policy.evidence.findIndex((x) => x.id === a.id) - policy.evidence.findIndex((x) => x.id === b.id));
     if (phase === "post-rollout") {
@@ -1842,13 +2232,34 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
     for (const p of evaluatorTrustProblems(evaluator, policy, phase)) push("evaluator", { code: REASON.EVALUATOR_UNTRUSTED, detail: p });
   }
 
-  let decision;
-  if (reasons.length > 0) decision = DECISION.HOLD;
-  else if (phase !== "post-rollout") decision = DECISION.PHASE_PASS;
-  else decision = scope.mode === "full" ? DECISION.ROLLOUT_VERIFIED : DECISION.ROLLOUT_VERIFIED_PARTIAL;
-  // Structural guarantee, independent of the branch above: an
-  // emergency-partial scope never yields the full-scope decision.
-  if (scope?.mode !== "full" && decision === DECISION.ROLLOUT_VERIFIED) decision = DECISION.HOLD;
+  const decide = (rs) => {
+    let d;
+    if (rs.length > 0) d = DECISION.HOLD;
+    else if (phase !== "post-rollout") d = DECISION.PHASE_PASS;
+    else d = scope.mode === "full" ? DECISION.ROLLOUT_VERIFIED : DECISION.ROLLOUT_VERIFIED_PARTIAL;
+    // Structural guarantee, independent of the branch above: an
+    // emergency-partial scope never yields the full-scope decision.
+    if (scope?.mode !== "full" && d === DECISION.ROLLOUT_VERIFIED) d = DECISION.HOLD;
+    return d;
+  };
+  const decision = decide(reasons);
+  // Both verdicts are recorded; only cf.mode says which one decided.
+  let carryForward = null;
+  if (cf && carryRows.length) {
+    const alt = [...reasons.filter((r) => !otherReasons.has(r.evidenceId)), ...[...otherReasons].flatMap(([id, rs]) => rs.map((r) => ({ evidenceId: id, code: r.code, detail: r.detail })))];
+    const altDecision = decide(alt);
+    const enforce = cf.mode === "enforce";
+    const altCodes = [...new Set(alt.map((r) => `${r.evidenceId}:${r.code}`))].sort();
+    carryForward = {
+      mode: cf.mode,
+      decidedOn: enforce ? "carried" : "normal",
+      normalDecision: enforce ? altDecision : decision,
+      carriedDecision: enforce ? decision : altDecision,
+      disagreement: altDecision !== decision,
+      evidence: carryRows,
+      ...(enforce ? { normalReasonCodes: altCodes } : { carriedReasonCodes: altCodes }),
+    };
+  }
 
   const reasonCodes = [...new Set(reasons.map((r) => `${r.evidenceId}:${r.code}`))].sort();
   return {
@@ -1877,6 +2288,7 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
     evidence,
     reasonCodes,
     reasons,
+    ...(carryForward ? { carryForward } : {}),
     summary: {
       required: evidence.length,
       pass: evidence.filter((e) => e.status === "PASS").length,
@@ -2124,6 +2536,11 @@ export function renderVerdictMarkdown(verdict, { heading = "Candidate evidence v
   lines.push(`- generated: ${verdict.generatedAt}; policy sha256 \`${verdict.policy?.sha256 ?? "?"}\``);
   const ev = verdict.evaluator ?? {};
   lines.push(`- evaluator: ${ev.mode ?? "unknown"}${ev.runId ? ` run ${ev.runId}${ev.runAttempt ? ` attempt ${ev.runAttempt}` : ""}` : ""}${ev.workflowRef ? ` (\`${ev.workflowRef}\`${ev.workflowSha ? ` @ \`${String(ev.workflowSha).slice(0, 12)}\`` : ""})` : ""}${ev.mode && ev.mode !== EVALUATOR_MODES.ONLINE ? " — NOT a decision (reproduction/preview only)" : ""}`);
+  if (isObject(verdict.carryForward)) {
+    const cfv = verdict.carryForward;
+    const rows = (cfv.evidence ?? []).map((e) => `${e.id}: ${e.carry === "ABSENT" ? "no carry" : `carry ${e.carry}${e.sourceRunId ? ` from run ${e.sourceRunId}` : ""}${e.prNumber ? ` (PR #${e.prNumber})` : ""}`}`);
+    lines.push(`- carry-forward (${cfv.mode}): decided on the ${cfv.decidedOn} verdict — normal ${cfv.normalDecision}, carried ${cfv.carriedDecision}${cfv.disagreement ? " (DISAGREE)" : ""}; ${rows.join("; ")}`);
+  }
   if (integrity) lines.push(`- integrity: ${integrity.ok ? "verified" : `INVALID (${integrity.errors.join("; ")})`}${integrity.warnings?.length ? ` — ${integrity.warnings.join("; ")}` : ""}`);
   else lines.push(`- integrity: sha256 \`${verdict.integrity?.sha256 ?? "unsealed"}\`${verdict.integrity?.hmac ? " + HMAC" : " (unsigned)"}`);
   lines.push("");

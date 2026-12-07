@@ -336,8 +336,14 @@ async function cmdEvaluate(args, env, log) {
   else if (!hmacKey) console.error(`::warning title=Candidate evidence verdict unsigned::${HMAC_ENV} is not configured — the verdict is sha256-sealed but not HMAC-signed (consumers need verify --run provenance).`);
   for (const r of sealed.reasons) console.error(`::error title=Candidate evidence HOLD (${r.evidenceId}:${r.code})::${escapeAnnotation(r.detail)}`);
   console.log(`[candidate-evidence] ${sealed.phase} ${sealed.candidate.sha}: ${sealed.decision} — ${sealed.summary.pass} pass, ${sealed.summary.hold} hold, ${sealed.summary.notApplicable} n/a; verdict sha256 ${sealed.integrity.sha256}`);
+  const cfv = sealed.carryForward ?? null;
+  if (cfv) {
+    console.log(`[candidate-evidence] carry-forward (${cfv.mode}): decided on the ${cfv.decidedOn} verdict — normal ${cfv.normalDecision}, carried ${cfv.carriedDecision}${cfv.disagreement ? " — the verdicts DISAGREE" : ""}`);
+    if (cfv.disagreement) console.error(`::notice title=Candidate evidence carry-forward (${cfv.mode})::normal ${cfv.normalDecision}, carried ${cfv.carriedDecision}; decided on the ${cfv.decidedOn} verdict.`);
+  }
   if (env.GITHUB_OUTPUT) {
     appendFileSync(env.GITHUB_OUTPUT, `decision=${sealed.decision}\nverdict_sha256=${sealed.integrity.sha256}\nscope=${sealed.scope.mode}\n`);
+    if (cfv) appendFileSync(env.GITHUB_OUTPUT, `carry_forward_mode=${cfv.mode}\ncarry_forward_normal=${cfv.normalDecision}\ncarry_forward_carried=${cfv.carriedDecision}\ncarry_forward_disagreement=${cfv.disagreement}\n`);
   }
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${renderVerdictMarkdown(sealed)}\n`);
   return sealed.decision === DECISION.HOLD ? 1 : 0;

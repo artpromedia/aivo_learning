@@ -31,6 +31,7 @@ export interface StaffProctorBaselineClientProps {
   returnHref: string;
   resume?: boolean;
   canOpenTeamPreparation?: boolean;
+  discoveryPlayerEnabled?: boolean;
 }
 
 export function StaffProctorBaselineClient({
@@ -40,6 +41,7 @@ export function StaffProctorBaselineClient({
   returnHref,
   resume = false,
   canOpenTeamPreparation = false,
+  discoveryPlayerEnabled,
 }: StaffProctorBaselineClientProps) {
   const appRouter = useRouter();
   const scopedRouter = React.useMemo<AppRouterInstance>(
@@ -61,6 +63,7 @@ export function StaffProctorBaselineClient({
         learnerNameOverride={learnerName}
         exitHref={returnHref}
         autoResume={resume}
+        discoveryPlayerEnabled={discoveryPlayerEnabled}
       />
     </AppRouterContext.Provider>
   );
