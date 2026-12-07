@@ -528,6 +528,9 @@ const PACK_FIXED = new Set([
   "activities[].id", "activities[].skillId", "activities[].type", "activities[].difficulty", "activities[].phase",
   "activities[].assetRefs[]", "activities[].tags[]", "activities[].choices[].id", "activities[].choices[].value",
   "activities[].adaptations.functioningLevels[]", "activities[].evidenceClaim.demand",
+  // D16 sensitive-topic tags: values from CONTENT_TOPICS, read by the
+  // learner's topic exclusions and never shown or translated.
+  "activities[].topics[]",
 ]);
 
 export function extractPackUnit(pack: ContentPackSource, options: ExtractOptions): ContentUnit {
@@ -553,7 +556,21 @@ export function extractPackUnit(pack: ContentPackSource, options: ExtractOptions
       // The variant's full set of accepted response modalities: an enum list,
       // like the singular `responseMode` above and `levelAdaptations` below.
       if (/^activities\[\]\.adaptations\.variants\.[A-Z_]+\.responseModes\[\]$/.test(p)) return fixed("identifier");
+      // LevelVariant v2 (CC6, D4/D5): what the variant is served as and who
+      // vouched for it. `type`, `scoring` and `authoredBy` are enums,
+      // `assetRefs[]` and `choices[].id` are identifiers, and `agentReview`
+      // names the writer run, the reviewer run, the batch and the review time.
+      // None of them is shown to a learner.
+      if (
+        /^activities\[\]\.adaptations\.variants\.[A-Z_]+\.(type|scoring|authoredBy|assetRefs\[\]|choices\[\]\.id|agentReview\.(writer|reviewer|batch|reviewedAt))$/.test(p)
+      ) {
+        return fixed("identifier");
+      }
       if (/^activities\[\]\.adaptations\.variants\.[A-Z_]+\.prompt$/.test(p)) return translatable();
+      // A variant's answer options are read the same way as the activity's own.
+      if (/^activities\[\]\.adaptations\.variants\.[A-Z_]+\.choices\[\]\.label$/.test(p)) {
+        return ctx.literacy ? learning("literacy_answer_option") : translatable();
+      }
       // The passage, scenario or data table that every functioning-level
       // variant keeps. In a literacy or world-language pack it is the text
       // being studied, as a scene's evidence passage is; elsewhere it is
