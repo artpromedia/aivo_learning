@@ -29165,7 +29165,26 @@
       "custodians": {
         "records_officer": "Responsable des dossiers scolaires",
         "safety_moderator": "Modérateur sécurité AIVO"
-      }
+      },
+      "decisionDue": "Décision attendue avant le {date}",
+      "decisionOverdue": "En retard",
+      "lastReviewDate": "Dernière date de révision : {date}",
+      "decisionsHeading": "Décisions du dépositaire sur les signalements de maltraitance",
+      "decisionsBody": "Les signalements de maltraitance ne sont jamais supprimés automatiquement. Examinez chaque dossier par identifiant, enregistrez une décision de conservation avec une date de révision dans l'année ou détruisez à l'échéance si vous disposez d'une habilitation de modérateur.",
+      "decisionsLoading": "Chargement des décisions du dépositaire...",
+      "decisionsEmpty": "Aucune décision sur un signalement de maltraitance n'est actuellement échue.",
+      "decisionsForbidden": "Vous n'avez pas l'autorisation de dépositaire pour consulter ou décider sur ces dossiers.",
+      "decisionsError": "Impossible de finaliser cette décision du dépositaire pour le moment.",
+      "decisionRecordId": "Dossier {id}",
+      "keepButton": "Conserver",
+      "keepReasonLabel": "Motif de conservation (1–500 caractères)",
+      "keepReviewDateLabel": "Prochaine date de révision (dans un délai d'un an)",
+      "keepSubmitButton": "Enregistrer la décision de conservation",
+      "keepSaved": "Décision de conservation enregistrée.",
+      "keepInvalid": "Saisissez un motif (1–500 caractères) et une date de révision valide dans un délai d'un an.",
+      "decisionDestroyButton": "Détruire",
+      "decisionDestroyed": "Dossier détruit (reçu {id}).",
+      "decisionDestroyRefused": "Le dossier ne peut pas encore être détruit (conservation active, gel juridique ou date de décision non atteinte)."
     },
     "review": {
       "clear": "Effacer",

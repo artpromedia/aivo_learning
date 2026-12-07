@@ -29165,7 +29165,26 @@
       "custodians": {
         "records_officer": "학교 기록 담당자",
         "safety_moderator": "AIVO 안전 관리자"
-      }
+      },
+      "decisionDue": "결정 기한: {date}",
+      "decisionOverdue": "기한 초과",
+      "lastReviewDate": "마지막 검토일: {date}",
+      "decisionsHeading": "학대 신고 보관 책임자 결정",
+      "decisionsBody": "학대 신고 기록은 자동으로 삭제되지 않습니다. 각 기록을 ID로만 검토하여 1년 이내의 검토일과 함께 보관 결정을 기록하거나, 안전 조정자 권한이 있고 기한이 도래한 경우 파기하십시오.",
+      "decisionsLoading": "보관 책임자 결정을 불러오는 중...",
+      "decisionsEmpty": "현재 기한이 도래한 학대 신고 결정이 없습니다.",
+      "decisionsForbidden": "이 기록을 보거나 결정할 보관 책임자 권한이 없습니다.",
+      "decisionsError": "지금은 이 보관 책임자 결정을 완료할 수 없습니다.",
+      "decisionRecordId": "기록 {id}",
+      "keepButton": "보관",
+      "keepReasonLabel": "보관 사유 (1–500자)",
+      "keepReviewDateLabel": "다음 검토일 (1년 이내)",
+      "keepSubmitButton": "보관 결정 저장",
+      "keepSaved": "보관 결정이 기록되었습니다.",
+      "keepInvalid": "사유(1–500자)와 1년 이내의 유효한 검토일을 입력하십시오.",
+      "decisionDestroyButton": "파기",
+      "decisionDestroyed": "기록이 파기되었습니다(영수증 {id}).",
+      "decisionDestroyRefused": "아직 기록을 파기할 수 없습니다(보관 기간 유지, 법적 보류 또는 결정 기한 미도래)."
     },
     "review": {
       "clear": "해제",

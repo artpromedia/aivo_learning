@@ -29165,7 +29165,26 @@
       "custodians": {
         "records_officer": "学校の記録管理担当者",
         "safety_moderator": "AIVO安全モデレーター"
-      }
+      },
+      "decisionDue": "判断期限: {date}",
+      "decisionOverdue": "期限超過",
+      "lastReviewDate": "前回の見直し日: {date}",
+      "decisionsHeading": "虐待開示の管理者判断",
+      "decisionsBody": "虐待の開示記録は自動削除されません。各記録をIDのみで確認し、1年以内の見直し日を指定して保管判断を記録するか、モデレーター権限をお持ちの場合は期限到達後に破棄してください。",
+      "decisionsLoading": "管理者判断を読み込んでいます...",
+      "decisionsEmpty": "現在、期限が到来している虐待開示の判断はありません。",
+      "decisionsForbidden": "これらの記録を閲覧または判断する管理者権限がありません。",
+      "decisionsError": "現在この管理者判断を完了できません。",
+      "decisionRecordId": "記録 {id}",
+      "keepButton": "保管",
+      "keepReasonLabel": "保管する理由（1〜500文字）",
+      "keepReviewDateLabel": "次回の見直し日（1年以内）",
+      "keepSubmitButton": "保管判断を保存",
+      "keepSaved": "保管判断を記録しました。",
+      "keepInvalid": "理由（1〜500文字）と1年以内の有効な見直し日を入力してください。",
+      "decisionDestroyButton": "破棄",
+      "decisionDestroyed": "記録を破棄しました（受領番号 {id}）。",
+      "decisionDestroyRefused": "この記録はまだ破棄できません（保管期間中、法的保全中、または判断期限前です）。"
     },
     "review": {
       "clear": "クリア",

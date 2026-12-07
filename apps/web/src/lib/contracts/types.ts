@@ -2158,6 +2158,12 @@ export interface SafetyReviewRetentionWire {
   retentionRuleId?: string | null;
   retainUntil?: string | null;
   deleteDueAt?: string | null;
+  /** 0510: abuse-disclosure decision target date (never auto-destroyed). */
+  decisionDueAt?: string | null;
+  /** 0510: true when decisionDueAt has passed without a fresh keep/destroy decision. */
+  overdue?: boolean | null;
+  /** 0510: review date from the latest recorded keep decision, if any. */
+  lastKeepReviewAt?: string | null;
 }
 /** A human-in-the-loop safety review (flagged content → clear / escalate). */
 export interface SafetyReview {

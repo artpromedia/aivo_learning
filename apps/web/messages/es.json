@@ -29219,7 +29219,26 @@
       "custodians": {
         "records_officer": "Responsable de registros escolares",
         "safety_moderator": "Moderador de seguridad de AIVO"
-      }
+      },
+      "decisionDue": "Decisión prevista para el {date}",
+      "decisionOverdue": "Vencida",
+      "lastReviewDate": "Última fecha de revisión: {date}",
+      "decisionsHeading": "Decisiones del custodio sobre revelaciones de abuso",
+      "decisionsBody": "Las revelaciones de abuso nunca se eliminan automáticamente. Revise cada registro por ID, registre una decisión de conservación con fecha de revisión dentro de un año o destruya al vencer si cuenta con autorización de moderador.",
+      "decisionsLoading": "Cargando decisiones del custodio...",
+      "decisionsEmpty": "Actualmente no hay decisiones vencidas sobre revelaciones de abuso.",
+      "decisionsForbidden": "No tiene permiso de custodio para ver o decidir sobre estos registros.",
+      "decisionsError": "No es posible completar esta decisión del custodio en este momento.",
+      "decisionRecordId": "Registro {id}",
+      "keepButton": "Conservar",
+      "keepReasonLabel": "Motivo para conservar (1–500 caracteres)",
+      "keepReviewDateLabel": "Próxima fecha de revisión (dentro de 1 año)",
+      "keepSubmitButton": "Guardar decisión de conservación",
+      "keepSaved": "Decisión de conservación registrada.",
+      "keepInvalid": "Ingrese un motivo (1–500 caracteres) y una fecha de revisión válida dentro de 1 año.",
+      "decisionDestroyButton": "Destruir",
+      "decisionDestroyed": "Registro destruido (comprobante {id}).",
+      "decisionDestroyRefused": "El registro aún no puede destruirse (retención activa, retención legal o fecha de decisión no alcanzada)."
     },
     "review": {
       "clear": "Resolver",

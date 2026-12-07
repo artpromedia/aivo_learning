@@ -29165,7 +29165,26 @@
       "custodians": {
         "records_officer": "学校记录管理员",
         "safety_moderator": "AIVO 安全审核员"
-      }
+      },
+      "decisionDue": "决定截止日期：{date}",
+      "decisionOverdue": "已逾期",
+      "lastReviewDate": "上次复审日期：{date}",
+      "decisionsHeading": "虐待披露保管人决定",
+      "decisionsBody": "虐待披露记录绝不会自动删除。请仅按记录编号核查每条记录，记录保留决定并设置一年内的复审日期；若持有审核员授权且已到期，可执行销毁。",
+      "decisionsLoading": "正在加载保管人决定...",
+      "decisionsEmpty": "当前没有到期的虐待披露决定。",
+      "decisionsForbidden": "您没有查看或处理这些记录的保管人权限。",
+      "decisionsError": "目前无法完成此项保管人决定。",
+      "decisionRecordId": "记录 {id}",
+      "keepButton": "保留",
+      "keepReasonLabel": "保留原因（1–500 个字符）",
+      "keepReviewDateLabel": "下次复审日期（1 年以内）",
+      "keepSubmitButton": "保存保留决定",
+      "keepSaved": "已记录保留决定。",
+      "keepInvalid": "请输入原因（1–500 个字符）以及 1 年以内的有效复审日期。",
+      "decisionDestroyButton": "销毁",
+      "decisionDestroyed": "记录已销毁（回执 {id}）。",
+      "decisionDestroyRefused": "当前无法销毁该记录（仍在保留期内、存在法律保全或尚未到达决定日期）。"
     },
     "review": {
       "clear": "清除",

@@ -43,6 +43,9 @@ export interface SafetyRetentionDisplay {
   citations: LegalCitation[];
   retainUntil: string | null;
   deleteDueAt: string | null;
+  decisionDueAt: string | null;
+  overdue: boolean;
+  lastKeepReviewAt: string | null;
   custodian: SafetyRecordCustodian | null;
   custodianDecides: boolean;
   automaticDestruction: boolean;
@@ -63,6 +66,11 @@ export function describeSafetyRecordRetention(
   input: SafetyReviewRetentionWire | null | undefined,
   table: readonly SafetyRetentionRule[] = SAFETY_RECORD_RETENTION_RULES,
 ): SafetyRetentionDisplay {
+  const decisionFields = {
+    decisionDueAt: input?.decisionDueAt ?? null,
+    overdue: input?.overdue === true,
+    lastKeepReviewAt: input?.lastKeepReviewAt ?? null,
+  };
   const decision = resolveSafetyRetention(
     {
       jurisdiction: input?.jurisdiction ?? null,
@@ -81,6 +89,7 @@ export function describeSafetyRecordRetention(
       citations: decision.citations,
       retainUntil: input?.retainUntil ?? null,
       deleteDueAt: input?.deleteDueAt ?? null,
+      ...decisionFields,
       custodian: decision.custodian,
       custodianDecides: decision.custodianDecides,
       automaticDestruction: decision.automaticDestruction,
@@ -108,6 +117,7 @@ export function describeSafetyRecordRetention(
       citations: [...explicitRule.citations],
       retainUntil: input?.retainUntil ?? null,
       deleteDueAt: input?.deleteDueAt ?? null,
+      ...decisionFields,
       custodian: explicitRule.serviceContext === "school" ? "records_officer" : "safety_moderator",
       custodianDecides: explicitRule.custodianDecides || abuse,
       automaticDestruction: !abuse && explicitRule.automaticDestruction,
@@ -122,6 +132,7 @@ export function describeSafetyRecordRetention(
     citations: [],
     retainUntil: input?.retainUntil ?? null,
     deleteDueAt: input?.deleteDueAt ?? null,
+    ...decisionFields,
     custodian: decision.custodian,
     custodianDecides: true,
     automaticDestruction: false,
@@ -289,6 +300,195 @@ export async function destroySchoolSafetyRecord(
     }
     if (res.status === 404) return { status: "not_found" };
     if (res.status === 403) return { status: "forbidden" };
+    return { status: "error" };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+export interface SafetyRecordKeepSnapshot {
+  decidedAt: string;
+  reviewAt: string;
+  deciderRole: "records_officer" | "safety_moderator" | string;
+}
+
+/** 0510: custodian decision target row — named by alertId only, never child words or name. */
+export interface SafetyRecordDecisionItem {
+  alertId: string;
+  serviceContext: "school" | "family";
+  retentionRuleIds: string[];
+  ruleDueAt: string | null;
+  decisionDueAt: string;
+  escalatedAt: string | null;
+  escalationCount: number;
+  safetyCategory: "abuse_disclosure";
+  overdue: boolean;
+  lastKeep: SafetyRecordKeepSnapshot | null;
+}
+
+/**
+ * 0510: Fetch pending/overdue abuse-disclosure custodian decision dates from
+ * GET /api/comms/safety-records/decisions (soonest first). Never returns child words.
+ */
+export async function listSafetyRecordDecisions(
+  tenantId?: string | null,
+): Promise<Result<SafetyRecordDecisionItem[]>> {
+  const qs = tenantId?.trim() ? `?tenantId=${encodeURIComponent(tenantId.trim())}` : "";
+  try {
+    const res = await fetch(
+      apiUrl(`/api/bff/comms/api/comms/safety-records/decisions${qs}`),
+      {
+        method: "GET",
+        headers: { accept: "application/json", ...authHeaders() },
+        cache: "no-store",
+      },
+    );
+    const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!res.ok) {
+      return {
+        status: "error",
+        error: {
+          code: typeof body?.code === "string" ? body.code : `HTTP_${res.status}`,
+          message: typeof body?.error === "string" ? body.error : "Unable to load custodian decisions",
+          retryable: res.status >= 500,
+        },
+      };
+    }
+    const rawItems = Array.isArray(body?.items) ? (body.items as Array<Record<string, unknown>>) : [];
+    const items: SafetyRecordDecisionItem[] = rawItems
+      .filter((row) => typeof row?.alertId === "string" && typeof row?.decisionDueAt === "string")
+      .map((row) => {
+        const lastRaw =
+          row.lastKeep && typeof row.lastKeep === "object"
+            ? (row.lastKeep as Record<string, unknown>)
+            : null;
+        return {
+          alertId: String(row.alertId),
+          serviceContext: row.serviceContext === "family" ? "family" : "school",
+          retentionRuleIds: Array.isArray(row.retentionRuleIds)
+            ? row.retentionRuleIds.filter((x): x is string => typeof x === "string")
+            : [],
+          ruleDueAt: typeof row.ruleDueAt === "string" ? row.ruleDueAt : null,
+          decisionDueAt: String(row.decisionDueAt),
+          escalatedAt: typeof row.escalatedAt === "string" ? row.escalatedAt : null,
+          escalationCount: typeof row.escalationCount === "number" ? row.escalationCount : 0,
+          safetyCategory: "abuse_disclosure" as const,
+          overdue: row.overdue === true,
+          lastKeep:
+            lastRaw && typeof lastRaw.reviewAt === "string" && typeof lastRaw.decidedAt === "string"
+              ? {
+                  decidedAt: lastRaw.decidedAt,
+                  reviewAt: lastRaw.reviewAt,
+                  deciderRole: typeof lastRaw.deciderRole === "string" ? lastRaw.deciderRole : "records_officer",
+                }
+              : null,
+        };
+      });
+    return { status: "success", data: items };
+  } catch {
+    return {
+      status: "error",
+      error: { code: "NETWORK_ERROR", message: "Network error", retryable: true },
+    };
+  }
+}
+
+export type KeepAbuseDisclosureOutcome =
+  | { status: "kept"; keepDecisionId: string; decisionDueAt: string | null }
+  | { status: "invalid"; code?: string }
+  | { status: "forbidden" }
+  | { status: "not_found" }
+  | { status: "error" };
+
+/**
+ * 0510: Record a custodian keep decision (reason 1–500 chars, reviewAt <= 1 year)
+ * via POST /api/comms/safety-records/:alertId/keep.
+ */
+export async function keepAbuseDisclosureRecord(
+  alertId: string,
+  input: { reason: string; reviewAt: string; tenantId?: string | null },
+): Promise<KeepAbuseDisclosureOutcome> {
+  const trimmedId = alertId.trim();
+  const reason = input.reason.trim();
+  if (!trimmedId) return { status: "not_found" };
+  if (!reason || reason.length > 500 || !input.reviewAt.trim()) {
+    return { status: "invalid", code: "reason" };
+  }
+  try {
+    const res = await fetch(
+      apiUrl(`/api/bff/comms/api/comms/safety-records/${encodeURIComponent(trimmedId)}/keep`),
+      {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+          ...authHeaders(),
+        },
+        body: JSON.stringify({
+          reason,
+          reviewAt: input.reviewAt,
+          ...(input.tenantId?.trim() ? { tenantId: input.tenantId.trim() } : {}),
+        }),
+        cache: "no-store",
+      },
+    );
+    const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    if (res.ok && body?.status === "kept" && typeof body.keepDecisionId === "string") {
+      return {
+        status: "kept",
+        keepDecisionId: body.keepDecisionId,
+        decisionDueAt: typeof body.decisionDueAt === "string" ? body.decisionDueAt : null,
+      };
+    }
+    if (res.status === 400) {
+      return { status: "invalid", code: typeof body?.code === "string" ? body.code : undefined };
+    }
+    if (res.status === 403) return { status: "forbidden" };
+    if (res.status === 404) return { status: "not_found" };
+    return { status: "error" };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+export type DecisionDestroyOutcome =
+  | { status: "destroyed"; destructionId: string }
+  | { status: "retained" }
+  | { status: "forbidden" }
+  | { status: "not_found" }
+  | { status: "error" };
+
+/**
+ * 0510: Granted safety moderator destroys a family abuse disclosure once its
+ * decision date has passed via POST /api/comms/safety-records/:alertId/decision-destroy.
+ */
+export async function destroyAbuseDisclosureAtDecision(
+  alertId: string,
+  input: { tenantId: string },
+): Promise<DecisionDestroyOutcome> {
+  const trimmedId = alertId.trim();
+  if (!trimmedId) return { status: "not_found" };
+  try {
+    const res = await fetch(
+      apiUrl(`/api/bff/comms/api/comms/safety-records/${encodeURIComponent(trimmedId)}/decision-destroy`),
+      {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+          ...authHeaders(),
+        },
+        body: JSON.stringify({ tenantId: input.tenantId.trim() }),
+        cache: "no-store",
+      },
+    );
+    const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    if (res.ok && body?.status === "destroyed" && typeof body.destructionId === "string") {
+      return { status: "destroyed", destructionId: body.destructionId };
+    }
+    if (res.status === 409) return { status: "retained" };
+    if (res.status === 403) return { status: "forbidden" };
+    if (res.status === 404) return { status: "not_found" };
     return { status: "error" };
   } catch {
     return { status: "error" };

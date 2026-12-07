@@ -48,6 +48,26 @@ export function SafetyRetentionBadge({
               {t("retainUntil", { date: formatDate(display.retainUntil) })}
             </div>
           )}
+          {display.decisionDueAt && (
+            <div className="flex flex-wrap items-center gap-2 tabular-nums text-amber-950">
+              <span data-testid="safety-decision-due">
+                {t("decisionDue", { date: formatDate(display.decisionDueAt) })}
+              </span>
+              {display.overdue && (
+                <span
+                  data-testid="safety-decision-overdue"
+                  className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-900"
+                >
+                  {t("decisionOverdue")}
+                </span>
+              )}
+              {display.lastKeepReviewAt && (
+                <span data-testid="safety-last-review">
+                  · {t("lastReviewDate", { date: formatDate(display.lastKeepReviewAt) })}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -75,8 +95,30 @@ export function SafetyRetentionBadge({
             <span className="tabular-nums font-semibold text-ink">
               {t("deleteDue", { date: formatDate(display.deleteDueAt) })}
             </span>
+          ) : display.decisionDueAt ? (
+            <span data-testid="safety-decision-due" className="tabular-nums font-semibold text-ink">
+              {t("decisionDue", { date: formatDate(display.decisionDueAt) })}
+            </span>
           ) : (
             <span>{display.custodianDecides ? t("custodianDecides") : t("pendingEventDate")}</span>
+          )}
+          {(display.retainUntil || display.deleteDueAt) && display.decisionDueAt && (
+            <span data-testid="safety-decision-due" className="tabular-nums font-semibold text-ink">
+              · {t("decisionDue", { date: formatDate(display.decisionDueAt) })}
+            </span>
+          )}
+          {display.overdue && (
+            <span
+              data-testid="safety-decision-overdue"
+              className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-900"
+            >
+              {t("decisionOverdue")}
+            </span>
+          )}
+          {display.lastKeepReviewAt && (
+            <span data-testid="safety-last-review" className="tabular-nums">
+              · {t("lastReviewDate", { date: formatDate(display.lastKeepReviewAt) })}
+            </span>
           )}
           {display.custodian && (
             <span>

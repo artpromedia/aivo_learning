@@ -29165,7 +29165,26 @@
       "custodians": {
         "records_officer": "Responsável pelos registros escolares",
         "safety_moderator": "Moderador de segurança da AIVO"
-      }
+      },
+      "decisionDue": "Decisão prevista até {date}",
+      "decisionOverdue": "Em atraso",
+      "lastReviewDate": "Última data de revisão: {date}",
+      "decisionsHeading": "Decisões do guardião sobre relatos de abuso",
+      "decisionsBody": "Relatos de abuso nunca são excluídos automaticamente. Revise cada registro pelo ID, registre uma decisão de manutenção com data de revisão em até um ano ou destrua após o prazo se possuir concessão de moderador.",
+      "decisionsLoading": "Carregando decisões do guardião...",
+      "decisionsEmpty": "Não há decisões pendentes sobre relatos de abuso no momento.",
+      "decisionsForbidden": "Você não tem permissão de guardião para visualizar ou decidir sobre estes registros.",
+      "decisionsError": "Não foi possível concluir esta decisão do guardião no momento.",
+      "decisionRecordId": "Registro {id}",
+      "keepButton": "Manter",
+      "keepReasonLabel": "Motivo para manter (1–500 caracteres)",
+      "keepReviewDateLabel": "Próxima data de revisão (em até 1 ano)",
+      "keepSubmitButton": "Salvar decisão de manutenção",
+      "keepSaved": "Decisão de manutenção registrada.",
+      "keepInvalid": "Informe um motivo (1–500 caracteres) e uma data de revisão válida em até 1 ano.",
+      "decisionDestroyButton": "Destruir",
+      "decisionDestroyed": "Registro destruído (comprovante {id}).",
+      "decisionDestroyRefused": "O registro ainda não pode ser destruído (retenção ativa, bloqueio legal ou data de decisão não atingida)."
     },
     "review": {
       "clear": "Limpar",

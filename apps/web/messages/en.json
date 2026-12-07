@@ -28894,7 +28894,26 @@
       "custodians": {
         "records_officer": "School records officer",
         "safety_moderator": "AIVO safety moderator"
-      }
+      },
+      "decisionDue": "Decision due by {date}",
+      "decisionOverdue": "Overdue",
+      "lastReviewDate": "Last review date: {date}",
+      "decisionsHeading": "Abuse-disclosure custodian decisions",
+      "decisionsBody": "Abuse disclosures are never deleted automatically. Review each record by ID, record a keep decision with a review date within one year, or destroy once due if you hold a moderator grant.",
+      "decisionsLoading": "Loading custodian decisions...",
+      "decisionsEmpty": "No abuse-disclosure decisions are currently due.",
+      "decisionsForbidden": "You do not have custodian permission to view or decide these records.",
+      "decisionsError": "Unable to complete this custodian decision right now.",
+      "decisionRecordId": "Record {id}",
+      "keepButton": "Keep",
+      "keepReasonLabel": "Reason to keep (1–500 characters)",
+      "keepReviewDateLabel": "Next review date (within 1 year)",
+      "keepSubmitButton": "Save keep decision",
+      "keepSaved": "Keep decision recorded.",
+      "keepInvalid": "Enter a reason (1–500 characters) and a valid review date within 1 year.",
+      "decisionDestroyButton": "Destroy",
+      "decisionDestroyed": "Record destroyed (receipt {id}).",
+      "decisionDestroyRefused": "Record cannot be destroyed yet (active retention, legal hold, or decision date not reached)."
     },
     "trustCenterTitle": "Trust Center",
     "trustCenterBody": "Our SOC 2 Type II examination is in progress (report expected Q4 2026). Current security practices, the subprocessor register, and our DPA are available to districts, under NDA where applicable.",
