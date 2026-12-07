@@ -176,6 +176,38 @@ export const safetyRecordSubjects = pgTable(
   (t) => [primaryKey({ name: "safety_record_subjects_pkey", columns: [t.tenantId, t.learnerId] })],
 );
 
+/**
+ * Who acts as AIVO's safety moderator (DV19, migration 0509). A platform
+ * admin holds every permission, so moderation is a revocable grant: reading a
+ * child's disclosure words and deciding a family safety record need a
+ * PLATFORM_ADMIN with an open grant here. The database keeps the rules: an
+ * active PLATFORM_ADMIN grants another one, never themselves, with a reason;
+ * one open grant per user; the grant and revocation times are the database's
+ * clock; a grant is revoked once and never otherwise edited or deleted (the
+ * grantee's own deletion removes it). No tenant column: a moderator acts
+ * across tenants. The runtime roles read, grant and revoke.
+ */
+export const platformSafetyModeratorGrants = pgTable(
+  "platform_safety_moderator_grants",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Null only once the granting user is deleted. */
+    grantedBy: uuid("granted_by").references(() => users.id, { onDelete: "set null" }),
+    grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
+    reason: text("reason").notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokedBy: uuid("revoked_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    uniqueIndex("uniq_platform_safety_moderator_grants_open").on(t.userId).where(sql`revoked_at IS NULL`),
+    index("idx_platform_safety_moderator_grants_history").on(t.userId, t.grantedAt),
+  ],
+);
+
+export type PlatformSafetyModeratorGrantRow = typeof platformSafetyModeratorGrants.$inferSelect;
 export type SchoolSafeguardingContactRow = typeof schoolSafeguardingContacts.$inferSelect;
 export type SafetyDisclosureExcerptRow = typeof safetyDisclosureExcerpts.$inferSelect;
 export type SafetyDisclosureExcerptReadRow = typeof safetyDisclosureExcerptReads.$inferSelect;

@@ -3557,6 +3557,13 @@
       "when": 1795564800080,
       "tag": "0508_safety_record_holds_and_closure",
       "breakpoints": true
+    },
+    {
+      "idx": 508,
+      "version": "7",
+      "when": 1795564800090,
+      "tag": "0509_platform_safety_moderator_grants",
+      "breakpoints": true
     }
   ]
 }
