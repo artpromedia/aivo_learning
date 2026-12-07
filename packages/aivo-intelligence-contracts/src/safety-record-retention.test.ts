@@ -331,6 +331,16 @@ describe("AIVO's published limit for every family safety record (D14 as amended 
     expect(usableSafetyRetentionRules([lawEverywhere])).toEqual([]);
     expect(safetyRetentionRuleFindings({ ...policy, jurisdiction: "us" })).toContain("jurisdiction_format");
   });
+
+  it("never sets how long a school keeps its records", () => {
+    const schoolPolicy = { ...policy, serviceContext: "school" as const };
+    expect(safetyRetentionRuleFindings(schoolPolicy)).toContain("policy_outside_family");
+    expect(usableSafetyRetentionRules([schoolPolicy])).toEqual([]);
+    expect(resolveSafetyRetention({ ...family({ jurisdiction: null }), serviceContext: "school" }, [schoolPolicy])).toMatchObject({
+      status: "unruled",
+      automaticDestruction: false,
+    });
+  });
 });
 
 describe("periods in calendar years", () => {

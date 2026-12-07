@@ -1098,9 +1098,12 @@ export interface SafetyRetentionDecision {
   /** The checked rules applied, broadest place first (`*` before a country). */
   ruleIds: string[];
   /**
-   * Whether a checked law rule for the place applied. `unknown_place` or
-   * `no_checked_rule` means only AIVO's published policy (or nothing) did:
-   * the place's law has not been read into the table.
+   * Whether a checked law rule applied to this record. `no_checked_rule`
+   * means none did: either no law rule for the place is in the table and
+   * checked, or the ones there do not cover this learner (COPPA for a
+   * learner 13 or older, or of unknown age). `unknown_place` means the place
+   * is not known, so no law rule could be matched. Either way only AIVO's
+   * published policy, or nothing, applied.
    */
   lawStatus: "checked" | "unknown_place" | "unknown_context" | "no_checked_rule";
   /** The custodian instructs destruction; nothing is destroyed on a timer. */
