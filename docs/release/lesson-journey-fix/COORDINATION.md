@@ -814,3 +814,18 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - Commands:
   - `npm run typecheck` in `e2e`: clean.
   - The journey run as CI runs it (stub on 4610, `--project=ui-chromium`, `--repeat-each=3`): 3/3 passed.
+
+### Claude Code, 2026-12-07 00:30 UTC, mobile lesson flows: wrong answer on a generated Studio step
+
+- First device evidence for `57ae33c2`. In iOS shard 1 of run 47707721442 (`e8d3c21d`), `learner-lesson-complete` reached a generated Studio "mark" step in Try Together, tapped `studio-option-0`, and tapped an enabled `studio-send`. The finger-press fix works on a phone.
+- The answer was wrong. The shell then shows its `feedback-retry` banner over the generated step, and the walk's shell-retry block ran in the same pass. That block scrolls, without `optional`, for `lesson-choice-1|lesson-scene-attest|band-check`. A generated step has none of them, so the flow failed with "No visible element found" before `drive-generated-studio.yaml` could move the pick on the next pass.
+- The walk simulator missed this because its generated step did not show `feedback-retry`. With the model corrected, the existing generated-Studio case fails with the device's exact message.
+- Fix:
+  - In all three walks, the shell-retry commands now run only while `generated-studio-workspace-native` is not visible.
+  - The `lesson-chrome` shape test now pins that guard.
+- Commands:
+  - `lesson-walk-sim`: 11/11.
+  - `npm test` (node): 1562/1562.
+  - `audit-maestro-flows` and `lint-maestro-tags`: clean.
+  - `tsc --noEmit`: clean.
+  - `eslint` on the changed tests: clean.
