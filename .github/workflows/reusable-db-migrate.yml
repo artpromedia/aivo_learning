@@ -298,12 +298,9 @@ jobs:
           ACTION: ${{ inputs.action }}
           ENVIRONMENT: ${{ inputs.environment }}
           # Same production backup contract as the preflight script: healing
-          # executes schema statements, so production demands a PROVEN recent
-          # backup first. Configure the repo variable MIGRATIONS_BACKUP_VERIFY_CMD
-          # with a command that exits 0 iff a recent backup exists (e.g. a
-          # kubectl/pgbackrest info check against infra/backup's pgBackRest
-          # stanza — the runner already holds the kubeconfig at this point).
-          BACKUP_VERIFY_CMD: ${{ vars.MIGRATIONS_BACKUP_VERIFY_CMD }}
+          # A shell-free command; default preserves the existing 26-hour
+          # ops_backup_markers check. Override only with a simple argv command.
+          BACKUP_VERIFY_CMD: ${{ vars.MIGRATIONS_BACKUP_VERIFY_ARGV || 'bash scripts/migrations/verify-backup-marker.sh' }}
         run: |
           set -euo pipefail
           # Mirror of migration-preflight.sh verify_backup(), which this
@@ -311,12 +308,11 @@ jobs:
           # without backup proof. Staging needs none.
           if [ "${ENVIRONMENT}" = "production" ]; then
             if [ -z "${BACKUP_VERIFY_CMD}" ]; then
-              echo "::error title=No backup proof::production journal backfill/heal requires a verified recent backup. Set the repo variable MIGRATIONS_BACKUP_VERIFY_CMD to a command that exits 0 iff a recent backup exists (see infra/backup/)."
+              echo "::error title=No backup proof::production journal backfill/heal requires a verified recent backup."
               exit 1
             fi
             echo ">>> verifying recent backup (production, required)"
-            # shellcheck disable=SC2086 # operator-supplied command line
-            if ! ( eval ${BACKUP_VERIFY_CMD} ); then
+            if ! bash scripts/migrations/run-command.sh "${BACKUP_VERIFY_CMD}"; then
               echo "::error title=Backup verification failed::refusing to touch the production schema without a verified backup."
               exit 1
             fi
@@ -350,10 +346,8 @@ jobs:
           DRIFT_CMD: "node packages/db/scripts/backfill-drizzle-journal.mjs --gate"
           DRYRUN_CMD: "node packages/db/scripts/backfill-drizzle-journal.mjs"
           POSTMIGRATE_VERIFY_CMD: "node packages/db/scripts/backfill-drizzle-journal.mjs --expect-clean"
-          # Production backup proof for the preflight's verify_backup() —
-          # action=migrate refuses on production until this repo variable is
-          # set to a command that exits 0 iff a recent backup exists.
-          BACKUP_VERIFY_CMD: ${{ vars.MIGRATIONS_BACKUP_VERIFY_CMD }}
+          # Same backup proof as journal backfill, with shell-free argv.
+          BACKUP_VERIFY_CMD: ${{ vars.MIGRATIONS_BACKUP_VERIFY_ARGV || 'bash scripts/migrations/verify-backup-marker.sh' }}
         run: |
           set -euo pipefail
           # scripts/migrations/migration-preflight.sh is authored by another stream.

@@ -166,7 +166,7 @@ jobs:
           echo "Baseline ref: origin/${BASE_BRANCH}"
 
       - name: Cycle machinery unit tests (node --test)
-        run: node --test "packages/db/scripts/__tests__/*.test.mjs"
+        run: node --test "packages/db/scripts/__tests__/*.test.mjs" scripts/__tests__/migration-command.test.mjs
 
       # ── packages/db drizzle journal ────────────────────────────────────────
       # Sanitized snapshot @ previous release point → HEAD → verify (rows, FK,

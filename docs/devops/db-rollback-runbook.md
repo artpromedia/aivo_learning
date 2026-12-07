@@ -59,7 +59,7 @@ Always through the preflight wrapper — never `psql` by hand:
 
 ```bash
 DATABASE_URL=...                                  # required
-BACKUP_VERIFY_CMD='...'                           # or BACKUP_MARKER=... (fresh)
+BACKUP_VERIFY_CMD='bash scripts/migrations/verify-backup-marker.sh' # or BACKUP_MARKER=... (fresh)
 ROLLBACK_APPROVED=1                               # production only — record the
                                                   # approver in the change ticket
 ROLLBACK_STEPS=2 \
@@ -81,6 +81,13 @@ The `rollback` action applies the same safety rails as `migrate`, in order:
    step's transaction, leaving the database at the boundary of the last fully
    rolled-back migration with consistent bookkeeping.
 8. JSON audit record in `migrations-audit/` for every attempt (success or not).
+
+Command settings are whitespace-separated arguments, not shell expressions;
+quoting, substitutions, pipes and redirections are rejected. The supplied
+backup verifier checks `ops_backup_markers` for a marker newer than 26 hours.
+The GitHub workflow uses this verifier by default; `MIGRATIONS_BACKUP_VERIFY_ARGV`
+may override it with a whitespace-separated command. The old
+`MIGRATIONS_BACKUP_VERIFY_CMD` shell expression is not evaluated.
 
 ### What the runner does (`packages/db/src/migrate-down.ts`)
 

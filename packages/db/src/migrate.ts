@@ -47,6 +47,17 @@ async function main(): Promise<void> {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const migrationsFolder = path.resolve(here, "..", "drizzle");
   try {
+    const lockKey = String(BigInt(process.env.ADVISORY_LOCK_KEY ?? "4242042042"));
+    const statementTimeout = Number(process.env.STATEMENT_TIMEOUT_MS ?? "300000");
+    const lockTimeout = Number(process.env.LOCK_TIMEOUT_MS ?? "15000");
+    if (!Number.isSafeInteger(statementTimeout) || statementTimeout <= 0 ||
+        !Number.isSafeInteger(lockTimeout) || lockTimeout <= 0) {
+      throw new Error("STATEMENT_TIMEOUT_MS and LOCK_TIMEOUT_MS must be positive integers");
+    }
+    const [lock] = await client`SELECT pg_try_advisory_lock(${lockKey}::bigint) AS locked`;
+    if (!lock.locked) throw new Error(`another migration runner holds advisory lock ${lockKey}`);
+    await client`SELECT set_config('statement_timeout', ${`${statementTimeout}ms`}, false)`;
+    await client`SELECT set_config('lock_timeout', ${`${lockTimeout}ms`}, false)`;
     await migrate(db, { migrationsFolder });
     console.log("[db:migrate] migrations applied (or already up-to-date).");
   } finally {

@@ -107,6 +107,9 @@ export_tree() { # ref, dir
   git -C "${REPO}" archive "$1" packages/db/drizzle packages/db/src/migrate.ts \
     packages/db/scripts/backfill-drizzle-journal.mjs packages/db/package.json \
     scripts/migrations/migration-preflight.sh | tar -x -C "$2"
+  if git -C "${REPO}" cat-file -e "$1:scripts/migrations/run-command.sh" 2>/dev/null; then
+    git -C "${REPO}" archive "$1" scripts/migrations/run-command.sh | tar -x -C "$2"
+  fi
   ln -s "${REPO}/packages/db/node_modules" "$2/packages/db/node_modules"
 }
 TREE_CLAUDE="${WORK_DIR}/tree-claude"
@@ -121,7 +124,7 @@ wf() { # tree, action, db, label
   local tree="$1" action="$2" db="$3" label="$4" logf="${WORK_DIR}/logs/$4.log" rc=0
   local migcmd="pnpm --filter @aivo/db run db:migrate"
   # Exported trees are not pnpm workspaces; run the same db:migrate script.
-  [ "${tree}" != "${REPO}" ] && migcmd="(cd packages/db && node ./node_modules/tsx/dist/cli.mjs src/migrate.ts)"
+  [ "${tree}" != "${REPO}" ] && migcmd="node packages/db/node_modules/tsx/dist/cli.mjs packages/db/src/migrate.ts"
   echo ">>> [${label}] ${action} from ${tree#"${WORK_DIR}/"} on ${db}"
   case "${action}" in
     backfill-journal|backfill-journal-heal)
