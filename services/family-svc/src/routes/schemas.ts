@@ -998,7 +998,11 @@ export const recommendationsByLearnerIdByRecIdRespondSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
+    401: errorResponse,
+    422: errorResponse,
     500: errorResponse,
+    502: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
