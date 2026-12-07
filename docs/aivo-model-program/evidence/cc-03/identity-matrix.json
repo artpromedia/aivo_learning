@@ -2,6 +2,7 @@
   "$comment": "CC-03: the four workload principals x ten immutable object classes, generated from infra/runpod/aivo_runpod/config.py (identity_matrix()). ml/tests/test_runpod_qualification.py::test_identity_matrix_evidence_matches_the_code fails if this drifts from the code.",
   "baseSha": "541c54c187177d53ddf2d55f7a7f03938d4d8a53",
   "generatedAtUtc": "2026-09-10T11:51:01Z",
+  "refreshedFor": "2026-12-06 video runtime identity review; static code evidence only",
   "identityMatrix": {
     "accessMatrix": {
       "aivo-deploy-control": {
@@ -255,6 +256,7 @@
           "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY",
           "AIVO_MODEL_OBJECT_STORE_SECRET_KEY",
           "AIVO_RUNTIME_PROXY_TOKEN",
+          "AIVO_VIDEO_RUNTIME_TOKEN",
           "AIVO_SERVICE_ASSERTION_KEY_V*",
           "AIVO_CACHE_SALT_SECRET",
           "AIVO_SERVING_RECEIPT_KEY_V*"

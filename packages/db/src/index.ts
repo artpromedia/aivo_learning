@@ -71,6 +71,7 @@ export * from "./learner-policy/index.js";
 export * from "./submission-versions.js";
 export * from "./adaptive-outbox.js";
 export * from "./governed-profile.js";
+export * from "./generated-clips.js";
 export * from "./lead-intake.js";
 export * from "./admin-operations.js";
 export * from "./curriculum-publication.js";
@@ -107,3 +108,4 @@ export * from "./staff-audit.js";
 export * from "./staff-audit-evidence.js";
 
 export * from "./family-erasure-scope.js";
+export * from "./lesson-history-misconceptions.js";

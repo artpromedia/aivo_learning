@@ -1,0 +1,31 @@
+[
+  {
+    "id": "drifted-facts",
+    "lesson_patch": {},
+    "idea_chunks": ["Roots hold a plant in place. Leaves take in all the water."],
+    "model_checks": {
+      "facts_match_lesson": false,
+      "level_fit": true,
+      "no_lesson_item_revealed": true,
+      "objective_aligned": true
+    },
+    "expected_failed_check": "facts_match_lesson"
+  },
+  {
+    "id": "revealed-item-answer",
+    "lesson_patch": {"item_answers": ["The thick part of the stem"]},
+    "idea_chunks": ["A leaf makes food for a plant. The thick part of the stem."],
+    "model_checks": null,
+    "expected_failed_check": "no_lesson_item_revealed"
+  },
+  {
+    "id": "off-level-copy",
+    "lesson_patch": {},
+    "idea_chunks": [
+      "The intricate interrelationship demonstrates photosynthetic productivity and physiological acclimatization.",
+      "Transpiration facilitates hydrodynamic equilibrium throughout comparatively differentiated vegetative structures."
+    ],
+    "model_checks": null,
+    "expected_failed_check": "level_fit"
+  }
+]

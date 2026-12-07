@@ -19,6 +19,7 @@
  * Client-safe: zod and the client entry of `@aivo/lesson-shell`.
  */
 import { z } from "zod";
+import { lessonExplainerDescriptorSchema } from "@aivo/lesson-media";
 import { learnerWorkReceiptSchema, type LearnerWorkReceipt } from "@aivo/lesson-shell/client";
 import {
   LESSON_SCHEMA_VERSION,
@@ -132,9 +133,17 @@ export const lessonSequenceDocumentSchema = z
     servingReceipt: lessonSequenceServingReceiptSchema.optional(),
     /** Optional canonical `aivo.lesson-envelope.v1` stamped by the server gate runner for unified LearningStudioHost rendering. */
     envelope: lessonEnvelopeSchema.optional(),
+    /** Optional, ungraded overview and its engagement-only playback session. */
+    explainer: lessonExplainerDescriptorSchema.optional(),
+    explainerSessionId: z.string().uuid().optional(),
+    explainerUnavailableReason: z.literal("language_unsupported").optional(),
   })
   .strict()
   .superRefine((doc, ctx) => {
+    if (Boolean(doc.explainer) !== Boolean(doc.explainerSessionId) ||
+        (doc.explainer && (doc.explainer.contentHash !== `sha256:${doc.contentSha256}` || doc.explainerUnavailableReason))) {
+      ctx.addIssue({ code: "custom", path: ["explainer"], message: "the explainer must bind to this generation and its playback session" });
+    }
     if (doc.stepSummaries.length !== doc.sequence.steps.length) ctx.addIssue({ code: "custom", path: ["stepSummaries"], message: "one summary per step" });
     if (Boolean(doc.serveState) !== Boolean(doc.servingReceipt)) ctx.addIssue({ code: "custom", path: ["servingReceipt"], message: "a reserve serve carries its receipt, and only a reserve serve" });
     if (doc.servingReceipt && doc.servingReceipt.generationId !== doc.generationId) ctx.addIssue({ code: "custom", path: ["servingReceipt", "generationId"], message: "the receipt names the document's generation" });

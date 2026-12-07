@@ -1,0 +1,6 @@
+{
+  "outcome": "failed",
+  "issues": [
+    "listing-failed:hub listing failed for Wan-AI/Wan2.2-T2V-A14B-Diffusers@5be7df9619b54f4e2667b2755bc6a756675b5cd7: ModuleNotFoundError"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "details": {
+    "artifact": "longcat-video",
+    "configs": [
+      "config.json",
+      "dit/config.json",
+      "model_index.json",
+      "scheduler/scheduler_config.json",
+      "text_encoder/config.json",
+      "tokenizer/special_tokens_map.json",
+      "tokenizer/tokenizer.json",
+      "tokenizer/tokenizer_config.json",
+      "vae/config.json"
+    ],
+    "kind": "native_video",
+    "pipelineClass": null,
+    "safetensorsHeaders": 14
+  },
+  "error": null,
+  "loader": "diffusers",
+  "networkProbe": "refused",
+  "outcome": "PASS",
+  "remoteCodeAllowed": false,
+  "socketsDisabled": true,
+  "steps": [
+    "network:refused",
+    "component-configs:loaded",
+    "safetensors-headers:validated"
+  ],
+  "versions": {}
+}

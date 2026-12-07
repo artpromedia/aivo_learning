@@ -74,6 +74,7 @@ from aivo_ml.acquisition.candidate_registry import (  # noqa: E402
 )
 from aivo_ml.acquisition.legal_review import build_legal_review_request  # noqa: E402
 from aivo_ml.acquisition.receipts import SigningRequired  # noqa: E402
+from aivo_ml.acquisition.video_layout import video_layout_for_record  # noqa: E402
 from aivo_ml.evals.aivo_ali import CandidateScorecard, load_suite  # noqa: E402
 from aivo_ml.evals.registry import EvaluationRegistry  # noqa: E402
 from aivo_ml.receipts import keyring_from_env  # noqa: E402
@@ -262,11 +263,17 @@ def cmd_legal_request(args: argparse.Namespace) -> int:
     if load_issues:
         _emit({"command": "legal-request", "outcome": "refused", "issues": load_issues})
         return 1
-    snapshots = _snapshots(records, args)
+    video_review_required = sorted(
+        slug for slug, record in records.items() if video_layout_for_record(record) is not None
+    )
+    text_records = {
+        slug: record for slug, record in records.items() if slug not in video_review_required
+    }
+    snapshots = _snapshots(text_records, args)
     keyring = keyring_from_env()
     now = (lambda: args.now) if args.now else _now
     written: dict[str, Any] = {}
-    for slug, record in sorted(records.items()):
+    for slug, record in sorted(text_records.items()):
         snapshot = snapshots.get(slug)
         ladder = verify_ladder(snapshot, keyring) if snapshot else None
         request = build_legal_review_request(
@@ -280,7 +287,14 @@ def cmd_legal_request(args: argparse.Namespace) -> int:
             "openFindings": request["openFindings"],
             "decision": request["decision"],
         }
-    _emit({"command": "legal-request", "requests": written, "decisionsRecorded": 0})
+    _emit(
+        {
+            "command": "legal-request",
+            "requests": written,
+            "videoReviewRequired": video_review_required,
+            "decisionsRecorded": 0,
+        }
+    )
     return 0
 
 

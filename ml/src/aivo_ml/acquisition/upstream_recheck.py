@@ -70,6 +70,11 @@ from aivo_ml.acquisition.policy import (
     AcquisitionPolicy,
 )
 from aivo_ml.acquisition.service import _front_matter_license, parse_model_ref
+from aivo_ml.acquisition.video_layout import (
+    classify_video_listing,
+    inspect_video_document,
+    video_layout_for_record,
+)
 
 HF_ENDPOINT = "https://huggingface.co"
 HF_TOKEN_ENV = "HF_TOKEN"  # noqa: S105 — environment variable NAME, not a secret
@@ -418,6 +423,7 @@ def recheck_candidate(
     slug = str(record.get("candidateSlug") or "")
     repo, _ = parse_model_ref(str(record.get("modelRef") or ""))
     revision = str(record.get("revision") or "")
+    layout = video_layout_for_record(record)
     result: dict[str, Any] = {
         "recheckVersion": "1.0.0",
         "candidateSlug": slug,
@@ -428,7 +434,7 @@ def recheck_candidate(
         "metadataFilesFetched": [],
     }
     rev_issues = policy.check_revision(revision)
-    if rev_issues:
+    if rev_issues and not (layout is not None and record.get("revision") is None):
         result.update({"issues": rev_issues, "driftFindings": [], "status": "FAIL"})
         return result
 
@@ -441,6 +447,13 @@ def recheck_candidate(
     card = as_mapping(info.get("cardData"))
     safetensors_info = as_mapping(info.get("safetensors"))
     head = info.get("sha") if isinstance(info.get("sha"), str) else None
+    if layout is not None and record.get("revision") is None:
+        if head is None or not _HEX40_RE.fullmatch(head):
+            issues.append("video-upstream-head-not-an-immutable-revision")
+            result.update({"issues": issues, "driftFindings": [], "status": "FAIL"})
+            return result
+        revision = head
+        result["pinnedRevision"] = revision
     result.update(
         {
             "headCommitAtRecheck": head if head and _HEX40_RE.match(head) else None,
@@ -483,13 +496,23 @@ def recheck_candidate(
     has_sharded = any(not _matches(n, REDUNDANT_WEIGHT_PATTERNS) for n in weight_names)
     fetched: dict[str, bytes] = {}
     rows: list[dict[str, Any]] = []
+    listed_paths: set[str] = set()
     for entry in files:
         path = str(entry["path"])
+        if layout is not None and path in listed_paths:
+            issues.append(f"duplicate-video-listing-path:{path}")
+            continue
+        listed_paths.add(path)
         size = int(entry.get("size") or 0)
         lfs = entry.get("lfs") if isinstance(entry.get("lfs"), Mapping) else None
         file_issues = policy.check_filename(path)
         blockers = [i for i in file_issues if not i.startswith("file-not-allowlisted")]
-        if blockers:
+        if layout is not None:
+            disposition, blockers = classify_video_listing(layout, path, policy)
+            if blockers:
+                disposition = f"tainting:{blockers[0]}"
+                issues.extend(f"listing-taints-acquisition:{problem}" for problem in blockers)
+        elif blockers:
             disposition = f"tainting:{blockers[0]}"
             issues.append(f"listing-taints-acquisition:{blockers[0]}")
         elif file_issues:
@@ -506,6 +529,7 @@ def recheck_candidate(
         elif (
             not blockers
             and not _matches(path, WEIGHT_FILE_PATTERNS)
+            and (layout is None or disposition == "acquirable")
             and _matches(path, METADATA_FETCH_PATTERNS)
             and size <= small_file_max_bytes
         ):
@@ -520,7 +544,7 @@ def recheck_candidate(
                 source = "fetched-metadata-file"
                 fetched[path] = data
                 result["metadataFilesFetched"].append(path)
-        if size > policy.max_file_bytes:
+        if size > policy.max_file_bytes and (layout is None or disposition == "acquirable"):
             issues.append(f"file-exceeds-max-file-bytes:{path}:{size}")
         if source not in DIGEST_SOURCES:  # pragma: no cover - vocabulary guard
             raise AssertionError(source)
@@ -543,8 +567,16 @@ def recheck_candidate(
     result["declaredAcquirableBytes"] = sum(
         r["byteSize"] for r in rows if r["policyDisposition"] == "acquirable"
     )
-    weight_rows = [r for r in rows if _matches(r["path"], WEIGHT_FILE_PATTERNS)]
-    result["weightFilesDigestPinned"] = all(r["sha256"] for r in weight_rows) and bool(weight_rows)
+    weight_rows = [
+        row
+        for row in rows
+        if _matches(row["path"], WEIGHT_FILE_PATTERNS)
+        and (layout is None or row["policyDisposition"] == "acquirable")
+    ]
+    result["weightFilesDigestPinned"] = bool(weight_rows) and all(
+        row["sha256"] and (layout is None or row["digestSource"] == "lfs-pointer")
+        for row in weight_rows
+    )
     if not result["weightFilesDigestPinned"]:
         issues.append("weight-digests-not-pinned-from-metadata: an LFS pointer is missing")
 
@@ -555,15 +587,49 @@ def recheck_candidate(
         "config.json": ("config.json",),
         "model-card(README*)": MODEL_CARD_PATTERNS,
     }
-    for role, patterns in roles.items():
-        if not any(_matches(p, patterns) for p in acquirable):
-            issues.append(f"missing-required-file:{role}")
+    if layout is not None:
+        issues.extend(layout.missing_file_issues(set(acquirable)))
+        if not any(_matches(path, MODEL_CARD_PATTERNS) for path in acquirable):
+            issues.append("missing-required-file:model-card(README*)")
+        inspected = {}
+        for name in sorted(layout.required_metadata()):
+            if not name.endswith(".json") or name == "tokenizer/tokenizer.json":
+                continue
+            # A JSON document held in LFS still needs to be inspected;
+            # it cannot use the weight-byte download path.
+            if name not in fetched and name in acquirable:
+                try:
+                    data = client.raw_file(repo, revision, name, small_file_max_bytes)
+                except (MetadataUnavailable, MetadataTooLarge, WeightDownloadRefused) as exc:
+                    issues.append(f"metadata-fetch-failed:{name}:{exc}")
+                else:
+                    pinned_row = next(row for row in rows if row["path"] == name)
+                    if pinned_row["sha256"] not in (None, _sha256(data)) or pinned_row[
+                        "byteSize"
+                    ] != len(data):
+                        issues.append(f"metadata-mismatch:{name}")
+                    fetched[name] = data
+                    result["metadataFilesFetched"].append(name)
+            document = _json_or_none(fetched.get(name))
+            issues.extend(inspect_video_document(layout, name, document))
+            if name == "model_index.json":
+                inspected[name] = document
+        result["videoMetadata"] = {
+            "kind": layout.kind,
+            "pipeline": inspected.get("model_index.json"),
+            "adapterPath": layout.adapter_path,
+            "baseCandidate": layout.base_slug,
+        }
+    else:
+        for role, patterns in roles.items():
+            if not any(_matches(p, patterns) for p in acquirable):
+                issues.append(f"missing-required-file:{role}")
 
     # 3. Facts from the fetched metadata.
     config = _json_or_none(fetched.get("config.json"))
     facts = _config_facts(config)
     result["config"] = facts
-    if isinstance(config, Mapping):
+    if layout is None and isinstance(config, Mapping):
         for problem in inspect_json_document("config.json", config):
             issues.append(problem)
         model_type = facts.get("modelType")
@@ -664,7 +730,7 @@ def recheck_candidate(
         issues.append("license-unresolvable: no LICENSE file and no allowlisted declaration")
 
     # 5. Drift against the committed record.
-    if facts.get("available"):
+    if layout is None and facts.get("available"):
         if record.get("architectureFamily") != facts.get("modelType"):
             drift.append(
                 f"architectureFamily:{record.get('architectureFamily')!r}!=model_type:"
@@ -773,6 +839,7 @@ def recheck_block_for_record(recheck: Mapping[str, Any]) -> dict[str, Any]:
         "driftFindings",
         "issues",
         "status",
+        "videoMetadata",
     )
     block = {k: recheck[k] for k in keep if k in recheck}
     if "paramsJson" in recheck:

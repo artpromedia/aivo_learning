@@ -1,0 +1,19 @@
+2026-12-06T14:48:08Z start wan-video declared=126202569662 avail=314989319880704 cap=161061273600
+2026-12-06T15:05:50Z done wan-video verify=0 verifyOffline=0 dir=/workspace/model-cache/models/huggingface/Wan-AI/Wan2.2-I2V-A14B-Diffusers/596658fd9ca6b7b71d5057529bbf319ecbc61d74
+2026-12-06T15:05:50Z start wan-video-lora-i2v-high declared=1226996733 avail=314747551219712 cap=68719476736
+2026-12-06T15:06:02Z done wan-video-lora-i2v-high verify=0 verifyOffline=0 dir=/workspace/model-cache/models/huggingface/lightx2v/Wan2.2-Lightning/wan-video-lora-i2v-high/18bccf8884ec0a078eed79785eb4ef13ea16ce1e
+2026-12-06T15:06:02Z start wan-video-lora-i2v-low declared=1226996733 avail=314747812118528 cap=68719476736
+2026-12-06T15:06:12Z done wan-video-lora-i2v-low verify=0 verifyOffline=0 dir=/workspace/model-cache/models/huggingface/lightx2v/Wan2.2-Lightning/wan-video-lora-i2v-low/18bccf8884ec0a078eed79785eb4ef13ea16ce1e
+2026-12-06T15:06:12Z start wan-video-t2v declared=126199292953 avail=314746547666944 cap=161061273600
+2026-12-06T15:24:53Z done wan-video-t2v verify=0 verifyOffline=0 dir=/workspace/model-cache/models/huggingface/Wan-AI/Wan2.2-T2V-A14B-Diffusers/5be7df9619b54f4e2667b2755bc6a756675b5cd7
+2026-12-06T15:24:53Z start wan-video-lora-t2v-high declared=1226996733 avail=314623008964608 cap=68719476736
+2026-12-06T15:25:03Z done wan-video-lora-t2v-high verify=0 verifyOffline=0 dir=/workspace/model-cache/models/huggingface/lightx2v/Wan2.2-Lightning/wan-video-lora-t2v-high/18bccf8884ec0a078eed79785eb4ef13ea16ce1e
+2026-12-06T15:25:03Z start wan-video-lora-t2v-low declared=1226996733 avail=314622145396736 cap=68719476736
+2026-12-06T15:25:14Z done wan-video-lora-t2v-low verify=0 verifyOffline=0 dir=/workspace/model-cache/models/huggingface/lightx2v/Wan2.2-Lightning/wan-video-lora-t2v-low/18bccf8884ec0a078eed79785eb4ef13ea16ce1e
+2026-12-06T15:25:14Z start wan-video-ti2v declared=34201436033 avail=314622511349760 cap=68719476736
+2026-12-06T15:29:34Z done wan-video-ti2v verify=0 verifyOffline=0 dir=/workspace/model-cache/models/huggingface/Wan-AI/Wan2.2-TI2V-5B-Diffusers/b8fff7315c768468a5333511427288870b2e9635
+2026-12-06T15:29:34Z start longcat-video declared=83309796982 avail=314586415562752 cap=118111600640
+2026-12-06T15:39:51Z done longcat-video verify=0 verifyOffline=0 dir=/workspace/model-cache/models/huggingface/meituan-longcat/LongCat-Video/03b55529b1d1d4045f5fbe14d65c8c6e8116b278
+2026-12-06T15:39:51Z ALL-DONE fail=0
+Filesystem                   Size  Used Avail Use% Mounted on
+mfs#us-ks-2.runpod.net:9421  873T  587T  286T  68% /workspace

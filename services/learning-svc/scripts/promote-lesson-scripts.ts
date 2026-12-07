@@ -32,13 +32,20 @@
  */
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { closeDb, createDb, generatedLessonScripts } from "@aivo/db";
 import {
   IMAGE_DIGEST_ENV,
   SCORECARD_PATH_ENV,
   collectLessonCertificationErrors,
 } from "../src/certification/verify-lesson-scorecard.js";
+import { explainerRenderQueueLimit } from "../src/services/explainer-render-jobs.js";
+import {
+  generatedOverviewPreparationEnabled,
+  overviewCatalogTenant,
+  prewarmGeneratedOverview,
+  type GeneratedOverviewCandidate,
+} from "../src/services/lesson-overview-prewarm.js";
 
 /** Same rule the assessment candidate promotion applies to reviewers. */
 export const FORBIDDEN_CERTIFIER_DOMAINS = /@(example\.(com|org|net)|.*\.(local|test|invalid|example))$/i;
@@ -109,7 +116,7 @@ export async function runPromotion(db: any, scorecard: unknown, opts: PromotionO
     return { ok: true, promoted: rows.length, scorecardSha256, imageDigest, dryRun: true };
   }
 
-  const rows: Array<{ id: string }> = await db
+  const rows: Array<GeneratedOverviewCandidate & { scope: string | null; privateContext: string | null }> = await db
     .update(generatedLessonScripts)
     .set({
       status: "certified",
@@ -119,7 +126,33 @@ export async function runPromotion(db: any, scorecard: unknown, opts: PromotionO
       certifiedBy: opts.certifiedBy,
     })
     .where(and(...conditions))
-    .returning({ id: generatedLessonScripts.id });
+    .returning({
+      template: generatedLessonScripts.template,
+      contentHash: generatedLessonScripts.contentHash,
+      deliveryLevel: generatedLessonScripts.deliveryLevel,
+      readingDemand: generatedLessonScripts.readingDemand,
+      locale: generatedLessonScripts.locale,
+      tutorSlug: generatedLessonScripts.tutorSlug,
+      scope: sql<string | null>`${generatedLessonScripts.generationInputs} ->> 'authorizationScope'`,
+      privateContext: sql<string | null>`${generatedLessonScripts.generationInputs} ->> 'learnerContextFingerprint'`,
+    });
+  if (rows.length > 0 && generatedOverviewPreparationEnabled()) {
+    try {
+      const tenantId = await overviewCatalogTenant(db);
+      if (tenantId) {
+        const eligible = rows.filter((row) => row.scope === "global" && !row.privateContext);
+        for (const row of eligible.slice(0, explainerRenderQueueLimit())) {
+          const warm = await prewarmGeneratedOverview(db, row, { tenantId, contentScope: "global" });
+          if (warm?.status === "unavailable" && ["capacity_exhausted", "render_quota_exhausted"].includes(warm.reasonCode)) break;
+        }
+      }
+    } catch (error) {
+      console.warn(JSON.stringify({
+        event: "lesson_overview.promotion_prewarm_failed",
+        errorType: error instanceof Error ? error.name : "unknown",
+      }));
+    }
+  }
   return { ok: true, promoted: rows.length, scorecardSha256, imageDigest, dryRun: false };
 }
 

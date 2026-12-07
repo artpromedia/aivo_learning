@@ -7,9 +7,9 @@
  *    lessonExplainerStoryboardPilot rollout gate) +
  *    AIVO_KILL_LESSON_EXPLAINERS kill switch +
  *    AIVO_LESSON_EXPLAINER_MODE (off | storyboard_only | deterministic_video
- *    | deterministic_plus_generated_clips). Only the storyboard baseline is
- *    implemented: the video modes serve the storyboard and never fabricate
- *    a rendition: `media[]` stays absent until the render pipeline exists.
+ *    | deterministic_plus_generated_clips). The job pipeline attaches
+ *    encoded renditions after QC. A ready storyboard is available during
+ *    rendering and when narration or clip generation is unavailable.
  *  - ensure: derive the learner-safe ExplainerProfile from the RenderProfile
  *    (never the raw adaptation profile), compose the deterministic storyboard
  *    from the exact served lesson, and cache it in lesson_explainer_assets
@@ -25,6 +25,7 @@
  * descriptor is simply absent) and the lesson serves exactly as before.
  */
 import { createHash } from "node:crypto";
+import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
 import { and, eq, sql } from "drizzle-orm";
 import {
   districtSettings,
@@ -47,9 +48,11 @@ import {
   EXPLAINER_COMPOSER_VERSION,
   EXPLAINER_MODES,
   EXPLAINER_SCHEMA_VERSION,
+  IMPLEMENTED_EXPLAINER_MODES,
   SUPPORTED_EXPLAINER_LOCALES,
   type ExplainerAdultRollup,
   type ExplainerLedger,
+  type ExplainerLessonSource,
   type ExplainerMode,
   type ExplainerProfile,
   type ExplainerScript,
@@ -64,7 +67,8 @@ import {
   type TenantFlagResolver,
   type TenantOverrides,
 } from "@aivo/feature-flags";
-import type { Lesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
+import { createLogger } from "@aivo/observability";
+import type { RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
 import {
   recordExplainerServe,
   recordExplainerComposeFailure,
@@ -72,14 +76,29 @@ import {
 } from "../lib/metrics.js";
 import { decideServingLocale, lessonSubjectsFor } from "./instructional-locale.js";
 import { isTenantFlagEnabled, resolveLearningTenantFlags } from "../lib/tenant-flags.js";
+import { videoModelKilled } from "./lesson-video-clip-policy.js";
 
 export const LESSON_EXPLAINER_MODE_ENV = "AIVO_LESSON_EXPLAINER_MODE";
 export const LESSON_EXPLAINER_KILL_ENV = "AIVO_KILL_LESSON_EXPLAINERS";
 
 type EnvSource = Record<string, string | undefined>;
 
+const modeLogger = createLogger("learning-svc:lesson-explainer");
+let loggedGeneratedClipModeFallback = false;
+
 export function lessonExplainerMode(env: EnvSource = process.env): ExplainerMode {
   const raw = String(env[LESSON_EXPLAINER_MODE_ENV] ?? "").trim().toLowerCase();
+  if (raw === "deterministic_plus_generated_clips" && (!IMPLEMENTED_EXPLAINER_MODES.includes(raw) || videoModelKilled(env))) {
+    if (!loggedGeneratedClipModeFallback) {
+      loggedGeneratedClipModeFallback = true;
+      modeLogger.warn({
+        requestedMode: raw,
+        effectiveMode: "deterministic_video",
+        reason: videoModelKilled(env) ? "video_model_kill_switch" : "generated_clip_pipeline_unavailable",
+      }, "Explainer mode fell back to deterministic video");
+    }
+    return "deterministic_video";
+  }
   if ((EXPLAINER_MODES as readonly string[]).includes(raw)) return raw as ExplainerMode;
   // Unset/invalid: the enterprise flag decides between off and the baseline.
   return "storyboard_only";
@@ -292,11 +311,13 @@ export interface EnsureExplainerArgs {
   /** Owning learner, required for history events and serve receipts. */
   learnerId: string;
   lessonSessionId: string;
-  lesson: Lesson;
+  lesson: ExplainerLessonSource;
   lessonTemplateId: string;
   lessonVersion: number;
   /** sha256:<hex> of the served lesson content, the freshness binding. */
   lessonContentHash: string;
+  overviewLevel?: OverviewLevelInput | null;
+  contentScope?: string;
   renderProfile: RenderProfile;
   pacing: "slow" | "moderate" | "fast";
   locale: string;
@@ -464,7 +485,8 @@ export async function ensureExplainerForSession(
     tutorSlug: args.tutor.slug,
     accessibility: args.accessibility,
   });
-  const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile));
+  const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile, args.overviewLevel));
+  const contentScope = args.contentScope ?? "global";
 
   // Generation strategy (ADR 0017 Decision 5): profile_cell shares one asset
   // per (content × safe profile) cell across learners. session_unique
@@ -479,7 +501,9 @@ export async function ensureExplainerForSession(
       profileFingerprint: fingerprint,
       locale: profile.locale,
       tutorSlug: profile.tutorSlug,
-    }) + (strategy === "session_unique" ? `|session:${sha256Hex(args.lessonSessionId).slice(0, 16)}` : ""),
+      overviewLevel: args.overviewLevel,
+    }) + (contentScope === "global" ? "" : `|scope:${contentScope}`) +
+      (strategy === "session_unique" ? `|session:${sha256Hex(args.lessonSessionId).slice(0, 16)}` : ""),
   );
 
   let [asset] = await db
@@ -494,6 +518,7 @@ export async function ensureExplainerForSession(
       script = composeExplainerScript({
         lesson: args.lesson,
         profile,
+        overviewLevel: args.overviewLevel,
         tutor: { slug: args.tutor.slug, name: args.tutor.name, emoji: args.tutor.emoji },
         lessonTemplateId: args.lessonTemplateId,
         lessonVersion: args.lessonVersion,
@@ -521,6 +546,7 @@ export async function ensureExplainerForSession(
         skillCode: script.skillCode,
         locale: profile.locale,
         generationStrategy: strategy,
+        contentScope,
         status: "active",
         storyboard: script,
         durationMs: script.totalDurationMs,
@@ -694,7 +720,8 @@ export async function getExplainerForSession(
     .select()
     .from(lessonExplainerAssets)
     .where(eq(lessonExplainerAssets.id, assignment.assetId));
-  if (!asset) return null;
+  if (!asset || asset.lessonContentHash !== assignment.lessonContentHash ||
+      (asset.contentScope !== "global" && asset.contentScope !== `tenant:${assignment.tenantId}`)) return null;
   return descriptorFrom({ asset, ledger: ledgerOf(assignment), visualsFirst: args.visualsFirst });
 }
 

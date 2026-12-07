@@ -3515,6 +3515,41 @@
       "when": 1795564800065,
       "tag": "0502_safety_record_subjects_fence",
       "breakpoints": true
+    },
+    {
+      "idx": 502,
+      "version": "7",
+      "when": 1795564800066,
+      "tag": "0503_generated_clip_assets_and_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 503,
+      "version": "7",
+      "when": 1795564800067,
+      "tag": "0504_model_binding_media_families",
+      "breakpoints": true
+    },
+    {
+      "idx": 504,
+      "version": "7",
+      "when": 1795564800068,
+      "tag": "0505_lesson_overview_extensions",
+      "breakpoints": true
+    },
+    {
+      "idx": 505,
+      "version": "7",
+      "when": 1795564800069,
+      "tag": "0506_explainer_ahead_of_time_origin",
+      "breakpoints": true
+    },
+    {
+      "idx": 506,
+      "version": "7",
+      "when": 1795564800070,
+      "tag": "0507_offline_explainer_asset_kind",
+      "breakpoints": true
     }
   ]
 }

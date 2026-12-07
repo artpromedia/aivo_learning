@@ -12,7 +12,7 @@ import {
 } from "../src/types.js";
 
 describe("WS7 lesson-media contracts", () => {
-  it("reports implemented explainer modes truthfully including deterministic_plus_generated_clips", () => {
+  it("reports the implemented modes, including gate-verified generated clips", () => {
     expect(IMPLEMENTED_EXPLAINER_MODES).toEqual([
       "off",
       "storyboard_only",

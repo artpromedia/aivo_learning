@@ -1,7 +1,7 @@
 /**
  * CX10 (HM1): no clip reaches a photosensitive learner without passing the
  * flash check. The thresholds come from WCAG 2.2 SC 2.3.1 (see the header of
- * src/photosensitivity.ts). These tests use synthetic frames for the method
+ * src/photosensitivity-frames.ts). These tests use synthetic frames for the method
  * and real FFmpeg encodes for the decoder.
  */
 import { describe, expect, it } from "vitest";
@@ -12,19 +12,18 @@ import { join } from "node:path";
 import type { ApprovedGeneratedClip, GeneratedClipSpec } from "@aivo/lesson-media";
 import {
   buildGeneratedClipCacheKey,
-  checkClipPhotosensitivity,
+  checkDecodedFramesPhotosensitivity as checkClipPhotosensitivity,
   composeSlideshowWithApprovedClips,
   decodeClipFramesForFlashCheck,
   evaluateGeneratedClipGates,
   FLASH_CHECK_METHOD,
   generateOrReuseReserveClip,
   isClipEligibleForSceneInsertion,
-  ReserveGeneratedClipStore,
-  TenantVideoBudgetTracker,
   type FlashCheckInput,
   type GeneratedClipGateHooks,
   type SampledClipFrame,
 } from "../src/index.js";
+import { ReserveGeneratedClipStore, TenantVideoBudgetTracker } from "./fixtures/generated-clip-test-doubles.js";
 
 type Rgb = readonly [number, number, number];
 const BLACK: Rgb = [0, 0, 0];
@@ -296,11 +295,13 @@ describe("CX10 the flash check is a fail-closed clip gate", () => {
     expect(cache.get(spec().cacheKey)).toBeNull();
   });
 
-  it("the reserve cache neither keeps nor serves a clip without a passed flash check", async () => {
+  it("reuses a cached clip only when its receipt carries a passed flash check", async () => {
+    // A cache written before the check existed still holds a clip whose
+    // receipt has no flash result. It is generated and checked again, never served.
     const cache = new ReserveGeneratedClipStore();
     const receipt = await evaluateGeneratedClipGates({ spec: spec(), frames, lessonScriptText, hooks: hooks(steadyClip) });
     const { photosensitivity: _none, ...oldReceipt } = receipt;
-    const clipWithout: ApprovedGeneratedClip = {
+    const old: ApprovedGeneratedClip = {
       spec: spec(),
       videoPath: "/tmp/cx10-old.mp4",
       durationMs: 6000,
@@ -308,15 +309,32 @@ describe("CX10 the flash check is a fail-closed clip gate", () => {
       gateReceipt: oldReceipt,
       fromCache: false,
     };
-    expect(cache.put(clipWithout)).toBe(false);
-    expect(cache.get(spec().cacheKey)).toBeNull();
-    const stored = { ...receipt };
-    expect(cache.put({ ...clipWithout, gateReceipt: stored })).toBe(true);
-    expect(cache.get(spec().cacheKey)?.gateReceipt.photosensitivity?.passed).toBe(true);
-
-    // An entry whose receipt has no flash result is dropped when read.
-    delete (stored as Partial<typeof stored>).photosensitivity;
-    expect(cache.get(spec().cacheKey)).toBeNull();
+    expect(cache.put(old)).toBe(true);
+    let generated = 0;
+    const run = () => generateOrReuseReserveClip({
+      trigger: "reserve_ahead_of_time",
+      tenantId: "tenant-cx10",
+      spec: spec(),
+      lessonScriptText,
+      gpuProfileId: "runpod-l40s-48gb",
+      cache,
+      budgetTracker: new TenantVideoBudgetTracker({ defaultDailyCapUsd: 100 }),
+      generateClip: async () => {
+        generated += 1;
+        return { videoPath: "/tmp/cx10-fresh.mp4", durationMs: 6000, checksum: "sha256:" + "a".repeat(64), frames };
+      },
+      gateHooks: hooks(steadyClip),
+    });
+    const first = await run();
+    expect(first.status).toBe("approved");
+    expect(generated).toBe(1);
+    expect(first.clip?.videoPath).toBe("/tmp/cx10-fresh.mp4");
+    expect(first.clip?.gateReceipt.photosensitivity?.passed).toBe(true);
+    // The checked clip replaced the old entry and is the one reused.
+    const second = await run();
+    expect(second.status).toBe("reused_from_cache");
+    expect(generated).toBe(1);
+    expect(second.clip?.gateReceipt.photosensitivity?.passed).toBe(true);
   });
 
   it("never inserts a clip whose receipt has no passed flash check, including one cached before the check", async () => {

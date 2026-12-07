@@ -2,6 +2,7 @@
 # pins the torch CPU index; a -r include would apply that index to these
 # packages too and fail resolution).
 pytest>=8.0
+jsonschema>=4.23,<5
 mypy>=1.8
 ruff>=0.15
 # Mandatory for the secure-intake acquisition tests: safetensors validation

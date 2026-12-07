@@ -13,10 +13,10 @@
  *       5. CX10: the WCAG 2.3.1 flash check on every decoded frame (photosensitivity.ts)
  *       (Decision D6: no per-clip human review; fail-closed on any missing hook or error.)
  *   (d) Ahead-of-time reserve clip generation + cross-learner objective/level
- *       cache reuse (`ReserveGeneratedClipStore`, `generateOrReuseReserveClip`).
+ *       cache reuse (`generateOrReuseReserveClip`).
  *   (e) GPU cost estimator per minute on RunPod pool profiles
  *       (`RUNPOD_VIDEO_GPU_PROFILES`, `estimateClipGpuCostUsd`) + per-tenant
- *       daily budget cap (`TenantVideoBudgetTracker`) falling back cleanly to
+ *       daily budget cap falling back cleanly to
  *       `deterministic_video` (slideshow-only) when reached.
  *   (f) Scene clip insertion (`composeSlideshowWithApprovedClips`) implementing
  *       `deterministic_plus_generated_clips` while keeping the slideshow as
@@ -36,7 +36,7 @@ import {
   type GeneratedClipPhotosensitivity,
   type GeneratedClipSpec,
 } from "@aivo/lesson-media";
-import { checkClipPhotosensitivity, type FlashCheckInput } from "./photosensitivity.js";
+import { checkDecodedFramesPhotosensitivity, type FlashCheckInput } from "./photosensitivity-frames.js";
 
 // ---------------------------------------------------------------------------
 // (b) Clip contract + cross-learner cache key
@@ -411,16 +411,17 @@ export async function evaluateGeneratedClipGates(args: {
   } else {
     try {
       const input = await args.hooks.decodeFramesForFlashCheck({ spec: args.spec, videoPath: args.videoPath });
-      photosensitivity = checkClipPhotosensitivity(input);
+      const result = checkDecodedFramesPhotosensitivity(input);
+      photosensitivity = result;
       checks.push({
         check: "photosensitivity_flash_check",
-        passed: photosensitivity.passed,
-        score: Math.max(photosensitivity.maxGeneralFlashesPerSecond, photosensitivity.maxRedFlashesPerSecond),
-        detail: photosensitivity.passed
-          ? `passed (${photosensitivity.analyzedFrameCount} frames at ${photosensitivity.frameRateHz} fps; at most ${photosensitivity.maxGeneralFlashesPerSecond} general and ${photosensitivity.maxRedFlashesPerSecond} red flashes a second)`
-          : `rejected: ${photosensitivity.failures.join(",")}`,
+        passed: result.passed,
+        score: Math.max(result.maxGeneralFlashesPerSecond, result.maxRedFlashesPerSecond),
+        detail: result.passed
+          ? `passed (${result.analyzedFrameCount} frames at ${result.frameRateHz} fps; at most ${result.maxGeneralFlashesPerSecond} general and ${result.maxRedFlashesPerSecond} red flashes a second)`
+          : `rejected: ${result.failures.join(",")}`,
       });
-      if (!photosensitivity.passed) rejectionReasons.push(...photosensitivity.failures.map((f) => `photosensitivity:${f}`));
+      if (!result.passed) rejectionReasons.push(...result.failures.map((f) => `photosensitivity:${f}`));
     } catch (err) {
       checks.push({
         check: "photosensitivity_flash_check",
@@ -452,53 +453,15 @@ export async function evaluateGeneratedClipGates(args: {
 // (d) Ahead-of-time reserve generation + cross-learner objective/level cache
 // ---------------------------------------------------------------------------
 
-export interface ReserveClipCacheRecord {
-  cacheKeyString: string;
-  clip: ApprovedGeneratedClip;
-  cachedAt: string;
-  reuseCount: number;
+interface ReserveClipCache {
+  get(key: GeneratedClipCacheKey): ApprovedGeneratedClip | null | Promise<ApprovedGeneratedClip | null>;
+  put(clip: ApprovedGeneratedClip, now?: Date): boolean | Promise<boolean>;
 }
 
-/**
- * In-memory (or injectable) cross-learner cache for ahead-of-time reserve clips.
- * Only admits clips with `containsPersonalData === false` and a passed gate receipt.
- */
-export class ReserveGeneratedClipStore {
-  private readonly entries = new Map<string, ReserveClipCacheRecord>();
-
-  get(key: GeneratedClipCacheKey): ApprovedGeneratedClip | null {
-    const k = serializeGeneratedClipCacheKey(key);
-    const rec = this.entries.get(k);
-    if (!rec) return null;
-    // CX10: an entry without a passed flash check (one cached before the
-    // check existed) is dropped, so the clip is generated and checked again.
-    if (rec.clip.spec.containsPersonalData !== false || !rec.clip.gateReceipt.passed || rec.clip.gateReceipt.photosensitivity?.passed !== true) {
-      this.entries.delete(k);
-      return null;
-    }
-    rec.reuseCount += 1;
-    return { ...rec.clip, fromCache: true };
-  }
-
-  put(clip: ApprovedGeneratedClip, now = new Date()): boolean {
-    if (clip.spec.containsPersonalData !== false || !clip.gateReceipt.passed || clip.gateReceipt.photosensitivity?.passed !== true) {
-      return false;
-    }
-    const k = serializeGeneratedClipCacheKey(clip.spec.cacheKey);
-    this.entries.set(k, {
-      cacheKeyString: k,
-      clip: { ...clip, fromCache: false },
-      cachedAt: now.toISOString(),
-      reuseCount: 0,
-    });
-    return true;
-  }
-
-  stats(): { cachedClips: number; totalReuses: number } {
-    let totalReuses = 0;
-    for (const rec of this.entries.values()) totalReuses += rec.reuseCount;
-    return { cachedClips: this.entries.size, totalReuses };
-  }
+interface ClipBudget {
+  tryReserveBudget(args: { tenantId: string; estimatedCostUsd: number; now?: Date }):
+    | Pick<TenantBudgetReservation, "allowed" | "reason">
+    | Promise<Pick<TenantBudgetReservation, "allowed" | "reason">>;
 }
 
 export type ClipGenerationTrigger = "reserve_ahead_of_time" | "on_request";
@@ -526,8 +489,8 @@ export async function generateOrReuseReserveClip(args: {
   spec: GeneratedClipSpec;
   lessonScriptText: string;
   gpuProfileId: RunPodVideoGpuProfileId;
-  cache: ReserveGeneratedClipStore;
-  budgetTracker: TenantVideoBudgetTracker;
+  cache: ReserveClipCache;
+  budgetTracker: ClipBudget;
   generateClip: (spec: GeneratedClipSpec) => Promise<{ videoPath: string; durationMs: number; checksum: string; frames: SampledClipFrame[] }>;
   gateHooks: Partial<GeneratedClipGateHooks>;
   now?: Date;
@@ -549,8 +512,11 @@ export async function generateOrReuseReserveClip(args: {
   }
 
   // Reuse cross-learner cached clip for the same objective + deliveryLevel + locale + scriptHash
-  const cached = args.cache.get(args.spec.cacheKey);
-  if (cached) {
+  const cached = await args.cache.get(args.spec.cacheKey);
+  // CX10: a cached clip is reused only with a passed gate receipt that
+  // carries a passed flash check. One cached before the check existed is
+  // generated and checked again.
+  if (cached && cached.gateReceipt?.passed === true && cached.gateReceipt.photosensitivity?.passed === true) {
     return {
       status: "reused_from_cache",
       effectiveMode: "deterministic_plus_generated_clips",
@@ -564,7 +530,7 @@ export async function generateOrReuseReserveClip(args: {
     profileId: args.gpuProfileId,
     clipDurationSec: args.spec.durationSec,
   });
-  const budget = args.budgetTracker.tryReserveBudget({
+  const budget = await args.budgetTracker.tryReserveBudget({
     tenantId: args.tenantId,
     estimatedCostUsd: estimate.estimatedUsdForClip,
     now: args.now,
@@ -605,7 +571,16 @@ export async function generateOrReuseReserveClip(args: {
     gateReceipt: receipt,
     fromCache: false,
   };
-  args.cache.put(approved, args.now);
+  const stored = await args.cache.put(approved, args.now);
+  if (!stored) {
+    return {
+      status: "rejected",
+      effectiveMode: "deterministic_video",
+      gateReceipt: receipt,
+      reason: "clip_cache_not_published",
+      estimatedCostUsd: estimate.estimatedUsdForClip,
+    };
+  }
   return {
     status: "approved",
     effectiveMode: "deterministic_plus_generated_clips",
@@ -735,72 +710,6 @@ export interface TenantBudgetReservation {
   reason?: "clip_budget_exceeded";
 }
 
-/**
- * Per-tenant daily USD cap for generated video clips. When a tenant reaches
- * its daily cap, clip generation is denied and the pipeline falls back to
- * `deterministic_video` (slideshow-only).
- */
-export class TenantVideoBudgetTracker {
-  private readonly defaultDailyCapUsd: number;
-  private readonly tenantCaps = new Map<string, number>();
-  private readonly spendByTenantDay = new Map<string, number>();
-
-  constructor(opts: { defaultDailyCapUsd?: number; tenantCaps?: Record<string, number> } = {}) {
-    this.defaultDailyCapUsd = Math.max(0, opts.defaultDailyCapUsd ?? 5.0);
-    if (opts.tenantCaps) {
-      for (const [tenantId, cap] of Object.entries(opts.tenantCaps)) {
-        this.tenantCaps.set(tenantId, Math.max(0, cap));
-      }
-    }
-  }
-
-  private key(tenantId: string, day: string): string {
-    return `${tenantId}::${day}`;
-  }
-
-  getDailyCapUsd(tenantId: string): number {
-    return this.tenantCaps.get(tenantId) ?? this.defaultDailyCapUsd;
-  }
-
-  getSpentUsd(tenantId: string, now = new Date()): number {
-    const day = now.toISOString().slice(0, 10);
-    return this.spendByTenantDay.get(this.key(tenantId, day)) ?? 0;
-  }
-
-  tryReserveBudget(args: { tenantId: string; estimatedCostUsd: number; now?: Date }): TenantBudgetReservation {
-    const day = (args.now ?? new Date()).toISOString().slice(0, 10);
-    const k = this.key(args.tenantId, day);
-    const cap = this.getDailyCapUsd(args.tenantId);
-    const current = this.spendByTenantDay.get(k) ?? 0;
-    const cost = Math.max(0, args.estimatedCostUsd);
-
-    if (current + cost > cap + 1e-9) {
-      return {
-        allowed: false,
-        tenantId: args.tenantId,
-        day,
-        spentUsd: Number(current.toFixed(4)),
-        dailyCapUsd: cap,
-        remainingUsd: Number(Math.max(0, cap - current).toFixed(4)),
-        fallbackMode: "deterministic_video",
-        reason: "clip_budget_exceeded",
-      };
-    }
-
-    const next = Number((current + cost).toFixed(4));
-    this.spendByTenantDay.set(k, next);
-    return {
-      allowed: true,
-      tenantId: args.tenantId,
-      day,
-      spentUsd: next,
-      dailyCapUsd: cap,
-      remainingUsd: Number(Math.max(0, cap - next).toFixed(4)),
-      fallbackMode: "deterministic_plus_generated_clips",
-    };
-  }
-}
-
 // ---------------------------------------------------------------------------
 // (f) deterministic_plus_generated_clips scene clip insertion
 // ---------------------------------------------------------------------------
@@ -886,32 +795,36 @@ export function composeSlideshowWithApprovedClips(args: {
   }
 
   const insertedClipIds: string[] = [];
-  const segments: ComposedSceneSegment[] = args.scenes.map(({ scene, durationMs, slideshowFramePath }) => {
+  const segments: ComposedSceneSegment[] = args.scenes.flatMap(({ scene, durationMs, slideshowFramePath }) => {
     const clip = eligibleByScene.get(scene.id);
-    if (!clip) {
-      return {
-        sceneId: scene.id,
-        kind: "slideshow_frame",
-        durationMs,
-        slideshowFramePath,
-      };
+    const slideshow: ComposedSceneSegment = { sceneId: scene.id, kind: "slideshow_frame", durationMs, slideshowFramePath };
+    if (!clip) return [slideshow];
+    const clipDurationMs = Math.min(5000, clip.durationMs);
+    if (!Number.isFinite(clipDurationMs) || clipDurationMs <= 0 || durationMs - clipDurationMs < 1000 / 15) {
+      rejectedClipIds.push({ clipId: clip.spec.clipId, reason: "no_slideshow_time" });
+      return [slideshow];
     }
     insertedClipIds.push(clip.spec.clipId);
     const receiptDigest = `sha256:${createHash("sha256").update(JSON.stringify(clip.gateReceipt)).digest("hex")}`;
-    return {
-      sceneId: scene.id,
-      kind: "generated_clip",
-      durationMs,
-      slideshowFramePath,
-      clipId: clip.spec.clipId,
-      clipVideoPath: clip.videoPath,
-      gateReceiptChecksum: receiptDigest,
-      photosensitivity: {
-        passed: true,
-        method: clip.gateReceipt.photosensitivity!.method,
-        methodVersion: clip.gateReceipt.photosensitivity!.methodVersion,
+    return [
+      {
+        sceneId: scene.id,
+        kind: "generated_clip",
+        durationMs: clipDurationMs,
+        slideshowFramePath,
+        clipId: clip.spec.clipId,
+        clipVideoPath: clip.videoPath,
+        gateReceiptChecksum: receiptDigest,
+        // CX10: the segment says which flash check the clip passed, so a
+        // client can check it before playing the clip.
+        photosensitivity: {
+          passed: true,
+          method: clip.gateReceipt.photosensitivity!.method,
+          methodVersion: clip.gateReceipt.photosensitivity!.methodVersion,
+        },
       },
-    };
+      { ...slideshow, durationMs: durationMs - clipDurationMs },
+    ];
   });
 
   return {

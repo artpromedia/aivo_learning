@@ -196,6 +196,150 @@ test("asset cache: same content + profile reuses one asset across sessions", { s
   assert.equal(b.playback.state, "not_started");
 });
 
+test("two early stops and two slower choices adjust the offer without adding learning evidence", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  const fam = await seedFamily();
+  const { eq } = await import("drizzle-orm");
+  const { lessonSessions } = await import("@aivo/db");
+  const stateOf = async (sessionId: string) => {
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    return row.sessionData.lessonShell.state;
+  };
+  const played = [];
+  for (let i = 0; i < 2; i++) {
+    const response = await prepare(fam, { startFresh: true });
+    assert.equal(response.body.status, "ready");
+    const { sessionId, explainer } = response.body;
+    const watched = explainer.overview?.status === "ready" ? explainer.overview : explainer;
+    const before = await stateOf(sessionId);
+    const slower = await postEvent(fam, sessionId, {
+      eventType: "explainer_speed_changed", explainerId: watched.explainerId,
+      clientEventId: `presentation-speed-${i}`, payload: { speed: 0.75, surface: "web" },
+    });
+    const stopped = await postEvent(fam, sessionId, {
+      eventType: "explainer_skipped", explainerId: watched.explainerId,
+      clientEventId: `presentation-stop-${i}`, payload: { fromState: "playing", positionBucket: 10, surface: "web" },
+    });
+    assert.equal(slower.status, 200);
+    assert.equal(stopped.status, 200);
+    assert.deepEqual(await stateOf(sessionId), before);
+    played.push(sessionId);
+  }
+  assert.notEqual(played[0], played[1]);
+
+  const { body } = await prepare(fam, { startFresh: true });
+  assert.equal(body.status, "ready");
+  assert.equal(body.explainer.firstOffer, "preview");
+  assert.equal(body.explainer.presentationPace, "slower");
+  const state = await stateOf(body.sessionId);
+  assert.equal(state.masteryEst, state.masteryStart);
+  assert.deepEqual(state.outcomes, []);
+});
+
+test("both explainer cells use the served generation's bands and share across learners at the same level", { skip: SKIP }, async () => {
+  const { generatedLessonScripts, lessonSessions } = await import("@aivo/db");
+  const { getTemplateById } = await import("@aivo/lesson-shell");
+  const { lessonContentHash } = await import("../src/services/lesson-script-generator.js");
+  const { ensureExplainerForSession } = await import("../src/services/lesson-explainer.js");
+  const { ensureExpandedExplanation } = await import("../src/services/lesson-explanations.js");
+  const { resolveServedShellOverviewLevel } = await import("../src/services/lesson-overview-level.js");
+  const template = getTemplateById("nova.comparing-fractions.v1")!;
+  const contentHash = lessonContentHash(template);
+  const [earlyGeneration, standardGeneration] = await db.insert(generatedLessonScripts).values([
+    { tutorSlug: "nova", subjectKey: "math", skillCode: template.skillCode, gradeTarget: "4", deliveryLevel: "1", readingDemand: "1", contentHash, template },
+    { tutorSlug: "nova", subjectKey: "math", skillCode: template.skillCode, gradeTarget: "4", deliveryLevel: "4", readingDemand: "4", contentHash, template },
+  ]).returning();
+
+  const prepareAt = async (generation: typeof earlyGeneration) => {
+    const family = await seedFamily();
+    const [session] = await db.insert(lessonSessions).values({
+      tenantId: family.tenantId,
+      learnerId: family.learnerId,
+      tutorSku: "nova",
+      subject: "math",
+      contentSource: "generated",
+      generatedScriptId: generation.id,
+      deliveryLevel: "12",
+      contentHash,
+    }).returning();
+    const overviewLevel = await resolveServedShellOverviewLevel(db, session);
+    assert.deepEqual(overviewLevel, {
+      deliveryLevel: generation.deliveryLevel,
+      readingDemand: generation.readingDemand,
+      source: "lesson_cell",
+    });
+    const common = {
+      tenantId: family.tenantId,
+      learnerId: family.learnerId,
+      lessonSessionId: session.id,
+      lesson: template.lesson,
+      lessonTemplateId: template.id,
+      lessonVersion: template.version,
+      lessonContentHash: contentHash,
+      overviewLevel,
+      renderProfile: {
+        readAloudAuto: false, chunking: false, reducedChoices: false, largeText: false,
+        visualsFirst: true, simplifiedCopy: false, confidenceGoal: false, extraWaitTime: false,
+      },
+      pacing: "moderate" as const,
+      tutor: { slug: "nova" as const, name: "Nova", emoji: "🔢" },
+      log: { warn() {} },
+    };
+    const preview = await ensureExplainerForSession(db, { ...common, locale: "en" });
+    const overview = await ensureExpandedExplanation(db, {
+      ...common,
+      purpose: "preview",
+      focusStepId: null,
+      alreadyExposedStepIds: [],
+      contentScope: "global",
+      audioDescriptionPreferred: false,
+      env: { AIVO_DRAFT_EXPLANATION_CONTENT: "allow", AIVO_LESSON_EXPLAINER_MODE: "storyboard_only" },
+    });
+    assert.equal(preview?.status, "ready");
+    assert.equal(overview.status, "ready");
+    return { preview: preview!, overview };
+  };
+
+  const first = await prepareAt(earlyGeneration);
+  const standard = await prepareAt(standardGeneration);
+  const second = await prepareAt(earlyGeneration);
+  for (const variant of ["preview", "overview"] as const) {
+    assert.equal(second[variant].explainerId, first[variant].explainerId);
+    assert.notEqual(standard[variant].explainerId, first[variant].explainerId);
+    assert.equal(first[variant].script?.narrationPace, "early_reader");
+    assert.equal(standard[variant].script?.narrationPace, undefined);
+  }
+  assert.equal(await resolveServedShellOverviewLevel(db, { contentSource: "authored_fallback", generatedScriptId: earlyGeneration.id }), null);
+});
+
+test("a non-English generated lesson cannot replay an English storyboard", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  const fam = await seedFamily();
+  const launch = await prepare(fam);
+  assert.equal(launch.status, 200);
+  assert.equal(launch.body.explainer.script.locale, "en");
+  const { lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const sessionId = launch.body.sessionId;
+  const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  // Reproduce a stored session whose served content locale differs from an
+  // English explainer previously attached by the legacy locale clamp.
+  await db.update(lessonSessions).set({
+    contentSource: "generated",
+    sessionData: { ...row.sessionData, lessonShell: { ...row.sessionData.lessonShell, contentLocale: "es" } },
+  }).where(eq(lessonSessions.id, sessionId));
+  const refetch = await getExplainer(fam, sessionId);
+  assert.deepEqual(refetch.body, { explainer: null, explainerUnavailableReason: "language_unsupported" });
+  const expanded = await app.inject({
+    method: "POST",
+    url: `/api/learning/lesson-shell/${sessionId}/explainer/expanded`,
+    headers: { authorization: `Bearer ${fam.parentToken}` },
+    payload: { purpose: "preview" },
+  });
+  assert.equal(expanded.statusCode, 200);
+  assert.deepEqual(expanded.json(), { expanded: null, reason: "language_unsupported" });
+});
+
 test("events are idempotent; skip and completion persist server-side; replay never regresses", { skip: SKIP }, async () => {
   process.env[FLAG] = "true";
   const fam = await seedFamily();

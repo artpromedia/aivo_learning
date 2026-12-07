@@ -53,7 +53,7 @@ async def _fake_invoke_owned_media(**kwargs):
         input_chars=len(kwargs["text"]),
         output_bytes=len(data),
         duration_ms=300,
-        output=MediaOutput(audio_bytes=data, mime_type="audio/wav"),
+        output=MediaOutput(audio_bytes=data, language=locale, mime_type="audio/wav"),
     )
 
 

@@ -75,6 +75,7 @@ from aivo_ml.acquisition.receipts import (
     sign_document,
     verify_document_signature,
 )
+from aivo_ml.acquisition.video_layout import video_layout_for_record
 from aivo_ml.evals.aivo_ali import (
     AIVO_ALI_SUITE_VERSION,
     CandidateScorecard,
@@ -966,6 +967,10 @@ def build_bakeoff_plan(
         rec_issues = validate_candidate_record(record, f"{slug}.json")
         if rec_issues:
             issues.extend(f"registry:{slug}:{p}" for p in rec_issues)
+        if video_layout_for_record(record) is not None:
+            # Video artifacts have their own evaluation and review. The text
+            # bake-off has no valid execution or selection track for them.
+            continue
         entries.append(
             candidate_plan_entry(record, snapshots.get(slug), suite, keyring, excluded_reviewers)
         )

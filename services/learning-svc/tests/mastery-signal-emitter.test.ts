@@ -7,6 +7,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildMasterySignals,
+  buildSnapshotSignals,
   deliverLearningOutboxRow,
   emitMasterySignals,
   masteryLevelFromScore,
@@ -55,6 +56,22 @@ test("buildMasterySignals carries the metadata the progression rules read", () =
     levelBefore: "approaching",
     levelAfter: "on_grade_level",
   });
+});
+
+test("movement and snapshot signals carry only finite confidence in range", () => {
+  const values = [undefined, Number.NaN, Infinity, -0.1, 1.1, 0, 0.6, 1];
+  const movements = buildMasterySignals(values.map((confidence) => ({
+    skillId: "skl-1", subjectId: "math", before: 0.5, after: 0.7, confidence,
+  })));
+  const snapshots = buildSnapshotSignals(values.map((confidence) => ({
+    skillId: "skl-2", score: 0.7, confidence,
+  })), { subjectId: "math" });
+  for (const signals of [movements, snapshots]) {
+    assert.deepEqual(signals.map(({ metadata }) => metadata.confidence), [
+      undefined, undefined, undefined, undefined, undefined, 0, 0.6, 1,
+    ]);
+    assert.ok(signals.slice(0, 5).every(({ metadata }) => !("confidence" in metadata)));
+  }
 });
 
 test("buildMasterySignals carries explicit goalLinks.skillRefs when the caller supplies them", () => {

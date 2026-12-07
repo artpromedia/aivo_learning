@@ -71,6 +71,10 @@ def build_facts() -> dict:
         if path.name == "owned-role-split.json":
             continue
         record = json.loads(path.read_text(encoding="utf-8"))
+        # This snapshot describes token-serving pools. A video registry
+        # entry has shot variants and its capacity comes from GPU evidence.
+        if record.get("modalities") == ["video"]:
+            continue
         models[record["modelId"]] = _model_facts(record)
     profiles = {}
     for path in sorted(SERVERLESS_DIR.glob("*-qualification.json")):

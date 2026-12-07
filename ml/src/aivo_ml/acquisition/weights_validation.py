@@ -55,6 +55,7 @@ from __future__ import annotations
 import fnmatch
 import hashlib
 import json
+import re
 import stat as stat_mod
 import struct
 from dataclasses import dataclass, field
@@ -88,6 +89,11 @@ from aivo_ml.acquisition.policy import (
     check_listed_path,
 )
 from aivo_ml.acquisition.receipts import verify_document_signature
+from aivo_ml.acquisition.video_layout import (
+    SHARD_SUFFIX,
+    VideoArtifactLayout,
+    inspect_video_document,
+)
 from aivo_ml.receipts import SigningKeyring
 
 SAFETENSORS_LENGTH_BYTES = 8
@@ -189,7 +195,7 @@ class SafetensorsSummary:
 
     path: str
     byte_size: int
-    sha256: str
+    sha256: str | None
     header_bytes: int
     tensor_names: tuple[str, ...]
     dtypes: tuple[str, ...]
@@ -262,12 +268,16 @@ def validate_safetensors_file(
     path: Path,
     limits: WeightsLimits,
     expected_sha256: str | None = None,
+    *,
+    header_only: bool = False,
 ) -> tuple[SafetensorsSummary | None, list[str]]:
     """Stream ONE weight file once: bounds → header → offsets → sha256.
 
     The header is only parsed after its declared length passes the bound
     checks; the JSON is depth-limited; every byte is hashed exactly once.
     """
+    if header_only and expected_sha256 is not None:
+        raise ValueError("header-only validation cannot attest a payload digest")
     path = Path(path)
     label = path.name
     issues: list[str] = []
@@ -308,12 +318,13 @@ def validate_safetensors_file(
             return None, [f"safetensors-header-invalid:{label}:{type(exc).__name__}"]
         # The remainder is hashed in chunks — the data region is never held.
         remaining = 0
-        while chunk := handle.read(_CHUNK):
-            digest.update(chunk)
-            remaining += len(chunk)
+        if not header_only:
+            while chunk := handle.read(_CHUNK):
+                digest.update(chunk)
+                remaining += len(chunk)
 
     data_size = size - SAFETENSORS_LENGTH_BYTES - header_len
-    if remaining != data_size:
+    if not header_only and remaining != data_size:
         return None, [f"safetensors-size-changed-during-read:{label}"]
     if not isinstance(header, dict):
         return None, [f"safetensors-header-not-object:{label}"]
@@ -362,7 +373,7 @@ def validate_safetensors_file(
     if issues:
         return None, issues
 
-    actual = digest.hexdigest()
+    actual = None if header_only else digest.hexdigest()
     if expected_sha256 is not None and actual != expected_sha256:
         issues.append(f"sha256-mismatch:{label}")
         return None, issues
@@ -457,7 +468,7 @@ def validate_snapshot_files(
 
 
 def _load_index(
-    directory: Path, name: str, limits: WeightsLimits
+    directory: Path, name: str, limits: WeightsLimits, shard_pattern: re.Pattern[str]
 ) -> tuple[dict[str, str] | None, list[str]]:
     payload, issues = load_json_guarded(directory / name, limits.max_json_bytes)
     if payload is None:
@@ -468,7 +479,7 @@ def _load_index(
     for tensor, shard in payload["weight_map"].items():
         if not isinstance(tensor, str) or not isinstance(shard, str):
             return None, [f"weight-index-invalid:{name}: non-string entry"]
-        if check_listed_path(shard) or "/" in shard or classify_runtime_file(shard) != "weight":
+        if check_listed_path(shard) or "/" in shard or not shard_pattern.fullmatch(shard):
             return None, [f"weight-index-unsafe-shard:{name}:{shard!r}"]
         weight_map[tensor] = shard
     return weight_map, []
@@ -479,6 +490,9 @@ def validate_weight_set(
     roles: dict[str, str],
     limits: WeightsLimits,
     manifest_rows: dict[str, dict[str, Any]] | None = None,
+    *,
+    weight_stem: str | None = None,
+    header_only: bool = False,
 ) -> tuple[list[SafetensorsSummary], list[str]]:
     """Shard/index consistency + per-file streamed validation + exact digests."""
     directory = Path(directory)
@@ -494,8 +508,13 @@ def validate_weight_set(
     if len(stems) != 1:
         issues.append(f"mixed-weight-stems:{sorted(stems)}: one weight set per snapshot")
     stem = sorted(stems)[0]
-    sharded = [name for name in weights if WEIGHT_SHARD_RE.match(name)]
-    single = [name for name in weights if not WEIGHT_SHARD_RE.match(name)]
+    shard_pattern = (
+        re.compile(rf"^({re.escape(weight_stem)}){SHARD_SUFFIX}$")
+        if weight_stem
+        else WEIGHT_SHARD_RE
+    )
+    sharded = [name for name in weights if shard_pattern.match(name)]
+    single = [name for name in weights if not shard_pattern.match(name)]
     if sharded and single:
         issues.append("sharded-and-unsharded-weights-together")
     expected_index = f"{stem}{WEIGHT_INDEX_SUFFIX}"
@@ -504,11 +523,11 @@ def validate_weight_set(
         if expected_index not in indexes:
             issues.append(f"weight-index-missing:{expected_index}")
         else:
-            weight_map, idx_issues = _load_index(directory, expected_index, limits)
+            weight_map, idx_issues = _load_index(directory, expected_index, limits, shard_pattern)
             issues.extend(idx_issues)
         # Shard numbering must be the complete 1..N set of one declared total.
-        totals = {int(WEIGHT_SHARD_RE.match(n).group(3)) for n in sharded}  # type: ignore[union-attr]
-        numbers = sorted(int(WEIGHT_SHARD_RE.match(n).group(2)) for n in sharded)  # type: ignore[union-attr]
+        totals = {int(shard_pattern.match(n).group(3)) for n in sharded}  # type: ignore[union-attr]
+        numbers = sorted(int(shard_pattern.match(n).group(2)) for n in sharded)  # type: ignore[union-attr]
         if len(totals) != 1 or numbers != list(range(1, sorted(totals)[0] + 1)):
             issues.append(f"shard-numbering-inconsistent:{sharded}")
     elif indexes:
@@ -526,11 +545,14 @@ def validate_weight_set(
         expected = (
             manifest_rows[name]["sha256"] if manifest_rows and name in manifest_rows else None
         )
-        summary, file_issues = validate_safetensors_file(directory / name, limits, expected)
+        summary, file_issues = validate_safetensors_file(
+            directory / name, limits, expected, header_only=header_only
+        )
         issues.extend(file_issues)
         if summary is None:
             continue
-        issues.extend(library_parse_issues(directory / name))
+        if not header_only:
+            issues.extend(library_parse_issues(directory / name))
         summaries.append(summary)
         total_tensors += len(summary.tensor_names)
         for tensor in summary.tensor_names:
@@ -581,6 +603,95 @@ def validate_config_files(
         ):
             issues.append("config-trust-remote-code-not-false:config.json")
     return issues
+
+
+def validate_video_snapshot(
+    directory: Path,
+    layout: VideoArtifactLayout,
+    limits: WeightsLimits,
+    *,
+    headers_only: bool,
+    metadata_only: bool = False,
+) -> tuple[list[str], list[SafetensorsSummary], list[str]]:
+    """Inspect only recorded components. Metadata-only mode runs before any shard fetch."""
+    issues = limits.validate()
+    if directory.is_symlink() or not directory.is_dir():
+        return [], [], [*issues, f"snapshot-dir-not-regular:{directory.name}"]
+    dirs = layout.permitted_directories()
+    policy = AcquisitionPolicy()
+    paths: dict[str, str] = {}
+    total = 0
+    for path in sorted(directory.rglob("*")):
+        rel = path.relative_to(directory).as_posix()
+        st = path.lstat()
+        issues.extend(check_listed_path(rel))
+        if stat_mod.S_ISDIR(st.st_mode):
+            if rel not in dirs:
+                issues.append(f"unreviewed-video-subfolder:{rel}")
+            continue
+        if not stat_mod.S_ISREG(st.st_mode) or st.st_nlink > 1:
+            issues.append(f"special-file-refused:{rel}")
+            continue
+        role = layout.classify(rel)
+        issues.extend(
+            problem
+            for problem in policy.check_filename(rel)
+            if not problem.startswith("file-not-allowlisted")
+        )
+        if role == "unexpected":
+            issues.append(f"unexpected-file:{rel}")
+        if st.st_size > limits.max_file_bytes:
+            issues.append(f"file-too-large:{rel}")
+        paths[rel] = role
+        total += st.st_size
+    if len(paths) > limits.max_file_count:
+        issues.append(f"too-many-files:{len(paths)}")
+    if total > limits.max_total_bytes:
+        issues.append(f"total-too-large:{total}")
+    if issues:
+        return [], [], issues
+
+    configs = sorted(name for name in layout.required_metadata() if name.endswith(".json"))
+    if metadata_only:
+        required = layout.required_metadata()
+        issues.extend(f"missing-required-file:{name}" for name in sorted(required - paths.keys()))
+    else:
+        issues.extend(layout.missing_file_issues(set(paths)))
+    for name in configs:
+        if name not in paths:
+            continue
+        payload, findings = load_json_guarded(directory / name, limits.max_json_bytes)
+        issues.extend(findings or inspect_video_document(layout, name, payload))
+    if issues or metadata_only:
+        return configs, [], issues
+
+    summaries: list[SafetensorsSummary] = []
+    for folder, stem in layout.weight_stems().items():
+        prefix = folder + "/"
+        roles = {
+            name.removeprefix(prefix): role
+            for name, role in paths.items()
+            if name.startswith(prefix)
+        }
+        component, findings = validate_weight_set(
+            directory / folder, roles, limits, weight_stem=stem, header_only=headers_only
+        )
+        summaries.extend(component)
+        issues.extend(f"{folder}/{issue}" for issue in findings)
+    for name, role in paths.items():
+        if role == "single-adapter":
+            summary, findings = validate_safetensors_file(
+                directory / name, limits, header_only=headers_only
+            )
+            issues.extend(findings)
+            if summary is not None:
+                summaries.append(summary)
+    if len(summaries) > limits.max_shards:
+        issues.append(f"too-many-shards:{len(summaries)}>{limits.max_shards}")
+    count = sum(len(item.tensor_names) for item in summaries)
+    if count > limits.max_tensors_total:
+        issues.append(f"too-many-tensors-total:{count}>{limits.max_tensors_total}")
+    return configs, summaries, issues
 
 
 # ── Digests + approval ────────────────────────────────────────────────

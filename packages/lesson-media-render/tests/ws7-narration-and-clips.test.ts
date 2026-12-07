@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { composeExplainerScript, deriveExplainerProfile, type ApprovedGeneratedClip, type GeneratedClipSpec } from "@aivo/lesson-media";
 import { getTemplateById } from "../../lesson-shell/src/templates/index.js";
-import type { FlashCheckInput } from "../src/photosensitivity.js";
+import type { FlashCheckInput } from "../src/photosensitivity-frames.js";
 import {
   buildGeneratedClipCacheKey,
   composeSlideshowWithApprovedClips,
@@ -16,15 +16,14 @@ import {
   renderExplainerVideo,
   renderNarrationCaptionsAndTranscript,
   RenderRefusal,
-  ReserveGeneratedClipStore,
   resolveDefaultNarrationProvider,
-  TenantVideoBudgetTracker,
   validateGeneratedClipSpec,
   type GeneratedClipGateHooks,
   type NarrationProvider,
   type RenderableScript,
   type SampledClipFrame,
 } from "../src/index.js";
+import { ReserveGeneratedClipStore, TenantVideoBudgetTracker } from "./fixtures/generated-clip-test-doubles.js";
 
 /** Every frame of a steady mid-grey clip at 24 fps: no flash at all. */
 function steadyFlashFrames(durationMs: number): FlashCheckInput {
@@ -188,6 +187,17 @@ describe("WS7 §2 multi-language NarrationProvider (owned TTS + libflite fallbac
     expect(local.supportsLanguage("es")).toBe(true);
     expect(local.describeEngine("es-MX")).toMatchObject({ engine: "espeak-ng", voice: "es-419", language: "es" });
     expect(new LibfliteLocalFallbackProvider().supportsLanguage("es")).toBe(false);
+  });
+
+  it("keeps explicit child-safety refusals when ai-svc replies with a 503", async () => {
+    const provider = new OwnedTtsNarrationProvider({
+      baseUrl: "http://ai-svc.invalid",
+      fetchImpl: async () => Response.json({
+        detail: { code: "owned_tts_unavailable", reason: "owned_media_safety_denied_or_unknown" },
+      }, { status: 503 }),
+    });
+    await expect(renderNarrationCaptionsAndTranscript(buildEnglishScript(), { narrationProvider: provider }))
+      .rejects.toThrow("owned_media_safety_denied_or_unknown");
   });
 
   it("renders valid WebVTT captions and transcript JSON for both English and Spanish scripts", async () => {
@@ -456,6 +466,10 @@ describe("WS7 §5 D4 generated-video clip contract, gates, reserve cache, budget
     expect(plan.insertedClipIds).toEqual([spec.clipId]);
     expect(plan.segments[1]!.kind).toBe("generated_clip");
     expect(plan.segments[0]!.kind).toBe("slideshow_frame");
+    expect(plan.segments.filter((segment) => segment.sceneId === targetScene.id)).toMatchObject([
+      { kind: "generated_clip", durationMs: 5000 },
+      { kind: "slideshow_frame", durationMs: 1000 },
+    ]);
 
     // Rejects unverified clip -> slideshow-only fallback
     const unverifiedClip: ApprovedGeneratedClip = {

@@ -23,6 +23,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ExpandedExplainerScript } from "@aivo/lesson-media";
 import { signJWT } from "@aivo/security";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { writeFixture } from "./helpers/handoff-fixtures.js";
@@ -99,17 +100,6 @@ const prepare = (fam: Family) => call(fam, "POST", "/api/learning/lesson-shell/p
 async function workOnce(opts: Record<string, unknown> = {}) {
   const { runRenderWorkerOnce } = await import("../src/workers/explainer-render-worker.js");
   return runRenderWorkerOnce(db, { workerId: `test-${Math.random().toString(16).slice(2, 8)}`, storage, leaseMs: 120_000, ...opts } as any);
-}
-
-/** Drain every due job (each real render takes seconds). */
-async function drain(max = 4) {
-  const outcomes: string[] = [];
-  for (let i = 0; i < max; i++) {
-    const o = await workOnce();
-    outcomes.push(o);
-    if (o === "idle") break;
-  }
-  return outcomes;
 }
 
 /** Leave only these assets' jobs due, so a claim is deterministic. */
@@ -191,7 +181,7 @@ after(async () => {
   }
 });
 
-test("P22/P23/P28: a quick explainer renders through the worker and is delivered by the ranged, authorized media route", { skip: SKIP || NO_FFMPEG }, async () => {
+test("CC1/P22/P23/P28: a held owned voice falls back locally and the quick explainer is delivered by the ranged, authorized media route", { skip: SKIP || NO_FFMPEG }, async () => {
   const fam = await seedFamily();
   const r = await prepare(fam);
   assert.equal(r.body.status, "ready", JSON.stringify(r.body).slice(0, 400));
@@ -207,8 +197,23 @@ test("P22/P23/P28: a quick explainer renders through the worker and is delivered
 
   try {
     await isolateQueue([ex.explainerId]);
-    const outcomes = await drain();
-    assert.ok(outcomes.includes("ready"), `worker outcomes: ${outcomes.join(",")}`);
+    const { createWavBuffer, OwnedTtsNarrationProvider } = await import("@aivo/lesson-media-render");
+    let ownedCueRequests = 0;
+    const narrationProvider = new OwnedTtsNarrationProvider({
+      baseUrl: "http://ai-svc.invalid",
+      fetchImpl: async () => {
+        ownedCueRequests++;
+        if (ownedCueRequests === 1) {
+          return Response.json({ audioBase64: createWavBuffer(45_000).toString("base64"), language: "en" });
+        }
+        return Response.json(
+          { detail: { code: "owned_tts_unavailable", reason: "owned_media_model_unconfigured" } },
+          { status: 503 },
+        );
+      },
+    });
+    assert.equal(await workOnce({ renderOptions: { narrationProvider } }), "ready");
+    assert.equal(ownedCueRequests, 2, "all remaining cues use the local voice");
     const g = await call(fam, "GET", `/api/learning/lesson-shell/${r.body.sessionId}/explainer`);
     const media = g.body.explainer.media as Array<any>;
     assert.equal(g.body.explainer.render.status, "ready");
@@ -241,7 +246,10 @@ test("P22/P23/P28: a quick explainer renders through the worker and is delivered
     assert.equal(full.raw.length, mp4.bytes);
     const vtt = await call(fam, "GET", media.find((m) => m.kind === "captions").endpoint);
     assert.match(String(vtt.headers["content-type"]), /^text\/vtt/);
-    assert.ok(vtt.raw.toString("utf8").startsWith("WEBVTT"));
+    const captions = vtt.raw.toString("utf8");
+    assert.ok(captions.startsWith("WEBVTT"));
+    const firstCueEnd = captions.match(/^00:00:00\.000 --> (\d{2}:\d{2}:\d{2}\.\d{3})$/m)?.[1];
+    assert.ok(firstCueEnd && firstCueEnd < "00:00:45.000", "the earlier owned cue was synthesized again locally");
 
     // Another family's adult cannot read this learner's session media.
     const other = await seedFamily();
@@ -249,8 +257,13 @@ test("P22/P23/P28: a quick explainer renders through the worker and is delivered
     assert.ok([403, 404].includes(denied.status), `got ${denied.status}`);
     // The other family's own session (same shared cell) cannot borrow this session's endpoint either.
     // Storage keys are opaque: no learner, tenant or session identity.
-    const { lessonExplainerRenditions } = await import("@aivo/db");
+    const { lessonExplainerRenditions, lessonExplainerRenderJobs } = await import("@aivo/db");
     const { eq } = await import("drizzle-orm");
+    const [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.assetId, ex.explainerId));
+    assert.equal(job.qcReport.passed, true);
+    assert.equal(job.qcReport.narrationProvider, "local-fallback");
+    assert.equal(job.qcReport.narrationFallbackReason, "owned_media_model_unconfigured");
+    assert.equal(job.qcReport.narration.engine, "libflite");
     const rows = await db.select().from(lessonExplainerRenditions).where(eq(lessonExplainerRenditions.assetId, ex.explainerId));
     for (const row of rows) for (const id of [fam.learnerId, fam.tenantId, r.body.sessionId]) assert.equal(row.storageKey.includes(id), false);
 
@@ -270,13 +283,19 @@ test("P22/P23/P28: a quick explainer renders through the worker and is delivered
   }
 });
 
-test("P21/P24: an expanded preview is 3–5 min, sectioned, exposes only guided items, and renders as real video", { skip: SKIP || NO_FFMPEG }, async () => {
+test("CC2/P21/P24: a 240-second sectioned overview renders inside the scaled deadline and exposes only guided items", { skip: SKIP || NO_FFMPEG }, async () => {
   const fam = await seedFamily();
   const r = await prepare(fam);
   assert.equal(r.body.status, "ready");
+  assert.equal(r.body.explainer.firstOffer, "preview");
+  assert.equal(r.body.explainer.firstOfferReason, "overview_render_pending");
+  assert.equal(r.body.explainer.overview.status, "ready", "the overview is ready on request");
+  assert.equal(r.body.explainer.overview.requiresRequest, true);
+  assert.equal(r.body.explainer.overview.script, undefined);
   const sessionId = r.body.sessionId;
   const shell = await sessionShell(sessionId);
   assert.equal(shell.templateId, "nova.comparing-fractions.v1", "fixture expects the comparing-fractions lesson");
+  assert.ok(!shell.state.adaptive?.exposedItemIds.includes("n5"), "the offer alone exposes no keyed item");
 
   const x = await call(fam, "POST", `/api/learning/lesson-shell/${sessionId}/explainer/expanded`, { purpose: "preview" });
   assert.equal(x.status, 200, JSON.stringify(x.body).slice(0, 400));
@@ -319,23 +338,56 @@ test("P21/P24: an expanded preview is 3–5 min, sectioned, exposes only guided 
   assert.equal(ev.status, 200, JSON.stringify(ev.body));
   assert.equal(ev.body.playback.state, "skipped");
 
-  await isolateQueue([ex.explainerId]);
-  const outcomes = await drain();
-  assert.ok(outcomes.includes("ready"), outcomes.join(","));
-  const g = await call(fam, "GET", `/api/learning/lesson-shell/${sessionId}/explainer/expanded?purpose=preview`);
-  assert.equal(g.body.expanded.render.status, "ready");
-  const mp4 = g.body.expanded.media.find((m: any) => m.kind === "mp4");
-  assert.ok(mp4.durationMs >= 175_000, `encoded ${mp4.durationMs}ms`);
-  const vtt = await call(fam, "GET", g.body.expanded.media.find((m: any) => m.kind === "captions").endpoint);
-  assert.equal(vtt.status, 200);
-  assert.ok(vtt.raw.toString("utf8").split("-->").length > 30, "the narration is captioned throughout");
-  writeFixture("explainer.expanded.render-ready", { render: g.body.expanded.render, media: g.body.expanded.media, playback: g.body.expanded.playback });
-  const { lessonExplainerRenderJobs } = await import("@aivo/db");
+  const { lessonExplainerAssets, lessonExplainerRenderJobs } = await import("@aivo/db");
+  const { expandedExplainerScriptSchema } = await import("@aivo/lesson-media");
+  const { createWavBuffer, OwnedTtsNarrationProvider } = await import("@aivo/lesson-media-render");
   const { eq } = await import("drizzle-orm");
-  const [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.assetId, ex.explainerId));
-  assert.equal(job.qcReport.passed, true);
-  assert.ok(Number(job.renderSeconds) > 0);
-  console.log(`[pv-media] expanded render: ${job.renderSeconds}s wall for ${mp4.durationMs}ms encoded`);
+  const original: ExpandedExplainerScript = ex.script;
+  const durationMs = 240_000;
+  const extraMs = durationMs - original.totalDurationMs;
+  const finalScene = original.scenes.at(-1)!;
+  const finalSection = original.sections.at(-1)!;
+  const storyboard = expandedExplainerScriptSchema.parse({
+    ...original,
+    totalDurationMs: durationMs,
+    scenes: [...original.scenes.slice(0, -1), { ...finalScene, durationMs: finalScene.durationMs + extraMs }],
+    sections: [...original.sections.slice(0, -1), { ...finalSection, durationMs: finalSection.durationMs + extraMs }],
+  });
+  const scenes = storyboard.scenes.length;
+  const cues = storyboard.scenes.reduce((count, scene) => count + scene.cues.length, 0);
+  // The fake gateway returns audio for every cue; FFmpeg adds its usual cue
+  // gaps and scene settles to encode an approximately four-minute rendition.
+  const cueWav = createWavBuffer(Math.round((durationMs - 900 * scenes - 250 * (cues - scenes)) / cues)).toString("base64");
+  const narrationProvider = new OwnedTtsNarrationProvider({
+    baseUrl: "http://ai-svc.invalid",
+    fetchImpl: async () => Response.json({ audioBase64: cueWav, language: "en" }),
+  });
+
+  try {
+    await db.update(lessonExplainerAssets).set({ storyboard, durationMs }).where(eq(lessonExplainerAssets.id, ex.explainerId));
+    await isolateQueue([ex.explainerId]);
+    assert.equal(await workOnce({ jobTimeoutMs: 50, renderOptions: { narrationProvider } }), "ready");
+    const g = await call(fam, "GET", `/api/learning/lesson-shell/${sessionId}/explainer/expanded?purpose=preview`);
+    assert.equal(g.body.expanded.render.status, "ready");
+    const offer = await call(fam, "GET", `/api/learning/lesson-shell/${sessionId}/explainer`);
+    assert.equal(offer.body.explainer.firstOffer, "overview");
+    assert.equal(offer.body.explainer.overview.explainerId, ex.explainerId);
+    assert.equal(g.body.expanded.durationSec, 240);
+    const mp4 = g.body.expanded.media.find((m: any) => m.kind === "mp4");
+    assert.ok(Math.abs(mp4.durationMs - durationMs) <= 400, `encoded ${mp4.durationMs}ms`);
+    const vtt = await call(fam, "GET", g.body.expanded.media.find((m: any) => m.kind === "captions").endpoint);
+    assert.equal(vtt.status, 200);
+    assert.ok(vtt.raw.toString("utf8").split("-->").length > 30, "the narration is captioned throughout");
+    writeFixture("explainer.expanded.render-ready", { render: g.body.expanded.render, media: g.body.expanded.media, playback: g.body.expanded.playback });
+    const [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.assetId, ex.explainerId));
+    assert.equal(job.qcReport.passed, true);
+    assert.equal(job.qcReport.plannedDurationMs, durationMs);
+    assert.ok(job.timings.totalMs >= 50 && job.timings.totalMs < 720_000);
+    console.log(`[pv-media] expanded render: ${job.renderSeconds}s wall for ${mp4.durationMs}ms encoded`);
+  } finally {
+    await restoreCell(ex.explainerId);
+    await db.update(lessonExplainerAssets).set({ storyboard: original, durationMs: original.totalDurationMs }).where(eq(lessonExplainerAssets.id, ex.explainerId));
+  }
 });
 
 test("P21: the learner's own PIN session (learnerId claim or learner sub) may open an expanded explanation; another learner may not", { skip: SKIP }, async () => {
@@ -355,6 +407,125 @@ test("P21: the learner's own PIN session (learnerId claim or learner sub) may op
   assert.ok(denied.status === 403 || denied.status === 404, String(denied.status));
   const sameTenantOther = await signJWT({ sub: randomUUID(), tenantId: fam.tenantId, role: "LEARNER", learnerId: other.learnerId } as any);
   assert.ok([403, 404].includes((await call(fam, "POST", url, { purpose: "preview" }, {}, sameTenantOther)).status));
+});
+
+test("CC2: a forced render timeout is retried once in Postgres and counted at /metrics", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const prepared = await prepare(fam);
+  const assetId = prepared.body.explainer.explainerId;
+  const { lessonExplainerRenderJobs } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { startRenderWorker } = await import("../src/workers/explainer-render-worker.js");
+  await isolateQueue([assetId]);
+
+  async function waitForJob(status: string, attempts: number) {
+    const deadline = Date.now() + 10_000;
+    do {
+      const [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.assetId, assetId));
+      if (job?.status === status && job.attempts === attempts) return job;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    } while (Date.now() < deadline);
+    assert.fail("render job did not reach the expected status and attempt count");
+  }
+
+  let aborted = 0;
+  let worker: Awaited<ReturnType<typeof startRenderWorker>> | undefined;
+  try {
+    worker = await startRenderWorker(db, {
+      storage,
+      leaseMs: 120_000,
+      jobTimeoutCapMs: 60,
+      pollMs: 20,
+      port: 0,
+      render: async (_script, { signal }) => new Promise((_resolve, reject) => {
+        signal?.addEventListener("abort", () => {
+          aborted++;
+          reject(signal.reason);
+        }, { once: true });
+      }),
+    });
+    const requeued = await waitForJob("queued", 1);
+    assert.equal(requeued.lastError, "render_timeout:60ms");
+    assert.ok(requeued.nextAttemptAt.getTime() > Date.now(), "the retry uses the durable backoff");
+
+    await db.update(lessonExplainerRenderJobs).set({ nextAttemptAt: new Date(0) }).where(eq(lessonExplainerRenderJobs.id, requeued.id));
+    const failed = await waitForJob("failed", 2);
+    assert.equal(failed.lastError, "dead_letter:render_timeout:60ms");
+    assert.equal(aborted, 2);
+
+    const descriptor = await call(fam, "GET", "/api/learning/lesson-shell/" + prepared.body.sessionId + "/explainer");
+    assert.equal(descriptor.body.explainer.render.pending, false);
+    assert.equal(descriptor.body.explainer.fallbackReason, "render_dead_lettered");
+    assert.equal(descriptor.body.explainer.playbackMode, "storyboard_client_tts");
+
+    assert.ok(worker.port);
+    const response = await fetch("http://127.0.0.1:" + worker.port + "/metrics");
+    assert.equal(response.status, 200);
+    const metrics = await response.text();
+    assert.match(metrics, /^renders_total\{outcome="requeued"\} 1$/m);
+    assert.match(metrics, /^renders_total\{outcome="dead_lettered"\} 1$/m);
+    assert.match(metrics, /^render_seconds_count 2$/m);
+    assert.match(metrics, /^learning_svc_explainer_render_dead_letter_total 1$/m);
+  } finally {
+    await worker?.stop();
+    await restoreCell(assetId);
+  }
+});
+
+test("CC10: internal lookahead queues a neutral overview with the reserve disabled and creates no session", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const prepared = await prepare(fam);
+  assert.equal(prepared.body.status, "ready");
+  const { lessonExplainerAssets, lessonExplainerRenderJobs, lessonSessions } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  const { expectedInternalServiceToken } = await import("../src/lib/tenant.js");
+  const { OVERVIEW_PREWARM_SERVICE } = await import("../src/services/lesson-overview-prewarm.js");
+  const token = expectedInternalServiceToken();
+  const originalRefillFlag = process.env.AIVO_LESSON_RESERVE_REFILL;
+  process.env.AIVO_LESSON_RESERVE_REFILL = "off";
+  let neutralAssetId: string | undefined;
+  try {
+    const request = { learnerId: fam.learnerId, tutorSlug: "nova", mode: "lesson", overviewPrewarm: true };
+    const asGuardian = await call(fam, "POST", "/api/learning/lesson-shell/prepare", request);
+    assert.ok(["ready", "resume"].includes(asGuardian.body.status), "a guardian request follows the normal prepare path");
+    const before = await db.select({ id: lessonSessions.id }).from(lessonSessions).where(eq(lessonSessions.tenantId, fam.tenantId));
+
+    const warm = await app.inject({
+      method: "POST",
+      url: "/api/learning/lesson-shell/prepare",
+      headers: {
+        "x-internal-service": OVERVIEW_PREWARM_SERVICE,
+        ...(token ? { "x-service-token": token } : {}),
+        "x-tenant-id": fam.tenantId,
+      },
+      payload: request,
+    });
+    assert.equal(warm.statusCode, 200, warm.body.slice(0, 300));
+    assert.deepEqual(warm.json(), { status: "overview_prewarm", renderStatus: "queued" });
+    const after = await db.select({ id: lessonSessions.id }).from(lessonSessions).where(eq(lessonSessions.tenantId, fam.tenantId));
+    assert.deepEqual(after, before);
+
+    const [neutral] = await db
+      .select({
+        assetId: lessonExplainerAssets.id,
+        status: lessonExplainerRenderJobs.status,
+        aheadOfTime: lessonExplainerRenderJobs.aheadOfTime,
+      })
+      .from(lessonExplainerAssets)
+      .innerJoin(lessonExplainerRenderJobs, eq(lessonExplainerRenderJobs.assetId, lessonExplainerAssets.id))
+      .where(and(
+        eq(lessonExplainerAssets.profileClass, "P0"),
+        eq(lessonExplainerAssets.format, "expanded"),
+        eq(lessonExplainerRenderJobs.requestedByTenantId, fam.tenantId),
+      ));
+    assert.equal(neutral?.status, "queued");
+    assert.equal(neutral.aheadOfTime, true);
+    neutralAssetId = neutral.assetId;
+  } finally {
+    if (originalRefillFlag === undefined) delete process.env.AIVO_LESSON_RESERVE_REFILL;
+    else process.env.AIVO_LESSON_RESERVE_REFILL = originalRefillFlag;
+    if (neutralAssetId) await restoreCell(neutralAssetId);
+  }
 });
 
 test("P21: a recap needs worked items (honest not_applicable); a reteach never narrates the item it re-checks", { skip: SKIP }, async () => {
@@ -495,16 +666,19 @@ test("P12/P27: a changed support plan detaches the session's explanation; a late
       .where(and(eq(lessonSessionExplanationRequests.assetId, reteachAsset), notInArray(lessonSessionExplanationRequests.lessonSessionId, [sessionId, r2.body.sessionId])));
 
     const detach = (sid: string) => db.transaction((tx: any) => jobs.cancelSessionRenderJobs(tx, { lessonSessionId: sid, keepProfileFingerprint: null, reason: "support_plan_changed" }));
-    assert.equal(await detach(sessionId), 1);
-    const [req] = await db
+    assert.equal(await detach(sessionId), 2);
+    const requests = await db
       .select()
       .from(lessonSessionExplanationRequests)
-      .where(and(eq(lessonSessionExplanationRequests.lessonSessionId, sessionId), eq(lessonSessionExplanationRequests.purpose, "reteach")));
-    assert.equal(req.status, "unavailable");
-    assert.equal(req.reasonCode, "support_plan_changed");
+      .where(eq(lessonSessionExplanationRequests.lessonSessionId, sessionId));
+    assert.deepEqual(requests.map((request: { purpose: string }) => request.purpose).sort(), ["preview", "reteach"]);
+    for (const request of requests) {
+      assert.equal(request.status, "unavailable");
+      assert.equal(request.reasonCode, "support_plan_changed");
+    }
     let [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.assetId, reteachAsset));
     assert.equal(job.status, "queued", "another session still wants the shared render");
-    assert.equal(await detach(r2.body.sessionId), 1);
+    assert.equal(await detach(r2.body.sessionId), 2);
     [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.assetId, reteachAsset));
     assert.equal(job.status, "cancelled", "nobody wants it any more: the unfinished render is cancelled");
     const g = await call(fam, "GET", `/api/learning/lesson-shell/${sessionId}/explainer/expanded?purpose=reteach&focusStepId=n6`);

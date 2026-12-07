@@ -71,6 +71,7 @@ CONFIG_KEYS: frozenset[str] = frozenset(
         "env",
         "idempotencyKey",
         "storageBindings",
+        "runtimeKind",
     }
 )
 
@@ -215,6 +216,7 @@ def load_config_dict(raw: dict[str, Any]) -> DeploymentConfig:
             env={str(k): str(v) for k, v in env.items()},
             idempotency_key=str(raw.get("idempotencyKey") or ""),
             storage_bindings=tuple(bindings),
+            runtime_kind=str(raw.get("runtimeKind", "text")),
         )
     except (TypeError, ValueError) as exc:
         raise ConfigLoadError(f"malformed-field:{type(exc).__name__}:{exc}") from None

@@ -126,9 +126,12 @@ function makeMockStudioDb(overrides: {
     }),
   });
   return {
+    execute: async () => ({ rows: [{ managed: false, active_revision_id: null, active_profile_version: null, brain_id: null }] }),
     select: () => {
       selectCalls += 1;
-      return makeChain(selectCalls === 1 ? [learnerRow] : [brainRow]);
+      if (selectCalls === 1) return makeChain([learnerRow]);
+      if (selectCalls === 2) return makeChain([brainRow]);
+      return makeChain([{ baselineCompletedAt: new Date() }]);
     },
   };
 }

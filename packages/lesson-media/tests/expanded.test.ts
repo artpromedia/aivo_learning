@@ -75,6 +75,20 @@ describe("expanded explanation (lesson-explainer-expanded/1)", () => {
     expect(extScenes.every((s) => s.narratedStepId === undefined)).toBe(true);
   });
 
+  it("uses the delivered band for early-reader narration when no reading demand is recorded", () => {
+    const extension = extensionOf(NOVA.id);
+    const early = composeExpandedExplainerScript(base({ extension, overviewLevel: { deliveryLevel: "2", readingDemand: null, source: "lesson_cell" } }));
+    const standard = composeExpandedExplainerScript(base({ extension, overviewLevel: { deliveryLevel: "3", readingDemand: null, source: "lesson_cell" } }));
+    expect(early.narrationPace).toBe("early_reader");
+    expect(standard.narrationPace).toBeUndefined();
+    expect(early.scenes[0].cues[0].text).toContain("Hi! I'm Nova.");
+    expect(standard.scenes[0].cues[0].text).toContain("This is a longer look");
+    expect(early.scenes[0].cues[1].text).toBe(standard.scenes[0].cues[1].text);
+    expect(early.scenes[0].cues[1].durationMs).toBeGreaterThan(standard.scenes[0].cues[1].durationMs);
+    expect(early.totalDurationMs).toBeGreaterThanOrEqual(180_000);
+    expect(early.totalDurationMs).toBeLessThanOrEqual(300_000);
+  });
+
   it("reteach targets the failed check without narrating it, so the re-check stays a separate check", () => {
     const script = composeExpandedExplainerScript(base({ purpose: "reteach", focusStepId: "n6" }));
     expect(script.purpose).toBe("reteach");

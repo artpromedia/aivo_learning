@@ -1,0 +1,53 @@
+{
+  "schema": "aivo.video.offpod-ladder-attestation/1",
+  "documents": [
+    {
+      "document": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video/00-snapshot.json",
+      "candidateId": "wan-video",
+      "snapshotId": "snap-183cf8c15f73c422",
+      "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c",
+      "verifiedState": "license_reviewed",
+      "documentDigest": "sha256:1f8de903204bb0c48acab2b9307e34c1f97fe0d30375e88d541792df2b2bde09"
+    },
+    {
+      "document": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-i2v-high/00-snapshot.json",
+      "candidateId": "wan-video-lora-i2v-high",
+      "snapshotId": "snap-24dd46f266eadb23",
+      "weightsDigest": "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c",
+      "verifiedState": "license_reviewed",
+      "documentDigest": "sha256:5419908b78f08a4c24930697cffd4882bcd02143f90a5dbd169b0abe3c4cd3d7"
+    },
+    {
+      "document": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-i2v-low/00-snapshot.json",
+      "candidateId": "wan-video-lora-i2v-low",
+      "snapshotId": "snap-799602bbb792c2dc",
+      "weightsDigest": "sha256:611bc55fa970045ae64682de54c34b2ea0340062d32b54c1950a47b22cbdc85a",
+      "verifiedState": "license_reviewed",
+      "documentDigest": "sha256:e7bcb2823224d2ec4edd7630ae45a05a464d8e6b451338e6a471cfd309a7cd62"
+    },
+    {
+      "document": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-t2v/00-snapshot.json",
+      "candidateId": "wan-video-t2v",
+      "snapshotId": "snap-d31041695b0dee57",
+      "weightsDigest": "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e",
+      "verifiedState": "license_reviewed",
+      "documentDigest": "sha256:f4bf71f59349f81140046b855c3349d249b3abc9923b2e2f12b8bc82d1823572"
+    },
+    {
+      "document": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-t2v-high/00-snapshot.json",
+      "candidateId": "wan-video-lora-t2v-high",
+      "snapshotId": "snap-0528bc45119d11b5",
+      "weightsDigest": "sha256:366c9b11a3ce496a3ffeccadf64c1f5823b0681b7aef86d741ae06b090afd1d3",
+      "verifiedState": "license_reviewed",
+      "documentDigest": "sha256:4fce595424df3d05b713c098d1c80765c33ac01d1fe4e8a25260693f93169bbc"
+    },
+    {
+      "document": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-t2v-low/00-snapshot.json",
+      "candidateId": "wan-video-lora-t2v-low",
+      "snapshotId": "snap-93b0ba5128791163",
+      "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f",
+      "verifiedState": "license_reviewed",
+      "documentDigest": "sha256:c568b34017ba7dd944f43e1474f6b707a406af60e34a82bbbbaedb469a40d6a2"
+    }
+  ]
+}

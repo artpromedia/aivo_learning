@@ -1,0 +1,54 @@
+# syntax=docker/dockerfile:1
+# Build inputs: a reviewed pytorch/pytorch@sha256 CUDA runtime base and the hashed
+# ml/runtime/requirements-video.lock (regenerate with ml/runtime/compile-video-lock.sh).
+ARG VIDEO_BASE_IMAGE
+FROM ${VIDEO_BASE_IMAGE} AS runtime
+
+ARG VIDEO_BASE_IMAGE
+ARG VIDEO_REQUIREMENTS_LOCK=ml/runtime/requirements-video.lock
+ARG GIT_COMMIT
+RUN printf '%s\n' "${VIDEO_BASE_IMAGE}" | grep -Eq '^pytorch/pytorch@sha256:[0-9a-f]{64}$' \
+    && ! printf '%s\n' "${VIDEO_BASE_IMAGE}" | grep -Eq 'sha256:0{64}$' \
+    && test "${VIDEO_REQUIREMENTS_LOCK}" = "ml/runtime/requirements-video.lock" \
+    && printf '%s\n' "${GIT_COMMIT}" | grep -Eq '^[0-9a-f]{40}$'
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    HF_DATASETS_OFFLINE=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 \
+    AIVO_RUNTIME_EGRESS_DISABLED=1 \
+    AIVO_VIDEO_PORT=8092 \
+    PYTHONPATH=/opt/aivo/ml/runtime:/opt/aivo/ml/src \
+    GIT_COMMIT=${GIT_COMMIT}
+
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY ${VIDEO_REQUIREMENTS_LOCK} /tmp/requirements-video.lock
+RUN python3 -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-video.lock \
+    && python3 -m pip check \
+    && python3 -c "import torch, accelerate, peft, transformers, sentencepiece, safetensors, PIL, fastapi, uvicorn, prometheus_client; from diffusers import AutoencoderKLWan, WanImageToVideoPipeline, WanPipeline; assert torch.version.cuda is not None" \
+    && ffmpeg -version >/dev/null \
+    && ffprobe -version >/dev/null \
+    && rm /tmp/requirements-video.lock
+
+COPY ml/runtime/video_worker.py ml/runtime/video_backend.py ml/runtime/video_startup.py ml/runtime/pool_profiles.py /opt/aivo/ml/runtime/
+COPY ml/src/aivo_ml/ /opt/aivo/ml/src/aivo_ml/
+COPY ml/model-registry/ /opt/aivo/ml/model-registry/
+# verify_ladder resolves the signing policy relative to aivo_ml (ml/approvals/).
+COPY ml/approvals/signing-policy.json /opt/aivo/ml/approvals/signing-policy.json
+
+RUN groupadd --gid 10001 aivo \
+    && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin aivo \
+    && mkdir -p /models \
+    && ! command -v sshd
+
+USER 10001:10001
+WORKDIR /opt/aivo
+EXPOSE 8092
+HEALTHCHECK NONE
+CMD ["python3", "/opt/aivo/ml/runtime/video_startup.py"]

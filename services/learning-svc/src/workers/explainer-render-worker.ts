@@ -14,11 +14,13 @@
  * the storyboard/transcript path serves meanwhile.
  */
 import { createServer } from "node:http";
+import { once } from "node:events";
 import { hostname } from "node:os";
 import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import { eq, inArray, sql } from "drizzle-orm";
 import { lessonExplainerAssets, lessonExplainerRenderJobs } from "@aivo/db";
+import { createCounter, createHistogram, exportMetrics } from "@aivo/observability";
 import {
   composeExplainerScript,
   deriveExplainerProfile,
@@ -31,14 +33,21 @@ import { getTemplateById } from "@aivo/lesson-shell";
 import { renderExplainerVideo, RenderRefusal, type RenderableScript, type RenderOptions, type RenderResult } from "@aivo/lesson-media-render";
 import {
   claimRenderJob,
+  DEFAULT_JOB_TIMEOUT_CAP_MS,
+  DEFAULT_JOB_TIMEOUT_MS,
+  DEFAULT_MAX_ATTEMPTS,
   failRenderJob,
   finalizeRenderJob,
   heartbeatRenderJob,
   retireRenderJob,
   purgeRetiredRenditions,
+  renderAttemptLimit,
+  scaledRenderJobTimeoutMs,
   type ClaimedRenderJob,
 } from "../services/explainer-render-jobs.js";
 import { defaultExplainerMediaStorage, explainerMediaKey, type ExplainerMediaStorage } from "../services/explainer-media-storage.js";
+import { prepareOverviewClips, type PreparedOverviewClips } from "../services/lesson-video-clips.js";
+import { requestsGeneratedClips } from "../services/lesson-video-clip-policy.js";
 
 export type WorkerTickOutcome =
   | "idle"
@@ -51,8 +60,6 @@ export type WorkerTickOutcome =
   | "timed_out"
   | "dead_lettered";
 
-export const DEFAULT_JOB_TIMEOUT_MS = 300_000;
-export const DEFAULT_MAX_ATTEMPTS = 3;
 export const DEFAULT_MAX_QUEUE_DEPTH = 200;
 
 export class RenderJobTimeoutError extends Error {
@@ -91,8 +98,10 @@ export interface RenderWorkerOptions {
   workerId: string;
   storage: ExplainerMediaStorage;
   leaseMs: number;
-  /** Hard wall-clock timeout per render job (default: EXPLAINER_RENDER_JOB_TIMEOUT_MS or 300_000). */
+  /** Minimum render attempt deadline in ms. Defaults to 300,000. */
   jobTimeoutMs?: number;
+  /** Maximum render attempt deadline in ms after scaling by script duration. Defaults to 1,200,000. */
+  jobTimeoutCapMs?: number;
   /** Max attempts before dead-lettering (default: EXPLAINER_RENDER_MAX_ATTEMPTS or 3). */
   maxAttempts?: number;
   /** Route exhausted/timed-out jobs to dead_lettered state (default: true). */
@@ -102,13 +111,15 @@ export interface RenderWorkerOptions {
   renderOptions?: RenderOptions;
   /** Test seam: the renderer (defaults to the real FFmpeg renderer). */
   render?: (script: RenderableScript, options: RenderOptions) => Promise<RenderResult>;
+  prepareClips?: typeof prepareOverviewClips;
+  videoEnv?: Record<string, string | undefined>;
   /** Optional dead-letter sink callback for metrics/alerts/DLQ table forwarding. */
   onDeadLetter?: (entry: ExplainerDeadLetterEntry) => Promise<void> | void;
   /** Optional queue depth telemetry observer. */
   onQueueDepth?: (snapshot: ExplainerQueueDepthSnapshot) => void;
   /** Test seams for DB interactions (default to real explainer-render-jobs helpers). */
   claimJob?: typeof claimRenderJob;
-  loadAsset?: (db: any, assetId: string) => Promise<{ id: string; status: string; storyboard: unknown } | null>;
+  loadAsset?: (db: any, assetId: string) => Promise<{ id: string; status: string; storyboard: unknown; contentScope?: string } | null>;
   heartbeatJob?: typeof heartbeatRenderJob;
   failJob?: typeof failRenderJob;
   finalizeJob?: typeof finalizeRenderJob;
@@ -186,6 +197,7 @@ function renderableOf(storyboard: unknown): RenderableScript | null {
       tutorName: expanded.data.tutorName,
       lessonTitle: expanded.data.lessonTitle,
       totalDurationMs: expanded.data.totalDurationMs,
+      narrationPace: expanded.data.narrationPace,
       scenes: expanded.data.scenes,
       sections: expanded.data.sections.map((s) => ({ title: s.title, sceneIds: s.sceneIds })),
     };
@@ -198,13 +210,14 @@ function renderableOf(storyboard: unknown): RenderableScript | null {
       tutorName: quick.data.tutorName,
       lessonTitle: quick.data.lessonTitle,
       totalDurationMs: quick.data.totalDurationMs,
+      narrationPace: quick.data.narrationPace,
       scenes: quick.data.scenes,
     };
   }
   return null;
 }
 
-async function defaultLoadAsset(db: any, assetId: string): Promise<{ id: string; status: string; storyboard: unknown } | null> {
+async function defaultLoadAsset(db: any, assetId: string): Promise<{ id: string; status: string; storyboard: unknown; contentScope: string } | null> {
   const [asset] = await db.select().from(lessonExplainerAssets).where(eq(lessonExplainerAssets.id, assetId));
   return asset ?? null;
 }
@@ -219,7 +232,6 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
   const retire = opts.retireJob ?? retireRenderJob;
   const queryDepth = opts.queryQueueDepth ?? getExplainerQueueDepth;
 
-  const jobTimeoutMs = Math.max(50, opts.jobTimeoutMs ?? DEFAULT_JOB_TIMEOUT_MS);
   const deadLetterEnabled = opts.deadLetterEnabled ?? true;
   const maxQueueDepth = opts.maxQueueDepth ?? DEFAULT_MAX_QUEUE_DEPTH;
 
@@ -235,7 +247,7 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
   const job: ClaimedRenderJob | null = await claim(db, { workerId: opts.workerId, leaseMs: opts.leaseMs });
   if (!job) return "idle";
   const log = opts.log;
-  const effectiveMaxAttempts = Math.max(1, opts.maxAttempts ?? job.maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
+  const effectiveMaxAttempts = renderAttemptLimit(job.maxAttempts, opts.maxAttempts);
 
   const asset = await loadAsset(db, job.assetId);
   if (!asset || asset.status !== "active") {
@@ -247,6 +259,7 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
     await fail(db, { jobId: job.id, workerId: opts.workerId, error: "storyboard_schema_invalid", retryable: false });
     return "failed";
   }
+  const jobTimeoutMs = scaledRenderJobTimeoutMs(script.totalDurationMs, opts.jobTimeoutMs, opts.jobTimeoutCapMs);
 
   const abort = new AbortController();
   let stillOurs = true;
@@ -272,14 +285,85 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
   });
 
   let result: RenderResult | null = null;
+  let preparedClips: PreparedOverviewClips | undefined;
+  let containsGeneratedClips = false;
+  let clipsPreparationMs = 0;
+  let clipPublicationFallback: string | undefined;
   const uploaded: string[] = [];
   try {
     try {
       const renderFn = opts.render ?? renderExplainerVideo;
-      result = await Promise.race([
-        renderFn(script, { ...opts.renderOptions, signal: abort.signal }),
-        timeoutPromise,
-      ]);
+      const env = opts.videoEnv ?? process.env;
+      const c2pa = opts.renderOptions?.c2pa ?? (
+        env.AIVO_EXPLAINER_C2PA_CERTIFICATE_PATH && env.AIVO_EXPLAINER_C2PA_PRIVATE_KEY_PATH
+          && env.AIVO_EXPLAINER_C2PA_TRUST_ANCHORS_PATH ? {
+            toolPath: env.AIVO_EXPLAINER_C2PA_TOOL_PATH,
+            certificatePath: env.AIVO_EXPLAINER_C2PA_CERTIFICATE_PATH,
+            privateKeyPath: env.AIVO_EXPLAINER_C2PA_PRIVATE_KEY_PATH,
+            trustAnchorsPath: env.AIVO_EXPLAINER_C2PA_TRUST_ANCHORS_PATH,
+          } : undefined
+      );
+      const renderDeterministic = () => renderFn(script, {
+        ...opts.renderOptions, signal: abort.signal, explainerMode: "deterministic_video", approvedClips: undefined,
+      });
+      const renderWithOptionalClips = async () => {
+        if (job.aheadOfTime !== true || job.lastError?.startsWith("render_timeout:")
+          || !requestsGeneratedClips(env) || !asset.contentScope) {
+          return renderDeterministic();
+        }
+        const overview = expandedExplainerScriptSchema.safeParse(asset.storyboard);
+        if (!overview.success || overview.data.purpose !== "preview") return renderDeterministic();
+        // Keep at least half the attempt for ordinary narration, encodes, and QC.
+        const setupStarted = Date.now();
+        const preparationLimit = Math.max(1, Math.floor(jobTimeoutMs / 2));
+        const preparationSignal = AbortSignal.any([abort.signal, AbortSignal.timeout(preparationLimit)]);
+        try {
+          preparedClips = await (opts.prepareClips ?? prepareOverviewClips)(db, {
+            aheadOfTime: true, tenantId: job.requestedByTenantId, contentScope: asset.contentScope,
+            overviewLevel: job.overviewLevel, script: overview.data, signal: preparationSignal,
+          }, env);
+        } catch {
+          // Video generation can never make a viable deterministic render fail.
+        } finally {
+          clipsPreparationMs = Date.now() - setupStarted;
+        }
+        if (!preparedClips?.approvedClips.length || !requestsGeneratedClips(env)) return renderDeterministic();
+        if (env.AIVO_VIDEO_CLIP_SHADOW === "true" || !c2pa) {
+          clipPublicationFallback = c2pa ? "shadow_only" : "c2pa_unconfigured";
+          return renderDeterministic();
+        }
+        const mixedBudgetMs = preparationLimit - clipsPreparationMs;
+        if (mixedBudgetMs <= 0) {
+          clipPublicationFallback = "mixed_render_deadline";
+          return renderDeterministic();
+        }
+        const mixedSignal = AbortSignal.any([abort.signal, AbortSignal.timeout(mixedBudgetMs)]);
+        let mixed: RenderResult | undefined;
+        try {
+          mixed = await renderFn(script, {
+            ...opts.renderOptions, c2pa, signal: mixedSignal, explainerMode: "deterministic_plus_generated_clips",
+            approvedClips: preparedClips.approvedClips,
+          });
+          const manifestDigests = mixed.qc.c2paRenditionManifestDigests;
+          const signedVideos = manifestDigests && (["mp4", "low_data_mp4"] as const).every((kind) => {
+            const artifact = mixed!.artifacts.find((item) => item.kind === kind);
+            return artifact?.containsGeneratedClips && artifact.c2paManifestDigest === manifestDigests[kind]
+              && /^sha256:[a-f0-9]{64}$/.test(manifestDigests[kind]);
+          });
+          if (mixed.qc.passed && signedVideos && mixed.qc.c2paManifestDigest === manifestDigests?.mp4
+            && mixed.clipComposition?.insertedClipIds.length
+            && requestsGeneratedClips(env)) {
+            containsGeneratedClips = true;
+            return mixed;
+          }
+        } catch {
+          // Rendering or signing a mixed MP4 can fail independently of the slideshow.
+        }
+        clipPublicationFallback = "mixed_render_or_provenance_failed";
+        if (mixed?.outDir) await rm(mixed.outDir, { recursive: true, force: true }).catch(() => undefined);
+        return renderDeterministic();
+      };
+      result = await Promise.race([renderWithOptionalClips(), timeoutPromise]);
     } catch (err) {
       if (!stillOurs) return "superseded";
       if (err instanceof RenderRefusal) {
@@ -289,7 +373,10 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
 
       const isTimeout = timedOut || err instanceof RenderJobTimeoutError;
       const attemptsExhausted = job.attempts >= effectiveMaxAttempts;
-      const shouldDeadLetter = deadLetterEnabled && (attemptsExhausted || isTimeout);
+      // The re-queued row carries the timeout into the next worker lease.
+      const timeoutRetryExhausted = isTimeout && job.lastError?.startsWith("render_timeout:");
+      const retryable = !attemptsExhausted && !timeoutRetryExhausted;
+      const shouldDeadLetter = deadLetterEnabled && !retryable;
       const errorTag = isTimeout
         ? shouldDeadLetter
           ? `dead_letter:render_timeout:${jobTimeoutMs}ms`
@@ -302,7 +389,7 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
         jobId: job.id,
         workerId: opts.workerId,
         error: errorTag,
-        retryable: !shouldDeadLetter && !attemptsExhausted,
+        retryable,
       });
 
       if (outcome === "superseded") return "superseded";
@@ -329,6 +416,8 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
 
       log?.warn({ event: "explainer_render.requeued", jobId: job.id, attempts: job.attempts, isTimeout, err: String(err) }, "render attempt failed; requeued");
       return "requeued";
+    } finally {
+      if (timeoutTimer) clearTimeout(timeoutTimer);
     }
     if (!(await heartbeat(db, { jobId: job.id, workerId: opts.workerId, leaseMs: opts.leaseMs, status: "quality_check" }))) {
       return "superseded";
@@ -351,7 +440,22 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
       workerId: opts.workerId,
       artifacts,
       language: result.timeline.language,
-      qcReport: { ...result.qc, rendererVersion: result.rendererVersion, ffmpeg: result.ffmpegVersion, narration: result.narration, plannedDurationMs: result.timeline.plannedDurationMs, encodedDurationMs: result.timeline.encodedDurationMs },
+      qcReport: {
+        ...result.qc, rendererVersion: result.rendererVersion, ffmpeg: result.ffmpegVersion, narration: result.narration,
+        plannedDurationMs: result.timeline.plannedDurationMs, encodedDurationMs: result.timeline.encodedDurationMs,
+        containsGeneratedClips,
+        ...(preparedClips ? {
+          clipPreparationMs: clipsPreparationMs,
+          clipDispositions: preparedClips.dispositions,
+          ...(clipPublicationFallback ? { clipPublicationFallback } : {}),
+          clipComposition: result.clipComposition ? {
+            requestedMode: result.clipComposition.requestedMode,
+            effectiveMode: result.clipComposition.effectiveMode,
+            insertedClipIds: result.clipComposition.insertedClipIds,
+            rejectedClipIds: result.clipComposition.rejectedClipIds,
+          } : null,
+        } : {}),
+      },
       timings: result.timings,
       renderSeconds: Math.max(1, Math.round(result.timings.totalMs / 1000)),
       expiresAt,
@@ -365,20 +469,27 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
     return "ready";
   } finally {
     clearInterval(beat);
-    if (timeoutTimer) clearTimeout(timeoutTimer);
+    await preparedClips?.dispose().catch(() => undefined);
     if (result?.outDir) await rm(result.outDir, { recursive: true, force: true }).catch(() => undefined);
   }
 }
 
-/** Long-running loop + a /health endpoint for the worker's own deployment. */
-export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions, "workerId"> & { pollMs?: number; port?: number }): Promise<{ stop: () => Promise<void> }> {
+/** Long-running loop with /health and /metrics for the worker's deployment. */
+export async function startRenderWorker(
+  db: any,
+  opts: Omit<RenderWorkerOptions, "workerId"> & { pollMs?: number; port?: number },
+): Promise<{ port: number | null; stop: () => Promise<void> }> {
   const workerId = `${hostname()}:${process.pid}:${randomUUID().slice(0, 8)}`;
   let running = true;
   let lastTick: { at: string; outcome: WorkerTickOutcome | "error" } | null = null;
   let lastQueueDepth: ExplainerQueueDepthSnapshot | null = null;
   let deadLetteredCount = 0;
+  const renders = createCounter("renders_total", ["outcome"]);
+  const renderSeconds = createHistogram("render_seconds", [1, 5, 10, 30, 60, 120, 300, 600, 1200]);
+  const deadLetters = createCounter("learning_svc_explainer_render_dead_letter_total");
+  deadLetters.increment(0);
 
-  const server = opts.port
+  const server = opts.port !== undefined
     ? createServer((req, res) => {
         if (req.url === "/health" || req.url === "/healthz") {
           res.writeHead(200, { "content-type": "application/json" });
@@ -393,11 +504,19 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
           );
           return;
         }
+        if (req.url === "/metrics") {
+          res.writeHead(200, { "content-type": "text/plain; version=0.0.4; charset=utf-8" });
+          res.end(exportMetrics() + "\n");
+          return;
+        }
         res.writeHead(404).end();
       }).listen(opts.port)
     : null;
+  if (server) await once(server, "listening");
+  const address = server?.address();
   const loop = (async () => {
     while (running) {
+      const started = performance.now();
       let outcome: WorkerTickOutcome | "error" = "idle";
       try {
         outcome = await runRenderWorkerOnce(db, {
@@ -409,12 +528,17 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
           },
           onDeadLetter: async (entry) => {
             deadLetteredCount += 1;
+            deadLetters.increment();
             await opts.onDeadLetter?.(entry);
           },
         });
       } catch (err) {
         outcome = "error";
         opts.log?.warn({ event: "explainer_render.tick_error", err: String(err) }, "worker tick failed");
+      }
+      if (outcome !== "idle") {
+        renders.increment(1, { outcome });
+        renderSeconds.record((performance.now() - started) / 1000);
       }
       lastTick = { at: new Date().toISOString(), outcome };
       if (outcome === "idle") {
@@ -430,6 +554,7 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
     }
   })();
   return {
+    port: address && typeof address === "object" ? address.port : null,
     stop: async () => {
       running = false;
       await loop;
@@ -494,6 +619,7 @@ if (isMain && process.argv.includes("--self-check")) {
     storage: defaultExplainerMediaStorage(),
     leaseMs,
     jobTimeoutMs: Number(process.env.EXPLAINER_RENDER_JOB_TIMEOUT_MS ?? DEFAULT_JOB_TIMEOUT_MS),
+    jobTimeoutCapMs: Number(process.env.EXPLAINER_RENDER_JOB_TIMEOUT_CAP_MS ?? DEFAULT_JOB_TIMEOUT_CAP_MS),
     maxAttempts: Number(process.env.EXPLAINER_RENDER_MAX_ATTEMPTS ?? DEFAULT_MAX_ATTEMPTS),
     deadLetterEnabled: process.env.EXPLAINER_RENDER_DEAD_LETTER_ENABLED !== "false",
     maxQueueDepth: Number(process.env.EXPLAINER_RENDER_MAX_QUEUE_DEPTH ?? DEFAULT_MAX_QUEUE_DEPTH),

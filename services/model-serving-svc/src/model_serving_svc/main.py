@@ -32,6 +32,7 @@ from model_serving_svc.routes import (
     serving_gate,
     shadow_evaluation,
     source_cards,
+    video_jobs,
 )
 
 
@@ -67,6 +68,7 @@ app = FastAPI(
 
 app.include_router(deployments.router, prefix="/api/model-serving", tags=["deployments"])
 app.include_router(invoke.router, prefix="/api/model-serving", tags=["inference"])
+app.include_router(video_jobs.router, prefix="/api/model-serving", tags=["video"])
 app.include_router(readiness.router, prefix="/api/model-serving", tags=["readiness"])
 app.include_router(model_program.router, prefix="/api/model-serving", tags=["model-program"])
 app.include_router(source_cards.router, prefix="/api/model-serving", tags=["model-program"])

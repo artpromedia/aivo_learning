@@ -1,0 +1,30 @@
+{
+  "details": {
+    "artifact": "wan-video-ti2v",
+    "configs": [
+      "model_index.json",
+      "scheduler/scheduler_config.json",
+      "text_encoder/config.json",
+      "tokenizer/special_tokens_map.json",
+      "tokenizer/tokenizer.json",
+      "tokenizer/tokenizer_config.json",
+      "transformer/config.json",
+      "vae/config.json"
+    ],
+    "kind": "diffusers_video",
+    "pipelineClass": "WanPipeline",
+    "safetensorsHeaders": 9
+  },
+  "error": null,
+  "loader": "diffusers",
+  "networkProbe": "refused",
+  "outcome": "PASS",
+  "remoteCodeAllowed": false,
+  "socketsDisabled": true,
+  "steps": [
+    "network:refused",
+    "component-configs:loaded",
+    "safetensors-headers:validated"
+  ],
+  "versions": {}
+}

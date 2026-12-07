@@ -1109,6 +1109,9 @@ importers:
 
   packages/lesson-media:
     dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../aivo-intelligence-contracts
       zod:
         specifier: ^3.24.1
         version: 3.25.76
@@ -1187,6 +1190,9 @@ importers:
 
   packages/lesson-studio:
     dependencies:
+      '@aivo/lesson-media':
+        specifier: workspace:*
+        version: link:../lesson-media
       '@aivo/lesson-shell':
         specifier: workspace:*
         version: link:../lesson-shell

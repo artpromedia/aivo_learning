@@ -102,7 +102,7 @@ Ask the lead for a number before writing a migration.
 | CC7 | U3 | Claude Code | 3 | blocked (D1; CX4 done) | |
 | CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
 | CC9 | S4 | Claude Code | 2 | lead's part done (offline check `9f03bfee`, next-unit fill `c5a209da`, event route `f2e332e0`, publication enqueue `24228251`, identity-svc delivery `80faa328`; family-svc delivery is Devin's `05cef8fd`). Open: Codex's `pacing.plan.rebased` call | `9f03bfee`, `c5a209da`, `f2e332e0`, `80faa328`, `24228251` |
-| CC10 | L2, L3 | Claude Code | 3 | blocked (D5; CX5 done) | |
+| CC10 | L2, L3 | Codex | 3 | moved to lesson-video-fix CC14 | [Current task board](../lesson-video-fix/COORDINATION.md#task-board) |
 | CC11 | S5 (classwork) | Claude Code | 2 | done | `75f1e09b` |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
 | CX1 | M3 | Codex | 1 | done | `c658b843` |

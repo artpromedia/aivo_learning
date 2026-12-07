@@ -19,10 +19,14 @@
  */
 import { auditLearnerVisibleStrings, MIN_CUE_DURATION_MS } from "@aivo/lesson-media";
 import type { LayoutFinding } from "./layout.js";
+import type { NarrationFallbackReason } from "./narration-provider.js";
 import { auditPaletteContrast } from "./palette.js";
 import { runProcess } from "./process.js";
 import { timelineCues, type RenderTimeline } from "./timeline.js";
 import type { RenderArtifact, RenderableScript, RenderOptions } from "./render.js";
+import type { ClipCompositionPlan } from "./generated-clips.js";
+
+export { checkClipPhotosensitivity, type ClipPhotosensitivityCheck, type ClipPhotosensitivityOptions } from "./photosensitivity.js";
 
 export type QcCheckName =
   | "container"
@@ -45,6 +49,11 @@ export interface QcCheck {
 export interface QualityReport {
   version: "render-qc/1";
   passed: boolean;
+  narrationProvider: string;
+  narrationFallbackReason?: NarrationFallbackReason;
+  c2paManifestDigest?: string;
+  c2paRenditionManifestDigests?: { mp4: string; low_data_mp4: string };
+  clipComposition?: Pick<ClipCompositionPlan, "requestedMode" | "effectiveMode" | "insertedClipIds" | "rejectedClipIds">;
   checks: QcCheck[];
   measurements: {
     speechSegments: number;
@@ -58,6 +67,8 @@ interface QcInput {
   ffprobe: string;
   script: RenderableScript;
   timeline: RenderTimeline;
+  narrationProvider: string;
+  narrationFallbackReason?: NarrationFallbackReason;
   narrationWav: string;
   artifacts: RenderArtifact[];
   layoutFindings: LayoutFinding[];
@@ -219,6 +230,8 @@ export async function runQualityChecks(input: QcInput): Promise<QualityReport> {
   return {
     version: "render-qc/1",
     passed: checks.every((c) => c.passed),
+    narrationProvider: input.narrationProvider,
+    ...(input.narrationFallbackReason ? { narrationFallbackReason: input.narrationFallbackReason } : {}),
     checks,
     measurements: { speechSegments, meanVolumeDb, probedDurationMs },
   };

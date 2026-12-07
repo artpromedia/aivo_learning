@@ -431,7 +431,8 @@ def test_expected_codes_are_the_typescript_codes():
     assert by_name["teacher_model without teacher pin"] == ["teacher_unpinned"]
     assert by_name["teacher_model without moderation pin"] == ["moderation_unpinned"]
     assert by_name["teacher_model without temperature"] == ["sampling_unpinned"]
-    assert by_name["hosted teacher is AIVO model aivo-educore"] == ["aivo_model_at_hosted_provider"]
+    for model_id in ("aivo-educore", "aivo-image", "aivo-video"):
+        assert by_name[f"hosted teacher is AIVO model {model_id}"] == ["aivo_model_at_hosted_provider"]
     assert by_name["prior AIVO model as teacher is allowed"] == []
     assert by_name["approved without attribution"] == ["review_unattributed"]
     assert by_name["nothing supervised"] == ["nothing_supervised"]

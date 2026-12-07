@@ -1,0 +1,10 @@
+{
+  "decidedAt": "",
+  "fromState": "metadata_unverified",
+  "rationale": "T2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+  "reviewKind": "security",
+  "reviewer": "Nnamdi Uzokwe",
+  "snapshotId": "snap-0528bc45119d11b5",
+  "toState": "security_reviewed",
+  "weightsDigest": "sha256:366c9b11a3ce496a3ffeccadf64c1f5823b0681b7aef86d741ae06b090afd1d3"
+}

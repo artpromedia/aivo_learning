@@ -144,6 +144,8 @@ export interface ExplainerRendition {
   durationMs?: number;
   /** Language of the narration/captions actually encoded. */
   language?: string;
+  /** Whether this rendition includes generated video. Older descriptors may omit this. */
+  containsGeneratedClips?: boolean;
 }
 
 /**
@@ -396,13 +398,7 @@ export const EXPLAINER_MODES = [
 ] as const;
 export type ExplainerMode = (typeof EXPLAINER_MODES)[number];
 
-/**
- * Modes actually implemented. `deterministic_video` renders narrated slideshow
- * video via the render worker; `deterministic_plus_generated_clips` inserts
- * gate-verified, WS9-reviewed short clips (5–10 s) into matching scenes while
- * keeping the deterministic slideshow as the spine and falling back cleanly to
- * slideshow-only when budget caps or gates reject clips.
- */
+/** Modes the lesson service and render worker can currently serve. */
 export const IMPLEMENTED_EXPLAINER_MODES: readonly ExplainerMode[] = [
   "off",
   "storyboard_only",
@@ -430,6 +426,16 @@ export interface TranscriptBlock {
  * (the ready stage renders byte-identical to a build without the feature).
  * The server owns every field; clients never mutate a descriptor.
  */
+export type ExplainerOfferFallbackReason =
+  | "overview_not_applicable"
+  | "overview_unavailable"
+  | "overview_render_pending"
+  | "overview_render_unavailable"
+  | "pacing_support"
+  | "presentation_preference";
+
+export type ExplainerUnavailableReason = "language_unsupported";
+
 export interface LessonExplainerDescriptor {
   schemaVersion: ExplainerSchemaVersion;
   /** Opaque asset id — never enumerable, never a storage reference. */
@@ -474,6 +480,11 @@ export interface LessonExplainerDescriptor {
   /** Effective playback mode (e.g. storyboard_client_tts after render timeout). */
   playbackMode?: ExplainerPlaybackMode;
   staleReason?: "lesson_updated" | "profile_updated";
+  /** The existing descriptor is the short preview. The full overview is additive. */
+  overview?: ExpandedExplainerDescriptor;
+  firstOffer?: "overview" | "preview";
+  firstOfferReason?: ExplainerOfferFallbackReason;
+  presentationPace?: "standard" | "slower";
 }
 
 /**
@@ -495,6 +506,7 @@ export interface ExplainerScriptShape {
   tutorName: string;
   tutorEmoji: string;
   locale: string;
+  narrationPace?: "early_reader";
   targetDurationMs: number;
   totalDurationMs: number;
   scenes: ExplainerSceneShape[];
@@ -620,6 +632,8 @@ export interface ExpandedExplainerDescriptor {
   purpose: "preview" | "recap" | "reteach";
   /** ready | not_applicable (honest: too little reviewed content, never padded) | unavailable. */
   status: "ready" | "not_applicable" | "unavailable";
+  /** POST the expanded request before playing a preview that contains keyed examples. */
+  requiresRequest?: true;
   reasonCode?: string;
   /** Present when ready. Opaque asset id (events reference it). */
   explainerId?: string;
@@ -636,7 +650,7 @@ export interface ExpandedExplainerDescriptor {
   /** Language the narration/captions/transcript are actually in. */
   language?: string;
   /** Review status of the extension content used, when any (adult/operator data). */
-  extensionReview?: "reviewed" | "draft_pending_review" | null;
+  extensionReview?: "reviewed" | "draft_pending_review" | "verified_generated" | null;
   /** Keyed lesson items this explanation narrates: guided practice from now on. */
   narratedStepIds?: string[];
   media?: ExplainerRendition[];

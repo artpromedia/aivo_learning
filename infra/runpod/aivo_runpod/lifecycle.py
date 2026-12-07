@@ -59,7 +59,7 @@ from aivo_runpod.client import (
     RunPodUnavailable,
     scrub,
 )
-from aivo_runpod.config import GPU_PROFILES, DeploymentConfig
+from aivo_runpod.config import GPU_PROFILES, VIDEO_STARTUP_ARGV, DeploymentConfig
 from aivo_runpod.drain import AdmissionController, DrainPolicy, run_drain
 from aivo_runpod.operations import (
     CLOSED_STATES,
@@ -676,7 +676,7 @@ class DeploymentLifecycle:
             # the raw id rides under a key the receipt projection strips
             row["networkVolumeId" if binding.is_network_volume else "bucket"] = binding.resource_id
             policy_bindings.append(row)
-        return {
+        spec: dict[str, Any] = {
             "name": config.name,
             "imageName": config.image_reference(),
             "gpuTypeId": profile["runpodId"],
@@ -711,6 +711,13 @@ class DeploymentLifecycle:
             "principal": config.principal,
             "env": env,
         }
+        if config.runtime_kind == "video":
+            spec["dockerStartCmd"] = list(VIDEO_STARTUP_ARGV)
+            spec["storagePolicy"]["runtimeControls"] = [
+                "video_startup.verify_read_only_snapshots",
+                "video_backend.verify_video",
+            ]
+        return spec
 
     # Backwards-compatible alias for callers of the pre-CC-03 private name.
     _render_spec = render_spec
