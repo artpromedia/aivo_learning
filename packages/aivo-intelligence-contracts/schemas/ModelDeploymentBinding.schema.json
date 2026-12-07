@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.7.0/ModelDeploymentBinding.schema.json",
-  "contractVersion": "1.7.0",
+  "$id": "https://contracts.aivolearning.com/1.8.0/ModelDeploymentBinding.schema.json",
+  "contractVersion": "1.8.0",
   "$ref": "#/definitions/ModelDeploymentBinding",
   "definitions": {
     "ModelDeploymentBinding": {
@@ -24,6 +24,7 @@
             "aivo-asr",
             "aivo-tts",
             "aivo-image",
+            "aivo-video",
             "aivo-math",
             "aivo-code",
             "aivo-tutor",
@@ -67,6 +68,7 @@
                 "aivo-asr",
                 "aivo-tts",
                 "aivo-image",
+                "aivo-video",
                 "aivo-math",
                 "aivo-code",
                 "aivo-tutor",
@@ -454,6 +456,33 @@
                 "properties": {
                   "modelId": {
                     "const": "aivo-image"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-video).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-video"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-video"
                   }
                 }
               }

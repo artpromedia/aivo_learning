@@ -2,7 +2,7 @@
  * Sage Grades 3–5 reading. Each objective has a full sequence with its own
  * texts, feedback, transfer and evidence. The pull request records the review.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const visualSources = "ccss-ela.3.RI.7";
@@ -582,7 +582,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const ela35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const ela35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: "2026-11-06T00:00:00Z",

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 9 skill(s) in `k12w2-engineering-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -51,8 +50,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-engineering-8-trace-load-path", "Follow weight from deck to ground", "STEM and Engineering · Grade 8 · Skill Lessons · Fall 2026 · Grade 8", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Follow weight from deck to ground: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-build-sensor-circuit-instruction", title: "Set a sensor trigger: worked example",
     skillId: S_aivoEngineering8BuildSensorCircuit, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-build-sensor-circuit","steps"],
@@ -61,10 +62,8 @@ const activities: Activity[] = [
   }, [
     "An LDR (photoresistor) lowers its resistance as light brightens, and an NTC thermistor lowers its resistance as temperature rises. By wiring either sensor into a voltage divider with a reference resistor, you convert changing light or heat into a voltage V_sense that crosses a switching module's 3.0 V turn-on threshold at your exact chosen trigger point. Sensor placement decides the switching logic: placing the LDR on the bottom (R_bot to ground) makes V_sense climb HIGH in darkness to turn on a night-light, whereas placing an NTC thermistor on the top (R_top to +6 V) makes V_sense climb HIGH in heat to turn on a cooling fan. Matching the reference resistor to the sensor's resistance at the target condition sets the exact trigger threshold. Follow the worked example step by step; replay or pause any part before continuing.",
     "An LDR (photoresistor) lowers its resistance as light brightens, and an NTC thermistor lowers its resistance as temperature rises. By wiring either sensor into a voltage divider with a reference resistor, you convert changing light or heat into a voltage V_sense that crosses a switching module's 3.0 V turn-on threshold at your exact chosen trigger point. Sensor placement decides the switching logic: placing the LDR on the bottom (R_bot to ground) makes V_sense climb HIGH in darkness to turn on a night-light, whereas placing an NTC thermistor on the top (R_top to +6 V) makes V_sense climb HIGH in heat to turn on a cooling fan. Matching the reference resistor to the sensor's resistance at the target condition sets the exact trigger threshold. Listen or read along; use a key word, tap, or card when ready.",
-    "An LDR (photoresistor) lowers its resistance as light brightens, and an NTC thermistor lowers its resistance as temperature rises. By wiring either sensor into a voltage divider with a reference resistor, you convert changing light or heat into a voltage V_sense that crosses a switching module's 3.0 V turn-on threshold at your exact chosen trigger point. Sensor placement decides the switching logic: placing the LDR on the bottom (R_bot to ground) makes V_sense climb HIGH in darkness to turn on a night-light, whereas placing an NTC thermistor on the top (R_top to +6 V) makes V_sense climb HIGH in heat to turn on a cooling fan. Matching the reference resistor to the sensor's resistance at the target condition sets the exact trigger threshold. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter mirroring the lesson board while reading aloud; no response is required yet. Say: An LDR (photoresistor) lowers its resistance as light brightens, and an NTC thermistor lowers its resistance as temperature rises. By wiring either sensor into a voltage divider with a reference resistor, you convert changing light or heat into a voltage V_sense that crosses a switching module's 3.0 V turn-on threshold at your exact chosen trigger point. Sensor placement decides the switching logic: placing the LDR on the bottom (R_bot to ground) makes V_sense climb HIGH in darkness to turn on a night-light, whereas placing an NTC thermistor on the top (R_top to +6 V) makes V_sense climb HIGH in heat to turn on a cooling fan. Matching the reference resistor to the sensor's resistance at the target condition sets the exact trigger threshold.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-build-sensor-circuit-guided", title: "Set a sensor trigger: guided practice",
     skillId: S_aivoEngineering8BuildSensorCircuit, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-build-sensor-circuit","steps"],
@@ -74,10 +73,8 @@ const activities: Activity[] = [
   }, [
     "Using the Automated Greenhouse Sensor-Divider Bench Data, you want a garden pathway lamp to turn ON at dusk (when LDR = 10 kΩ) and stay ON through dark night (50 kΩ), while staying OFF in bright sun (1 kΩ). How should you wire the divider? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Automated Greenhouse Sensor-Divider Bench Data, you want a garden pathway lamp to turn ON at dusk (when LDR = 10 kΩ) and stay ON through dark night (50 kΩ), while staying OFF in bright sun (1 kΩ). How should you wire the divider? Answer with a single key word, number, tap, or card choice.",
-    "Using the Automated Greenhouse Sensor-Divider Bench Data, you want a garden pathway lamp to turn ON at dusk (when LDR = 10 kΩ) and stay ON through dark night (50 kΩ), while staying OFF in bright sun (1 kΩ). How should you wire the divider? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter on the desk, using the Automated Greenhouse Sensor-Divider Bench Data, you want a garden pathway lamp to turn ON at dusk (when LDR = 10 kΩ) and stay ON through dark night (50 kΩ), while staying OFF in bright sun (1 kΩ). How should you wire the divider? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-build-sensor-circuit-independent", title: "Set a sensor trigger: independent check",
     skillId: S_aivoEngineering8BuildSensorCircuit, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-build-sensor-circuit"],
@@ -87,10 +84,8 @@ const activities: Activity[] = [
   }, [
     "Now build a greenhouse vent-fan trigger from the Automated Greenhouse Sensor-Divider Bench Data so the fan switches ON whenever temperature reaches or exceeds 35 °C (NTC = 5 kΩ) and stays OFF at 15 °C (15 kΩ) and 25 °C (10 kΩ). Which configuration works? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now build a greenhouse vent-fan trigger from the Automated Greenhouse Sensor-Divider Bench Data so the fan switches ON whenever temperature reaches or exceeds 35 °C (NTC = 5 kΩ) and stays OFF at 15 °C (15 kΩ) and 25 °C (10 kΩ). Which configuration works? Answer with a single key word, number, tap, or card choice.",
-    "Now build a greenhouse vent-fan trigger from the Automated Greenhouse Sensor-Divider Bench Data so the fan switches ON whenever temperature reaches or exceeds 35 °C (NTC = 5 kΩ) and stays OFF at 15 °C (15 kΩ) and 25 °C (10 kΩ). Which configuration works? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter on the desk, now build a greenhouse vent-fan trigger from the Automated Greenhouse Sensor-Divider Bench Data so the fan switches ON whenever temperature reaches or exceeds 35 °C (NTC = 5 kΩ) and stays OFF at 15 °C (15 kΩ) and 25 °C (10 kΩ). Which configuration works? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-build-sensor-circuit-match", title: "Set a sensor trigger: sort and match",
     skillId: S_aivoEngineering8BuildSensorCircuit, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-build-sensor-circuit"],
@@ -105,10 +100,8 @@ const activities: Activity[] = [
   }, [
     "Match each sensor-divider configuration (switch turns ON when V_sense >= 3.0 V on a 6.0 V supply) to the condition that activates its output. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each sensor-divider configuration (switch turns ON when V_sense >= 3.0 V on a 6.0 V supply) to the condition that activates its output. Tap, slide, or name each matching pair.",
-    "Match each sensor-divider configuration (switch turns ON when V_sense >= 3.0 V on a 6.0 V supply) to the condition that activates its output. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter on the desk, match each sensor-divider configuration (switch turns ON when V_sense >= 3.0 V on a 6.0 V supply) to the condition that activates its output. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-build-sensor-circuit-check", title: "Set a sensor trigger: formative check",
     skillId: S_aivoEngineering8BuildSensorCircuit, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-build-sensor-circuit","rubric-cards"],
@@ -118,10 +111,8 @@ const activities: Activity[] = [
   }, [
     "A student builds the dusk night-light (LDR on bottom, fixed R_top = 10 kΩ on a 6.0 V supply) and notices the lamp already turns on in late afternoon while the yard is still fairly bright (when LDR reads 10 kΩ). If they want the lamp to wait until deeper twilight (when LDR rises to 20 kΩ), how should they adjust R_top? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student builds the dusk night-light (LDR on bottom, fixed R_top = 10 kΩ on a 6.0 V supply) and notices the lamp already turns on in late afternoon while the yard is still fairly bright (when LDR reads 10 kΩ). If they want the lamp to wait until deeper twilight (when LDR rises to 20 kΩ), how should they adjust R_top? Answer with a single key word, number, tap, or card choice.",
-    "A student builds the dusk night-light (LDR on bottom, fixed R_top = 10 kΩ on a 6.0 V supply) and notices the lamp already turns on in late afternoon while the yard is still fairly bright (when LDR reads 10 kΩ). If they want the lamp to wait until deeper twilight (when LDR rises to 20 kΩ), how should they adjust R_top? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter on the desk, a student builds the dusk night-light (LDR on bottom, fixed R_top = 10 kΩ on a 6.0 V supply) and notices the lamp already turns on in late afternoon while the yard is still fairly bright (when LDR reads 10 kΩ). If they want the lamp to wait until deeper twilight (when LDR rises to 20 kΩ), how should they adjust R_top? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-build-sensor-circuit-reteach", title: "Set a sensor trigger: another way in",
     skillId: S_aivoEngineering8BuildSensorCircuit, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-build-sensor-circuit","steps"],
@@ -130,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Always check two things on a sensor divider: direction and match point. Direction: remember that a larger bottom resistor pulls V_sense UP toward +6 V, whereas a smaller top resistor ALSO pulls V_sense UP toward +6 V. So if you want the output ON when your sensor's resistance gets BIG (dark LDR or cold NTC), put the sensor on the bottom; if you want it ON when the sensor's resistance gets SMALL (bright LDR or hot NTC), put the sensor on the top. Match point: for a half-supply 3.0 V threshold, set the reference resistor equal to the sensor's exact resistance at your desired trigger level. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always check two things on a sensor divider: direction and match point. Direction: remember that a larger bottom resistor pulls V_sense UP toward +6 V, whereas a smaller top resistor ALSO pulls V_sense UP toward +6 V. So if you want the output ON when your sensor's resistance gets BIG (dark LDR or cold NTC), put the sensor on the bottom; if you want it ON when the sensor's resistance gets SMALL (bright LDR or hot NTC), put the sensor on the top. Match point: for a half-supply 3.0 V threshold, set the reference resistor equal to the sensor's exact resistance at your desired trigger level. Listen or read along; use a key word, tap, or card when ready.",
-    "Always check two things on a sensor divider: direction and match point. Direction: remember that a larger bottom resistor pulls V_sense UP toward +6 V, whereas a smaller top resistor ALSO pulls V_sense UP toward +6 V. So if you want the output ON when your sensor's resistance gets BIG (dark LDR or cold NTC), put the sensor on the bottom; if you want it ON when the sensor's resistance gets SMALL (bright LDR or hot NTC), put the sensor on the top. Match point: for a half-supply 3.0 V threshold, set the reference resistor equal to the sensor's exact resistance at your desired trigger level. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter mirroring the lesson board while reading aloud; no response is required yet. Say: Always check two things on a sensor divider: direction and match point. Direction: remember that a larger bottom resistor pulls V_sense UP toward +6 V, whereas a smaller top resistor ALSO pulls V_sense UP toward +6 V. So if you want the output ON when your sensor's resistance gets BIG (dark LDR or cold NTC), put the sensor on the bottom; if you want it ON when the sensor's resistance gets SMALL (bright LDR or hot NTC), put the sensor on the top. Match point: for a half-supply 3.0 V threshold, set the reference resistor equal to the sensor's exact resistance at your desired trigger level.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-build-sensor-circuit-transfer", title: "Set a sensor trigger: laptop battery overheat alarm",
     skillId: S_aivoEngineering8BuildSensorCircuit, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g8-transfer","band:6-8"],
@@ -144,10 +133,8 @@ const activities: Activity[] = [
   }, [
     "Electronics designers want a warning buzzer to sound whenever a battery pack warms to 50 °C, where an NTC thermistor's resistance falls to 2 kΩ (from 10 kΩ at room temp). With a 6.0 V supply and a 3.0 V trigger module, how should they arrange the divider? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Electronics designers want a warning buzzer to sound whenever a battery pack warms to 50 °C, where an NTC thermistor's resistance falls to 2 kΩ (from 10 kΩ at room temp). With a 6.0 V supply and a 3.0 V trigger module, how should they arrange the divider? Answer with a single key word, number, tap, or card choice.",
-    "Electronics designers want a warning buzzer to sound whenever a battery pack warms to 50 °C, where an NTC thermistor's resistance falls to 2 kΩ (from 10 kΩ at room temp). With a 6.0 V supply and a 3.0 V trigger module, how should they arrange the divider? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter on the desk, electronics designers want a warning buzzer to sound whenever a battery pack warms to 50 °C, where an NTC thermistor's resistance falls to 2 kΩ (from 10 kΩ at room temp). With a 6.0 V supply and a 3.0 V trigger module, how should they arrange the divider? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-build-sensor-circuit-show", title: "Set a sensor trigger: show what you know",
     skillId: S_aivoEngineering8BuildSensorCircuit, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-build-sensor-circuit","rubric-cards","help-cards"],
@@ -158,10 +145,8 @@ const activities: Activity[] = [
   }, [
     "A student tests an outdoor solar-garden light divider (V_in = 6.0 V, ON when V_sense >= 3.0 V) with an LDR on the bottom and a 10 kΩ top resistor. In bright noon sunlight (LDR = 1 kΩ), what junction voltage V_sense should the voltmeter read, and is the lamp ON or OFF? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tests an outdoor solar-garden light divider (V_in = 6.0 V, ON when V_sense >= 3.0 V) with an LDR on the bottom and a 10 kΩ top resistor. In bright noon sunlight (LDR = 1 kΩ), what junction voltage V_sense should the voltmeter read, and is the lamp ON or OFF? Answer with a single key word, number, tap, or card choice.",
-    "A student tests an outdoor solar-garden light divider (V_in = 6.0 V, ON when V_sense >= 3.0 V) with an LDR on the bottom and a 10 kΩ top resistor. In bright noon sunlight (LDR = 1 kΩ), what junction voltage V_sense should the voltmeter read, and is the lamp ON or OFF? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter on the desk, a student tests an outdoor solar-garden light divider (V_in = 6.0 V, ON when V_sense >= 3.0 V) with an LDR on the bottom and a 10 kΩ top resistor. In bright noon sunlight (LDR = 1 kΩ), what junction voltage V_sense should the voltmeter read, and is the lamp ON or OFF? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-compute-equivalent-resistance-instruction", title: "Replace two resistors with one value: worked example",
     skillId: S_aivoEngineering8ComputeEquivalentResistance, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-compute-equivalent-resistance","steps"],
@@ -170,10 +155,8 @@ const activities: Activity[] = [
   }, [
     "When two resistors connect end to end in series, electric current must pass through both, so their equivalent resistance adds directly: R_eq = R1 + R2—always larger than the bigger resistor. When two resistors connect side by side in parallel across the same two nodes, current splits across two paths, reducing total opposition: 1 / R_eq = 1 / R1 + 1 / R2, which simplifies for any two resistors to the product-over-sum rule R_eq = (R1 × R2) / (R1 + R2). A parallel pair's equivalent resistance is ALWAYS smaller than the smallest resistor in the pair (for instance, 60 Ω || 30 Ω equals 20 Ω, smaller than 30 Ω). Always disconnect power before confirming R_eq with an ohmmeter. Follow the worked example step by step; replay or pause any part before continuing.",
     "When two resistors connect end to end in series, electric current must pass through both, so their equivalent resistance adds directly: R_eq = R1 + R2—always larger than the bigger resistor. When two resistors connect side by side in parallel across the same two nodes, current splits across two paths, reducing total opposition: 1 / R_eq = 1 / R1 + 1 / R2, which simplifies for any two resistors to the product-over-sum rule R_eq = (R1 × R2) / (R1 + R2). A parallel pair's equivalent resistance is ALWAYS smaller than the smallest resistor in the pair (for instance, 60 Ω || 30 Ω equals 20 Ω, smaller than 30 Ω). Always disconnect power before confirming R_eq with an ohmmeter. Listen or read along; use a key word, tap, or card when ready.",
-    "When two resistors connect end to end in series, electric current must pass through both, so their equivalent resistance adds directly: R_eq = R1 + R2—always larger than the bigger resistor. When two resistors connect side by side in parallel across the same two nodes, current splits across two paths, reducing total opposition: 1 / R_eq = 1 / R1 + 1 / R2, which simplifies for any two resistors to the product-over-sum rule R_eq = (R1 × R2) / (R1 + R2). A parallel pair's equivalent resistance is ALWAYS smaller than the smallest resistor in the pair (for instance, 60 Ω || 30 Ω equals 20 Ω, smaller than 30 Ω). Always disconnect power before confirming R_eq with an ohmmeter. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter mirroring the lesson board while reading aloud; no response is required yet. Say: When two resistors connect end to end in series, electric current must pass through both, so their equivalent resistance adds directly: R_eq = R1 + R2—always larger than the bigger resistor. When two resistors connect side by side in parallel across the same two nodes, current splits across two paths, reducing total opposition: 1 / R_eq = 1 / R1 + 1 / R2, which simplifies for any two resistors to the product-over-sum rule R_eq = (R1 × R2) / (R1 + R2). A parallel pair's equivalent resistance is ALWAYS smaller than the smallest resistor in the pair (for instance, 60 Ω || 30 Ω equals 20 Ω, smaller than 30 Ω). Always disconnect power before confirming R_eq with an ohmmeter.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-compute-equivalent-resistance-guided", title: "Replace two resistors with one value: guided practice",
     skillId: S_aivoEngineering8ComputeEquivalentResistance, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-compute-equivalent-resistance","steps"],
@@ -183,10 +166,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Networks 1 through 4 on the Equivalent Resistance Verification Sheet. What built-in sanity check separates every series pair from every parallel pair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Networks 1 through 4 on the Equivalent Resistance Verification Sheet. What built-in sanity check separates every series pair from every parallel pair? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Networks 1 through 4 on the Equivalent Resistance Verification Sheet. What built-in sanity check separates every series pair from every parallel pair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter on the desk, inspect Networks 1 through 4 on the Equivalent Resistance Verification Sheet. What built-in sanity check separates every series pair from every parallel pair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-compute-equivalent-resistance-independent", title: "Replace two resistors with one value: independent check",
     skillId: S_aivoEngineering8ComputeEquivalentResistance, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-compute-equivalent-resistance"],
@@ -196,10 +177,8 @@ const activities: Activity[] = [
   }, [
     "Compute the equivalent resistance of a 120 Ω resistor wired in parallel with a 60 Ω resistor, then compare it to wiring the same pair in series. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the equivalent resistance of a 120 Ω resistor wired in parallel with a 60 Ω resistor, then compare it to wiring the same pair in series. Answer with a single key word, number, tap, or card choice.",
-    "Compute the equivalent resistance of a 120 Ω resistor wired in parallel with a 60 Ω resistor, then compare it to wiring the same pair in series. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter on the desk, compute the equivalent resistance of a 120 Ω resistor wired in parallel with a 60 Ω resistor, then compare it to wiring the same pair in series. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-compute-equivalent-resistance-match", title: "Replace two resistors with one value: sort and match",
     skillId: S_aivoEngineering8ComputeEquivalentResistance, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-compute-equivalent-resistance"],
@@ -214,10 +193,8 @@ const activities: Activity[] = [
   }, [
     "Match each two-resistor network to its exact calculated equivalent resistance. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each two-resistor network to its exact calculated equivalent resistance. Tap, slide, or name each matching pair.",
-    "Match each two-resistor network to its exact calculated equivalent resistance. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter on the desk, match each two-resistor network to its exact calculated equivalent resistance. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-compute-equivalent-resistance-check", title: "Replace two resistors with one value: formative check",
     skillId: S_aivoEngineering8ComputeEquivalentResistance, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-compute-equivalent-resistance","rubric-cards"],
@@ -227,10 +204,8 @@ const activities: Activity[] = [
   }, [
     "A circuit designer connects a 100 Ω resistor and a 300 Ω resistor in parallel across a breadboard bus. What resistance should a disconnected ohmmeter read across the bus? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A circuit designer connects a 100 Ω resistor and a 300 Ω resistor in parallel across a breadboard bus. What resistance should a disconnected ohmmeter read across the bus? Answer with a single key word, number, tap, or card choice.",
-    "A circuit designer connects a 100 Ω resistor and a 300 Ω resistor in parallel across a breadboard bus. What resistance should a disconnected ohmmeter read across the bus? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter on the desk, a circuit designer connects a 100 Ω resistor and a 300 Ω resistor in parallel across a breadboard bus. What resistance should a disconnected ohmmeter read across the bus? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-compute-equivalent-resistance-reteach", title: "Replace two resistors with one value: another way in",
     skillId: S_aivoEngineering8ComputeEquivalentResistance, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-compute-equivalent-resistance","steps"],
@@ -239,10 +214,8 @@ const activities: Activity[] = [
   }, [
     "Picture parallel resistors as checkout lanes opening at a busy grocery store. If Lane 1 handles shoppers with resistance 60 Ω and you open a second Lane 2 right beside it with resistance 30 Ω, total resistance to shopper flow MUST drop below 30 Ω—never rise to 90 Ω or sit halfway at 45 Ω! Use Product / Sum = (R1 × R2) / (R1 + R2) for any two parallel resistors, and verify immediately that your answer is strictly smaller than the smaller resistor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture parallel resistors as checkout lanes opening at a busy grocery store. If Lane 1 handles shoppers with resistance 60 Ω and you open a second Lane 2 right beside it with resistance 30 Ω, total resistance to shopper flow MUST drop below 30 Ω—never rise to 90 Ω or sit halfway at 45 Ω! Use Product / Sum = (R1 × R2) / (R1 + R2) for any two parallel resistors, and verify immediately that your answer is strictly smaller than the smaller resistor. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture parallel resistors as checkout lanes opening at a busy grocery store. If Lane 1 handles shoppers with resistance 60 Ω and you open a second Lane 2 right beside it with resistance 30 Ω, total resistance to shopper flow MUST drop below 30 Ω—never rise to 90 Ω or sit halfway at 45 Ω! Use Product / Sum = (R1 × R2) / (R1 + R2) for any two parallel resistors, and verify immediately that your answer is strictly smaller than the smaller resistor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter mirroring the lesson board while reading aloud; no response is required yet. Say: Picture parallel resistors as checkout lanes opening at a busy grocery store. If Lane 1 handles shoppers with resistance 60 Ω and you open a second Lane 2 right beside it with resistance 30 Ω, total resistance to shopper flow MUST drop below 30 Ω—never rise to 90 Ω or sit halfway at 45 Ω! Use Product / Sum = (R1 × R2) / (R1 + R2) for any two parallel resistors, and verify immediately that your answer is strictly smaller than the smaller resistor.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-compute-equivalent-resistance-transfer", title: "Replace two resistors with one value: robotics lab emergency parts swap",
     skillId: S_aivoEngineering8ComputeEquivalentResistance, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g8-transfer","band:6-8"],
@@ -253,10 +226,8 @@ const activities: Activity[] = [
   }, [
     "Your robotics sensor module requires a single 50 Ω shunt resistor, yet the lab drawer contains only 100 Ω resistors. How can you wire two 100 Ω resistors to produce an equivalent 50 Ω value? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your robotics sensor module requires a single 50 Ω shunt resistor, yet the lab drawer contains only 100 Ω resistors. How can you wire two 100 Ω resistors to produce an equivalent 50 Ω value? Answer with a single key word, number, tap, or card choice.",
-    "Your robotics sensor module requires a single 50 Ω shunt resistor, yet the lab drawer contains only 100 Ω resistors. How can you wire two 100 Ω resistors to produce an equivalent 50 Ω value? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter on the desk, your robotics sensor module requires a single 50 Ω shunt resistor, yet the lab drawer contains only 100 Ω resistors. How can you wire two 100 Ω resistors to produce an equivalent 50 Ω value? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-compute-equivalent-resistance-show", title: "Replace two resistors with one value: show what you know",
     skillId: S_aivoEngineering8ComputeEquivalentResistance, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-compute-equivalent-resistance","rubric-cards","help-cards"],
@@ -267,10 +238,8 @@ const activities: Activity[] = [
   }, [
     "Before touching unpowered ohmmeter probes to a 240 Ω and an 80 Ω resistor pair, predict R_eq for BOTH series wiring and parallel wiring. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before touching unpowered ohmmeter probes to a 240 Ω and an 80 Ω resistor pair, predict R_eq for BOTH series wiring and parallel wiring. Answer with a single key word, number, tap, or card choice.",
-    "Before touching unpowered ohmmeter probes to a 240 Ω and an 80 Ω resistor pair, predict R_eq for BOTH series wiring and parallel wiring. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter on the desk, before touching unpowered ohmmeter probes to a 240 Ω and an 80 Ω resistor pair, predict R_eq for BOTH series wiring and parallel wiring. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-judge-machine-designs-instruction", title: "Choose a machine using test evidence: worked example",
     skillId: S_aivoEngineering8JudgeMachineDesigns, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-judge-machine-designs","steps"],
@@ -279,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "Real-world engineering rarely hands you one machine that is simultaneously the cheapest, the most efficient, and the safest. Defensible design evaluation uses a two-stage decision process: first enforce non-negotiable safety and hard budget gates, then compare surviving machines with an explicit weighted decision matrix tied to real test data. In the Stage-Prop Hoist Matrix, Design M1 looks tempting at $75 and 86% efficiency, yet its unbraked handle can strike an operator if released—eliminating it immediately at the safety gate. Between the two safe machines under $150, Design M3 outperforms M2 (4.4 vs. 3.6) on efficiency and operator effort while explicitly accepting a $25 higher cost trade-off. Follow the worked example step by step; replay or pause any part before continuing.",
     "Real-world engineering rarely hands you one machine that is simultaneously the cheapest, the most efficient, and the safest. Defensible design evaluation uses a two-stage decision process: first enforce non-negotiable safety and hard budget gates, then compare surviving machines with an explicit weighted decision matrix tied to real test data. In the Stage-Prop Hoist Matrix, Design M1 looks tempting at $75 and 86% efficiency, yet its unbraked handle can strike an operator if released—eliminating it immediately at the safety gate. Between the two safe machines under $150, Design M3 outperforms M2 (4.4 vs. 3.6) on efficiency and operator effort while explicitly accepting a $25 higher cost trade-off. Listen or read along; use a key word, tap, or card when ready.",
-    "Real-world engineering rarely hands you one machine that is simultaneously the cheapest, the most efficient, and the safest. Defensible design evaluation uses a two-stage decision process: first enforce non-negotiable safety and hard budget gates, then compare surviving machines with an explicit weighted decision matrix tied to real test data. In the Stage-Prop Hoist Matrix, Design M1 looks tempting at $75 and 86% efficiency, yet its unbraked handle can strike an operator if released—eliminating it immediately at the safety gate. Between the two safe machines under $150, Design M3 outperforms M2 (4.4 vs. 3.6) on efficiency and operator effort while explicitly accepting a $25 higher cost trade-off. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Real-world engineering rarely hands you one machine that is simultaneously the cheapest, the most efficient, and the safest. Defensible design evaluation uses a two-stage decision process: first enforce non-negotiable safety and hard budget gates, then compare surviving machines with an explicit weighted decision matrix tied to real test data. In the Stage-Prop Hoist Matrix, Design M1 looks tempting at $75 and 86% efficiency, yet its unbraked handle can strike an operator if released—eliminating it immediately at the safety gate. Between the two safe machines under $150, Design M3 outperforms M2 (4.4 vs. 3.6) on efficiency and operator effort while explicitly accepting a $25 higher cost trade-off.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-judge-machine-designs-guided", title: "Choose a machine using test evidence: guided practice",
     skillId: S_aivoEngineering8JudgeMachineDesigns, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-judge-machine-designs","steps"],
@@ -292,10 +259,8 @@ const activities: Activity[] = [
   }, [
     "Review the Stage-Prop Hoist Decision Matrix. Why must the engineering panel eliminate Design M1 before calculating weighted scores even though M1 has the lowest cost ($75) and highest efficiency (86%)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Stage-Prop Hoist Decision Matrix. Why must the engineering panel eliminate Design M1 before calculating weighted scores even though M1 has the lowest cost ($75) and highest efficiency (86%)? Answer with a single key word, number, tap, or card choice.",
-    "Review the Stage-Prop Hoist Decision Matrix. Why must the engineering panel eliminate Design M1 before calculating weighted scores even though M1 has the lowest cost ($75) and highest efficiency (86%)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs on the desk, review the Stage-Prop Hoist Decision Matrix. Why must the engineering panel eliminate Design M1 before calculating weighted scores even though M1 has the lowest cost ($75) and highest efficiency (86%)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-judge-machine-designs-independent", title: "Choose a machine using test evidence: independent check",
     skillId: S_aivoEngineering8JudgeMachineDesigns, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-judge-machine-designs"],
@@ -305,10 +270,8 @@ const activities: Activity[] = [
   }, [
     "Compare the two safe hoists (M2 and M3) in the Stage-Prop Hoist Decision Matrix. Which evidence-backed defense justifies selecting Design M3 under the $150 budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the two safe hoists (M2 and M3) in the Stage-Prop Hoist Decision Matrix. Which evidence-backed defense justifies selecting Design M3 under the $150 budget? Answer with a single key word, number, tap, or card choice.",
-    "Compare the two safe hoists (M2 and M3) in the Stage-Prop Hoist Decision Matrix. Which evidence-backed defense justifies selecting Design M3 under the $150 budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs on the desk, compare the two safe hoists (M2 and M3) in the Stage-Prop Hoist Decision Matrix. Which evidence-backed defense justifies selecting Design M3 under the $150 budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-judge-machine-designs-match", title: "Choose a machine using test evidence: sort and match",
     skillId: S_aivoEngineering8JudgeMachineDesigns, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-judge-machine-designs"],
@@ -323,10 +286,8 @@ const activities: Activity[] = [
   }, [
     "Match each engineering evaluation scenario to the soundest evidence-based decision rule. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each engineering evaluation scenario to the soundest evidence-based decision rule. Tap, slide, or name each matching pair.",
-    "Match each engineering evaluation scenario to the soundest evidence-based decision rule. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs on the desk, match each engineering evaluation scenario to the soundest evidence-based decision rule. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-judge-machine-designs-check", title: "Choose a machine using test evidence: formative check",
     skillId: S_aivoEngineering8JudgeMachineDesigns, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-judge-machine-designs","rubric-cards"],
@@ -336,10 +297,8 @@ const activities: Activity[] = [
   }, [
     "Suppose the school auditorium committee cuts the hoist budget ceiling from $150 down to $120 while keeping the mandatory safety gate unchanged. Which hoist should the engineers now recommend, and what trade-off must they state openly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose the school auditorium committee cuts the hoist budget ceiling from $150 down to $120 while keeping the mandatory safety gate unchanged. Which hoist should the engineers now recommend, and what trade-off must they state openly? Answer with a single key word, number, tap, or card choice.",
-    "Suppose the school auditorium committee cuts the hoist budget ceiling from $150 down to $120 while keeping the mandatory safety gate unchanged. Which hoist should the engineers now recommend, and what trade-off must they state openly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs on the desk, suppose the school auditorium committee cuts the hoist budget ceiling from $150 down to $120 while keeping the mandatory safety gate unchanged. Which hoist should the engineers now recommend, and what trade-off must they state openly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-judge-machine-designs-reteach", title: "Choose a machine using test evidence: another way in",
     skillId: S_aivoEngineering8JudgeMachineDesigns, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-judge-machine-designs","steps"],
@@ -348,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "A strong engineering defense has three clear sentences: (1) Gate check—name which option was eliminated for breaking safety or hard caps; (2) Winning evidence—cite the exact efficiency, cost, and weighted score numbers favoring your choice; and (3) Honest trade-off—acknowledge the one metric where a runner-up scored higher and explain why your priority weights still favor your selection. Follow the worked example step by step; replay or pause any part before continuing.",
     "A strong engineering defense has three clear sentences: (1) Gate check—name which option was eliminated for breaking safety or hard caps; (2) Winning evidence—cite the exact efficiency, cost, and weighted score numbers favoring your choice; and (3) Honest trade-off—acknowledge the one metric where a runner-up scored higher and explain why your priority weights still favor your selection. Listen or read along; use a key word, tap, or card when ready.",
-    "A strong engineering defense has three clear sentences: (1) Gate check—name which option was eliminated for breaking safety or hard caps; (2) Winning evidence—cite the exact efficiency, cost, and weighted score numbers favoring your choice; and (3) Honest trade-off—acknowledge the one metric where a runner-up scored higher and explain why your priority weights still favor your selection. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs mirroring the lesson board while reading aloud; no response is required yet. Say: A strong engineering defense has three clear sentences: (1) Gate check—name which option was eliminated for breaking safety or hard caps; (2) Winning evidence—cite the exact efficiency, cost, and weighted score numbers favoring your choice; and (3) Honest trade-off—acknowledge the one metric where a runner-up scored higher and explain why your priority weights still favor your selection.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-judge-machine-designs-transfer", title: "Choose a machine using test evidence: community garden compost sifter",
     skillId: S_aivoEngineering8JudgeMachineDesigns, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g8-transfer","band:6-8"],
@@ -362,10 +319,8 @@ const activities: Activity[] = [
   }, [
     "Volunteers evaluate three sifters (Max cost $90, enclosed screen guard mandatory): Sifter A ($55, 82% eff, open pinch rollers), Sifter B ($85, 78% eff, guarded, 15 N crank), Sifter C ($70, 62% eff, guarded, 24 N crank). When ease of cranking for older volunteers carries top weight, which choice is best defended? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Volunteers evaluate three sifters (Max cost $90, enclosed screen guard mandatory): Sifter A ($55, 82% eff, open pinch rollers), Sifter B ($85, 78% eff, guarded, 15 N crank), Sifter C ($70, 62% eff, guarded, 24 N crank). When ease of cranking for older volunteers carries top weight, which choice is best defended? Answer with a single key word, number, tap, or card choice.",
-    "Volunteers evaluate three sifters (Max cost $90, enclosed screen guard mandatory): Sifter A ($55, 82% eff, open pinch rollers), Sifter B ($85, 78% eff, guarded, 15 N crank), Sifter C ($70, 62% eff, guarded, 24 N crank). When ease of cranking for older volunteers carries top weight, which choice is best defended? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs on the desk, volunteers evaluate three sifters (Max cost $90, enclosed screen guard mandatory): Sifter A ($55, 82% eff, open pinch rollers), Sifter B ($85, 78% eff, guarded, 15 N crank), Sifter C ($70, 62% eff, guarded, 24 N crank). When ease of cranking for older volunteers carries top weight, which choice is best defended? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-judge-machine-designs-show", title: "Choose a machine using test evidence: show what you know",
     skillId: S_aivoEngineering8JudgeMachineDesigns, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-judge-machine-designs","rubric-cards","help-cards"],
@@ -376,10 +331,8 @@ const activities: Activity[] = [
   }, [
     "Two safe, on-budget lifting machines are rated (Weights: Efficiency 50%, Cost 25%, Compact Size 25% on a 1–5 scale). Machine P scores Eff 4, Cost 2, Size 4; Machine Q scores Eff 3, Cost 5, Size 4. Compute both weighted totals and identify the justified pick. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two safe, on-budget lifting machines are rated (Weights: Efficiency 50%, Cost 25%, Compact Size 25% on a 1–5 scale). Machine P scores Eff 4, Cost 2, Size 4; Machine Q scores Eff 3, Cost 5, Size 4. Compute both weighted totals and identify the justified pick. Answer with a single key word, number, tap, or card choice.",
-    "Two safe, on-budget lifting machines are rated (Weights: Efficiency 50%, Cost 25%, Compact Size 25% on a 1–5 scale). Machine P scores Eff 4, Cost 2, Size 4; Machine Q scores Eff 3, Cost 5, Size 4. Compute both weighted totals and identify the justified pick. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs on the desk, two safe, on-budget lifting machines are rated (Weights: Efficiency 50%, Cost 25%, Compact Size 25% on a 1–5 scale). Machine P scores Eff 4, Cost 2, Size 4; Machine Q scores Eff 3, Cost 5, Size 4. Compute both weighted totals and identify the justified pick. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-meet-three-constraints-instruction", title: "Revise a tower against three limits: worked example",
     skillId: S_aivoEngineering8MeetThreeConstraints, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-meet-three-constraints","steps"],
@@ -388,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "Engineering constraints rarely stand alone—they pull against one another like corners of a triangle. Making a tower taller lowers its buckling strength and uses more paid materials; piling on extra dowels raises load capacity yet blows past the budget cap. In the Three-Constraint Communications Tower Log, Rev 1 passed height and cost but twisted at 850 g; Rev 2 fixed load capacity with six pricey dowels ($6.00) yet broke the $18.00 budget at $20.00. Only by matching the exact failure mode (sideways twisting) with high-value low-cost bracing—4 m of diagonal tension string ($1.00) plus 4 joint gussets ($2.00)—did Rev 3 satisfy height (62 cm), load (1,350 g), and cost ($17.00) simultaneously. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineering constraints rarely stand alone—they pull against one another like corners of a triangle. Making a tower taller lowers its buckling strength and uses more paid materials; piling on extra dowels raises load capacity yet blows past the budget cap. In the Three-Constraint Communications Tower Log, Rev 1 passed height and cost but twisted at 850 g; Rev 2 fixed load capacity with six pricey dowels ($6.00) yet broke the $18.00 budget at $20.00. Only by matching the exact failure mode (sideways twisting) with high-value low-cost bracing—4 m of diagonal tension string ($1.00) plus 4 joint gussets ($2.00)—did Rev 3 satisfy height (62 cm), load (1,350 g), and cost ($17.00) simultaneously. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineering constraints rarely stand alone—they pull against one another like corners of a triangle. Making a tower taller lowers its buckling strength and uses more paid materials; piling on extra dowels raises load capacity yet blows past the budget cap. In the Three-Constraint Communications Tower Log, Rev 1 passed height and cost but twisted at 850 g; Rev 2 fixed load capacity with six pricey dowels ($6.00) yet broke the $18.00 budget at $20.00. Only by matching the exact failure mode (sideways twisting) with high-value low-cost bracing—4 m of diagonal tension string ($1.00) plus 4 joint gussets ($2.00)—did Rev 3 satisfy height (62 cm), load (1,350 g), and cost ($17.00) simultaneously. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful wooden dowels ($1.00 each), cardstock corner gussets ($0.50 each), braided string ($0.25/m), ruler, gram load bucket, and three-constraint iteration ledger mirroring the lesson board while reading aloud; no response is required yet. Say: Engineering constraints rarely stand alone—they pull against one another like corners of a triangle. Making a tower taller lowers its buckling strength and uses more paid materials; piling on extra dowels raises load capacity yet blows past the budget cap. In the Three-Constraint Communications Tower Log, Rev 1 passed height and cost but twisted at 850 g; Rev 2 fixed load capacity with six pricey dowels ($6.00) yet broke the $18.00 budget at $20.00. Only by matching the exact failure mode (sideways twisting) with high-value low-cost bracing—4 m of diagonal tension string ($1.00) plus 4 joint gussets ($2.00)—did Rev 3 satisfy height (62 cm), load (1,350 g), and cost ($17.00) simultaneously.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-meet-three-constraints-guided", title: "Revise a tower against three limits: guided practice",
     skillId: S_aivoEngineering8MeetThreeConstraints, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-meet-three-constraints","steps"],
@@ -401,10 +352,8 @@ const activities: Activity[] = [
   }, [
     "Trace Rev 1 -> Rev 2 -> Rev 3 on the Three-Constraint Communications Tower Log. Why did Rev 3 succeed where Rev 2 fell short? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace Rev 1 -> Rev 2 -> Rev 3 on the Three-Constraint Communications Tower Log. Why did Rev 3 succeed where Rev 2 fell short? Answer with a single key word, number, tap, or card choice.",
-    "Trace Rev 1 -> Rev 2 -> Rev 3 on the Three-Constraint Communications Tower Log. Why did Rev 3 succeed where Rev 2 fell short? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden dowels ($1.00 each), cardstock corner gussets ($0.50 each), braided string ($0.25/m), ruler, gram load bucket, and three-constraint iteration ledger on the desk, trace Rev 1 -> Rev 2 -> Rev 3 on the Three-Constraint Communications Tower Log. Why did Rev 3 succeed where Rev 2 fell short? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-meet-three-constraints-independent", title: "Revise a tower against three limits: independent check",
     skillId: S_aivoEngineering8MeetThreeConstraints, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-meet-three-constraints"],
@@ -414,10 +363,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a student starts from Rev 1 ($14.00, 62 cm tall, 850 g load) and trims height to 54 cm so the shorter frame carries 1,400 g at $12.50. Why does that edit NOT solve the multi-constraint brief? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a student starts from Rev 1 ($14.00, 62 cm tall, 850 g load) and trims height to 54 cm so the shorter frame carries 1,400 g at $12.50. Why does that edit NOT solve the multi-constraint brief? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a student starts from Rev 1 ($14.00, 62 cm tall, 850 g load) and trims height to 54 cm so the shorter frame carries 1,400 g at $12.50. Why does that edit NOT solve the multi-constraint brief? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden dowels ($1.00 each), cardstock corner gussets ($0.50 each), braided string ($0.25/m), ruler, gram load bucket, and three-constraint iteration ledger on the desk, suppose a student starts from Rev 1 ($14.00, 62 cm tall, 850 g load) and trims height to 54 cm so the shorter frame carries 1,400 g at $12.50. Why does that edit NOT solve the multi-constraint brief? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-meet-three-constraints-match", title: "Revise a tower against three limits: sort and match",
     skillId: S_aivoEngineering8MeetThreeConstraints, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-meet-three-constraints"],
@@ -432,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-constraint tower revision problem to the sharpest engineering trade-off strategy. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-constraint tower revision problem to the sharpest engineering trade-off strategy. Tap, slide, or name each matching pair.",
-    "Match each multi-constraint tower revision problem to the sharpest engineering trade-off strategy. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful wooden dowels ($1.00 each), cardstock corner gussets ($0.50 each), braided string ($0.25/m), ruler, gram load bucket, and three-constraint iteration ledger on the desk, match each multi-constraint tower revision problem to the sharpest engineering trade-off strategy. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-meet-three-constraints-check", title: "Revise a tower against three limits: formative check",
     skillId: S_aivoEngineering8MeetThreeConstraints, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-meet-three-constraints","rubric-cards"],
@@ -445,10 +390,8 @@ const activities: Activity[] = [
   }, [
     "A team's tower prototype stands 64 cm tall, holds 1,250 g, and costs $19.00 (over the $18.00 cap by $1.00). Reviewing their bill of materials, they spot two $1.00 dowels serving purely as horizontal guardrails at the unloaded roof lip. What happens if they remove those two unstressed dowels? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team's tower prototype stands 64 cm tall, holds 1,250 g, and costs $19.00 (over the $18.00 cap by $1.00). Reviewing their bill of materials, they spot two $1.00 dowels serving purely as horizontal guardrails at the unloaded roof lip. What happens if they remove those two unstressed dowels? Answer with a single key word, number, tap, or card choice.",
-    "A team's tower prototype stands 64 cm tall, holds 1,250 g, and costs $19.00 (over the $18.00 cap by $1.00). Reviewing their bill of materials, they spot two $1.00 dowels serving purely as horizontal guardrails at the unloaded roof lip. What happens if they remove those two unstressed dowels? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden dowels ($1.00 each), cardstock corner gussets ($0.50 each), braided string ($0.25/m), ruler, gram load bucket, and three-constraint iteration ledger on the desk, a team's tower prototype stands 64 cm tall, holds 1,250 g, and costs $19.00 (over the $18.00 cap by $1.00). Reviewing their bill of materials, they spot two $1.00 dowels serving purely as horizontal guardrails at the unloaded roof lip. What happens if they remove those two unstressed dowels? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-meet-three-constraints-reteach", title: "Revise a tower against three limits: another way in",
     skillId: S_aivoEngineering8MeetThreeConstraints, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-meet-three-constraints","steps"],
@@ -457,10 +400,8 @@ const activities: Activity[] = [
   }, [
     "Never fix one constraint blindly without checking the scoreboard for the other two! Before cutting a dowel or gluing a gusset, write all three numbers side by side—Height (goal >= 60 cm), Load (goal >= 1,200 g), Cost (goal <= $18.00)—and look at your remaining margin on each. Ask: 'How can I spend part of my leftover margin (like $4.00 of unused budget) in the highest-value way (like $0.25/m tension diagonals) to lift the one metric that is currently short?' Follow the worked example step by step; replay or pause any part before continuing.",
     "Never fix one constraint blindly without checking the scoreboard for the other two! Before cutting a dowel or gluing a gusset, write all three numbers side by side—Height (goal >= 60 cm), Load (goal >= 1,200 g), Cost (goal <= $18.00)—and look at your remaining margin on each. Ask: 'How can I spend part of my leftover margin (like $4.00 of unused budget) in the highest-value way (like $0.25/m tension diagonals) to lift the one metric that is currently short?' Listen or read along; use a key word, tap, or card when ready.",
-    "Never fix one constraint blindly without checking the scoreboard for the other two! Before cutting a dowel or gluing a gusset, write all three numbers side by side—Height (goal >= 60 cm), Load (goal >= 1,200 g), Cost (goal <= $18.00)—and look at your remaining margin on each. Ask: 'How can I spend part of my leftover margin (like $4.00 of unused budget) in the highest-value way (like $0.25/m tension diagonals) to lift the one metric that is currently short?' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful wooden dowels ($1.00 each), cardstock corner gussets ($0.50 each), braided string ($0.25/m), ruler, gram load bucket, and three-constraint iteration ledger mirroring the lesson board while reading aloud; no response is required yet. Say: Never fix one constraint blindly without checking the scoreboard for the other two! Before cutting a dowel or gluing a gusset, write all three numbers side by side—Height (goal >= 60 cm), Load (goal >= 1,200 g), Cost (goal <= $18.00)—and look at your remaining margin on each. Ask: 'How can I spend part of my leftover margin (like $4.00 of unused budget) in the highest-value way (like $0.25/m tension diagonals) to lift the one metric that is currently short?'",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-meet-three-constraints-transfer", title: "Revise a tower against three limits: portable weather-station mast",
     skillId: S_aivoEngineering8MeetThreeConstraints, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g8-transfer","band:6-8"],
@@ -471,10 +412,8 @@ const activities: Activity[] = [
   }, [
     "Field technicians need an aluminum mast >= 3.0 m tall, holding a 4 kg sensor in wind, costing <= $80. Draft 1 meets height (3.1 m) and cost ($68) but bends under 3 kg; Draft 2 doubles pipe wall thickness, holding 6 kg at $96. Which Draft 3 revision balances all three limits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Field technicians need an aluminum mast >= 3.0 m tall, holding a 4 kg sensor in wind, costing <= $80. Draft 1 meets height (3.1 m) and cost ($68) but bends under 3 kg; Draft 2 doubles pipe wall thickness, holding 6 kg at $96. Which Draft 3 revision balances all three limits? Answer with a single key word, number, tap, or card choice.",
-    "Field technicians need an aluminum mast >= 3.0 m tall, holding a 4 kg sensor in wind, costing <= $80. Draft 1 meets height (3.1 m) and cost ($68) but bends under 3 kg; Draft 2 doubles pipe wall thickness, holding 6 kg at $96. Which Draft 3 revision balances all three limits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden dowels ($1.00 each), cardstock corner gussets ($0.50 each), braided string ($0.25/m), ruler, gram load bucket, and three-constraint iteration ledger on the desk, field technicians need an aluminum mast >= 3.0 m tall, holding a 4 kg sensor in wind, costing <= $80. Draft 1 meets height (3.1 m) and cost ($68) but bends under 3 kg; Draft 2 doubles pipe wall thickness, holding 6 kg at $96. Which Draft 3 revision balances all three limits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-meet-three-constraints-show", title: "Revise a tower against three limits: show what you know",
     skillId: S_aivoEngineering8MeetThreeConstraints, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-meet-three-constraints","rubric-cards","help-cards"],
@@ -485,10 +424,8 @@ const activities: Activity[] = [
   }, [
     "Using the unit prices from the Three-Constraint Communications Tower Log (Dowel $1.00, Gusset $0.50, String $0.25/m), a team builds a 61 cm tower from 12 dowels, 8 gussets, and 6 m of string that holds 1,280 g. Check all three constraints. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the unit prices from the Three-Constraint Communications Tower Log (Dowel $1.00, Gusset $0.50, String $0.25/m), a team builds a 61 cm tower from 12 dowels, 8 gussets, and 6 m of string that holds 1,280 g. Check all three constraints. Answer with a single key word, number, tap, or card choice.",
-    "Using the unit prices from the Three-Constraint Communications Tower Log (Dowel $1.00, Gusset $0.50, String $0.25/m), a team builds a 61 cm tower from 12 dowels, 8 gussets, and 6 m of string that holds 1,280 g. Check all three constraints. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden dowels ($1.00 each), cardstock corner gussets ($0.50 each), braided string ($0.25/m), ruler, gram load bucket, and three-constraint iteration ledger on the desk, using the unit prices from the Three-Constraint Communications Tower Log (Dowel $1.00, Gusset $0.50, String $0.25/m), a team builds a 61 cm tower from 12 dowels, 8 gussets, and 6 m of string that holds 1,280 g. Check all three constraints. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-multiply-stage-advantage-instruction", title: "Combine the leverage of linked stages: worked example",
     skillId: S_aivoEngineering8MultiplyStageAdvantage, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-multiply-stage-advantage","steps"],
@@ -497,10 +434,8 @@ const activities: Activity[] = [
   }, [
     "When two or more simple machines are coupled in series so the output force of Stage 1 becomes the input force of Stage 2, their mechanical advantages MULTIPLY—they do NOT add! Trace the force step by step to see why: on our Compound Lift Force-Trace Table, a 20 N hand push into Stage 1 (ideal MA = 3.0) produces an ideal intermediate force of 60 N; Stage 2 (ideal MA = 4.0) multiplies that entire 60 N fourfold to 240 N—an overall ideal advantage of 3.0 × 4.0 = 12.0, NOT 3.0 + 4.0 = 7.0! Real measured stage advantages multiply the exact same way: AMA_1 (2.7) × AMA_2 (3.5) = 9.45, matching 189 N / 20 N = 9.45. Follow the worked example step by step; replay or pause any part before continuing.",
     "When two or more simple machines are coupled in series so the output force of Stage 1 becomes the input force of Stage 2, their mechanical advantages MULTIPLY—they do NOT add! Trace the force step by step to see why: on our Compound Lift Force-Trace Table, a 20 N hand push into Stage 1 (ideal MA = 3.0) produces an ideal intermediate force of 60 N; Stage 2 (ideal MA = 4.0) multiplies that entire 60 N fourfold to 240 N—an overall ideal advantage of 3.0 × 4.0 = 12.0, NOT 3.0 + 4.0 = 7.0! Real measured stage advantages multiply the exact same way: AMA_1 (2.7) × AMA_2 (3.5) = 9.45, matching 189 N / 20 N = 9.45. Listen or read along; use a key word, tap, or card when ready.",
-    "When two or more simple machines are coupled in series so the output force of Stage 1 becomes the input force of Stage 2, their mechanical advantages MULTIPLY—they do NOT add! Trace the force step by step to see why: on our Compound Lift Force-Trace Table, a 20 N hand push into Stage 1 (ideal MA = 3.0) produces an ideal intermediate force of 60 N; Stage 2 (ideal MA = 4.0) multiplies that entire 60 N fourfold to 240 N—an overall ideal advantage of 3.0 × 4.0 = 12.0, NOT 3.0 + 4.0 = 7.0! Real measured stage advantages multiply the exact same way: AMA_1 (2.7) × AMA_2 (3.5) = 9.45, matching 189 N / 20 N = 9.45. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a two-stage lever-plus-wheel-and-axle bench press, spring scales, hooked masses, ruler, and compound force-trace worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: When two or more simple machines are coupled in series so the output force of Stage 1 becomes the input force of Stage 2, their mechanical advantages MULTIPLY—they do NOT add! Trace the force step by step to see why: on our Compound Lift Force-Trace Table, a 20 N hand push into Stage 1 (ideal MA = 3.0) produces an ideal intermediate force of 60 N; Stage 2 (ideal MA = 4.0) multiplies that entire 60 N fourfold to 240 N—an overall ideal advantage of 3.0 × 4.0 = 12.0, NOT 3.0 + 4.0 = 7.0! Real measured stage advantages multiply the exact same way: AMA_1 (2.7) × AMA_2 (3.5) = 9.45, matching 189 N / 20 N = 9.45.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-multiply-stage-advantage-guided", title: "Combine the leverage of linked stages: guided practice",
     skillId: S_aivoEngineering8MultiplyStageAdvantage, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-multiply-stage-advantage","steps"],
@@ -510,10 +445,8 @@ const activities: Activity[] = [
   }, [
     "Trace the force through the Compound Lift Force-Trace Table under ideal frictionless conditions with a 20 N hand input. Why is overall IMA equal to 12.0 instead of 7.0? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the force through the Compound Lift Force-Trace Table under ideal frictionless conditions with a 20 N hand input. Why is overall IMA equal to 12.0 instead of 7.0? Answer with a single key word, number, tap, or card choice.",
-    "Trace the force through the Compound Lift Force-Trace Table under ideal frictionless conditions with a 20 N hand input. Why is overall IMA equal to 12.0 instead of 7.0? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a two-stage lever-plus-wheel-and-axle bench press, spring scales, hooked masses, ruler, and compound force-trace worksheet on the desk, trace the force through the Compound Lift Force-Trace Table under ideal frictionless conditions with a 20 N hand input. Why is overall IMA equal to 12.0 instead of 7.0? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-multiply-stage-advantage-independent", title: "Combine the leverage of linked stages: independent check",
     skillId: S_aivoEngineering8MultiplyStageAdvantage, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-multiply-stage-advantage"],
@@ -523,10 +456,8 @@ const activities: Activity[] = [
   }, [
     "An engineer links a movable pulley system (IMA = 3.0) so its rope pulls a crate up an inclined plane (IMA = 5.0). What is the compound system's ideal mechanical advantage, and what ideal output force results from a 12 N input pull? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineer links a movable pulley system (IMA = 3.0) so its rope pulls a crate up an inclined plane (IMA = 5.0). What is the compound system's ideal mechanical advantage, and what ideal output force results from a 12 N input pull? Answer with a single key word, number, tap, or card choice.",
-    "An engineer links a movable pulley system (IMA = 3.0) so its rope pulls a crate up an inclined plane (IMA = 5.0). What is the compound system's ideal mechanical advantage, and what ideal output force results from a 12 N input pull? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a two-stage lever-plus-wheel-and-axle bench press, spring scales, hooked masses, ruler, and compound force-trace worksheet on the desk, an engineer links a movable pulley system (IMA = 3.0) so its rope pulls a crate up an inclined plane (IMA = 5.0). What is the compound system's ideal mechanical advantage, and what ideal output force results from a 12 N input pull? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-multiply-stage-advantage-match", title: "Combine the leverage of linked stages: sort and match",
     skillId: S_aivoEngineering8MultiplyStageAdvantage, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-multiply-stage-advantage"],
@@ -541,10 +472,8 @@ const activities: Activity[] = [
   }, [
     "Match each series-linked compound machine pairing (ideal stage MAs given) to its overall ideal mechanical advantage and output from a 10 N input. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each series-linked compound machine pairing (ideal stage MAs given) to its overall ideal mechanical advantage and output from a 10 N input. Tap, slide, or name each matching pair.",
-    "Match each series-linked compound machine pairing (ideal stage MAs given) to its overall ideal mechanical advantage and output from a 10 N input. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a two-stage lever-plus-wheel-and-axle bench press, spring scales, hooked masses, ruler, and compound force-trace worksheet on the desk, match each series-linked compound machine pairing (ideal stage MAs given) to its overall ideal mechanical advantage and output from a 10 N input. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-multiply-stage-advantage-check", title: "Combine the leverage of linked stages: formative check",
     skillId: S_aivoEngineering8MultiplyStageAdvantage, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-multiply-stage-advantage","rubric-cards"],
@@ -554,10 +483,8 @@ const activities: Activity[] = [
   }, [
     "In a two-stage compound hoist, Stage 1 has an efficiency of 80% (0.80) and Stage 2 also has an efficiency of 80% (0.80), with IMA_total = 10.0. What are the overall compound efficiency and actual mechanical advantage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a two-stage compound hoist, Stage 1 has an efficiency of 80% (0.80) and Stage 2 also has an efficiency of 80% (0.80), with IMA_total = 10.0. What are the overall compound efficiency and actual mechanical advantage? Answer with a single key word, number, tap, or card choice.",
-    "In a two-stage compound hoist, Stage 1 has an efficiency of 80% (0.80) and Stage 2 also has an efficiency of 80% (0.80), with IMA_total = 10.0. What are the overall compound efficiency and actual mechanical advantage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a two-stage lever-plus-wheel-and-axle bench press, spring scales, hooked masses, ruler, and compound force-trace worksheet on the desk, in a two-stage compound hoist, Stage 1 has an efficiency of 80% (0.80) and Stage 2 also has an efficiency of 80% (0.80), with IMA_total = 10.0. What are the overall compound efficiency and actual mechanical advantage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-multiply-stage-advantage-reteach", title: "Combine the leverage of linked stages: another way in",
     skillId: S_aivoEngineering8MultiplyStageAdvantage, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-multiply-stage-advantage","steps"],
@@ -566,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "Never memorize 'multiply' blindly—prove it with a 10-newton test arrow every single time! Draw Box 1 labeled '×3' and Box 2 labeled '×4' connected by an arrow. Send 10 N into Box 1: out pops 30 N. Send that exact 30 N arrow straight into Box 2: out pops 120 N! Divide final output by initial input (120 N / 10 N = 12) and you immediately see why linked stages multiply (3 × 4 = 12) instead of adding. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never memorize 'multiply' blindly—prove it with a 10-newton test arrow every single time! Draw Box 1 labeled '×3' and Box 2 labeled '×4' connected by an arrow. Send 10 N into Box 1: out pops 30 N. Send that exact 30 N arrow straight into Box 2: out pops 120 N! Divide final output by initial input (120 N / 10 N = 12) and you immediately see why linked stages multiply (3 × 4 = 12) instead of adding. Listen or read along; use a key word, tap, or card when ready.",
-    "Never memorize 'multiply' blindly—prove it with a 10-newton test arrow every single time! Draw Box 1 labeled '×3' and Box 2 labeled '×4' connected by an arrow. Send 10 N into Box 1: out pops 30 N. Send that exact 30 N arrow straight into Box 2: out pops 120 N! Divide final output by initial input (120 N / 10 N = 12) and you immediately see why linked stages multiply (3 × 4 = 12) instead of adding. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a two-stage lever-plus-wheel-and-axle bench press, spring scales, hooked masses, ruler, and compound force-trace worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Never memorize 'multiply' blindly—prove it with a 10-newton test arrow every single time! Draw Box 1 labeled '×3' and Box 2 labeled '×4' connected by an arrow. Send 10 N into Box 1: out pops 30 N. Send that exact 30 N arrow straight into Box 2: out pops 120 N! Divide final output by initial input (120 N / 10 N = 12) and you immediately see why linked stages multiply (3 × 4 = 12) instead of adding.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-multiply-stage-advantage-transfer", title: "Combine the leverage of linked stages: heavy-duty bolt-cutter jaws",
     skillId: S_aivoEngineering8MultiplyStageAdvantage, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g8-transfer","band:6-8"],
@@ -580,10 +505,8 @@ const activities: Activity[] = [
   }, [
     "A steel bolt cutter links long handle levers (IMA_1 = 6.0) to a second jaw-toggle stage (IMA_2 = 2.5). If a mechanic squeezes the handles with 40 N, trace the ideal force through both stages to the cutting blades. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A steel bolt cutter links long handle levers (IMA_1 = 6.0) to a second jaw-toggle stage (IMA_2 = 2.5). If a mechanic squeezes the handles with 40 N, trace the ideal force through both stages to the cutting blades. Answer with a single key word, number, tap, or card choice.",
-    "A steel bolt cutter links long handle levers (IMA_1 = 6.0) to a second jaw-toggle stage (IMA_2 = 2.5). If a mechanic squeezes the handles with 40 N, trace the ideal force through both stages to the cutting blades. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a two-stage lever-plus-wheel-and-axle bench press, spring scales, hooked masses, ruler, and compound force-trace worksheet on the desk, a steel bolt cutter links long handle levers (IMA_1 = 6.0) to a second jaw-toggle stage (IMA_2 = 2.5). If a mechanic squeezes the handles with 40 N, trace the ideal force through both stages to the cutting blades. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-multiply-stage-advantage-show", title: "Combine the leverage of linked stages: show what you know",
     skillId: S_aivoEngineering8MultiplyStageAdvantage, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-multiply-stage-advantage","rubric-cards","help-cards"],
@@ -594,10 +517,8 @@ const activities: Activity[] = [
   }, [
     "A three-stage theater lift couples a crank lever (MA = 2.0), a gear reducer (MA = 3.0), and a movable pulley block (MA = 2.0). Trace an ideal 15 N hand input stage by stage and state the overall MA. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A three-stage theater lift couples a crank lever (MA = 2.0), a gear reducer (MA = 3.0), and a movable pulley block (MA = 2.0). Trace an ideal 15 N hand input stage by stage and state the overall MA. Answer with a single key word, number, tap, or card choice.",
-    "A three-stage theater lift couples a crank lever (MA = 2.0), a gear reducer (MA = 3.0), and a movable pulley block (MA = 2.0). Trace an ideal 15 N hand input stage by stage and state the overall MA. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a two-stage lever-plus-wheel-and-axle bench press, spring scales, hooked masses, ruler, and compound force-trace worksheet on the desk, a three-stage theater lift couples a crank lever (MA = 2.0), a gear reducer (MA = 3.0), and a movable pulley block (MA = 2.0). Trace an ideal 15 N hand input stage by stage and state the overall MA. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-size-led-resistor-instruction", title: "Choose a protective LED resistor: worked example",
     skillId: S_aivoEngineering8SizeLedResistor, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-size-led-resistor","steps"],
@@ -606,10 +527,8 @@ const activities: Activity[] = [
   }, [
     "Unlike an incandescent bulb, an LED drops a nearly fixed forward voltage (about 2.0 V for red/amber or 3.0 V for blue/white) and offers almost zero internal resistance once lit—meaning direct connection to a battery causes a surge of current that instantly ruins the diode. To size a protective series resistor, first subtract the LED's forward voltage from the supply to find the voltage across the resistor: V_R = V_supply − V_f. Next divide by the rated maximum current in amperes: R_min = V_R / I_max. Whenever R_min falls between two standard bin resistors (such as 350 Ω between 330 Ω and 470 Ω), always round UP to the larger resistance (470 Ω) so actual current stays safely below 20 mA. Follow the worked example step by step; replay or pause any part before continuing.",
     "Unlike an incandescent bulb, an LED drops a nearly fixed forward voltage (about 2.0 V for red/amber or 3.0 V for blue/white) and offers almost zero internal resistance once lit—meaning direct connection to a battery causes a surge of current that instantly ruins the diode. To size a protective series resistor, first subtract the LED's forward voltage from the supply to find the voltage across the resistor: V_R = V_supply − V_f. Next divide by the rated maximum current in amperes: R_min = V_R / I_max. Whenever R_min falls between two standard bin resistors (such as 350 Ω between 330 Ω and 470 Ω), always round UP to the larger resistance (470 Ω) so actual current stays safely below 20 mA. Listen or read along; use a key word, tap, or card when ready.",
-    "Unlike an incandescent bulb, an LED drops a nearly fixed forward voltage (about 2.0 V for red/amber or 3.0 V for blue/white) and offers almost zero internal resistance once lit—meaning direct connection to a battery causes a surge of current that instantly ruins the diode. To size a protective series resistor, first subtract the LED's forward voltage from the supply to find the voltage across the resistor: V_R = V_supply − V_f. Next divide by the rated maximum current in amperes: R_min = V_R / I_max. Whenever R_min falls between two standard bin resistors (such as 350 Ω between 330 Ω and 470 Ω), always round UP to the larger resistance (470 Ω) so actual current stays safely below 20 mA. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 5.0 V / 9.0 V DC supply, red LED (V_f = 2.0 V, max 20 mA), blue LED (V_f = 3.0 V, max 20 mA), resistor bin (100, 150, 220, 330, 470, 560 Ω), breadboard, and milliammeter mirroring the lesson board while reading aloud; no response is required yet. Say: Unlike an incandescent bulb, an LED drops a nearly fixed forward voltage (about 2.0 V for red/amber or 3.0 V for blue/white) and offers almost zero internal resistance once lit—meaning direct connection to a battery causes a surge of current that instantly ruins the diode. To size a protective series resistor, first subtract the LED's forward voltage from the supply to find the voltage across the resistor: V_R = V_supply − V_f. Next divide by the rated maximum current in amperes: R_min = V_R / I_max. Whenever R_min falls between two standard bin resistors (such as 350 Ω between 330 Ω and 470 Ω), always round UP to the larger resistance (470 Ω) so actual current stays safely below 20 mA.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-size-led-resistor-guided", title: "Choose a protective LED resistor: guided practice",
     skillId: S_aivoEngineering8SizeLedResistor, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-size-led-resistor","steps"],
@@ -619,10 +538,8 @@ const activities: Activity[] = [
   }, [
     "Check the worked example on the LED Current-Limiting Spec Sheet (9.0 V battery + Red LED, R_min = 350 Ω). Why did the engineer pick 470 Ω instead of the numerically closer 330 Ω resistor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the worked example on the LED Current-Limiting Spec Sheet (9.0 V battery + Red LED, R_min = 350 Ω). Why did the engineer pick 470 Ω instead of the numerically closer 330 Ω resistor? Answer with a single key word, number, tap, or card choice.",
-    "Check the worked example on the LED Current-Limiting Spec Sheet (9.0 V battery + Red LED, R_min = 350 Ω). Why did the engineer pick 470 Ω instead of the numerically closer 330 Ω resistor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V / 9.0 V DC supply, red LED (V_f = 2.0 V, max 20 mA), blue LED (V_f = 3.0 V, max 20 mA), resistor bin (100, 150, 220, 330, 470, 560 Ω), breadboard, and milliammeter on the desk, check the worked example on the LED Current-Limiting Spec Sheet (9.0 V battery + Red LED, R_min = 350 Ω). Why did the engineer pick 470 Ω instead of the numerically closer 330 Ω resistor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-size-led-resistor-independent", title: "Choose a protective LED resistor: independent check",
     skillId: S_aivoEngineering8SizeLedResistor, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-size-led-resistor"],
@@ -632,10 +549,8 @@ const activities: Activity[] = [
   }, [
     "You power a Red LED (V_f = 2.0 V) from a 5.0 V USB supply and want a gentle target current of no more than 15 mA (0.015 A). Compute R_min and choose the safest standard resistor from the bin. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You power a Red LED (V_f = 2.0 V) from a 5.0 V USB supply and want a gentle target current of no more than 15 mA (0.015 A). Compute R_min and choose the safest standard resistor from the bin. Answer with a single key word, number, tap, or card choice.",
-    "You power a Red LED (V_f = 2.0 V) from a 5.0 V USB supply and want a gentle target current of no more than 15 mA (0.015 A). Compute R_min and choose the safest standard resistor from the bin. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V / 9.0 V DC supply, red LED (V_f = 2.0 V, max 20 mA), blue LED (V_f = 3.0 V, max 20 mA), resistor bin (100, 150, 220, 330, 470, 560 Ω), breadboard, and milliammeter on the desk, you power a Red LED (V_f = 2.0 V) from a 5.0 V USB supply and want a gentle target current of no more than 15 mA (0.015 A). Compute R_min and choose the safest standard resistor from the bin. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-size-led-resistor-match", title: "Choose a protective LED resistor: sort and match",
     skillId: S_aivoEngineering8SizeLedResistor, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-size-led-resistor"],
@@ -650,10 +565,8 @@ const activities: Activity[] = [
   }, [
     "Match each LED supply setup (rated max 20 mA) to its exact minimum resistance R_min and safe standard bin choice. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each LED supply setup (rated max 20 mA) to its exact minimum resistance R_min and safe standard bin choice. Tap, slide, or name each matching pair.",
-    "Match each LED supply setup (rated max 20 mA) to its exact minimum resistance R_min and safe standard bin choice. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a 5.0 V / 9.0 V DC supply, red LED (V_f = 2.0 V, max 20 mA), blue LED (V_f = 3.0 V, max 20 mA), resistor bin (100, 150, 220, 330, 470, 560 Ω), breadboard, and milliammeter on the desk, match each LED supply setup (rated max 20 mA) to its exact minimum resistance R_min and safe standard bin choice. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-size-led-resistor-check", title: "Choose a protective LED resistor: formative check",
     skillId: S_aivoEngineering8SizeLedResistor, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-size-led-resistor","rubric-cards"],
@@ -663,10 +576,8 @@ const activities: Activity[] = [
   }, [
     "A student wires a Blue LED (V_f = 3.0 V, max 20 mA) to a 9.0 V battery using a 220 Ω resistor from the bin. Before closing the switch, calculate the predicted current and decide whether it is safe. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wires a Blue LED (V_f = 3.0 V, max 20 mA) to a 9.0 V battery using a 220 Ω resistor from the bin. Before closing the switch, calculate the predicted current and decide whether it is safe. Answer with a single key word, number, tap, or card choice.",
-    "A student wires a Blue LED (V_f = 3.0 V, max 20 mA) to a 9.0 V battery using a 220 Ω resistor from the bin. Before closing the switch, calculate the predicted current and decide whether it is safe. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V / 9.0 V DC supply, red LED (V_f = 2.0 V, max 20 mA), blue LED (V_f = 3.0 V, max 20 mA), resistor bin (100, 150, 220, 330, 470, 560 Ω), breadboard, and milliammeter on the desk, a student wires a Blue LED (V_f = 3.0 V, max 20 mA) to a 9.0 V battery using a 220 Ω resistor from the bin. Before closing the switch, calculate the predicted current and decide whether it is safe. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-size-led-resistor-reteach", title: "Choose a protective LED resistor: another way in",
     skillId: S_aivoEngineering8SizeLedResistor, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-size-led-resistor","steps"],
@@ -675,10 +586,8 @@ const activities: Activity[] = [
   }, [
     "Follow a four-line pocket recipe every time you wire an LED: (1) Subtract LED drop: V_R = V_supply − V_f (never divide full V_supply directly!). (2) Convert milliamps to amps: 20 mA = 0.020 A. (3) Divide: R_min = V_R / I_max. (4) Round UP to the next available resistor in your tray—more ohms means less current, which protects the LED! Then confirm your live circuit with a series milliammeter. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow a four-line pocket recipe every time you wire an LED: (1) Subtract LED drop: V_R = V_supply − V_f (never divide full V_supply directly!). (2) Convert milliamps to amps: 20 mA = 0.020 A. (3) Divide: R_min = V_R / I_max. (4) Round UP to the next available resistor in your tray—more ohms means less current, which protects the LED! Then confirm your live circuit with a series milliammeter. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow a four-line pocket recipe every time you wire an LED: (1) Subtract LED drop: V_R = V_supply − V_f (never divide full V_supply directly!). (2) Convert milliamps to amps: 20 mA = 0.020 A. (3) Divide: R_min = V_R / I_max. (4) Round UP to the next available resistor in your tray—more ohms means less current, which protects the LED! Then confirm your live circuit with a series milliammeter. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 5.0 V / 9.0 V DC supply, red LED (V_f = 2.0 V, max 20 mA), blue LED (V_f = 3.0 V, max 20 mA), resistor bin (100, 150, 220, 330, 470, 560 Ω), breadboard, and milliammeter mirroring the lesson board while reading aloud; no response is required yet. Say: Follow a four-line pocket recipe every time you wire an LED: (1) Subtract LED drop: V_R = V_supply − V_f (never divide full V_supply directly!). (2) Convert milliamps to amps: 20 mA = 0.020 A. (3) Divide: R_min = V_R / I_max. (4) Round UP to the next available resistor in your tray—more ohms means less current, which protects the LED! Then confirm your live circuit with a series milliammeter.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-size-led-resistor-transfer", title: "Choose a protective LED resistor: robotics 12 V power indicator",
     skillId: S_aivoEngineering8SizeLedResistor, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g8-transfer","band:6-8"],
@@ -689,10 +598,8 @@ const activities: Activity[] = [
   }, [
     "Your robotics team adds an Amber power-on LED (V_f = 2.0 V, max 20 mA) across the robot's 12.0 V main battery pack. What R_min is required, and which standard resistor keeps current within rating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your robotics team adds an Amber power-on LED (V_f = 2.0 V, max 20 mA) across the robot's 12.0 V main battery pack. What R_min is required, and which standard resistor keeps current within rating? Answer with a single key word, number, tap, or card choice.",
-    "Your robotics team adds an Amber power-on LED (V_f = 2.0 V, max 20 mA) across the robot's 12.0 V main battery pack. What R_min is required, and which standard resistor keeps current within rating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V / 9.0 V DC supply, red LED (V_f = 2.0 V, max 20 mA), blue LED (V_f = 3.0 V, max 20 mA), resistor bin (100, 150, 220, 330, 470, 560 Ω), breadboard, and milliammeter on the desk, your robotics team adds an Amber power-on LED (V_f = 2.0 V, max 20 mA) across the robot's 12.0 V main battery pack. What R_min is required, and which standard resistor keeps current within rating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-size-led-resistor-show", title: "Choose a protective LED resistor: show what you know",
     skillId: S_aivoEngineering8SizeLedResistor, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-size-led-resistor","rubric-cards","help-cards"],
@@ -703,10 +610,8 @@ const activities: Activity[] = [
   }, [
     "On a bench check, a student puts a 100 Ω resistor in series with a Blue LED (V_f = 3.0 V, max 20 mA) on a 6.0 V battery pack and measures 30 mA on the series milliammeter. Which corrective calculation brings current into the rated safe limit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a bench check, a student puts a 100 Ω resistor in series with a Blue LED (V_f = 3.0 V, max 20 mA) on a 6.0 V battery pack and measures 30 mA on the series milliammeter. Which corrective calculation brings current into the rated safe limit? Answer with a single key word, number, tap, or card choice.",
-    "On a bench check, a student puts a 100 Ω resistor in series with a Blue LED (V_f = 3.0 V, max 20 mA) on a 6.0 V battery pack and measures 30 mA on the series milliammeter. Which corrective calculation brings current into the rated safe limit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V / 9.0 V DC supply, red LED (V_f = 2.0 V, max 20 mA), blue LED (V_f = 3.0 V, max 20 mA), resistor bin (100, 150, 220, 330, 470, 560 Ω), breadboard, and milliammeter on the desk, on a bench check, a student puts a 100 Ω resistor in series with a Blue LED (V_f = 3.0 V, max 20 mA) on a 6.0 V battery pack and measures 30 mA on the series milliammeter. Which corrective calculation brings current into the rated safe limit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-sketch-beam-forces-instruction", title: "Place supports from a force sketch: worked example",
     skillId: S_aivoEngineering8SketchBeamForces, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-sketch-beam-forces","steps"],
@@ -715,10 +620,8 @@ const activities: Activity[] = [
   }, [
     "Before deciding where to bolt brackets under a shelf or piers under a bridge deck, engineers draw a free-body force sketch showing every downward load and upward support reaction. Two static equilibrium laws govern every resting beam: total upward support reactions equal total downward loads (R_L + R_R = W), and turning moments balance around any pivot—meaning the support closer to an off-center load carries a proportionally larger share of the weight! In Layout 1, placing the 60 N microscope one-quarter of the way from the left end (30 cm of 120 cm) puts three-quarters of the weight (45 N) on the left support and one-quarter (15 N) on the right. Shifting both supports to one side of a heavy load (Layout 3) leaves an unsupported overhang that tips the beam. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before deciding where to bolt brackets under a shelf or piers under a bridge deck, engineers draw a free-body force sketch showing every downward load and upward support reaction. Two static equilibrium laws govern every resting beam: total upward support reactions equal total downward loads (R_L + R_R = W), and turning moments balance around any pivot—meaning the support closer to an off-center load carries a proportionally larger share of the weight! In Layout 1, placing the 60 N microscope one-quarter of the way from the left end (30 cm of 120 cm) puts three-quarters of the weight (45 N) on the left support and one-quarter (15 N) on the right. Shifting both supports to one side of a heavy load (Layout 3) leaves an unsupported overhang that tips the beam. Listen or read along; use a key word, tap, or card when ready.",
-    "Before deciding where to bolt brackets under a shelf or piers under a bridge deck, engineers draw a free-body force sketch showing every downward load and upward support reaction. Two static equilibrium laws govern every resting beam: total upward support reactions equal total downward loads (R_L + R_R = W), and turning moments balance around any pivot—meaning the support closer to an off-center load carries a proportionally larger share of the weight! In Layout 1, placing the 60 N microscope one-quarter of the way from the left end (30 cm of 120 cm) puts three-quarters of the weight (45 N) on the left support and one-quarter (15 N) on the right. Shifting both supports to one side of a heavy load (Layout 3) leaves an unsupported overhang that tips the beam. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 120 cm slotted meterstick beam, two digital platform scales serving as movable supports, 60 N / 100 N calibration loads, and free-body sketch cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before deciding where to bolt brackets under a shelf or piers under a bridge deck, engineers draw a free-body force sketch showing every downward load and upward support reaction. Two static equilibrium laws govern every resting beam: total upward support reactions equal total downward loads (R_L + R_R = W), and turning moments balance around any pivot—meaning the support closer to an off-center load carries a proportionally larger share of the weight! In Layout 1, placing the 60 N microscope one-quarter of the way from the left end (30 cm of 120 cm) puts three-quarters of the weight (45 N) on the left support and one-quarter (15 N) on the right. Shifting both supports to one side of a heavy load (Layout 3) leaves an unsupported overhang that tips the beam.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-sketch-beam-forces-guided", title: "Place supports from a force sketch: guided practice",
     skillId: S_aivoEngineering8SketchBeamForces, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-sketch-beam-forces","steps"],
@@ -728,10 +631,8 @@ const activities: Activity[] = [
   }, [
     "Examine Layout 1 on the Shelf-Beam Force Sketch Data. Why does the left support at 0 cm carry 45 N while the right support at 120 cm carries only 15 N? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Layout 1 on the Shelf-Beam Force Sketch Data. Why does the left support at 0 cm carry 45 N while the right support at 120 cm carries only 15 N? Answer with a single key word, number, tap, or card choice.",
-    "Examine Layout 1 on the Shelf-Beam Force Sketch Data. Why does the left support at 0 cm carry 45 N while the right support at 120 cm carries only 15 N? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 120 cm slotted meterstick beam, two digital platform scales serving as movable supports, 60 N / 100 N calibration loads, and free-body sketch cards on the desk, examine Layout 1 on the Shelf-Beam Force Sketch Data. Why does the left support at 0 cm carry 45 N while the right support at 120 cm carries only 15 N? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-sketch-beam-forces-independent", title: "Place supports from a force sketch: independent check",
     skillId: S_aivoEngineering8SketchBeamForces, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-sketch-beam-forces"],
@@ -741,10 +642,8 @@ const activities: Activity[] = [
   }, [
     "In Layout 3 of the Shelf-Beam Force Sketch Data, both supports are placed at 60 cm and 120 cm while the 60 N microscope rests at 30 cm. What does the force sketch predict if the shelf simply rests unbolted on those supports? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Layout 3 of the Shelf-Beam Force Sketch Data, both supports are placed at 60 cm and 120 cm while the 60 N microscope rests at 30 cm. What does the force sketch predict if the shelf simply rests unbolted on those supports? Answer with a single key word, number, tap, or card choice.",
-    "In Layout 3 of the Shelf-Beam Force Sketch Data, both supports are placed at 60 cm and 120 cm while the 60 N microscope rests at 30 cm. What does the force sketch predict if the shelf simply rests unbolted on those supports? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 120 cm slotted meterstick beam, two digital platform scales serving as movable supports, 60 N / 100 N calibration loads, and free-body sketch cards on the desk, in Layout 3 of the Shelf-Beam Force Sketch Data, both supports are placed at 60 cm and 120 cm while the 60 N microscope rests at 30 cm. What does the force sketch predict if the shelf simply rests unbolted on those supports? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-sketch-beam-forces-match", title: "Place supports from a force sketch: sort and match",
     skillId: S_aivoEngineering8SketchBeamForces, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-sketch-beam-forces"],
@@ -759,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "Match each beam loading-and-support sketch (100 cm beam, 80 N downward load) to the resulting support reactions or stability outcome. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each beam loading-and-support sketch (100 cm beam, 80 N downward load) to the resulting support reactions or stability outcome. Tap, slide, or name each matching pair.",
-    "Match each beam loading-and-support sketch (100 cm beam, 80 N downward load) to the resulting support reactions or stability outcome. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a 120 cm slotted meterstick beam, two digital platform scales serving as movable supports, 60 N / 100 N calibration loads, and free-body sketch cards on the desk, match each beam loading-and-support sketch (100 cm beam, 80 N downward load) to the resulting support reactions or stability outcome. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-sketch-beam-forces-check", title: "Place supports from a force sketch: formative check",
     skillId: S_aivoEngineering8SketchBeamForces, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-sketch-beam-forces","rubric-cards"],
@@ -772,10 +669,8 @@ const activities: Activity[] = [
   }, [
     "A 100 cm uniform workbench beam is supported at 0 cm (left) and 100 cm (right). A mechanic sets an 80 N tool chest 25 cm from the left end. What upward reaction forces must the left and right legs supply? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 100 cm uniform workbench beam is supported at 0 cm (left) and 100 cm (right). A mechanic sets an 80 N tool chest 25 cm from the left end. What upward reaction forces must the left and right legs supply? Answer with a single key word, number, tap, or card choice.",
-    "A 100 cm uniform workbench beam is supported at 0 cm (left) and 100 cm (right). A mechanic sets an 80 N tool chest 25 cm from the left end. What upward reaction forces must the left and right legs supply? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 120 cm slotted meterstick beam, two digital platform scales serving as movable supports, 60 N / 100 N calibration loads, and free-body sketch cards on the desk, a 100 cm uniform workbench beam is supported at 0 cm (left) and 100 cm (right). A mechanic sets an 80 N tool chest 25 cm from the left end. What upward reaction forces must the left and right legs supply? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-sketch-beam-forces-reteach", title: "Place supports from a force sketch: another way in",
     skillId: S_aivoEngineering8SketchBeamForces, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-sketch-beam-forces","steps"],
@@ -784,10 +679,8 @@ const activities: Activity[] = [
   }, [
     "Picture carrying a heavy cooler on a wooden pole with a friend—one person at each end. If the cooler slides right next to your hands, you feel almost all of its weight while your friend's end feels light; if it sits dead center, you split the weight 50/50! On a force sketch, always draw the downward load arrow at its exact centimeter mark, verify upward arrows sum to the downward total, and assign the bigger upward arrow to whichever support sits closer to the load. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture carrying a heavy cooler on a wooden pole with a friend—one person at each end. If the cooler slides right next to your hands, you feel almost all of its weight while your friend's end feels light; if it sits dead center, you split the weight 50/50! On a force sketch, always draw the downward load arrow at its exact centimeter mark, verify upward arrows sum to the downward total, and assign the bigger upward arrow to whichever support sits closer to the load. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture carrying a heavy cooler on a wooden pole with a friend—one person at each end. If the cooler slides right next to your hands, you feel almost all of its weight while your friend's end feels light; if it sits dead center, you split the weight 50/50! On a force sketch, always draw the downward load arrow at its exact centimeter mark, verify upward arrows sum to the downward total, and assign the bigger upward arrow to whichever support sits closer to the load. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 120 cm slotted meterstick beam, two digital platform scales serving as movable supports, 60 N / 100 N calibration loads, and free-body sketch cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture carrying a heavy cooler on a wooden pole with a friend—one person at each end. If the cooler slides right next to your hands, you feel almost all of its weight while your friend's end feels light; if it sits dead center, you split the weight 50/50! On a force sketch, always draw the downward load arrow at its exact centimeter mark, verify upward arrows sum to the downward total, and assign the bigger upward arrow to whichever support sits closer to the load.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-sketch-beam-forces-transfer", title: "Place supports from a force sketch: classroom audio-speaker shelf",
     skillId: S_aivoEngineering8SketchBeamForces, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g8-transfer","band:6-8"],
@@ -798,10 +691,8 @@ const activities: Activity[] = [
   }, [
     "A 200 cm wall shelf must hold two heavy 40 N speakers placed at 50 cm and 150 cm from the left end. Moving two wall brackets inward from the ends (0 cm & 200 cm) to 50 cm & 150 cm produces what structural benefit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 200 cm wall shelf must hold two heavy 40 N speakers placed at 50 cm and 150 cm from the left end. Moving two wall brackets inward from the ends (0 cm & 200 cm) to 50 cm & 150 cm produces what structural benefit? Answer with a single key word, number, tap, or card choice.",
-    "A 200 cm wall shelf must hold two heavy 40 N speakers placed at 50 cm and 150 cm from the left end. Moving two wall brackets inward from the ends (0 cm & 200 cm) to 50 cm & 150 cm produces what structural benefit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 120 cm slotted meterstick beam, two digital platform scales serving as movable supports, 60 N / 100 N calibration loads, and free-body sketch cards on the desk, a 200 cm wall shelf must hold two heavy 40 N speakers placed at 50 cm and 150 cm from the left end. Moving two wall brackets inward from the ends (0 cm & 200 cm) to 50 cm & 150 cm produces what structural benefit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-sketch-beam-forces-show", title: "Place supports from a force sketch: show what you know",
     skillId: S_aivoEngineering8SketchBeamForces, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-sketch-beam-forces","rubric-cards","help-cards"],
@@ -812,10 +703,8 @@ const activities: Activity[] = [
   }, [
     "An 80 cm shop beam supported at its ends (0 cm and 80 cm) holds a 100 N steel vise placed 20 cm from the RIGHT end (60 cm from the left end). Which free-body support reactions satisfy equilibrium? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An 80 cm shop beam supported at its ends (0 cm and 80 cm) holds a 100 N steel vise placed 20 cm from the RIGHT end (60 cm from the left end). Which free-body support reactions satisfy equilibrium? Answer with a single key word, number, tap, or card choice.",
-    "An 80 cm shop beam supported at its ends (0 cm and 80 cm) holds a 100 N steel vise placed 20 cm from the RIGHT end (60 cm from the left end). Which free-body support reactions satisfy equilibrium? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 120 cm slotted meterstick beam, two digital platform scales serving as movable supports, 60 N / 100 N calibration loads, and free-body sketch cards on the desk, an 80 cm shop beam supported at its ends (0 cm and 80 cm) holds a 100 N steel vise placed 20 cm from the RIGHT end (60 cm from the left end). Which free-body support reactions satisfy equilibrium? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-spec-predict-verify-instruction", title: "Build a lift to a force limit: worked example",
     skillId: S_aivoEngineering8SpecPredictVerify, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-spec-predict-verify","steps"],
@@ -824,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "Engineering to a written specification means predicting real-world performance—including friction losses—BEFORE cutting parts, then verifying the finished build with objective measurements. Start by dividing required load by maximum allowed effort to get minimum Actual Mechanical Advantage: AMA_req = 90 N / 25 N = 3.6. Never pick an IMA barely above 3.6 like Candidate B (IMA = 4.0): once 20% pulley friction enters, predicted effort climbs to 28.1 N and breaks the 25 N limit! Sizing Candidate C (IMA = 5.0) builds in safety margin so predicted real effort lands at 22.5 N while total rope travel (5 × 0.5 m = 2.5 m) still fits inside the 3.0 m cap. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineering to a written specification means predicting real-world performance—including friction losses—BEFORE cutting parts, then verifying the finished build with objective measurements. Start by dividing required load by maximum allowed effort to get minimum Actual Mechanical Advantage: AMA_req = 90 N / 25 N = 3.6. Never pick an IMA barely above 3.6 like Candidate B (IMA = 4.0): once 20% pulley friction enters, predicted effort climbs to 28.1 N and breaks the 25 N limit! Sizing Candidate C (IMA = 5.0) builds in safety margin so predicted real effort lands at 22.5 N while total rope travel (5 × 0.5 m = 2.5 m) still fits inside the 3.0 m cap. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineering to a written specification means predicting real-world performance—including friction losses—BEFORE cutting parts, then verifying the finished build with objective measurements. Start by dividing required load by maximum allowed effort to get minimum Actual Mechanical Advantage: AMA_req = 90 N / 25 N = 3.6. Never pick an IMA barely above 3.6 like Candidate B (IMA = 4.0): once 20% pulley friction enters, predicted effort climbs to 28.1 N and breaks the 25 N limit! Sizing Candidate C (IMA = 5.0) builds in safety margin so predicted real effort lands at 22.5 N while total rope travel (5 × 0.5 m = 2.5 m) still fits inside the 3.0 m cap. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pulley sheaves, nylon cord, lever arms, 90 N test crate, 50 N spring scale, tape measure, and spec-verification test sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Engineering to a written specification means predicting real-world performance—including friction losses—BEFORE cutting parts, then verifying the finished build with objective measurements. Start by dividing required load by maximum allowed effort to get minimum Actual Mechanical Advantage: AMA_req = 90 N / 25 N = 3.6. Never pick an IMA barely above 3.6 like Candidate B (IMA = 4.0): once 20% pulley friction enters, predicted effort climbs to 28.1 N and breaks the 25 N limit! Sizing Candidate C (IMA = 5.0) builds in safety margin so predicted real effort lands at 22.5 N while total rope travel (5 × 0.5 m = 2.5 m) still fits inside the 3.0 m cap.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-spec-predict-verify-guided", title: "Build a lift to a force limit: guided practice",
     skillId: S_aivoEngineering8SpecPredictVerify, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-spec-predict-verify","steps"],
@@ -837,10 +724,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Candidates B, C, and D on the Theater Backdrop Lift Specification & Verification Sheet. Why is Candidate C the only design that satisfies every clause of the written brief under realistic 80% efficiency? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Candidates B, C, and D on the Theater Backdrop Lift Specification & Verification Sheet. Why is Candidate C the only design that satisfies every clause of the written brief under realistic 80% efficiency? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Candidates B, C, and D on the Theater Backdrop Lift Specification & Verification Sheet. Why is Candidate C the only design that satisfies every clause of the written brief under realistic 80% efficiency? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pulley sheaves, nylon cord, lever arms, 90 N test crate, 50 N spring scale, tape measure, and spec-verification test sheet on the desk, inspect Candidates B, C, and D on the Theater Backdrop Lift Specification & Verification Sheet. Why is Candidate C the only design that satisfies every clause of the written brief under realistic 80% efficiency? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-spec-predict-verify-independent", title: "Build a lift to a force limit: independent check",
     skillId: S_aivoEngineering8SpecPredictVerify, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-spec-predict-verify"],
@@ -850,10 +735,8 @@ const activities: Activity[] = [
   }, [
     "A team builds Candidate C (5-strand pulley, IMA = 5.0) and runs a verification lift on the 90 N crate, measuring 27.0 N on the spring scale (breaking the 25 N spec). What is the measured efficiency, and what is the smartest engineering fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team builds Candidate C (5-strand pulley, IMA = 5.0) and runs a verification lift on the 90 N crate, measuring 27.0 N on the spring scale (breaking the 25 N spec). What is the measured efficiency, and what is the smartest engineering fix? Answer with a single key word, number, tap, or card choice.",
-    "A team builds Candidate C (5-strand pulley, IMA = 5.0) and runs a verification lift on the 90 N crate, measuring 27.0 N on the spring scale (breaking the 25 N spec). What is the measured efficiency, and what is the smartest engineering fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pulley sheaves, nylon cord, lever arms, 90 N test crate, 50 N spring scale, tape measure, and spec-verification test sheet on the desk, a team builds Candidate C (5-strand pulley, IMA = 5.0) and runs a verification lift on the 90 N crate, measuring 27.0 N on the spring scale (breaking the 25 N spec). What is the measured efficiency, and what is the smartest engineering fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-spec-predict-verify-match", title: "Build a lift to a force limit: sort and match",
     skillId: S_aivoEngineering8SpecPredictVerify, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-spec-predict-verify"],
@@ -868,10 +751,8 @@ const activities: Activity[] = [
   }, [
     "Match each step in the spec-predict-verify workflow to the specific calculation or action it requires. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step in the spec-predict-verify workflow to the specific calculation or action it requires. Tap, slide, or name each matching pair.",
-    "Match each step in the spec-predict-verify workflow to the specific calculation or action it requires. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pulley sheaves, nylon cord, lever arms, 90 N test crate, 50 N spring scale, tape measure, and spec-verification test sheet on the desk, match each step in the spec-predict-verify workflow to the specific calculation or action it requires. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-spec-predict-verify-check", title: "Build a lift to a force limit: formative check",
     skillId: S_aivoEngineering8SpecPredictVerify, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-spec-predict-verify","rubric-cards"],
@@ -881,10 +762,8 @@ const activities: Activity[] = [
   }, [
     "A new written brief calls for lifting a 120 N motor by 0.4 m vertically using no more than 30 N of pull force, assuming 75% (0.75) machine efficiency. What is the minimum IMA the engineer must design into the mechanism? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A new written brief calls for lifting a 120 N motor by 0.4 m vertically using no more than 30 N of pull force, assuming 75% (0.75) machine efficiency. What is the minimum IMA the engineer must design into the mechanism? Answer with a single key word, number, tap, or card choice.",
-    "A new written brief calls for lifting a 120 N motor by 0.4 m vertically using no more than 30 N of pull force, assuming 75% (0.75) machine efficiency. What is the minimum IMA the engineer must design into the mechanism? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pulley sheaves, nylon cord, lever arms, 90 N test crate, 50 N spring scale, tape measure, and spec-verification test sheet on the desk, a new written brief calls for lifting a 120 N motor by 0.4 m vertically using no more than 30 N of pull force, assuming 75% (0.75) machine efficiency. What is the minimum IMA the engineer must design into the mechanism? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-spec-predict-verify-reteach", title: "Build a lift to a force limit: another way in",
     skillId: S_aivoEngineering8SpecPredictVerify, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-spec-predict-verify","steps"],
@@ -893,10 +772,8 @@ const activities: Activity[] = [
   }, [
     "Always divide by efficiency—never multiply by it—when sizing an ideal machine to beat a real-world force limit! Think about it: friction makes your job HARDER, so your blueprint needs MORE ideal mechanical advantage than the frictionless minimum. Compute AMA_needed = Load / Max_Effort first, divide by expected efficiency (like 0.80) to find IMA_needed, check secondary constraints like rope length or footprint, and finish with a real spring-scale check. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always divide by efficiency—never multiply by it—when sizing an ideal machine to beat a real-world force limit! Think about it: friction makes your job HARDER, so your blueprint needs MORE ideal mechanical advantage than the frictionless minimum. Compute AMA_needed = Load / Max_Effort first, divide by expected efficiency (like 0.80) to find IMA_needed, check secondary constraints like rope length or footprint, and finish with a real spring-scale check. Listen or read along; use a key word, tap, or card when ready.",
-    "Always divide by efficiency—never multiply by it—when sizing an ideal machine to beat a real-world force limit! Think about it: friction makes your job HARDER, so your blueprint needs MORE ideal mechanical advantage than the frictionless minimum. Compute AMA_needed = Load / Max_Effort first, divide by expected efficiency (like 0.80) to find IMA_needed, check secondary constraints like rope length or footprint, and finish with a real spring-scale check. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pulley sheaves, nylon cord, lever arms, 90 N test crate, 50 N spring scale, tape measure, and spec-verification test sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Always divide by efficiency—never multiply by it—when sizing an ideal machine to beat a real-world force limit! Think about it: friction makes your job HARDER, so your blueprint needs MORE ideal mechanical advantage than the frictionless minimum. Compute AMA_needed = Load / Max_Effort first, divide by expected efficiency (like 0.80) to find IMA_needed, check secondary constraints like rope length or footprint, and finish with a real spring-scale check.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-spec-predict-verify-transfer", title: "Build a lift to a force limit: wheelchair-accessible stage ramp",
     skillId: S_aivoEngineering8SpecPredictVerify, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g8-transfer","band:6-8"],
@@ -907,10 +784,8 @@ const activities: Activity[] = [
   }, [
     "Accessibility specs state a student pushing a 600 N wheelchair + rider up a 0.6 m stage must apply <= 60 N along the ramp, assuming 80% rolling efficiency. Which ramp length meets the brief? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Accessibility specs state a student pushing a 600 N wheelchair + rider up a 0.6 m stage must apply <= 60 N along the ramp, assuming 80% rolling efficiency. Which ramp length meets the brief? Answer with a single key word, number, tap, or card choice.",
-    "Accessibility specs state a student pushing a 600 N wheelchair + rider up a 0.6 m stage must apply <= 60 N along the ramp, assuming 80% rolling efficiency. Which ramp length meets the brief? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pulley sheaves, nylon cord, lever arms, 90 N test crate, 50 N spring scale, tape measure, and spec-verification test sheet on the desk, accessibility specs state a student pushing a 600 N wheelchair + rider up a 0.6 m stage must apply <= 60 N along the ramp, assuming 80% rolling efficiency. Which ramp length meets the brief? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-spec-predict-verify-show", title: "Build a lift to a force limit: show what you know",
     skillId: S_aivoEngineering8SpecPredictVerify, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-spec-predict-verify","rubric-cards","help-cards"],
@@ -921,10 +796,8 @@ const activities: Activity[] = [
   }, [
     "A team's written spec requires lifting a 100 N sandbag 0.6 m with <= 25 N effort (max rope pull 3.5 m). They build a 5-strand pulley (IMA = 5.0, rope pull 3.0 m) and measure a steady 24.0 N pull during testing. Which verification entry is complete and accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team's written spec requires lifting a 100 N sandbag 0.6 m with <= 25 N effort (max rope pull 3.5 m). They build a 5-strand pulley (IMA = 5.0, rope pull 3.0 m) and measure a steady 24.0 N pull during testing. Which verification entry is complete and accurate? Answer with a single key word, number, tap, or card choice.",
-    "A team's written spec requires lifting a 100 N sandbag 0.6 m with <= 25 N effort (max rope pull 3.5 m). They build a 5-strand pulley (IMA = 5.0, rope pull 3.0 m) and measure a steady 24.0 N pull during testing. Which verification entry is complete and accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pulley sheaves, nylon cord, lever arms, 90 N test crate, 50 N spring scale, tape measure, and spec-verification test sheet on the desk, a team's written spec requires lifting a 100 N sandbag 0.6 m with <= 25 N effort (max rope pull 3.5 m). They build a 5-strand pulley (IMA = 5.0, rope pull 3.0 m) and measure a steady 24.0 N pull during testing. Which verification entry is complete and accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-trace-load-path-instruction", title: "Follow weight from deck to ground: worked example",
     skillId: S_aivoEngineering8TraceLoadPath, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-trace-load-path","steps"],
@@ -933,10 +806,8 @@ const activities: Activity[] = [
   }, [
     "Every newton of weight resting on a bridge deck, roof, or water tank must follow an unbroken physical chain of connected structural parts—called a load path—until the ground pushes back with an equal supporting reaction. Tracing load paths on real engineering photographs clarifies which members carry vertical compression, which carry tension pull, and where outward horizontal thrusts must be resisted. On a suspension bridge, truck weight travels UPWARD from the deck through vertical suspender ropes into the main curved cables, then splits to push DOWN through the massive towers and pull INWARD against heavy rock anchorages. On a deck-arch bridge, weight steps DOWN through spandrel columns into the curved arch rib, which pushes both downward and outward into canyon abutments. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every newton of weight resting on a bridge deck, roof, or water tank must follow an unbroken physical chain of connected structural parts—called a load path—until the ground pushes back with an equal supporting reaction. Tracing load paths on real engineering photographs clarifies which members carry vertical compression, which carry tension pull, and where outward horizontal thrusts must be resisted. On a suspension bridge, truck weight travels UPWARD from the deck through vertical suspender ropes into the main curved cables, then splits to push DOWN through the massive towers and pull INWARD against heavy rock anchorages. On a deck-arch bridge, weight steps DOWN through spandrel columns into the curved arch rib, which pushes both downward and outward into canyon abutments. Listen or read along; use a key word, tap, or card when ready.",
-    "Every newton of weight resting on a bridge deck, roof, or water tank must follow an unbroken physical chain of connected structural parts—called a load path—until the ground pushes back with an equal supporting reaction. Tracing load paths on real engineering photographs clarifies which members carry vertical compression, which carry tension pull, and where outward horizontal thrusts must be resisted. On a suspension bridge, truck weight travels UPWARD from the deck through vertical suspender ropes into the main curved cables, then splits to push DOWN through the massive towers and pull INWARD against heavy rock anchorages. On a deck-arch bridge, weight steps DOWN through spandrel columns into the curved arch rib, which pushes both downward and outward into canyon abutments. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful high-resolution bridge and water-tower engineering photos, colored load-path tracing overlays, force-arrow decals, and structural inspection sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Every newton of weight resting on a bridge deck, roof, or water tank must follow an unbroken physical chain of connected structural parts—called a load path—until the ground pushes back with an equal supporting reaction. Tracing load paths on real engineering photographs clarifies which members carry vertical compression, which carry tension pull, and where outward horizontal thrusts must be resisted. On a suspension bridge, truck weight travels UPWARD from the deck through vertical suspender ropes into the main curved cables, then splits to push DOWN through the massive towers and pull INWARD against heavy rock anchorages. On a deck-arch bridge, weight steps DOWN through spandrel columns into the curved arch rib, which pushes both downward and outward into canyon abutments.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-trace-load-path-guided", title: "Follow weight from deck to ground: guided practice",
     skillId: S_aivoEngineering8TraceLoadPath, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-trace-load-path","steps"],
@@ -946,10 +817,8 @@ const activities: Activity[] = [
   }, [
     "Trace the weight of a delivery truck crossing the middle of Bridge 1 (Suspension Bridge) in the Structural Load-Path Field Dossier. Which ordered sequence tracks the load path accurately from deck to bedrock? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the weight of a delivery truck crossing the middle of Bridge 1 (Suspension Bridge) in the Structural Load-Path Field Dossier. Which ordered sequence tracks the load path accurately from deck to bedrock? Answer with a single key word, number, tap, or card choice.",
-    "Trace the weight of a delivery truck crossing the middle of Bridge 1 (Suspension Bridge) in the Structural Load-Path Field Dossier. Which ordered sequence tracks the load path accurately from deck to bedrock? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-resolution bridge and water-tower engineering photos, colored load-path tracing overlays, force-arrow decals, and structural inspection sheets on the desk, trace the weight of a delivery truck crossing the middle of Bridge 1 (Suspension Bridge) in the Structural Load-Path Field Dossier. Which ordered sequence tracks the load path accurately from deck to bedrock? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-trace-load-path-independent", title: "Follow weight from deck to ground: independent check",
     skillId: S_aivoEngineering8TraceLoadPath, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-trace-load-path"],
@@ -959,10 +828,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Bridge 2 (Steel Deck-Arch Bridge) in the Structural Load-Path Field Dossier. Why must engineers anchor the ends of the curved arch rib into heavy concrete abutments braced against solid canyon rock? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Bridge 2 (Steel Deck-Arch Bridge) in the Structural Load-Path Field Dossier. Why must engineers anchor the ends of the curved arch rib into heavy concrete abutments braced against solid canyon rock? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Bridge 2 (Steel Deck-Arch Bridge) in the Structural Load-Path Field Dossier. Why must engineers anchor the ends of the curved arch rib into heavy concrete abutments braced against solid canyon rock? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-resolution bridge and water-tower engineering photos, colored load-path tracing overlays, force-arrow decals, and structural inspection sheets on the desk, inspect Bridge 2 (Steel Deck-Arch Bridge) in the Structural Load-Path Field Dossier. Why must engineers anchor the ends of the curved arch rib into heavy concrete abutments braced against solid canyon rock? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-trace-load-path-match", title: "Follow weight from deck to ground: sort and match",
     skillId: S_aivoEngineering8TraceLoadPath, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-trace-load-path"],
@@ -977,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "Match each real civil-structure component to its role along the continuous load path to the ground. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real civil-structure component to its role along the continuous load path to the ground. Tap, slide, or name each matching pair.",
-    "Match each real civil-structure component to its role along the continuous load path to the ground. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful high-resolution bridge and water-tower engineering photos, colored load-path tracing overlays, force-arrow decals, and structural inspection sheets on the desk, match each real civil-structure component to its role along the continuous load path to the ground. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-trace-load-path-check", title: "Follow weight from deck to ground: formative check",
     skillId: S_aivoEngineering8TraceLoadPath, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-trace-load-path","rubric-cards"],
@@ -990,10 +855,8 @@ const activities: Activity[] = [
   }, [
     "An inspector examining Bridge 3 (Elevated Water Tower) sees that the circular ring girder carries the tank's 800 kN load evenly onto four vertical steel legs (200 kN each). What would happen if a construction vehicle severed the footing connection beneath one leg without any redundant backup frame? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An inspector examining Bridge 3 (Elevated Water Tower) sees that the circular ring girder carries the tank's 800 kN load evenly onto four vertical steel legs (200 kN each). What would happen if a construction vehicle severed the footing connection beneath one leg without any redundant backup frame? Answer with a single key word, number, tap, or card choice.",
-    "An inspector examining Bridge 3 (Elevated Water Tower) sees that the circular ring girder carries the tank's 800 kN load evenly onto four vertical steel legs (200 kN each). What would happen if a construction vehicle severed the footing connection beneath one leg without any redundant backup frame? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-resolution bridge and water-tower engineering photos, colored load-path tracing overlays, force-arrow decals, and structural inspection sheets on the desk, an inspector examining Bridge 3 (Elevated Water Tower) sees that the circular ring girder carries the tank's 800 kN load evenly onto four vertical steel legs (200 kN each). What would happen if a construction vehicle severed the footing connection beneath one leg without any redundant backup frame? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-trace-load-path-reteach", title: "Follow weight from deck to ground: another way in",
     skillId: S_aivoEngineering8TraceLoadPath, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-8-trace-load-path","steps"],
@@ -1002,10 +865,8 @@ const activities: Activity[] = [
   }, [
     "Play 'follow the gravity baton' on any bridge or building photo. Start your finger on the heavy object—a truck tire or full water tank—and ask: 'What solid part is directly holding this up right now?' Move your finger onto that part, label whether it is being pulled (tension) or squashed (compression), and repeat until your finger touches dirt or bedrock! Weight can never teleport across an air gap; every bridge design simply chooses a different clever path down to the ground. Follow the worked example step by step; replay or pause any part before continuing.",
     "Play 'follow the gravity baton' on any bridge or building photo. Start your finger on the heavy object—a truck tire or full water tank—and ask: 'What solid part is directly holding this up right now?' Move your finger onto that part, label whether it is being pulled (tension) or squashed (compression), and repeat until your finger touches dirt or bedrock! Weight can never teleport across an air gap; every bridge design simply chooses a different clever path down to the ground. Listen or read along; use a key word, tap, or card when ready.",
-    "Play 'follow the gravity baton' on any bridge or building photo. Start your finger on the heavy object—a truck tire or full water tank—and ask: 'What solid part is directly holding this up right now?' Move your finger onto that part, label whether it is being pulled (tension) or squashed (compression), and repeat until your finger touches dirt or bedrock! Weight can never teleport across an air gap; every bridge design simply chooses a different clever path down to the ground. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful high-resolution bridge and water-tower engineering photos, colored load-path tracing overlays, force-arrow decals, and structural inspection sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Play 'follow the gravity baton' on any bridge or building photo. Start your finger on the heavy object—a truck tire or full water tank—and ask: 'What solid part is directly holding this up right now?' Move your finger onto that part, label whether it is being pulled (tension) or squashed (compression), and repeat until your finger touches dirt or bedrock! Weight can never teleport across an air gap; every bridge design simply chooses a different clever path down to the ground.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-trace-load-path-transfer", title: "Follow weight from deck to ground: cable-stayed pedestrian bridge",
     skillId: S_aivoEngineering8TraceLoadPath, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g8-transfer","band:6-8"],
@@ -1016,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "A new park footbridge has a single tall central pylon with fanned diagonal steel cables bolting straight from the pylon top down to the wooden walkway deck. Trace the load path of pedestrians walking along the deck to the ground. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A new park footbridge has a single tall central pylon with fanned diagonal steel cables bolting straight from the pylon top down to the wooden walkway deck. Trace the load path of pedestrians walking along the deck to the ground. Answer with a single key word, number, tap, or card choice.",
-    "A new park footbridge has a single tall central pylon with fanned diagonal steel cables bolting straight from the pylon top down to the wooden walkway deck. Trace the load path of pedestrians walking along the deck to the ground. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-resolution bridge and water-tower engineering photos, colored load-path tracing overlays, force-arrow decals, and structural inspection sheets on the desk, a new park footbridge has a single tall central pylon with fanned diagonal steel cables bolting straight from the pylon top down to the wooden walkway deck. Trace the load path of pedestrians walking along the deck to the ground. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
-  remActivity({
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g8-aivo-engineering-8-trace-load-path-show", title: "Follow weight from deck to ground: show what you know",
     skillId: S_aivoEngineering8TraceLoadPath, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-8-trace-load-path","rubric-cards","help-cards"],
@@ -1030,9 +889,7 @@ const activities: Activity[] = [
   }, [
     "Look at two student traces of a steel deck-arch bridge crossing a gorge. Trace X: 'Truck -> Deck -> Spandrel columns (compression) -> Arch rib (compression) -> Concrete abutments -> Gorge rock.' Trace Y: 'Truck -> Deck -> Arch rib (tension) -> Spandrel columns -> River.' Which critique is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at two student traces of a steel deck-arch bridge crossing a gorge. Trace X: 'Truck -> Deck -> Spandrel columns (compression) -> Arch rib (compression) -> Concrete abutments -> Gorge rock.' Trace Y: 'Truck -> Deck -> Arch rib (tension) -> Spandrel columns -> River.' Which critique is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Look at two student traces of a steel deck-arch bridge crossing a gorge. Trace X: 'Truck -> Deck -> Spandrel columns (compression) -> Arch rib (compression) -> Concrete abutments -> Gorge rock.' Trace Y: 'Truck -> Deck -> Arch rib (tension) -> Spandrel columns -> River.' Which critique is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-resolution bridge and water-tower engineering photos, colored load-path tracing overlays, force-arrow decals, and structural inspection sheets on the desk, look at two student traces of a steel deck-arch bridge crossing a gorge. Trace X: 'Truck -> Deck -> Spandrel columns (compression) -> Arch rib (compression) -> Concrete abutments -> Gorge rock.' Trace Y: 'Truck -> Deck -> Arch rib (tension) -> Spandrel columns -> River.' Which critique is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g8"),
+  ], "6-8", "stem-engineering-g8", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1052,7 +909,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 8 · Skill Lessons · Fall 2026", "6-8", "a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter; solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter; competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 8 · Skill Lessons · Fall 2026", "6-8", "a 6.0 V breadboard supply, LDR photoresistor, NTC thermistor, 5 kΩ and 10 kΩ fixed resistors, 20 kΩ trim potentiometer, comparator/transistor LED switch module, and digital voltmeter; solderless breadboard, fixed resistors (30 Ω, 40 Ω, 60 Ω, 80 Ω, 100 Ω, 120 Ω, 180 Ω, 200 Ω, 240 Ω, 300 Ω), jumper leads, and a digital ohmmeter; competing hoist test dossiers, weighted trade-off decision matrix templates, safety-standard checklists, and evidence-defense briefs", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

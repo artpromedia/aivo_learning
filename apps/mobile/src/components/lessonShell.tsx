@@ -33,7 +33,8 @@ import type { LessonSessionActions, LessonSessionView, StepPhase, StuckSupport }
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { BreakSync } from "@/lib/lesson-shell/redteamD03/engagementRecord";
-import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
+import { C, DYSLEXIA_FONT, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { speechTargetOf } from "@/lib/speech-target";
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
@@ -48,10 +49,12 @@ import { ScienceActivityNative } from "@mobile/components/stage/band/science/Sci
 import { reportError } from "@mobile/crashReport";
 import { UNKNOWN_ACTIVITY_ERROR_NAME, unknownActivityAction, unknownActivityMessage, type UnknownActivitySurface } from "@/lib/lesson-shell/unknown-activity";
 import { useTranslations } from "@mobile/i18n";
+import { useAnnounce } from "@mobile/lib/useAnnounce";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { EvidenceFormActivityNative } from "@mobile/components/EvidenceFormActivityNative";
 import { GeneratedActivityWorkspaceNative, GeneratedStudioWorkspaceNative, type GeneratedWorkspaceProps } from "@mobile/components/lessonShellGeneratedActivity";
 import { StoryStepPanelNative, GameStepPanelNative } from "@mobile/components/StoryAndGameStepPanelsNative";
+import { useArrow } from "@mobile/components/DirArrow";
 
 // ---------------------------------------------------------------------------
 // Primary CTA treatment (Aivo redesign W6 §1)
@@ -192,6 +195,8 @@ export interface StepActivityProps {
    * resend until that verdict lands, so nothing is refused as "busy".
    */
   hostPending?: boolean;
+  /** PX1 / AG15: select first, then explicitly confirm before submitting a choice. */
+  confirmBeforeSubmit?: boolean;
   responseInterpretation?: AnswerResponse["responseInterpretation"];
   speechTargetLanguage?: string | null;
   sessionId?: string | null;
@@ -862,11 +867,17 @@ function TeachCard(props: StepActivityProps) {
 
 function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
   const { step, renderProfile, phase, awaitingNext, reveal, onAnswer, unscored } = props;
+  const { confirmBeforeSubmit: profileConfirmBeforeSubmit } = useLearnerProfile();
+  const confirmBeforeSubmit = Boolean(props.confirmBeforeSubmit ?? profileConfirmBeforeSubmit);
   const t = useTranslations("learner.lesson");
   const all = step.choices ?? [];
   const reducedOn = !unscored && Boolean(renderProfile?.reducedChoices);
   const indexes = reducedOn && step.reduced?.length ? step.reduced.filter((i) => i >= 0 && i < all.length) : all.map((_, i) => i);
   const [picked, setPicked] = React.useState<number | null>(null);
+  const [pendingChoice, setPendingChoice] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    setPendingChoice(null);
+  }, [step.id, awaitingNext]);
   const large = Boolean(renderProfile?.largeText);
   const support = phase === "support";
   // Verdict styling comes from the PHASE the server's verdict set plus the
@@ -875,6 +886,17 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
   // or any other phase, means nothing highlights and nothing dims.
   const revealed = support && !unscored && reveal?.choiceIndexes?.length ? new Set(reveal.choiceIndexes) : null;
   const prompt = cardPrompt(props);
+  const confirmPending = () => {
+    if (pendingChoice === null || awaitingNext || support) return;
+    const choiceIndex = pendingChoice;
+    setPendingChoice(null);
+    setPicked(choiceIndex);
+    void onAnswer({ choiceIndex }, "tap");
+  };
+  const cancelPending = () => {
+    setPendingChoice(null);
+  };
+  const pendingLabel = pendingChoice !== null ? all[pendingChoice]?.t ?? "" : "";
   return (
     <View style={s.card}>
       {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
@@ -883,12 +905,17 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
         {indexes.map((i) => {
           const choice = all[i];
           const isPicked = picked === i;
+          const isPending = confirmBeforeSubmit && pendingChoice === i && !awaitingNext && !support;
           const correct = !unscored && ((phase === "right" && isPicked) || (revealed?.has(i) ?? false));
           const wrong = !unscored && phase === "wrong" && isPicked;
           const dimmed = revealed != null && !revealed.has(i);
           const acceptedPick = Boolean(unscored) && isPicked && (phase === "accepted" || awaitingNext);
           const pick = () => {
             if (awaitingNext || support) return;
+            if (confirmBeforeSubmit) {
+              setPendingChoice(i);
+              return;
+            }
             setPicked(i);
             void onAnswer({ choiceIndex: i }, "tap");
           };
@@ -902,7 +929,7 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
                 onPress={pick}
                 disabled={awaitingNext}
                 accessibilityRole="button"
-                accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
+                accessibilityState={{ selected: isPicked || isPending, disabled: awaitingNext }}
                 // E2E hook: positional only. The Maestro journey answers like
                 // a learner and lets the server ladder decide; no id may name
                 // the right answer, because the client no longer knows it.
@@ -910,7 +937,7 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
                 accessibilityLabel={`${choice.t}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
                 style={[
                   s.choice,
-                  isPicked && s.choicePicked,
+                  (isPicked || isPending) && s.choicePicked,
                   (correct || acceptedPick) && s.choiceCorrect,
                   wrong && s.choiceWrong,
                   dimmed && s.choiceDim,
@@ -924,6 +951,37 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
           );
         })}
       </View>
+      {confirmBeforeSubmit && pendingChoice !== null && !awaitingNext && !support ? (
+        <View style={s.confirmBar} testID="choice-confirm-bar" accessibilityLiveRegion="polite">
+          <Text style={[s.confirmPrompt, large && s.largeText]}>
+            {t("confirmSubmit.selectedPrompt", { choice: pendingLabel })}
+          </Text>
+          <View style={s.confirmActions}>
+            <ScanTarget onActivate={cancelPending} label={t("confirmSubmit.changeChoice")} enabled>
+              <Pressable
+                onPress={cancelPending}
+                accessibilityRole="button"
+                accessibilityLabel={t("confirmSubmit.changeChoice")}
+                testID="choice-confirm-cancel"
+                style={s.confirmCancelBtn}
+              >
+                <Text style={s.confirmCancelText}>{t("confirmSubmit.changeChoice")}</Text>
+              </Pressable>
+            </ScanTarget>
+            <ScanTarget onActivate={confirmPending} label={t("confirmSubmit.confirmAction")} enabled>
+              <Pressable
+                onPress={confirmPending}
+                accessibilityRole="button"
+                accessibilityLabel={t("confirmSubmit.confirmAction")}
+                testID="choice-confirm-submit"
+                style={s.confirmSubmitBtn}
+              >
+                <Text style={s.confirmSubmitText}>{t("confirmSubmit.confirmAction")}</Text>
+              </Pressable>
+            </ScanTarget>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -1137,6 +1195,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, o
 }
 
 function OrderPicker(props: StepActivityProps) {
+  const arrow = useArrow();
   const { step, renderProfile, awaitingNext, phase, reveal, onAnswer } = props;
   const t = useTranslations("learner.lesson");
   const items = step.items ?? [];
@@ -1182,7 +1241,7 @@ function OrderPicker(props: StepActivityProps) {
         })}
       </View>
       {revealOrder ? (
-        <Text style={s.smallStep} testID="lesson-order-reveal">{t("orderReveal")}: {revealOrder.map((i) => items[i]?.t).join(" → ")}</Text>
+        <Text style={s.smallStep} testID="lesson-order-reveal">{t("orderReveal")}: {revealOrder.map((i) => items[i]?.t).join(` ${arrow("forward")} `)}</Text>
       ) : null}
       <View style={{ flexDirection: "row", gap: 10 }}>
         <ScanTarget
@@ -1511,11 +1570,18 @@ function BarsVisualNative({ visual }: { visual: Extract<NonNullable<Step["visual
  */
 function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["visual"]>, { type: "passage" }> }) {
   const t = useTranslations("learner.lesson");
+  const { dyslexiaFriendlyFont, setDyslexiaFriendlyFont } = useLearnerProfile();
   const [highlight, setHighlight] = React.useState(true);
-  const [dyslexia, setDyslexia] = React.useState(false);
+  const [dyslexiaOverride, setDyslexiaOverride] = React.useState<boolean | null>(null);
+  const dyslexia = dyslexiaOverride ?? dyslexiaFriendlyFont;
   const [openTerm, setOpenTerm] = React.useState<string | null>(null);
   const narrated = new Set(visual.narrated ?? []);
   const fullText = visual.sentences.join(" ");
+  const toggleDyslexia = () => {
+    const next = !dyslexia;
+    setDyslexiaOverride(next);
+    setDyslexiaFriendlyFont(next);
+  };
   const togglePill = (on: boolean, label: string, onPress: () => void) => (
     <ScanTarget onActivate={onPress} label={label} radius={RADIUS.pill}>
       <Pressable
@@ -1532,14 +1598,14 @@ function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["vis
     <View style={{ gap: 8, marginBottom: 10 }}>
       <View style={s.chipRow}>
         {togglePill(highlight, t("visual.highlightWords"), () => setHighlight((v) => !v))}
-        {togglePill(dyslexia, t("visual.dyslexiaFriendly"), () => setDyslexia((v) => !v))}
+        {togglePill(dyslexia, t("visual.dyslexiaFriendly"), toggleDyslexia)}
         <ScanTarget onActivate={() => speak(fullText)} label={t("visual.readAlong")} radius={RADIUS.pill}>
           <Pressable onPress={() => speak(fullText)} accessibilityRole="button" style={s.visualToggle}>
             <Text style={s.visualToggleText}>▶ {t("visual.readAlong")}</Text>
           </Pressable>
         </ScanTarget>
       </View>
-      <Text accessibilityLabel={t("visual.passageAria")} style={[s.passageBody, dyslexia && s.passageBodyDyslexia]}>
+      <Text accessibilityLabel={t("visual.passageAria")} testID="passage-body" style={[s.passageBody, dyslexia && s.passageBodyDyslexia]}>
         {visual.sentences.map((sentence, i) => (
           <Text key={i} style={highlight && narrated.has(i) ? s.hotWord : undefined}>
             {sentence}{i < visual.sentences.length - 1 ? " " : ""}
@@ -1604,28 +1670,6 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
   responseInterpretation?: AnswerResponse["responseInterpretation"];
 }) {
   const t = useTranslations("learner.lesson");
-  if (
-    responseInterpretation?.version === "numeric-interpretation/v1" &&
-    responseInterpretation.status !== "valid"
-  ) {
-    return (
-      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
-        <Text style={s.bannerText}>{t(`responseInterpretation.${responseInterpretation.status}`)}</Text>
-      </View>
-    );
-  }
-  if (
-    responseInterpretation?.version === "speech-interpretation/v1" &&
-    responseInterpretation.status === "unscored"
-  ) {
-    return (
-      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
-        <Text style={s.bannerText}>{t("responseInterpretation.unscoredSpeech")}</Text>
-      </View>
-    );
-  }
-  const hasSupportPanel = revealedHints.length > 0 || Boolean(anotherWayText) || Boolean(encouragement);
-  if (!feedback && !hasSupportPanel && !supportNotice) return null;
   const supportNoticeText = supportNotice
     ? supportNotice.kind === "none_available"
       ? supportNotice.control === "hint"
@@ -1635,6 +1679,42 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
         ? t("support.offline")
         : t("support.failed")
     : null;
+  const numericGuidance =
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+      ? t(`responseInterpretation.${responseInterpretation.status}`)
+      : null;
+  const speechGuidance =
+    responseInterpretation?.version === "speech-interpretation/v1" &&
+    responseInterpretation.status === "unscored"
+      ? t("responseInterpretation.unscoredSpeech")
+      : null;
+  const announcement =
+    numericGuidance ??
+    speechGuidance ??
+    (feedback && phase === "right"
+      ? `${workedTogether ? t("workedTogether") : t("feedbackOkTitle")}. ${feedback}`
+      : feedback && phase === "wrong"
+        ? `${t("feedbackRetryTitle")}. ${feedback}`
+        : feedback ?? supportNoticeText);
+  useAnnounce(announcement, `${phase}:${responseInterpretation?.status ?? ""}:${supportNotice?.kind ?? ""}`);
+
+  if (numericGuidance) {
+    return (
+      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
+        <Text style={s.bannerText}>{numericGuidance}</Text>
+      </View>
+    );
+  }
+  if (speechGuidance) {
+    return (
+      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
+        <Text style={s.bannerText}>{speechGuidance}</Text>
+      </View>
+    );
+  }
+  const hasSupportPanel = revealedHints.length > 0 || Boolean(anotherWayText) || Boolean(encouragement);
+  if (!feedback && !hasSupportPanel && !supportNotice) return null;
 
   let card: React.ReactNode = null;
   if (feedback && phase === "right") {
@@ -2274,6 +2354,37 @@ const s = StyleSheet.create({
   choice: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, backgroundColor: C.card },
   choicePicked: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   choiceCorrect: { borderColor: C.green, backgroundColor: C.successWash },
+  confirmBar: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.bg,
+    gap: 10,
+  },
+  confirmPrompt: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink },
+  confirmActions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  confirmCancelBtn: {
+    minHeight: 56,
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: "#fff",
+  },
+  confirmCancelText: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink },
+  confirmSubmitBtn: {
+    minHeight: 56,
+    justifyContent: "center",
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: C.primary,
+  },
+  confirmSubmitText: { fontFamily: FONT.adultBold, fontSize: 15, color: "#fff" },
   // Solve-together: everything the server did not reveal recedes.
   choiceDim: { opacity: 0.55 },
   moveBtn: { alignSelf: "center", width: 130, height: 130, borderRadius: 65, backgroundColor: C.successAccentBright, alignItems: "center", justifyContent: "center", marginVertical: 8 },
@@ -2326,7 +2437,7 @@ const s = StyleSheet.create({
   visualToggleText: { fontSize: 13, fontWeight: "800", color: C.warmInkSoft },
   visualToggleTextOn: { color: C.sessionSavedFg },
   passageBody: { fontSize: 15.5, lineHeight: 26, fontWeight: "600", color: C.ink, fontFamily: FONT.body, backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: RADIUS.lg, paddingHorizontal: 14, paddingVertical: 12 },
-  passageBodyDyslexia: { fontSize: 17, lineHeight: 34, letterSpacing: 0.5 },
+  passageBodyDyslexia: { fontFamily: DYSLEXIA_FONT.regular, fontSize: 17, lineHeight: 34, letterSpacing: 0.5 },
   termChip: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: C.successBorder, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", paddingHorizontal: 13 },
   termChipText: { fontSize: 12.5, fontWeight: "800", color: C.sessionSavedFg },
   termGloss: { fontSize: 13, fontWeight: "700", color: C.muted, fontFamily: FONT.body },

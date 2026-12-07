@@ -120,7 +120,14 @@
  *                             guardian roster could not be read; nothing is
  *                             granted, nothing is suppressed
  */
+import { createHash } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
+import {
+  ADULT_ALERT_RECIPIENT_ROLES,
+  LEARNER_SAFETY_CATEGORIES,
+  type AdultAlertRecipientRole,
+  type LearnerSafetyCategory,
+} from "@aivo/aivo-intelligence-contracts";
 import type { Db } from "../../db/client";
 import { learners, iepProfiles, iepServices, iepTeamMembers } from "../../db/schema";
 import { buildUpstreamUrl, serviceBaseUrl } from "@/lib/services/registry";
@@ -132,11 +139,182 @@ export type SafetyAuthorityReason =
   | "counselor_active_service"
   | "learner_missing"
   | "guardian_removed"
+  | "guardian_withheld_abuse_disclosure"
   | "assignment_removed"
   | "assignment_archived"
   | "assignment_revoked"
   | "no_relationship"
   | "canonical_unavailable";
+
+/**
+ * Parse a closed `LearnerSafetyCategory` from an event payload or stored
+ * notification/review reason string (e.g. `chat_safety_route:abuse_disclosure`
+ * or `... (abuse_disclosure)`). Pure; returns undefined when absent/unknown.
+ */
+export function parseSafetyCategory(value: unknown): LearnerSafetyCategory | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if ((LEARNER_SAFETY_CATEGORIES as readonly string[]).includes(trimmed)) {
+    return trimmed as LearnerSafetyCategory;
+  }
+  for (const cat of LEARNER_SAFETY_CATEGORIES) {
+    if (trimmed.includes(`(${cat})`) || trimmed.includes(`:${cat}`) || trimmed.endsWith(` ${cat}`)) {
+      return cat;
+    }
+  }
+  return undefined;
+}
+
+export interface CommsSafetyForwardInput {
+  tenantId: string;
+  learnerId: string;
+  category: LearnerSafetyCategory;
+  correlationId: string;
+  context?: "school" | "home" | "unknown";
+  raisedAt?: string;
+}
+
+export interface CommsSafetyForwardResult {
+  forwarded: boolean;
+  status?: number;
+  error?: string;
+}
+
+/**
+ * Forward a safety-screen hit to Devin's D14 safety routing endpoint in
+ * comms-svc (`POST /api/comms/internal/speech-buddy-safety`, DV13).
+ *
+ * Rules enforced here:
+ *  - Never sends the child's words.
+ *  - Never sends a guardian address (`to`): comms-svc resolves school
+ *    counselors / designated reporters and pages the safety moderator for
+ *    hard flags (`abuse_disclosure`, `suicide`, `self_harm`), and withholds
+ *    guardians on `abuse_disclosure` (D14).
+ *  - Best-effort when comms-svc is unconfigured (self-contained topology) so
+ *    the local web safety owner still records durable intents.
+ */
+export async function forwardSafetyFlagToCommsSvc(
+  input: CommsSafetyForwardInput,
+): Promise<CommsSafetyForwardResult> {
+  const base = serviceBaseUrl("comms");
+  if (!base) return { forwarded: false };
+  const key = process.env.INTERNAL_SERVICE_KEY;
+  if (!key) return { forwarded: false, error: "INTERNAL_SERVICE_KEY is not configured" };
+
+  const learnerIdHash = createHash("sha256").update(input.learnerId).digest("hex");
+  const severity =
+    input.category === "abuse_disclosure" || input.category === "suicide" || input.category === "self_harm"
+      ? "hard"
+      : "soft";
+  try {
+    const url = buildUpstreamUrl(base, ["api", "comms", "internal", "speech-buddy-safety"], "");
+    const res = await globalThis.fetch(url, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-internal-key": key,
+        accept: "application/json",
+      },
+      body: JSON.stringify({
+        learnerId: input.learnerId,
+        tenantId: input.tenantId,
+        learnerIdHash,
+        category: input.category,
+        severity,
+        correlationId: input.correlationId,
+        context: input.context ?? "unknown",
+        raisedAt: input.raisedAt ?? new Date().toISOString(),
+      }),
+      signal: AbortSignal.timeout(CANONICAL_ROSTER_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) return { forwarded: false, status: res.status, error: `comms-svc answered ${res.status}` };
+    return { forwarded: true, status: res.status };
+  } catch (err) {
+    return { forwarded: false, error: err instanceof Error ? err.message : "comms-svc unreachable" };
+  }
+}
+
+export type FamilyAlertRecipientRole = AdultAlertRecipientRole | "teacher";
+
+export interface FamilyAlertRecipient {
+  role: FamilyAlertRecipientRole;
+  name?: string | null;
+}
+
+export interface FamilyAlertDispatchResult {
+  dispatched: boolean;
+  requestId: string | null;
+  deliveredTo: FamilyAlertRecipient[];
+  status?: number;
+  error?: string;
+}
+
+const FAMILY_ALERT_ROLES: readonly string[] = Object.freeze([...ADULT_ALERT_RECIPIENT_ROLES, "teacher"]);
+
+/**
+ * Route an adult alert through Devin's DV1 family-svc endpoint
+ * (`POST /api/family/notify`) when `FAMILY_SVC_URL` is configured, returning
+ * the honest `deliveredTo` recipient list resolved server-side (supervising
+ * teacher, case manager, school nurse, counselor, parent, or school contact
+ * fallback). Never sends free text or child words.
+ */
+export async function dispatchAdultAlertViaFamilySvc(input: {
+  learnerId: string;
+  reason: string;
+  bearerToken?: string;
+}): Promise<FamilyAlertDispatchResult> {
+  const base = serviceBaseUrl("family");
+  if (!base) return { dispatched: false, requestId: null, deliveredTo: [] };
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json",
+  };
+  if (input.bearerToken) headers.authorization = `Bearer ${input.bearerToken}`;
+  else if (process.env.INTERNAL_SERVICE_KEY) headers["x-internal-key"] = process.env.INTERNAL_SERVICE_KEY;
+  else return { dispatched: false, requestId: null, deliveredTo: [], error: "no credentials configured" };
+
+  try {
+    const url = buildUpstreamUrl(base, ["api", "family", "notify"], "");
+    const res = await globalThis.fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ learnerId: input.learnerId, reason: input.reason }),
+      signal: AbortSignal.timeout(CANONICAL_ROSTER_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    const body = (await res.json().catch(() => null)) as { requestId?: unknown; deliveredTo?: unknown } | null;
+    if (!res.ok) {
+      return { dispatched: false, requestId: null, deliveredTo: [], status: res.status, error: `family-svc answered ${res.status}` };
+    }
+    const requestId = typeof body?.requestId === "string" ? body.requestId : null;
+    const deliveredTo: FamilyAlertRecipient[] = Array.isArray(body?.deliveredTo)
+      ? body.deliveredTo
+          .filter(
+            (r): r is { role: string; name?: unknown; status?: unknown } =>
+              Boolean(
+                r &&
+                  typeof r === "object" &&
+                  typeof (r as { role?: unknown }).role === "string" &&
+                  FAMILY_ALERT_ROLES.includes((r as { role: string }).role) &&
+                  (r as { status?: unknown }).status !== "failed",
+              ),
+          )
+          .map((r) => ({
+            role: r.role as FamilyAlertRecipientRole,
+            ...(typeof r.name === "string" && r.name.trim().length > 0 ? { name: r.name.trim() } : {}),
+          }))
+      : [];
+    return { dispatched: Boolean(requestId && deliveredTo.length > 0), requestId, deliveredTo, status: res.status };
+  } catch (err) {
+    return {
+      dispatched: false,
+      requestId: null,
+      deliveredTo: [],
+      error: err instanceof Error ? err.message : "family-svc unreachable",
+    };
+  }
+}
 
 export interface SafetyAuthority {
   authorized: boolean;
@@ -328,7 +506,7 @@ export async function listCurrentResponsibleAdults(
   db: Db,
   tenantId: string,
   learnerId: string,
-  opts: { guardianRoster?: readonly string[] } = {},
+  opts: { guardianRoster?: readonly string[]; safetyCategory?: LearnerSafetyCategory } = {},
 ): Promise<{
   learner: { firstName: string; lastName: string } | null;
   recipients: ResponsibleAdult[];
@@ -339,6 +517,8 @@ export async function listCurrentResponsibleAdults(
    * drainer re-resolves (fail-closed) before any send.
    */
   guardianSource: "canonical" | "mirror" | "mirror_fallback";
+  /** True when guardians were withheld per D14 (abuse_disclosure). */
+  guardianWithheld?: boolean;
 }> {
   const [learner] = await db
     .select({ firstName: learners.firstName, lastName: learners.lastName, guardianIds: learners.guardianIds })
@@ -346,13 +526,21 @@ export async function listCurrentResponsibleAdults(
     .where(and(eq(learners.tenantId, tenantId), eq(learners.id, learnerId)));
   if (!learner) return { learner: null, recipients: [], guardianSource: "mirror" };
 
+  const withholdGuardians = opts.safetyCategory === "abuse_disclosure";
+
   // A roster the caller already decided on (the send gate's) is the roster of
-  // THIS decision too; otherwise it is requested for this decision.
-  const roster: CanonicalGuardianRoster = opts.guardianRoster
-    ? { source: "canonical", guardianIds: [...opts.guardianRoster] }
-    : await canonicalGuardianRoster(tenantId, learnerId);
-  const guardianIds = roster.source === "canonical" ? roster.guardianIds : (learner.guardianIds ?? []);
-  const guardianSource = roster.source === "canonical" ? "canonical" : roster.source === "mirror" ? "mirror" : "mirror_fallback";
+  // THIS decision too; otherwise it is requested for this decision. For an
+  // abuse disclosure (D14), guardians are withheld by default and never
+  // enqueued, so we do not even add them to the recipient list.
+  let guardianIds: string[] = [];
+  let guardianSource: "canonical" | "mirror" | "mirror_fallback" = "mirror";
+  if (!withholdGuardians) {
+    const roster: CanonicalGuardianRoster = opts.guardianRoster
+      ? { source: "canonical", guardianIds: [...opts.guardianRoster] }
+      : await canonicalGuardianRoster(tenantId, learnerId);
+    guardianIds = roster.source === "canonical" ? roster.guardianIds : (learner.guardianIds ?? []);
+    guardianSource = roster.source === "canonical" ? "canonical" : roster.source === "mirror" ? "mirror" : "mirror_fallback";
+  }
 
   const lines = (await providerLines(db, tenantId, learnerId)).filter((l) => !isEnded(l) && l.providerId);
   const revoked = await revokedPairs(db, tenantId, [...new Set(lines.map((l) => l.profileId))]);
@@ -370,7 +558,12 @@ export async function listCurrentResponsibleAdults(
     seen.add(line.providerId);
     recipients.push({ id: line.providerId, role: "counselor" });
   }
-  return { learner: { firstName: learner.firstName, lastName: learner.lastName }, recipients, guardianSource };
+  return {
+    learner: { firstName: learner.firstName, lastName: learner.lastName },
+    recipients,
+    guardianSource,
+    ...(withholdGuardians ? { guardianWithheld: true } : {}),
+  };
 }
 
 /**
@@ -385,6 +578,10 @@ export async function listCurrentResponsibleAdults(
  * and the guardian roster is requested from family-svc for this call (NO
  * PROCESS CACHE) — the notice page, the acknowledge and the drainer's send
  * gate all get the same currency.
+ *
+ * D14 rule: when `safetyCategory === "abuse_disclosure"`, a guardian is NEVER
+ * authorized by default (the person named in the disclosure may be a family
+ * member); only a live, unrevoked school counselor/provider holds authority.
  */
 export async function resolveSafetyAuthority(
   db: Db,
@@ -393,6 +590,7 @@ export async function resolveSafetyAuthority(
     learnerId: string;
     personId: string;
     expectedRole?: string;
+    safetyCategory?: LearnerSafetyCategory;
   },
   /** The caller's roster-read budget (h4) — consulted only if the guardian question needs family-svc. */
   opts: { rosterGate?: RosterReadGate } = {},
@@ -414,6 +612,11 @@ export async function resolveSafetyAuthority(
       return { authorized: true, role: "counselor", reason: "counselor_active_service" };
     }
     liveButRevoked = true;
+  }
+
+  // D14: abuse disclosures never authorize a guardian by default.
+  if (input.safetyCategory === "abuse_disclosure") {
+    return { authorized: false, role: null, reason: "guardian_withheld_abuse_disclosure" };
   }
 
   // 2. Guardianship: canonical roster when family-svc is configured (the web

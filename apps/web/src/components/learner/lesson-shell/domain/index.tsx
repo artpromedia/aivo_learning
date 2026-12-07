@@ -62,6 +62,10 @@ export interface DomainTaskCtx {
   task?: TaskSupportCtx;
   /** Reduced-motion rendering (switch/keyboard always work). */
   reducedMotion?: boolean;
+  /** Low-stimulation mode (CS3): disables decorative motion and calming ground. */
+  lowStimulation?: boolean;
+  /** Learner requested haptic feedback on supported devices (CS7). */
+  hapticsEnabled?: boolean;
   /** Uncommitted Learner Stage V1 draft carried over when stageEnabled flips mid-step. */
   preservedStageDraft?: WorkspaceDraft | null;
 }

@@ -1,0 +1,10 @@
+{
+  "decidedAt": "",
+  "fromState": "security_reviewed",
+  "rationale": "T2V A14B base (Wan-AI/Wan2.2-T2V-A14B-Diffusers). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:65c3cc2d410ab56bf3b513f3ae5c78d9387375e3b8e042014f8cfc7a3fcc578e; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+  "reviewKind": "legal",
+  "reviewer": "Patrick Ukata",
+  "snapshotId": "snap-d31041695b0dee57",
+  "toState": "license_reviewed",
+  "weightsDigest": "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e"
+}

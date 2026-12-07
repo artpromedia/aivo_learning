@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 15 skill(s) in `k12w1-science-k-8`, `ngss-k2-physical-science`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -63,8 +62,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-2-ps1-4", "Reversible vs. irreversible change", "Science · Grade 2 · Skill Lessons · Fall 2026 · Grade 2", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Reversible vs. irreversible change: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a specific observation, model or experiment. This pack has no separately authored concrete investigation and observation criteria for those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "science-g2-aivo-science-2-claim-with-one-support-instruction", title: "Make a claim and back it up: watch and learn",
     skillId: S_aivoScience2ClaimWithOneSupport, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-claim-with-one-support","steps"],
@@ -72,10 +73,8 @@ const activities: Activity[] = [
   }, [
     "In science, a claim is your clear answer to what happened in an investigation—and a strong claim never stands alone! Right beside your claim, you point to one recorded observation, measurement, or count from your test that backs it up. For example, if our chart shows the toy car rolled 42 centimeters on the smooth tile and 18 centimeters on the fuzzy rug, our claim is that the car rolled farther on smooth tile, backed up by 42 centimeters versus 18 centimeters. One step at a time: we look at one example first, then review the key idea together.",
     "In science, a claim is your clear answer to what happened in an investigation—and a strong claim never stands alone! Right beside your claim, you point to one recorded observation, measurement, or count from your test that backs it up. For example, if our chart shows the toy car rolled 42 centimeters on the smooth tile and 18 centimeters on the fuzzy rug, our claim is that the car rolled farther on smooth tile, backed up by 42 centimeters versus 18 centimeters. Watch and listen; tap, point, or say one word when ready.",
-    "In science, a claim is your clear answer to what happened in an investigation—and a strong claim never stands alone! Right beside your claim, you point to one recorded observation, measurement, or count from your test that backs it up. For example, if our chart shows the toy car rolled 42 centimeters on the smooth tile and 18 centimeters on the fuzzy rug, our claim is that the car rolled farther on smooth tile, backed up by 42 centimeters versus 18 centimeters. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real investigation data charts, two toy ramps, sticky notes, and magnifying glasses mirroring the board while reading aloud one step at a time; no response required yet. Say: In science, a claim is your clear answer to what happened in an investigation—and a strong claim never stands alone! Right beside your claim, you point to one recorded observation, measurement, or count from your test that backs it up. For example, if our chart shows the toy car rolled 42 centimeters on the smooth tile and 18 centimeters on the fuzzy rug, our claim is that the car rolled farther on smooth tile, backed up by 42 centimeters versus 18 centimeters.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-claim-with-one-support-guided", title: "Make a claim and back it up: try it together",
     skillId: S_aivoScience2ClaimWithOneSupport, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-claim-with-one-support","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "Our class tested three paper airplanes and wrote the distances on a board: Fold A flew 3 meters, Fold B flew 6 meters, and Fold C flew 4 meters. Which claim and support pair matches the class chart? Take your time; one step at a time with read-aloud available.",
     "Our class tested three paper airplanes and wrote the distances on a board: Fold A flew 3 meters, Fold B flew 6 meters, and Fold C flew 4 meters. Which claim and support pair matches the class chart? Point, tap, or say one word to answer.",
-    "Our class tested three paper airplanes and wrote the distances on a board: Fold A flew 3 meters, Fold B flew 6 meters, and Fold C flew 4 meters. Which claim and support pair matches the class chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real investigation data charts, two toy ramps, sticky notes, and magnifying glasses on the table, our class tested three paper airplanes and wrote the distances on a board: Fold A flew 3 meters, Fold B flew 6 meters, and Fold C flew 4 meters. Which claim and support pair matches the class chart? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-claim-with-one-support-independent", title: "Make a claim and back it up: your turn",
     skillId: S_aivoScience2ClaimWithOneSupport, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-2-claim-with-one-support"],
@@ -96,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "Owen makes the claim: 'The wide sponge soaked up more water than the cloth rag.' Which recorded note from the lab actually supports Owen's claim? Take your time; one step at a time with read-aloud available.",
     "Owen makes the claim: 'The wide sponge soaked up more water than the cloth rag.' Which recorded note from the lab actually supports Owen's claim? Point, tap, or say one word to answer.",
-    "Owen makes the claim: 'The wide sponge soaked up more water than the cloth rag.' Which recorded note from the lab actually supports Owen's claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real investigation data charts, two toy ramps, sticky notes, and magnifying glasses on the table, owen makes the claim: 'The wide sponge soaked up more water than the cloth rag.' Which recorded note from the lab actually supports Owen's claim? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-claim-with-one-support-match", title: "Make a claim and back it up: sort and match",
     skillId: S_aivoScience2ClaimWithOneSupport, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-2-claim-with-one-support"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Read four student notes from a magnet test with paper clips. Sort each note into Strong test evidence or Opinion or unrelated detail. Match one pair at a time; I can read each card aloud as often as you need.",
     "Read four student notes from a magnet test with paper clips. Sort each note into Strong test evidence or Opinion or unrelated detail. Point, tap, or slide each card to its partner.",
-    "Read four student notes from a magnet test with paper clips. Sort each note into Strong test evidence or Opinion or unrelated detail. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real investigation data charts, two toy ramps, sticky notes, and magnifying glasses on the table, read four student notes from a magnet test with paper clips. Sort each note into Strong test evidence or Opinion or unrelated detail. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-claim-with-one-support-check", title: "Make a claim and back it up: quick check",
     skillId: S_aivoScience2ClaimWithOneSupport, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-2-claim-with-one-support","rubric-cards"],
@@ -125,10 +118,8 @@ const activities: Activity[] = [
   }, [
     "Class data from a melting test shows an ice cube in a sunny window melted in 12 minutes, while a matched cube in a shady corner melted in 31 minutes. Which statement gives a claim backed by recorded evidence? Take your time; one step at a time with read-aloud available.",
     "Class data from a melting test shows an ice cube in a sunny window melted in 12 minutes, while a matched cube in a shady corner melted in 31 minutes. Which statement gives a claim backed by recorded evidence? Point, tap, or say one word to answer.",
-    "Class data from a melting test shows an ice cube in a sunny window melted in 12 minutes, while a matched cube in a shady corner melted in 31 minutes. Which statement gives a claim backed by recorded evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real investigation data charts, two toy ramps, sticky notes, and magnifying glasses on the table, class data from a melting test shows an ice cube in a sunny window melted in 12 minutes, while a matched cube in a shady corner melted in 31 minutes. Which statement gives a claim backed by recorded evidence? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-claim-with-one-support-reteach", title: "Make a claim and back it up: another way in",
     skillId: S_aivoScience2ClaimWithOneSupport, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-claim-with-one-support","steps"],
@@ -136,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "Think of a claim and its support like a tabletop and a sturdy leg holding it up. The tabletop is your claim: 'The tall ramp sent the marble farther.' The leg underneath is your recorded observation: 'We measured 55 centimeters from the tall ramp and only 25 centimeters from the low ramp.' Before you share any claim, tap your data chart with one finger and ask, 'Which number or observation on this page proves my sentence is true?' One step at a time: we look at one example first, then review the key idea together.",
     "Think of a claim and its support like a tabletop and a sturdy leg holding it up. The tabletop is your claim: 'The tall ramp sent the marble farther.' The leg underneath is your recorded observation: 'We measured 55 centimeters from the tall ramp and only 25 centimeters from the low ramp.' Before you share any claim, tap your data chart with one finger and ask, 'Which number or observation on this page proves my sentence is true?' Watch and listen; tap, point, or say one word when ready.",
-    "Think of a claim and its support like a tabletop and a sturdy leg holding it up. The tabletop is your claim: 'The tall ramp sent the marble farther.' The leg underneath is your recorded observation: 'We measured 55 centimeters from the tall ramp and only 25 centimeters from the low ramp.' Before you share any claim, tap your data chart with one finger and ask, 'Which number or observation on this page proves my sentence is true?' Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real investigation data charts, two toy ramps, sticky notes, and magnifying glasses mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of a claim and its support like a tabletop and a sturdy leg holding it up. The tabletop is your claim: 'The tall ramp sent the marble farther.' The leg underneath is your recorded observation: 'We measured 55 centimeters from the tall ramp and only 25 centimeters from the low ramp.' Before you share any claim, tap your data chart with one finger and ask, 'Which number or observation on this page proves my sentence is true?'",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-claim-with-one-support-transfer", title: "Make a claim and back it up: school garden rain gauge",
     skillId: S_aivoScience2ClaimWithOneSupport, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -149,10 +138,8 @@ const activities: Activity[] = [
   }, [
     "The gardening club checks two rain gauges after a storm. The open-sky gauge collected 4 centimeters of rain, while the gauge beneath the thick oak tree collected 1 centimeter. Which claim and support pair fits these readings? Take your time; one step at a time with read-aloud available.",
     "The gardening club checks two rain gauges after a storm. The open-sky gauge collected 4 centimeters of rain, while the gauge beneath the thick oak tree collected 1 centimeter. Which claim and support pair fits these readings? Point, tap, or say one word to answer.",
-    "The gardening club checks two rain gauges after a storm. The open-sky gauge collected 4 centimeters of rain, while the gauge beneath the thick oak tree collected 1 centimeter. Which claim and support pair fits these readings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real investigation data charts, two toy ramps, sticky notes, and magnifying glasses on the table, the gardening club checks two rain gauges after a storm. The open-sky gauge collected 4 centimeters of rain, while the gauge beneath the thick oak tree collected 1 centimeter. Which claim and support pair fits these readings? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-claim-with-one-support-show", title: "Make a claim and back it up: show what you know",
     skillId: S_aivoScience2ClaimWithOneSupport, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-2-claim-with-one-support","rubric-cards","help-cards"],
@@ -162,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "Your partner tested two shoe soles on a tilted board: the grooved rubber sole stayed still at a steep tilt, while the smooth plastic sole slid down right away. Which statement states a clear claim and backs it up with test evidence? Take your time; one step at a time with read-aloud available.",
     "Your partner tested two shoe soles on a tilted board: the grooved rubber sole stayed still at a steep tilt, while the smooth plastic sole slid down right away. Which statement states a clear claim and backs it up with test evidence? Point, tap, or say one word to answer.",
-    "Your partner tested two shoe soles on a tilted board: the grooved rubber sole stayed still at a steep tilt, while the smooth plastic sole slid down right away. Which statement states a clear claim and backs it up with test evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real investigation data charts, two toy ramps, sticky notes, and magnifying glasses on the table, your partner tested two shoe soles on a tilted board: the grooved rubber sole stayed still at a steep tilt, while the smooth plastic sole slid down right away. Which statement states a clear claim and backs it up with test evidence? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-compare-model-to-real-instruction", title: "How good is my model?: watch and learn",
     skillId: S_aivoScience2CompareModelToReal, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-compare-model-to-real","steps"],
@@ -173,10 +158,8 @@ const activities: Activity[] = [
   }, [
     "Every science model helps us understand a real object or place, yet no model is completely identical to the real thing! When we compare a plastic globe to the real Earth, one match is that both are round spheres showing continents and oceans in the same places. One big difference is that the globe is small enough to spin on a desk and has smooth printed mountains instead of real rocky peaks. Naming both matches and differences helps us spot ways to improve a model. One step at a time: we look at one example first, then review the key idea together.",
     "Every science model helps us understand a real object or place, yet no model is completely identical to the real thing! When we compare a plastic globe to the real Earth, one match is that both are round spheres showing continents and oceans in the same places. One big difference is that the globe is small enough to spin on a desk and has smooth printed mountains instead of real rocky peaks. Naming both matches and differences helps us spot ways to improve a model. Watch and listen; tap, point, or say one word when ready.",
-    "Every science model helps us understand a real object or place, yet no model is completely identical to the real thing! When we compare a plastic globe to the real Earth, one match is that both are round spheres showing continents and oceans in the same places. One big difference is that the globe is small enough to spin on a desk and has smooth printed mountains instead of real rocky peaks. Naming both matches and differences helps us spot ways to improve a model. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts mirroring the board while reading aloud one step at a time; no response required yet. Say: Every science model helps us understand a real object or place, yet no model is completely identical to the real thing! When we compare a plastic globe to the real Earth, one match is that both are round spheres showing continents and oceans in the same places. One big difference is that the globe is small enough to spin on a desk and has smooth printed mountains instead of real rocky peaks. Naming both matches and differences helps us spot ways to improve a model.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-compare-model-to-real-guided", title: "How good is my model?: try it together",
     skillId: S_aivoScience2CompareModelToReal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-compare-model-to-real","steps"],
@@ -185,10 +168,8 @@ const activities: Activity[] = [
   }, [
     "Our class examines a small plastic model of a human tooth beside a poster of real teeth inside a mouth. What is one way the model matches a real tooth and one way it differs? Take your time; one step at a time with read-aloud available.",
     "Our class examines a small plastic model of a human tooth beside a poster of real teeth inside a mouth. What is one way the model matches a real tooth and one way it differs? Point, tap, or say one word to answer.",
-    "Our class examines a small plastic model of a human tooth beside a poster of real teeth inside a mouth. What is one way the model matches a real tooth and one way it differs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts on the table, our class examines a small plastic model of a human tooth beside a poster of real teeth inside a mouth. What is one way the model matches a real tooth and one way it differs? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-compare-model-to-real-independent", title: "How good is my model?: your turn",
     skillId: S_aivoScience2CompareModelToReal, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-2-compare-model-to-real"],
@@ -197,10 +178,8 @@ const activities: Activity[] = [
   }, [
     "Maya built a shoebox model of a pond using blue paper for water, pebbles for the shore, and clay frogs. How does Maya's model differ from a real pond? Take your time; one step at a time with read-aloud available.",
     "Maya built a shoebox model of a pond using blue paper for water, pebbles for the shore, and clay frogs. How does Maya's model differ from a real pond? Point, tap, or say one word to answer.",
-    "Maya built a shoebox model of a pond using blue paper for water, pebbles for the shore, and clay frogs. How does Maya's model differ from a real pond? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts on the table, maya built a shoebox model of a pond using blue paper for water, pebbles for the shore, and clay frogs. How does Maya's model differ from a real pond? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-compare-model-to-real-match", title: "How good is my model?: sort and match",
     skillId: S_aivoScience2CompareModelToReal, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-2-compare-model-to-real"],
@@ -214,10 +193,8 @@ const activities: Activity[] = [
   }, [
     "Compare a folded paper airplane model with a real passenger jet. Sort each statement into Way the model matches or Way the model differs. Match one pair at a time; I can read each card aloud as often as you need.",
     "Compare a folded paper airplane model with a real passenger jet. Sort each statement into Way the model matches or Way the model differs. Point, tap, or slide each card to its partner.",
-    "Compare a folded paper airplane model with a real passenger jet. Sort each statement into Way the model matches or Way the model differs. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts on the table, compare a folded paper airplane model with a real passenger jet. Sort each statement into Way the model matches or Way the model differs. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-compare-model-to-real-check", title: "How good is my model?: quick check",
     skillId: S_aivoScience2CompareModelToReal, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-2-compare-model-to-real","rubric-cards"],
@@ -226,10 +203,8 @@ const activities: Activity[] = [
   }, [
     "Jules made a clay model of a volcano shaped like a cone, but the whole outside is flat and closed at the top with no opening. Which change would make Jules's model match a real volcano better? Take your time; one step at a time with read-aloud available.",
     "Jules made a clay model of a volcano shaped like a cone, but the whole outside is flat and closed at the top with no opening. Which change would make Jules's model match a real volcano better? Point, tap, or say one word to answer.",
-    "Jules made a clay model of a volcano shaped like a cone, but the whole outside is flat and closed at the top with no opening. Which change would make Jules's model match a real volcano better? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts on the table, jules made a clay model of a volcano shaped like a cone, but the whole outside is flat and closed at the top with no opening. Which change would make Jules's model match a real volcano better? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-compare-model-to-real-reteach", title: "How good is my model?: another way in",
     skillId: S_aivoScience2CompareModelToReal, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-compare-model-to-real","steps"],
@@ -237,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Grab a toy car and picture a real family car parked outside. Make two quick columns: 'Like the real car' and 'Not like the real car.' Both have four round wheels that roll and a boxy body with windows—great matches! Yet the toy car has no engine, no steering wheel that turns real tires, and fits right in your pocket—clear differences! Whenever you judge a science model, celebrate what it shows well and note one detail it leaves out. One step at a time: we look at one example first, then review the key idea together.",
     "Grab a toy car and picture a real family car parked outside. Make two quick columns: 'Like the real car' and 'Not like the real car.' Both have four round wheels that roll and a boxy body with windows—great matches! Yet the toy car has no engine, no steering wheel that turns real tires, and fits right in your pocket—clear differences! Whenever you judge a science model, celebrate what it shows well and note one detail it leaves out. Watch and listen; tap, point, or say one word when ready.",
-    "Grab a toy car and picture a real family car parked outside. Make two quick columns: 'Like the real car' and 'Not like the real car.' Both have four round wheels that roll and a boxy body with windows—great matches! Yet the toy car has no engine, no steering wheel that turns real tires, and fits right in your pocket—clear differences! Whenever you judge a science model, celebrate what it shows well and note one detail it leaves out. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts mirroring the board while reading aloud one step at a time; no response required yet. Say: Grab a toy car and picture a real family car parked outside. Make two quick columns: 'Like the real car' and 'Not like the real car.' Both have four round wheels that roll and a boxy body with windows—great matches! Yet the toy car has no engine, no steering wheel that turns real tires, and fits right in your pocket—clear differences! Whenever you judge a science model, celebrate what it shows well and note one detail it leaves out.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-compare-model-to-real-transfer", title: "How good is my model?: school aquarium corner",
     skillId: S_aivoScience2CompareModelToReal, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -250,10 +223,8 @@ const activities: Activity[] = [
   }, [
     "Sam draws a flat paper diagram of our classroom fish tank showing gravel at the bottom, green plants, and three fish. His partner notices the diagram leaves out the bubbling air filter that keeps the fish healthy. What is the strongest way to evaluate and improve Sam's model? Take your time; one step at a time with read-aloud available.",
     "Sam draws a flat paper diagram of our classroom fish tank showing gravel at the bottom, green plants, and three fish. His partner notices the diagram leaves out the bubbling air filter that keeps the fish healthy. What is the strongest way to evaluate and improve Sam's model? Point, tap, or say one word to answer.",
-    "Sam draws a flat paper diagram of our classroom fish tank showing gravel at the bottom, green plants, and three fish. His partner notices the diagram leaves out the bubbling air filter that keeps the fish healthy. What is the strongest way to evaluate and improve Sam's model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts on the table, sam draws a flat paper diagram of our classroom fish tank showing gravel at the bottom, green plants, and three fish. His partner notices the diagram leaves out the bubbling air filter that keeps the fish healthy. What is the strongest way to evaluate and improve Sam's model? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-compare-model-to-real-show", title: "How good is my model?: show what you know",
     skillId: S_aivoScience2CompareModelToReal, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-2-compare-model-to-real","rubric-cards","help-cards"],
@@ -263,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "You compare a classroom foam-ball model of the Sun and Earth with the real Sun and Earth in space. Which evaluation accurately identifies one match, one difference, and one useful improvement? Take your time; one step at a time with read-aloud available.",
     "You compare a classroom foam-ball model of the Sun and Earth with the real Sun and Earth in space. Which evaluation accurately identifies one match, one difference, and one useful improvement? Point, tap, or say one word to answer.",
-    "You compare a classroom foam-ball model of the Sun and Earth with the real Sun and Earth in space. Which evaluation accurately identifies one match, one difference, and one useful improvement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts on the table, you compare a classroom foam-ball model of the Sun and Earth with the real Sun and Earth in space. Which evaluation accurately identifies one match, one difference, and one useful improvement? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-keep-science-notebook-instruction", title: "Keep a science notebook: watch and learn",
     skillId: S_aivoScience2KeepScienceNotebook, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-keep-science-notebook","steps"],
@@ -274,10 +243,8 @@ const activities: Activity[] = [
   }, [
     "Real scientists carry field notebooks everywhere so they—and their teammates—can remember exactly what happened long after an experiment ends! A helpful Grade 2 science notebook entry includes the date or day, a clear drawing of what you really observed, simple labels pointing to parts, and any measurements or counts you took. When your entry is clear and truthful, a partner can open your notebook next week and know what you saw without guessing. One step at a time: we look at one example first, then review the key idea together.",
     "Real scientists carry field notebooks everywhere so they—and their teammates—can remember exactly what happened long after an experiment ends! A helpful Grade 2 science notebook entry includes the date or day, a clear drawing of what you really observed, simple labels pointing to parts, and any measurements or counts you took. When your entry is clear and truthful, a partner can open your notebook next week and know what you saw without guessing. Watch and listen; tap, point, or say one word when ready.",
-    "Real scientists carry field notebooks everywhere so they—and their teammates—can remember exactly what happened long after an experiment ends! A helpful Grade 2 science notebook entry includes the date or day, a clear drawing of what you really observed, simple labels pointing to parts, and any measurements or counts you took. When your entry is clear and truthful, a partner can open your notebook next week and know what you saw without guessing. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses mirroring the board while reading aloud one step at a time; no response required yet. Say: Real scientists carry field notebooks everywhere so they—and their teammates—can remember exactly what happened long after an experiment ends! A helpful Grade 2 science notebook entry includes the date or day, a clear drawing of what you really observed, simple labels pointing to parts, and any measurements or counts you took. When your entry is clear and truthful, a partner can open your notebook next week and know what you saw without guessing.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-keep-science-notebook-guided", title: "Keep a science notebook: try it together",
     skillId: S_aivoScience2KeepScienceNotebook, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-keep-science-notebook","steps"],
@@ -286,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "Tessa wants her partner to understand her plant-growth notebook page tomorrow. Which combination of details makes her science notebook entry easiest for a partner to read? Take your time; one step at a time with read-aloud available.",
     "Tessa wants her partner to understand her plant-growth notebook page tomorrow. Which combination of details makes her science notebook entry easiest for a partner to read? Point, tap, or say one word to answer.",
-    "Tessa wants her partner to understand her plant-growth notebook page tomorrow. Which combination of details makes her science notebook entry easiest for a partner to read? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses on the table, tessa wants her partner to understand her plant-growth notebook page tomorrow. Which combination of details makes her science notebook entry easiest for a partner to read? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-keep-science-notebook-independent", title: "Keep a science notebook: your turn",
     skillId: S_aivoScience2KeepScienceNotebook, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-2-keep-science-notebook"],
@@ -298,10 +263,8 @@ const activities: Activity[] = [
   }, [
     "Devon opens his partner's notebook from a magnet test and sees a neat picture of a magnet touching four paper clips, labeled '4 clips stuck' and 'wooden block: 0 clips.' What can Devon tell from this entry? Take your time; one step at a time with read-aloud available.",
     "Devon opens his partner's notebook from a magnet test and sees a neat picture of a magnet touching four paper clips, labeled '4 clips stuck' and 'wooden block: 0 clips.' What can Devon tell from this entry? Point, tap, or say one word to answer.",
-    "Devon opens his partner's notebook from a magnet test and sees a neat picture of a magnet touching four paper clips, labeled '4 clips stuck' and 'wooden block: 0 clips.' What can Devon tell from this entry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses on the table, devon opens his partner's notebook from a magnet test and sees a neat picture of a magnet touching four paper clips, labeled '4 clips stuck' and 'wooden block: 0 clips.' What can Devon tell from this entry? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-keep-science-notebook-match", title: "Keep a science notebook: sort and match",
     skillId: S_aivoScience2KeepScienceNotebook, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-2-keep-science-notebook"],
@@ -315,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "Sort four notebook items into Helps a partner understand the test or Leaves a partner guessing. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort four notebook items into Helps a partner understand the test or Leaves a partner guessing. Point, tap, or slide each card to its partner.",
-    "Sort four notebook items into Helps a partner understand the test or Leaves a partner guessing. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses on the table, sort four notebook items into Helps a partner understand the test or Leaves a partner guessing. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-keep-science-notebook-check", title: "Keep a science notebook: quick check",
     skillId: S_aivoScience2KeepScienceNotebook, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-2-keep-science-notebook","rubric-cards"],
@@ -327,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "During a snail observation, Mei draws a brown spiral shell, two eye stalks, and a shiny slime trail, then forgets to add labels or words. What quick addition will make her notebook entry much clearer for a classmate? Take your time; one step at a time with read-aloud available.",
     "During a snail observation, Mei draws a brown spiral shell, two eye stalks, and a shiny slime trail, then forgets to add labels or words. What quick addition will make her notebook entry much clearer for a classmate? Point, tap, or say one word to answer.",
-    "During a snail observation, Mei draws a brown spiral shell, two eye stalks, and a shiny slime trail, then forgets to add labels or words. What quick addition will make her notebook entry much clearer for a classmate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses on the table, during a snail observation, Mei draws a brown spiral shell, two eye stalks, and a shiny slime trail, then forgets to add labels or words. What quick addition will make her notebook entry much clearer for a classmate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-keep-science-notebook-reteach", title: "Keep a science notebook: another way in",
     skillId: S_aivoScience2KeepScienceNotebook, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-keep-science-notebook","steps"],
@@ -338,10 +297,8 @@ const activities: Activity[] = [
   }, [
     "Before you close your science notebook, run the 'Partner Peek Test.' Imagine handing your open page to a friend who missed today's lab. Could they answer three quick questions just from your page? First, what did you observe? Second, what parts or changes showed up in your picture and labels? Third, what number or count did you record? Adding a date, truthful sketch, neat arrows, and real numbers turns any page into a true scientist's record. One step at a time: we look at one example first, then review the key idea together.",
     "Before you close your science notebook, run the 'Partner Peek Test.' Imagine handing your open page to a friend who missed today's lab. Could they answer three quick questions just from your page? First, what did you observe? Second, what parts or changes showed up in your picture and labels? Third, what number or count did you record? Adding a date, truthful sketch, neat arrows, and real numbers turns any page into a true scientist's record. Watch and listen; tap, point, or say one word when ready.",
-    "Before you close your science notebook, run the 'Partner Peek Test.' Imagine handing your open page to a friend who missed today's lab. Could they answer three quick questions just from your page? First, what did you observe? Second, what parts or changes showed up in your picture and labels? Third, what number or count did you record? Adding a date, truthful sketch, neat arrows, and real numbers turns any page into a true scientist's record. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses mirroring the board while reading aloud one step at a time; no response required yet. Say: Before you close your science notebook, run the 'Partner Peek Test.' Imagine handing your open page to a friend who missed today's lab. Could they answer three quick questions just from your page? First, what did you observe? Second, what parts or changes showed up in your picture and labels? Third, what number or count did you record? Adding a date, truthful sketch, neat arrows, and real numbers turns any page into a true scientist's record.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-keep-science-notebook-transfer", title: "Keep a science notebook: classroom weather station",
     skillId: S_aivoScience2KeepScienceNotebook, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -351,10 +308,8 @@ const activities: Activity[] = [
   }, [
     "It is your turn to record Tuesday's afternoon weather in the class weather binder so Friday's team can compare days. Which entry gives Friday's team the clearest information? Take your time; one step at a time with read-aloud available.",
     "It is your turn to record Tuesday's afternoon weather in the class weather binder so Friday's team can compare days. Which entry gives Friday's team the clearest information? Point, tap, or say one word to answer.",
-    "It is your turn to record Tuesday's afternoon weather in the class weather binder so Friday's team can compare days. Which entry gives Friday's team the clearest information? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses on the table, it is your turn to record Tuesday's afternoon weather in the class weather binder so Friday's team can compare days. Which entry gives Friday's team the clearest information? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-keep-science-notebook-show", title: "Keep a science notebook: show what you know",
     skillId: S_aivoScience2KeepScienceNotebook, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-2-keep-science-notebook","rubric-cards","help-cards"],
@@ -364,10 +319,8 @@ const activities: Activity[] = [
   }, [
     "You observed a sugar cube dissolve in warm water for two minutes. Which notebook entry accurately records your observation so a partner can understand what happened? Take your time; one step at a time with read-aloud available.",
     "You observed a sugar cube dissolve in warm water for two minutes. Which notebook entry accurately records your observation so a partner can understand what happened? Point, tap, or say one word to answer.",
-    "You observed a sugar cube dissolve in warm water for two minutes. Which notebook entry accurately records your observation so a partner can understand what happened? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses on the table, you observed a sugar cube dissolve in warm water for two minutes. Which notebook entry accurately records your observation so a partner can understand what happened? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-measure-in-centimeters-instruction", title: "Measure in centimeters: watch and learn",
     skillId: S_aivoScience2MeasureInCentimeters, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-measure-in-centimeters","steps"],
@@ -375,10 +328,8 @@ const activities: Activity[] = [
   }, [
     "When scientists around the world want to compare exact lengths, they measure in centimeters using a ruler! Always line up one end of your object right at the 0 mark—not the plastic edge of the ruler if zero starts slightly inward. Look where the other end lands on the centimeter scale, write that number with 'cm' in your data table, and then compare the numbers across objects to find the longest and shortest. One step at a time: we look at one example first, then review the key idea together.",
     "When scientists around the world want to compare exact lengths, they measure in centimeters using a ruler! Always line up one end of your object right at the 0 mark—not the plastic edge of the ruler if zero starts slightly inward. Look where the other end lands on the centimeter scale, write that number with 'cm' in your data table, and then compare the numbers across objects to find the longest and shortest. Watch and listen; tap, point, or say one word when ready.",
-    "When scientists around the world want to compare exact lengths, they measure in centimeters using a ruler! Always line up one end of your object right at the 0 mark—not the plastic edge of the ruler if zero starts slightly inward. Look where the other end lands on the centimeter scale, write that number with 'cm' in your data table, and then compare the numbers across objects to find the longest and shortest. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real centimeter rulers, classroom leaves, twigs, pinecones, and measurement data tables mirroring the board while reading aloud one step at a time; no response required yet. Say: When scientists around the world want to compare exact lengths, they measure in centimeters using a ruler! Always line up one end of your object right at the 0 mark—not the plastic edge of the ruler if zero starts slightly inward. Look where the other end lands on the centimeter scale, write that number with 'cm' in your data table, and then compare the numbers across objects to find the longest and shortest.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-measure-in-centimeters-guided", title: "Measure in centimeters: try it together",
     skillId: S_aivoScience2MeasureInCentimeters, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-measure-in-centimeters","steps"],
@@ -387,10 +338,8 @@ const activities: Activity[] = [
   }, [
     "Carlos lines up one end of a maple leaf at the 0 cm mark on his ruler, and the tip reaches the 9 mark. What measurement should he write in his table? Take your time; one step at a time with read-aloud available.",
     "Carlos lines up one end of a maple leaf at the 0 cm mark on his ruler, and the tip reaches the 9 mark. What measurement should he write in his table? Point, tap, or say one word to answer.",
-    "Carlos lines up one end of a maple leaf at the 0 cm mark on his ruler, and the tip reaches the 9 mark. What measurement should he write in his table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real centimeter rulers, classroom leaves, twigs, pinecones, and measurement data tables on the table, carlos lines up one end of a maple leaf at the 0 cm mark on his ruler, and the tip reaches the 9 mark. What measurement should he write in his table? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-measure-in-centimeters-independent", title: "Measure in centimeters: your turn",
     skillId: S_aivoScience2MeasureInCentimeters, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-2-measure-in-centimeters"],
@@ -399,10 +348,8 @@ const activities: Activity[] = [
   }, [
     "Look at Lila's leaf table: Oak leaf = 14 cm, Birch leaf = 7 cm, Elm leaf = 11 cm. Which leaf is the shortest, and which is the longest? Take your time; one step at a time with read-aloud available.",
     "Look at Lila's leaf table: Oak leaf = 14 cm, Birch leaf = 7 cm, Elm leaf = 11 cm. Which leaf is the shortest, and which is the longest? Point, tap, or say one word to answer.",
-    "Look at Lila's leaf table: Oak leaf = 14 cm, Birch leaf = 7 cm, Elm leaf = 11 cm. Which leaf is the shortest, and which is the longest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real centimeter rulers, classroom leaves, twigs, pinecones, and measurement data tables on the table, look at Lila's leaf table: Oak leaf = 14 cm, Birch leaf = 7 cm, Elm leaf = 11 cm. Which leaf is the shortest, and which is the longest? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-measure-in-centimeters-match", title: "Measure in centimeters: sort and match",
     skillId: S_aivoScience2MeasureInCentimeters, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-2-measure-in-centimeters"],
@@ -416,10 +363,8 @@ const activities: Activity[] = [
   }, [
     "Four twigs were measured in centimeters from the 0 mark and recorded in a table. Match each twig measurement to its order from shortest to longest. Match one pair at a time; I can read each card aloud as often as you need.",
     "Four twigs were measured in centimeters from the 0 mark and recorded in a table. Match each twig measurement to its order from shortest to longest. Point, tap, or slide each card to its partner.",
-    "Four twigs were measured in centimeters from the 0 mark and recorded in a table. Match each twig measurement to its order from shortest to longest. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real centimeter rulers, classroom leaves, twigs, pinecones, and measurement data tables on the table, four twigs were measured in centimeters from the 0 mark and recorded in a table. Match each twig measurement to its order from shortest to longest. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-measure-in-centimeters-check", title: "Measure in centimeters: quick check",
     skillId: S_aivoScience2MeasureInCentimeters, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-2-measure-in-centimeters","rubric-cards"],
@@ -428,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "A student accidentally lines up a bean pod at the 2 cm mark instead of the 0 cm mark, and the far tip reaches 10 cm. Why is writing '10 cm' inaccurate? Take your time; one step at a time with read-aloud available.",
     "A student accidentally lines up a bean pod at the 2 cm mark instead of the 0 cm mark, and the far tip reaches 10 cm. Why is writing '10 cm' inaccurate? Point, tap, or say one word to answer.",
-    "A student accidentally lines up a bean pod at the 2 cm mark instead of the 0 cm mark, and the far tip reaches 10 cm. Why is writing '10 cm' inaccurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real centimeter rulers, classroom leaves, twigs, pinecones, and measurement data tables on the table, a student accidentally lines up a bean pod at the 2 cm mark instead of the 0 cm mark, and the far tip reaches 10 cm. Why is writing '10 cm' inaccurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-measure-in-centimeters-reteach", title: "Measure in centimeters: another way in",
     skillId: S_aivoScience2MeasureInCentimeters, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-2-measure-in-centimeters","steps"],
@@ -439,10 +382,8 @@ const activities: Activity[] = [
   }, [
     "Put your fingertip on the zero line of your centimeter ruler before you even touch the object! Notice that some rulers have a tiny blank tip before the zero mark—always slide your object right onto the '0' line itself. Read straight down from the other end of the object, record the number plus 'cm' in your table, and compare the table rows: the biggest centimeter number is the longest object, and the smallest number is the shortest. One step at a time: we look at one example first, then review the key idea together.",
     "Put your fingertip on the zero line of your centimeter ruler before you even touch the object! Notice that some rulers have a tiny blank tip before the zero mark—always slide your object right onto the '0' line itself. Read straight down from the other end of the object, record the number plus 'cm' in your table, and compare the table rows: the biggest centimeter number is the longest object, and the smallest number is the shortest. Watch and listen; tap, point, or say one word when ready.",
-    "Put your fingertip on the zero line of your centimeter ruler before you even touch the object! Notice that some rulers have a tiny blank tip before the zero mark—always slide your object right onto the '0' line itself. Read straight down from the other end of the object, record the number plus 'cm' in your table, and compare the table rows: the biggest centimeter number is the longest object, and the smallest number is the shortest. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real centimeter rulers, classroom leaves, twigs, pinecones, and measurement data tables mirroring the board while reading aloud one step at a time; no response required yet. Say: Put your fingertip on the zero line of your centimeter ruler before you even touch the object! Notice that some rulers have a tiny blank tip before the zero mark—always slide your object right onto the '0' line itself. Read straight down from the other end of the object, record the number plus 'cm' in your table, and compare the table rows: the biggest centimeter number is the longest object, and the smallest number is the shortest.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-measure-in-centimeters-transfer", title: "Measure in centimeters: classroom caterpillar habitat",
     skillId: S_aivoScience2MeasureInCentimeters, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -452,10 +393,8 @@ const activities: Activity[] = [
   }, [
     "Over three weeks, the class records a growing bean sprout's stem height in a table: Week 1 = 3 cm, Week 2 = 8 cm, Week 3 = 15 cm. How much taller did the sprout grow from Week 1 to Week 3? Take your time; one step at a time with read-aloud available.",
     "Over three weeks, the class records a growing bean sprout's stem height in a table: Week 1 = 3 cm, Week 2 = 8 cm, Week 3 = 15 cm. How much taller did the sprout grow from Week 1 to Week 3? Point, tap, or say one word to answer.",
-    "Over three weeks, the class records a growing bean sprout's stem height in a table: Week 1 = 3 cm, Week 2 = 8 cm, Week 3 = 15 cm. How much taller did the sprout grow from Week 1 to Week 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real centimeter rulers, classroom leaves, twigs, pinecones, and measurement data tables on the table, over three weeks, the class records a growing bean sprout's stem height in a table: Week 1 = 3 cm, Week 2 = 8 cm, Week 3 = 15 cm. How much taller did the sprout grow from Week 1 to Week 3? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-aivo-science-2-measure-in-centimeters-show", title: "Measure in centimeters: show what you know",
     skillId: S_aivoScience2MeasureInCentimeters, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-2-measure-in-centimeters","rubric-cards","help-cards"],
@@ -465,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "You measure three classroom shells from the 0 cm mark and enter them in a table: Spiral shell = 6 cm, Fan shell = 11 cm, Clam shell = 8 cm. Which comparison accurately uses your table? Take your time; one step at a time with read-aloud available.",
     "You measure three classroom shells from the 0 cm mark and enter them in a table: Spiral shell = 6 cm, Fan shell = 11 cm, Clam shell = 8 cm. Which comparison accurately uses your table? Point, tap, or say one word to answer.",
-    "You measure three classroom shells from the 0 cm mark and enter them in a table: Spiral shell = 6 cm, Fan shell = 11 cm, Clam shell = 8 cm. Which comparison accurately uses your table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real centimeter rulers, classroom leaves, twigs, pinecones, and measurement data tables on the table, you measure three classroom shells from the 0 cm mark and enter them in a table: Spiral shell = 6 cm, Fan shell = 11 cm, Clam shell = 8 cm. Which comparison accurately uses your table? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess1-1-instruction", title: "Fast and slow Earth changes: watch and learn",
     skillId: S_ngss2Ess11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess1-1","steps"],
@@ -476,10 +413,8 @@ const activities: Activity[] = [
   }, [
     "Earth's surface is always changing—yet different events happen on wildly different timescales! Some changes happen quickly in seconds, minutes, or days: an earthquake cracks a road in moments, a volcano erupts hot lava onto a slope, or a sudden landslide drops mud down a hill. Other Earth changes happen slowly over hundreds, thousands, or millions of years: a river gradually carves a deep rock canyon, or blowing wind gently wears a boulder smooth. One step at a time: we look at one example first, then review the key idea together.",
     "Earth's surface is always changing—yet different events happen on wildly different timescales! Some changes happen quickly in seconds, minutes, or days: an earthquake cracks a road in moments, a volcano erupts hot lava onto a slope, or a sudden landslide drops mud down a hill. Other Earth changes happen slowly over hundreds, thousands, or millions of years: a river gradually carves a deep rock canyon, or blowing wind gently wears a boulder smooth. Watch and listen; tap, point, or say one word when ready.",
-    "Earth's surface is always changing—yet different events happen on wildly different timescales! Some changes happen quickly in seconds, minutes, or days: an earthquake cracks a road in moments, a volcano erupts hot lava onto a slope, or a sudden landslide drops mud down a hill. Other Earth changes happen slowly over hundreds, thousands, or millions of years: a river gradually carves a deep rock canyon, or blowing wind gently wears a boulder smooth. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real Earth-event photo cards, short field-report cards, and Fast vs. Slow sorting mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Earth's surface is always changing—yet different events happen on wildly different timescales! Some changes happen quickly in seconds, minutes, or days: an earthquake cracks a road in moments, a volcano erupts hot lava onto a slope, or a sudden landslide drops mud down a hill. Other Earth changes happen slowly over hundreds, thousands, or millions of years: a river gradually carves a deep rock canyon, or blowing wind gently wears a boulder smooth.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess1-1-guided", title: "Fast and slow Earth changes: try it together",
     skillId: S_ngss2Ess11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess1-1","steps"],
@@ -488,10 +423,8 @@ const activities: Activity[] = [
   }, [
     "A science book reports that a hillside soaked by heavy rain slid down across a trail in less than two minutes. Based on this source, how should we sort a landslide? Take your time; one step at a time with read-aloud available.",
     "A science book reports that a hillside soaked by heavy rain slid down across a trail in less than two minutes. Based on this source, how should we sort a landslide? Point, tap, or say one word to answer.",
-    "A science book reports that a hillside soaked by heavy rain slid down across a trail in less than two minutes. Based on this source, how should we sort a landslide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Earth-event photo cards, short field-report cards, and Fast vs. Slow sorting mats on the table, a science book reports that a hillside soaked by heavy rain slid down across a trail in less than two minutes. Based on this source, how should we sort a landslide? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess1-1-independent", title: "Fast and slow Earth changes: your turn",
     skillId: S_ngss2Ess11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ess1-1"],
@@ -500,10 +433,8 @@ const activities: Activity[] = [
   }, [
     "A park ranger poster explains that the Colorado River wore away tiny bits of stone every year for millions of years to carve the deep Grand Canyon. Which kind of Earth event formed the canyon? Take your time; one step at a time with read-aloud available.",
     "A park ranger poster explains that the Colorado River wore away tiny bits of stone every year for millions of years to carve the deep Grand Canyon. Which kind of Earth event formed the canyon? Point, tap, or say one word to answer.",
-    "A park ranger poster explains that the Colorado River wore away tiny bits of stone every year for millions of years to carve the deep Grand Canyon. Which kind of Earth event formed the canyon? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Earth-event photo cards, short field-report cards, and Fast vs. Slow sorting mats on the table, a park ranger poster explains that the Colorado River wore away tiny bits of stone every year for millions of years to carve the deep Grand Canyon. Which kind of Earth event formed the canyon? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess1-1-match", title: "Fast and slow Earth changes: sort and match",
     skillId: S_ngss2Ess11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ess1-1"],
@@ -517,10 +448,8 @@ const activities: Activity[] = [
   }, [
     "Use what we read in our class field-report cards to sort these four Earth events into Happens quickly or Happens slowly. Match one pair at a time; I can read each card aloud as often as you need.",
     "Use what we read in our class field-report cards to sort these four Earth events into Happens quickly or Happens slowly. Point, tap, or slide each card to its partner.",
-    "Use what we read in our class field-report cards to sort these four Earth events into Happens quickly or Happens slowly. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real Earth-event photo cards, short field-report cards, and Fast vs. Slow sorting mats on the table, use what we read in our class field-report cards to sort these four Earth events into Happens quickly or Happens slowly. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess1-1-check", title: "Fast and slow Earth changes: quick check",
     skillId: S_ngss2Ess11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ess1-1","rubric-cards"],
@@ -529,10 +458,8 @@ const activities: Activity[] = [
   }, [
     "Two sources describe Earth changes: Source A shows a volcanic ash cloud rising over a mountain in one morning, while Source B shows a glacier scraping a valley wider over thousands of winters. What big idea do both sources show together? Take your time; one step at a time with read-aloud available.",
     "Two sources describe Earth changes: Source A shows a volcanic ash cloud rising over a mountain in one morning, while Source B shows a glacier scraping a valley wider over thousands of winters. What big idea do both sources show together? Point, tap, or say one word to answer.",
-    "Two sources describe Earth changes: Source A shows a volcanic ash cloud rising over a mountain in one morning, while Source B shows a glacier scraping a valley wider over thousands of winters. What big idea do both sources show together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Earth-event photo cards, short field-report cards, and Fast vs. Slow sorting mats on the table, two sources describe Earth changes: Source A shows a volcanic ash cloud rising over a mountain in one morning, while Source B shows a glacier scraping a valley wider over thousands of winters. What big idea do both sources show together? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess1-1-reteach", title: "Fast and slow Earth changes: another way in",
     skillId: S_ngss2Ess11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess1-1","steps"],
@@ -540,10 +467,8 @@ const activities: Activity[] = [
   }, [
     "Imagine watching a short video clip versus a giant stack of photo albums from your great-great-grandparents. A fast Earth change—like a flash flood washing out a dirt bank, a landslide, or an erupting volcano—could be filmed in a short clip because you can see the land shift right before your eyes! A slow Earth change—like wind carving a stone arch or rain wearing a mountain peak rounder—happens so gradually that you would need albums spanning thousands of years to spot the difference. One step at a time: we look at one example first, then review the key idea together.",
     "Imagine watching a short video clip versus a giant stack of photo albums from your great-great-grandparents. A fast Earth change—like a flash flood washing out a dirt bank, a landslide, or an erupting volcano—could be filmed in a short clip because you can see the land shift right before your eyes! A slow Earth change—like wind carving a stone arch or rain wearing a mountain peak rounder—happens so gradually that you would need albums spanning thousands of years to spot the difference. Watch and listen; tap, point, or say one word when ready.",
-    "Imagine watching a short video clip versus a giant stack of photo albums from your great-great-grandparents. A fast Earth change—like a flash flood washing out a dirt bank, a landslide, or an erupting volcano—could be filmed in a short clip because you can see the land shift right before your eyes! A slow Earth change—like wind carving a stone arch or rain wearing a mountain peak rounder—happens so gradually that you would need albums spanning thousands of years to spot the difference. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real Earth-event photo cards, short field-report cards, and Fast vs. Slow sorting mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Imagine watching a short video clip versus a giant stack of photo albums from your great-great-grandparents. A fast Earth change—like a flash flood washing out a dirt bank, a landslide, or an erupting volcano—could be filmed in a short clip because you can see the land shift right before your eyes! A slow Earth change—like wind carving a stone arch or rain wearing a mountain peak rounder—happens so gradually that you would need albums spanning thousands of years to spot the difference.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess1-1-transfer", title: "Fast and slow Earth changes: national park visitor display",
     skillId: S_ngss2Ess11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -553,10 +478,8 @@ const activities: Activity[] = [
   }, [
     "At a park display, Ava reads two plaques: one says '1980 eruption reshaped the mountaintop in minutes,' and the second says 'Stream erosion deepened this rocky gorge over 50,000 years.' Which plaque describes a quick change? Take your time; one step at a time with read-aloud available.",
     "At a park display, Ava reads two plaques: one says '1980 eruption reshaped the mountaintop in minutes,' and the second says 'Stream erosion deepened this rocky gorge over 50,000 years.' Which plaque describes a quick change? Point, tap, or say one word to answer.",
-    "At a park display, Ava reads two plaques: one says '1980 eruption reshaped the mountaintop in minutes,' and the second says 'Stream erosion deepened this rocky gorge over 50,000 years.' Which plaque describes a quick change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Earth-event photo cards, short field-report cards, and Fast vs. Slow sorting mats on the table, at a park display, Ava reads two plaques: one says '1980 eruption reshaped the mountaintop in minutes,' and the second says 'Stream erosion deepened this rocky gorge over 50,000 years.' Which plaque describes a quick change? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess1-1-show", title: "Fast and slow Earth changes: show what you know",
     skillId: S_ngss2Ess11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ess1-1","rubric-cards","help-cards"],
@@ -566,10 +489,8 @@ const activities: Activity[] = [
   }, [
     "You sort 'flash flood carving a gully in one storm' under Quick Changes and 'wind wearing down a desert rock arch over thousands of years' under Slow Changes. Which piece of evidence best backs up your sorting? Take your time; one step at a time with read-aloud available.",
     "You sort 'flash flood carving a gully in one storm' under Quick Changes and 'wind wearing down a desert rock arch over thousands of years' under Slow Changes. Which piece of evidence best backs up your sorting? Point, tap, or say one word to answer.",
-    "You sort 'flash flood carving a gully in one storm' under Quick Changes and 'wind wearing down a desert rock arch over thousands of years' under Slow Changes. Which piece of evidence best backs up your sorting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Earth-event photo cards, short field-report cards, and Fast vs. Slow sorting mats on the table, you sort 'flash flood carving a gully in one storm' under Quick Changes and 'wind wearing down a desert rock arch over thousands of years' under Slow Changes. Which piece of evidence best backs up your sorting? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-1-instruction", title: "Slow down wind and water: watch and learn",
     skillId: S_ngss2Ess21, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess2-1","steps"],
@@ -577,10 +498,8 @@ const activities: Activity[] = [
   }, [
     "Blowing wind and flowing water can carry soil and sand away—a process called erosion—which can wash out trails, fields, and beaches. Engineers design and test different solutions to slow down or block wind and water! On our classroom sand tray, we can compare designs fairly: one slope covered with rooted grass, one guarded by a row of stacked stones, and one left bare. By measuring how much sand stays put in each test, we can choose the strongest design with real evidence. One step at a time: we look at one example first, then review the key idea together.",
     "Blowing wind and flowing water can carry soil and sand away—a process called erosion—which can wash out trails, fields, and beaches. Engineers design and test different solutions to slow down or block wind and water! On our classroom sand tray, we can compare designs fairly: one slope covered with rooted grass, one guarded by a row of stacked stones, and one left bare. By measuring how much sand stays put in each test, we can choose the strongest design with real evidence. Watch and listen; tap, point, or say one word when ready.",
-    "Blowing wind and flowing water can carry soil and sand away—a process called erosion—which can wash out trails, fields, and beaches. Engineers design and test different solutions to slow down or block wind and water! On our classroom sand tray, we can compare designs fairly: one slope covered with rooted grass, one guarded by a row of stacked stones, and one left bare. By measuring how much sand stays put in each test, we can choose the strongest design with real evidence. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sand trays, spray bottles, watering cans, grass sod squares, small rocks, and craft-stick fences mirroring the board while reading aloud one step at a time; no response required yet. Say: Blowing wind and flowing water can carry soil and sand away—a process called erosion—which can wash out trails, fields, and beaches. Engineers design and test different solutions to slow down or block wind and water! On our classroom sand tray, we can compare designs fairly: one slope covered with rooted grass, one guarded by a row of stacked stones, and one left bare. By measuring how much sand stays put in each test, we can choose the strongest design with real evidence.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-1-guided", title: "Slow down wind and water: try it together",
     skillId: S_ngss2Ess21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess2-1","steps"],
@@ -589,10 +508,8 @@ const activities: Activity[] = [
   }, [
     "We pour one cup of water down two tilted sand trays. On the bare sand tray, a deep gully washes to the bottom; on the tray planted with grass, the roots grip the soil and very little sand moves. Which design held the land better? Take your time; one step at a time with read-aloud available.",
     "We pour one cup of water down two tilted sand trays. On the bare sand tray, a deep gully washes to the bottom; on the tray planted with grass, the roots grip the soil and very little sand moves. Which design held the land better? Point, tap, or say one word to answer.",
-    "We pour one cup of water down two tilted sand trays. On the bare sand tray, a deep gully washes to the bottom; on the tray planted with grass, the roots grip the soil and very little sand moves. Which design held the land better? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sand trays, spray bottles, watering cans, grass sod squares, small rocks, and craft-stick fences on the table, we pour one cup of water down two tilted sand trays. On the bare sand tray, a deep gully washes to the bottom; on the tray planted with grass, the roots grip the soil and very little sand moves. Which design held the land better? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-1-independent", title: "Slow down wind and water: your turn",
     skillId: S_ngss2Ess21, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-1"],
@@ -601,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "A beach town wants to keep strong ocean winds from blowing sand dunes onto a sidewalk. Two designs are tested with a classroom fan: Design 1 leaves dry sand open, and Design 2 places a slatted wooden fence and dune grass along the ridge. In the fan test, almost no sand blew past Design 2. Why did Design 2 work better? Take your time; one step at a time with read-aloud available.",
     "A beach town wants to keep strong ocean winds from blowing sand dunes onto a sidewalk. Two designs are tested with a classroom fan: Design 1 leaves dry sand open, and Design 2 places a slatted wooden fence and dune grass along the ridge. In the fan test, almost no sand blew past Design 2. Why did Design 2 work better? Point, tap, or say one word to answer.",
-    "A beach town wants to keep strong ocean winds from blowing sand dunes onto a sidewalk. Two designs are tested with a classroom fan: Design 1 leaves dry sand open, and Design 2 places a slatted wooden fence and dune grass along the ridge. In the fan test, almost no sand blew past Design 2. Why did Design 2 work better? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sand trays, spray bottles, watering cans, grass sod squares, small rocks, and craft-stick fences on the table, a beach town wants to keep strong ocean winds from blowing sand dunes onto a sidewalk. Two designs are tested with a classroom fan: Design 1 leaves dry sand open, and Design 2 places a slatted wooden fence and dune grass along the ridge. In the fan test, almost no sand blew past Design 2. Why did Design 2 work better? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-1-match", title: "Slow down wind and water: sort and match",
     skillId: S_ngss2Ess21, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-1"],
@@ -618,10 +533,8 @@ const activities: Activity[] = [
   }, [
     "Look at four backyard slope choices tested with poured water. Sort each design into Helps slow erosion or Lets water wash soil away. Match one pair at a time; I can read each card aloud as often as you need.",
     "Look at four backyard slope choices tested with poured water. Sort each design into Helps slow erosion or Lets water wash soil away. Point, tap, or slide each card to its partner.",
-    "Look at four backyard slope choices tested with poured water. Sort each design into Helps slow erosion or Lets water wash soil away. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real sand trays, spray bottles, watering cans, grass sod squares, small rocks, and craft-stick fences on the table, look at four backyard slope choices tested with poured water. Sort each design into Helps slow erosion or Lets water wash soil away. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-1-check", title: "Slow down wind and water: quick check",
     skillId: S_ngss2Ess21, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-1","rubric-cards"],
@@ -630,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "Two engineering teams tested barriers against a poured pitcher of water on a sand hill. Team A's loose paper wall got soggy and collapsed; Team B's row of heavy gravel rocks slowed the water so most sand stayed behind the rocks. Which claim compares the designs accurately? Take your time; one step at a time with read-aloud available.",
     "Two engineering teams tested barriers against a poured pitcher of water on a sand hill. Team A's loose paper wall got soggy and collapsed; Team B's row of heavy gravel rocks slowed the water so most sand stayed behind the rocks. Which claim compares the designs accurately? Point, tap, or say one word to answer.",
-    "Two engineering teams tested barriers against a poured pitcher of water on a sand hill. Team A's loose paper wall got soggy and collapsed; Team B's row of heavy gravel rocks slowed the water so most sand stayed behind the rocks. Which claim compares the designs accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sand trays, spray bottles, watering cans, grass sod squares, small rocks, and craft-stick fences on the table, two engineering teams tested barriers against a poured pitcher of water on a sand hill. Team A's loose paper wall got soggy and collapsed; Team B's row of heavy gravel rocks slowed the water so most sand stayed behind the rocks. Which claim compares the designs accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-1-reteach", title: "Slow down wind and water: another way in",
     skillId: S_ngss2Ess21, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess2-1","steps"],
@@ -641,10 +552,8 @@ const activities: Activity[] = [
   }, [
     "Picture a steep sandcastle hill when rain starts falling. If nothing covers the sand, raindrops knock loose grains straight down into a muddy puddle. Now test two protectors: spread tangled plant roots across one side, and stack sturdy stepping-stones along the other. Roots weave through dirt like underground fingers gripping the soil, while stone walls break the water's rush into gentle trickles. Good engineers always test at least two ideas and check the sand pile afterward to see which one kept more land in place. One step at a time: we look at one example first, then review the key idea together.",
     "Picture a steep sandcastle hill when rain starts falling. If nothing covers the sand, raindrops knock loose grains straight down into a muddy puddle. Now test two protectors: spread tangled plant roots across one side, and stack sturdy stepping-stones along the other. Roots weave through dirt like underground fingers gripping the soil, while stone walls break the water's rush into gentle trickles. Good engineers always test at least two ideas and check the sand pile afterward to see which one kept more land in place. Watch and listen; tap, point, or say one word when ready.",
-    "Picture a steep sandcastle hill when rain starts falling. If nothing covers the sand, raindrops knock loose grains straight down into a muddy puddle. Now test two protectors: spread tangled plant roots across one side, and stack sturdy stepping-stones along the other. Roots weave through dirt like underground fingers gripping the soil, while stone walls break the water's rush into gentle trickles. Good engineers always test at least two ideas and check the sand pile afterward to see which one kept more land in place. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sand trays, spray bottles, watering cans, grass sod squares, small rocks, and craft-stick fences mirroring the board while reading aloud one step at a time; no response required yet. Say: Picture a steep sandcastle hill when rain starts falling. If nothing covers the sand, raindrops knock loose grains straight down into a muddy puddle. Now test two protectors: spread tangled plant roots across one side, and stack sturdy stepping-stones along the other. Roots weave through dirt like underground fingers gripping the soil, while stone walls break the water's rush into gentle trickles. Good engineers always test at least two ideas and check the sand pile afterward to see which one kept more land in place.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-1-transfer", title: "Slow down wind and water: park hiking trail",
     skillId: S_ngss2Ess21, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -654,10 +563,8 @@ const activities: Activity[] = [
   }, [
     "After spring rains, a sloped dirt path in the neighborhood park keeps washing into deep ruts. The park team compares laying heavy wooden logs across the slope with mulch versus raking the loose dirt smooth again. Which choice should they pick based on erosion science? Take your time; one step at a time with read-aloud available.",
     "After spring rains, a sloped dirt path in the neighborhood park keeps washing into deep ruts. The park team compares laying heavy wooden logs across the slope with mulch versus raking the loose dirt smooth again. Which choice should they pick based on erosion science? Point, tap, or say one word to answer.",
-    "After spring rains, a sloped dirt path in the neighborhood park keeps washing into deep ruts. The park team compares laying heavy wooden logs across the slope with mulch versus raking the loose dirt smooth again. Which choice should they pick based on erosion science? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sand trays, spray bottles, watering cans, grass sod squares, small rocks, and craft-stick fences on the table, after spring rains, a sloped dirt path in the neighborhood park keeps washing into deep ruts. The park team compares laying heavy wooden logs across the slope with mulch versus raking the loose dirt smooth again. Which choice should they pick based on erosion science? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-1-show", title: "Slow down wind and water: show what you know",
     skillId: S_ngss2Ess21, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-1","rubric-cards","help-cards"],
@@ -667,10 +574,8 @@ const activities: Activity[] = [
   }, [
     "You test two sand-tray solutions under the same gentle watering can: Design X uses three rows of toothpicks spaced wide apart and loses half the hill; Design Y uses a rock wall backed by rooted clover and loses almost no sand. Which recommendation uses test evidence? Take your time; one step at a time with read-aloud available.",
     "You test two sand-tray solutions under the same gentle watering can: Design X uses three rows of toothpicks spaced wide apart and loses half the hill; Design Y uses a rock wall backed by rooted clover and loses almost no sand. Which recommendation uses test evidence? Point, tap, or say one word to answer.",
-    "You test two sand-tray solutions under the same gentle watering can: Design X uses three rows of toothpicks spaced wide apart and loses half the hill; Design Y uses a rock wall backed by rooted clover and loses almost no sand. Which recommendation uses test evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sand trays, spray bottles, watering cans, grass sod squares, small rocks, and craft-stick fences on the table, you test two sand-tray solutions under the same gentle watering can: Design X uses three rows of toothpicks spaced wide apart and loses half the hill; Design Y uses a rock wall backed by rooted clover and loses almost no sand. Which recommendation uses test evidence? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-2-instruction", title: "Map land and water: watch and learn",
     skillId: S_ngss2Ess22, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess2-2","steps"],
@@ -678,10 +583,8 @@ const activities: Activity[] = [
   }, [
     "Earth's surface has many shapes of land and kinds of water, and we can build maps and 3D models to show right where each one sits! Tall peaked mountains and rounded hills rise high above flat plains and low valleys between slopes. Water gathers in winding rivers that flow toward wide oceans, or fills lakes and ponds surrounded by land on every side—while an island is land surrounded completely by water! A clear legend helps anyone read every landform and water body on our map. One step at a time: we look at one example first, then review the key idea together.",
     "Earth's surface has many shapes of land and kinds of water, and we can build maps and 3D models to show right where each one sits! Tall peaked mountains and rounded hills rise high above flat plains and low valleys between slopes. Water gathers in winding rivers that flow toward wide oceans, or fills lakes and ponds surrounded by land on every side—while an island is land surrounded completely by water! A clear legend helps anyone read every landform and water body on our map. Watch and listen; tap, point, or say one word when ready.",
-    "Earth's surface has many shapes of land and kinds of water, and we can build maps and 3D models to show right where each one sits! Tall peaked mountains and rounded hills rise high above flat plains and low valleys between slopes. Water gathers in winding rivers that flow toward wide oceans, or fills lakes and ponds surrounded by land on every side—while an island is land surrounded completely by water! A clear legend helps anyone read every landform and water body on our map. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real modeling clay, blue yarn, cardboard trays, landform picture cards, and map legend keys mirroring the board while reading aloud one step at a time; no response required yet. Say: Earth's surface has many shapes of land and kinds of water, and we can build maps and 3D models to show right where each one sits! Tall peaked mountains and rounded hills rise high above flat plains and low valleys between slopes. Water gathers in winding rivers that flow toward wide oceans, or fills lakes and ponds surrounded by land on every side—while an island is land surrounded completely by water! A clear legend helps anyone read every landform and water body on our map.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-2-guided", title: "Map land and water: try it together",
     skillId: S_ngss2Ess22, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess2-2","steps"],
@@ -690,10 +593,8 @@ const activities: Activity[] = [
   }, [
     "In Maya's clay landscape model, a narrow ribbon of blue yarn winds down from tall clay peaks through a low space between two ridges and empties into a wide blue paper sea. What body of water does the winding blue yarn show? Take your time; one step at a time with read-aloud available.",
     "In Maya's clay landscape model, a narrow ribbon of blue yarn winds down from tall clay peaks through a low space between two ridges and empties into a wide blue paper sea. What body of water does the winding blue yarn show? Point, tap, or say one word to answer.",
-    "In Maya's clay landscape model, a narrow ribbon of blue yarn winds down from tall clay peaks through a low space between two ridges and empties into a wide blue paper sea. What body of water does the winding blue yarn show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real modeling clay, blue yarn, cardboard trays, landform picture cards, and map legend keys on the table, in Maya's clay landscape model, a narrow ribbon of blue yarn winds down from tall clay peaks through a low space between two ridges and empties into a wide blue paper sea. What body of water does the winding blue yarn show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-2-independent", title: "Map land and water: your turn",
     skillId: S_ngss2Ess22, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-2"],
@@ -702,10 +603,8 @@ const activities: Activity[] = [
   }, [
     "Noah wants to add a small island inside the lake on his clay-and-paper map. How should he shape and place the island so it matches a real island? Take your time; one step at a time with read-aloud available.",
     "Noah wants to add a small island inside the lake on his clay-and-paper map. How should he shape and place the island so it matches a real island? Point, tap, or say one word to answer.",
-    "Noah wants to add a small island inside the lake on his clay-and-paper map. How should he shape and place the island so it matches a real island? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real modeling clay, blue yarn, cardboard trays, landform picture cards, and map legend keys on the table, noah wants to add a small island inside the lake on his clay-and-paper map. How should he shape and place the island so it matches a real island? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-2-match", title: "Map land and water: sort and match",
     skillId: S_ngss2Ess22, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-2"],
@@ -719,10 +618,8 @@ const activities: Activity[] = [
   }, [
     "Our class map key includes four shapes of land and water. Match each description to the correct landform or body of water. Match one pair at a time; I can read each card aloud as often as you need.",
     "Our class map key includes four shapes of land and water. Match each description to the correct landform or body of water. Point, tap, or slide each card to its partner.",
-    "Our class map key includes four shapes of land and water. Match each description to the correct landform or body of water. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real modeling clay, blue yarn, cardboard trays, landform picture cards, and map legend keys on the table, our class map key includes four shapes of land and water. Match each description to the correct landform or body of water. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-2-check", title: "Map land and water: quick check",
     skillId: S_ngss2Ess22, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-2","rubric-cards"],
@@ -731,10 +628,8 @@ const activities: Activity[] = [
   }, [
     "Look at a map showing brown triangles in the north, a flat green area in the middle, and a huge blue area along the entire southern edge labeled 'Pacific.' Which features are mapped? Take your time; one step at a time with read-aloud available.",
     "Look at a map showing brown triangles in the north, a flat green area in the middle, and a huge blue area along the entire southern edge labeled 'Pacific.' Which features are mapped? Point, tap, or say one word to answer.",
-    "Look at a map showing brown triangles in the north, a flat green area in the middle, and a huge blue area along the entire southern edge labeled 'Pacific.' Which features are mapped? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real modeling clay, blue yarn, cardboard trays, landform picture cards, and map legend keys on the table, look at a map showing brown triangles in the north, a flat green area in the middle, and a huge blue area along the entire southern edge labeled 'Pacific.' Which features are mapped? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-2-reteach", title: "Map land and water: another way in",
     skillId: S_ngss2Ess22, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess2-2","steps"],
@@ -742,10 +637,8 @@ const activities: Activity[] = [
   }, [
     "Shape Earth's land and water right in a pie pan with playdough! Pinch a tall point up high—that is a mountain. Make a gentler rounded bump—that is a hill. Notice the dip resting between two hills—that low path is a valley, and the smooth flat section beside it is a plain. Pour blue beads into a round bowl in the dough for a lake, lay a skinny ribbon for a river, and set one lonely dough mound inside the blue beads for an island! One step at a time: we look at one example first, then review the key idea together.",
     "Shape Earth's land and water right in a pie pan with playdough! Pinch a tall point up high—that is a mountain. Make a gentler rounded bump—that is a hill. Notice the dip resting between two hills—that low path is a valley, and the smooth flat section beside it is a plain. Pour blue beads into a round bowl in the dough for a lake, lay a skinny ribbon for a river, and set one lonely dough mound inside the blue beads for an island! Watch and listen; tap, point, or say one word when ready.",
-    "Shape Earth's land and water right in a pie pan with playdough! Pinch a tall point up high—that is a mountain. Make a gentler rounded bump—that is a hill. Notice the dip resting between two hills—that low path is a valley, and the smooth flat section beside it is a plain. Pour blue beads into a round bowl in the dough for a lake, lay a skinny ribbon for a river, and set one lonely dough mound inside the blue beads for an island! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real modeling clay, blue yarn, cardboard trays, landform picture cards, and map legend keys mirroring the board while reading aloud one step at a time; no response required yet. Say: Shape Earth's land and water right in a pie pan with playdough! Pinch a tall point up high—that is a mountain. Make a gentler rounded bump—that is a hill. Notice the dip resting between two hills—that low path is a valley, and the smooth flat section beside it is a plain. Pour blue beads into a round bowl in the dough for a lake, lay a skinny ribbon for a river, and set one lonely dough mound inside the blue beads for an island!",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-2-transfer", title: "Map land and water: state park trail map",
     skillId: S_ngss2Ess22, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -755,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "Before a family hike, Leo reads a park map legend: wavy blue lines show streams, a blue oval shows Mirror Lake, and shaded brown rings show Pine Hill. Where should Leo look on the map to plan a walk around water surrounded completely by trees? Take your time; one step at a time with read-aloud available.",
     "Before a family hike, Leo reads a park map legend: wavy blue lines show streams, a blue oval shows Mirror Lake, and shaded brown rings show Pine Hill. Where should Leo look on the map to plan a walk around water surrounded completely by trees? Point, tap, or say one word to answer.",
-    "Before a family hike, Leo reads a park map legend: wavy blue lines show streams, a blue oval shows Mirror Lake, and shaded brown rings show Pine Hill. Where should Leo look on the map to plan a walk around water surrounded completely by trees? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real modeling clay, blue yarn, cardboard trays, landform picture cards, and map legend keys on the table, before a family hike, Leo reads a park map legend: wavy blue lines show streams, a blue oval shows Mirror Lake, and shaded brown rings show Pine Hill. Where should Leo look on the map to plan a walk around water surrounded completely by trees? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-2-show", title: "Map land and water: show what you know",
     skillId: S_ngss2Ess22, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-2","rubric-cards","help-cards"],
@@ -768,10 +659,8 @@ const activities: Activity[] = [
   }, [
     "You build a map model of an area containing two tall hills, a valley running between them, a stream flowing down the valley, and a pond at the bottom. Which description shows your model accurately represents both shapes of land and kinds of water? Take your time; one step at a time with read-aloud available.",
     "You build a map model of an area containing two tall hills, a valley running between them, a stream flowing down the valley, and a pond at the bottom. Which description shows your model accurately represents both shapes of land and kinds of water? Point, tap, or say one word to answer.",
-    "You build a map model of an area containing two tall hills, a valley running between them, a stream flowing down the valley, and a pond at the bottom. Which description shows your model accurately represents both shapes of land and kinds of water? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real modeling clay, blue yarn, cardboard trays, landform picture cards, and map legend keys on the table, you build a map model of an area containing two tall hills, a valley running between them, a stream flowing down the valley, and a pond at the bottom. Which description shows your model accurately represents both shapes of land and kinds of water? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-3-instruction", title: "Where Earth's water is: watch and learn",
     skillId: S_ngss2Ess23, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess2-3","steps"],
@@ -779,10 +668,8 @@ const activities: Activity[] = [
   }, [
     "Spin a classroom globe and notice how much blue covers our planet! Earth's water is found in huge salty oceans, fresh rivers, lakes, ponds, streams, underground spaces, and vast frozen ice sheets and glaciers near the cold poles and atop high mountains. Even more interesting, water on Earth exists in two forms you can touch and see on our planet's surface: flowing liquid water that pours and takes the shape of its basin, and frozen solid ice that holds its own hard shape! One step at a time: we look at one example first, then review the key idea together.",
     "Spin a classroom globe and notice how much blue covers our planet! Earth's water is found in huge salty oceans, fresh rivers, lakes, ponds, streams, underground spaces, and vast frozen ice sheets and glaciers near the cold poles and atop high mountains. Even more interesting, water on Earth exists in two forms you can touch and see on our planet's surface: flowing liquid water that pours and takes the shape of its basin, and frozen solid ice that holds its own hard shape! Watch and listen; tap, point, or say one word when ready.",
-    "Spin a classroom globe and notice how much blue covers our planet! Earth's water is found in huge salty oceans, fresh rivers, lakes, ponds, streams, underground spaces, and vast frozen ice sheets and glaciers near the cold poles and atop high mountains. Even more interesting, water on Earth exists in two forms you can touch and see on our planet's surface: flowing liquid water that pours and takes the shape of its basin, and frozen solid ice that holds its own hard shape! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom globe, world water photo cards, ice cubes, cup of water, and Solid vs. Liquid mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Spin a classroom globe and notice how much blue covers our planet! Earth's water is found in huge salty oceans, fresh rivers, lakes, ponds, streams, underground spaces, and vast frozen ice sheets and glaciers near the cold poles and atop high mountains. Even more interesting, water on Earth exists in two forms you can touch and see on our planet's surface: flowing liquid water that pours and takes the shape of its basin, and frozen solid ice that holds its own hard shape!",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-3-guided", title: "Where Earth's water is: try it together",
     skillId: S_ngss2Ess23, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess2-3","steps"],
@@ -791,10 +678,8 @@ const activities: Activity[] = [
   }, [
     "We look at two Earth photos: a flowing wide river in summer and a massive frozen glacier near the North Pole. What forms of water do these two photos show? Take your time; one step at a time with read-aloud available.",
     "We look at two Earth photos: a flowing wide river in summer and a massive frozen glacier near the North Pole. What forms of water do these two photos show? Point, tap, or say one word to answer.",
-    "We look at two Earth photos: a flowing wide river in summer and a massive frozen glacier near the North Pole. What forms of water do these two photos show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globe, world water photo cards, ice cubes, cup of water, and Solid vs. Liquid mats on the table, we look at two Earth photos: a flowing wide river in summer and a massive frozen glacier near the North Pole. What forms of water do these two photos show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-3-independent", title: "Where Earth's water is: your turn",
     skillId: S_ngss2Ess23, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-3"],
@@ -803,10 +688,8 @@ const activities: Activity[] = [
   }, [
     "Spinning the globe, Tessa points to the white frozen region at Antarctica at the very bottom and asks whether any water exists there. What is the scientifically accurate answer? Take your time; one step at a time with read-aloud available.",
     "Spinning the globe, Tessa points to the white frozen region at Antarctica at the very bottom and asks whether any water exists there. What is the scientifically accurate answer? Point, tap, or say one word to answer.",
-    "Spinning the globe, Tessa points to the white frozen region at Antarctica at the very bottom and asks whether any water exists there. What is the scientifically accurate answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globe, world water photo cards, ice cubes, cup of water, and Solid vs. Liquid mats on the table, spinning the globe, Tessa points to the white frozen region at Antarctica at the very bottom and asks whether any water exists there. What is the scientifically accurate answer? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-3-match", title: "Where Earth's water is: sort and match",
     skillId: S_ngss2Ess23, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-3"],
@@ -820,10 +703,8 @@ const activities: Activity[] = [
   }, [
     "Look at four places where Earth's water is found. Sort each one into Liquid water or Solid water (ice). Match one pair at a time; I can read each card aloud as often as you need.",
     "Look at four places where Earth's water is found. Sort each one into Liquid water or Solid water (ice). Point, tap, or slide each card to its partner.",
-    "Look at four places where Earth's water is found. Sort each one into Liquid water or Solid water (ice). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real classroom globe, world water photo cards, ice cubes, cup of water, and Solid vs. Liquid mats on the table, look at four places where Earth's water is found. Sort each one into Liquid water or Solid water (ice). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-3-check", title: "Where Earth's water is: quick check",
     skillId: S_ngss2Ess23, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-3","rubric-cards"],
@@ -832,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "A second-grade class lists where water is found on Earth: oceans, rivers, lakes, glaciers, and snowy mountain peaks. Which statement accurately summarizes their findings? Take your time; one step at a time with read-aloud available.",
     "A second-grade class lists where water is found on Earth: oceans, rivers, lakes, glaciers, and snowy mountain peaks. Which statement accurately summarizes their findings? Point, tap, or say one word to answer.",
-    "A second-grade class lists where water is found on Earth: oceans, rivers, lakes, glaciers, and snowy mountain peaks. Which statement accurately summarizes their findings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globe, world water photo cards, ice cubes, cup of water, and Solid vs. Liquid mats on the table, a second-grade class lists where water is found on Earth: oceans, rivers, lakes, glaciers, and snowy mountain peaks. Which statement accurately summarizes their findings? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-3-reteach", title: "Where Earth's water is: another way in",
     skillId: S_ngss2Ess23, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ess2-3","steps"],
@@ -843,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "Hold an ice cube in one hand and look at a clear cup of water on the desk. They are both the exact same substance—water! Out on Earth, warm and mild places keep water liquid so it fills oceans, ponds, lakes, and winding rivers. In freezing cold places like the Arctic, Antarctica, and snowy high mountain peaks, cold temperatures freeze water into solid glaciers, sea ice, and icebergs. When you look at a world map, both the deep blue seas and the icy white poles show Earth's water. One step at a time: we look at one example first, then review the key idea together.",
     "Hold an ice cube in one hand and look at a clear cup of water on the desk. They are both the exact same substance—water! Out on Earth, warm and mild places keep water liquid so it fills oceans, ponds, lakes, and winding rivers. In freezing cold places like the Arctic, Antarctica, and snowy high mountain peaks, cold temperatures freeze water into solid glaciers, sea ice, and icebergs. When you look at a world map, both the deep blue seas and the icy white poles show Earth's water. Watch and listen; tap, point, or say one word when ready.",
-    "Hold an ice cube in one hand and look at a clear cup of water on the desk. They are both the exact same substance—water! Out on Earth, warm and mild places keep water liquid so it fills oceans, ponds, lakes, and winding rivers. In freezing cold places like the Arctic, Antarctica, and snowy high mountain peaks, cold temperatures freeze water into solid glaciers, sea ice, and icebergs. When you look at a world map, both the deep blue seas and the icy white poles show Earth's water. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom globe, world water photo cards, ice cubes, cup of water, and Solid vs. Liquid mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Hold an ice cube in one hand and look at a clear cup of water on the desk. They are both the exact same substance—water! Out on Earth, warm and mild places keep water liquid so it fills oceans, ponds, lakes, and winding rivers. In freezing cold places like the Arctic, Antarctica, and snowy high mountain peaks, cold temperatures freeze water into solid glaciers, sea ice, and icebergs. When you look at a world map, both the deep blue seas and the icy white poles show Earth's water.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-3-transfer", title: "Where Earth's water is: winter mountain weather report",
     skillId: S_ngss2Ess23, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -856,10 +733,8 @@ const activities: Activity[] = [
   }, [
     "During a snowy January week, a park webcam shows a shallow pond frozen solid with ice skaters gliding on top, while a deep warm spring nearby keeps bubbling as flowing water. What does the webcam demonstrate about Earth's water? Take your time; one step at a time with read-aloud available.",
     "During a snowy January week, a park webcam shows a shallow pond frozen solid with ice skaters gliding on top, while a deep warm spring nearby keeps bubbling as flowing water. What does the webcam demonstrate about Earth's water? Point, tap, or say one word to answer.",
-    "During a snowy January week, a park webcam shows a shallow pond frozen solid with ice skaters gliding on top, while a deep warm spring nearby keeps bubbling as flowing water. What does the webcam demonstrate about Earth's water? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globe, world water photo cards, ice cubes, cup of water, and Solid vs. Liquid mats on the table, during a snowy January week, a park webcam shows a shallow pond frozen solid with ice skaters gliding on top, while a deep warm spring nearby keeps bubbling as flowing water. What does the webcam demonstrate about Earth's water? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ess2-3-show", title: "Where Earth's water is: show what you know",
     skillId: S_ngss2Ess23, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ess2-3","rubric-cards","help-cards"],
@@ -869,10 +744,8 @@ const activities: Activity[] = [
   }, [
     "Your partner marks oceans, lakes, rivers, and polar ice caps on a world map and wants to add one summary sentence underneath. Which sentence accurately describes where Earth's water is and what forms it takes? Take your time; one step at a time with read-aloud available.",
     "Your partner marks oceans, lakes, rivers, and polar ice caps on a world map and wants to add one summary sentence underneath. Which sentence accurately describes where Earth's water is and what forms it takes? Point, tap, or say one word to answer.",
-    "Your partner marks oceans, lakes, rivers, and polar ice caps on a world map and wants to add one summary sentence underneath. Which sentence accurately describes where Earth's water is and what forms it takes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globe, world water photo cards, ice cubes, cup of water, and Solid vs. Liquid mats on the table, your partner marks oceans, lakes, rivers, and polar ice caps on a world map and wants to add one summary sentence underneath. Which sentence accurately describes where Earth's water is and what forms it takes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-1-instruction", title: "Do plants need light and water?: watch and learn",
     skillId: S_ngss2Ls21, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ls2-1","steps"],
@@ -880,10 +753,8 @@ const activities: Activity[] = [
   }, [
     "How do scientists prove for sure whether plants really need both sunlight and water to grow? We run a fair test using matched plants! Put two identical healthy bean plants in the same soil and same-size cups. To test sunlight, give BOTH plants the same amount of water, place Plant A on a bright sunny sill, and cover Plant B inside a dark cabinet. Changing only one thing at a time lets us know for sure what caused any change we see over the next week. One step at a time: we look at one example first, then review the key idea together.",
     "How do scientists prove for sure whether plants really need both sunlight and water to grow? We run a fair test using matched plants! Put two identical healthy bean plants in the same soil and same-size cups. To test sunlight, give BOTH plants the same amount of water, place Plant A on a bright sunny sill, and cover Plant B inside a dark cabinet. Changing only one thing at a time lets us know for sure what caused any change we see over the next week. Watch and listen; tap, point, or say one word when ready.",
-    "How do scientists prove for sure whether plants really need both sunlight and water to grow? We run a fair test using matched plants! Put two identical healthy bean plants in the same soil and same-size cups. To test sunlight, give BOTH plants the same amount of water, place Plant A on a bright sunny sill, and cover Plant B inside a dark cabinet. Changing only one thing at a time lets us know for sure what caused any change we see over the next week. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real matched bean seedlings in identical pots, watering droppers, dark cardboard box, and height rulers mirroring the board while reading aloud one step at a time; no response required yet. Say: How do scientists prove for sure whether plants really need both sunlight and water to grow? We run a fair test using matched plants! Put two identical healthy bean plants in the same soil and same-size cups. To test sunlight, give BOTH plants the same amount of water, place Plant A on a bright sunny sill, and cover Plant B inside a dark cabinet. Changing only one thing at a time lets us know for sure what caused any change we see over the next week.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-1-guided", title: "Do plants need light and water?: try it together",
     skillId: S_ngss2Ls21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ls2-1","steps"],
@@ -892,10 +763,8 @@ const activities: Activity[] = [
   }, [
     "Our class wants to test whether bean sprouts need water to stay healthy. We put both Plant A and Plant B on the exact same sunny windowsill. What is the only thing we should change between the two pots? Take your time; one step at a time with read-aloud available.",
     "Our class wants to test whether bean sprouts need water to stay healthy. We put both Plant A and Plant B on the exact same sunny windowsill. What is the only thing we should change between the two pots? Point, tap, or say one word to answer.",
-    "Our class wants to test whether bean sprouts need water to stay healthy. We put both Plant A and Plant B on the exact same sunny windowsill. What is the only thing we should change between the two pots? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched bean seedlings in identical pots, watering droppers, dark cardboard box, and height rulers on the table, our class wants to test whether bean sprouts need water to stay healthy. We put both Plant A and Plant B on the exact same sunny windowsill. What is the only thing we should change between the two pots? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-1-independent", title: "Do plants need light and water?: your turn",
     skillId: S_ngss2Ls21, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ls2-1"],
@@ -904,10 +773,8 @@ const activities: Activity[] = [
   }, [
     "After ten days in our fair sunlight test, both plants received water every two days. The sunlit plant stood 14 cm tall with dark green leaves, while the dark-closet plant turned pale yellow and drooped. What do these observations show? Take your time; one step at a time with read-aloud available.",
     "After ten days in our fair sunlight test, both plants received water every two days. The sunlit plant stood 14 cm tall with dark green leaves, while the dark-closet plant turned pale yellow and drooped. What do these observations show? Point, tap, or say one word to answer.",
-    "After ten days in our fair sunlight test, both plants received water every two days. The sunlit plant stood 14 cm tall with dark green leaves, while the dark-closet plant turned pale yellow and drooped. What do these observations show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched bean seedlings in identical pots, watering droppers, dark cardboard box, and height rulers on the table, after ten days in our fair sunlight test, both plants received water every two days. The sunlit plant stood 14 cm tall with dark green leaves, while the dark-closet plant turned pale yellow and drooped. What do these observations show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-1-match", title: "Do plants need light and water?: sort and match",
     skillId: S_ngss2Ls21, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ls2-1"],
@@ -921,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "We set up a fair test of whether plants need sunlight. Sort each detail into Keep the same for both plants or Change on purpose to test. Match one pair at a time; I can read each card aloud as often as you need.",
     "We set up a fair test of whether plants need sunlight. Sort each detail into Keep the same for both plants or Change on purpose to test. Point, tap, or slide each card to its partner.",
-    "We set up a fair test of whether plants need sunlight. Sort each detail into Keep the same for both plants or Change on purpose to test. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real matched bean seedlings in identical pots, watering droppers, dark cardboard box, and height rulers on the table, we set up a fair test of whether plants need sunlight. Sort each detail into Keep the same for both plants or Change on purpose to test. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-1-check", title: "Do plants need light and water?: quick check",
     skillId: S_ngss2Ls21, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ls2-1","rubric-cards"],
@@ -933,10 +798,8 @@ const activities: Activity[] = [
   }, [
     "Eli puts Plant 1 in a sunny spot with water and Plant 2 in a dark basement with zero water. When Plant 2 wilts, why can Eli NOT tell whether it was missing light or missing water that caused it? Take your time; one step at a time with read-aloud available.",
     "Eli puts Plant 1 in a sunny spot with water and Plant 2 in a dark basement with zero water. When Plant 2 wilts, why can Eli NOT tell whether it was missing light or missing water that caused it? Point, tap, or say one word to answer.",
-    "Eli puts Plant 1 in a sunny spot with water and Plant 2 in a dark basement with zero water. When Plant 2 wilts, why can Eli NOT tell whether it was missing light or missing water that caused it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched bean seedlings in identical pots, watering droppers, dark cardboard box, and height rulers on the table, eli puts Plant 1 in a sunny spot with water and Plant 2 in a dark basement with zero water. When Plant 2 wilts, why can Eli NOT tell whether it was missing light or missing water that caused it? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-1-reteach", title: "Do plants need light and water?: another way in",
     skillId: S_ngss2Ls21, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ls2-1","steps"],
@@ -944,10 +807,8 @@ const activities: Activity[] = [
   }, [
     "Think of a fair plant test like comparing two twin runners wearing matching shoes. If you want to test water alone, give both twin seedlings the same sunshine and soil—water one cup, skip water on the other, and watch! If you want to test sunlight alone, give both twin seedlings the same water and soil—put one in sun, hide the other in the dark, and watch! When both tests finish, your class data proves that healthy plants need BOTH sunlight and water. One step at a time: we look at one example first, then review the key idea together.",
     "Think of a fair plant test like comparing two twin runners wearing matching shoes. If you want to test water alone, give both twin seedlings the same sunshine and soil—water one cup, skip water on the other, and watch! If you want to test sunlight alone, give both twin seedlings the same water and soil—put one in sun, hide the other in the dark, and watch! When both tests finish, your class data proves that healthy plants need BOTH sunlight and water. Watch and listen; tap, point, or say one word when ready.",
-    "Think of a fair plant test like comparing two twin runners wearing matching shoes. If you want to test water alone, give both twin seedlings the same sunshine and soil—water one cup, skip water on the other, and watch! If you want to test sunlight alone, give both twin seedlings the same water and soil—put one in sun, hide the other in the dark, and watch! When both tests finish, your class data proves that healthy plants need BOTH sunlight and water. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real matched bean seedlings in identical pots, watering droppers, dark cardboard box, and height rulers mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of a fair plant test like comparing two twin runners wearing matching shoes. If you want to test water alone, give both twin seedlings the same sunshine and soil—water one cup, skip water on the other, and watch! If you want to test sunlight alone, give both twin seedlings the same water and soil—put one in sun, hide the other in the dark, and watch! When both tests finish, your class data proves that healthy plants need BOTH sunlight and water.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-1-transfer", title: "Do plants need light and water?: home porch herb pot",
     skillId: S_ngss2Ls21, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -957,10 +818,8 @@ const activities: Activity[] = [
   }, [
     "At home, Priya notices her basil plant sitting inside a shady bookshelf has pale, drooping leaves even though she waters the damp soil every morning. Using our classroom plant-test evidence, what change will best help her basil recover? Take your time; one step at a time with read-aloud available.",
     "At home, Priya notices her basil plant sitting inside a shady bookshelf has pale, drooping leaves even though she waters the damp soil every morning. Using our classroom plant-test evidence, what change will best help her basil recover? Point, tap, or say one word to answer.",
-    "At home, Priya notices her basil plant sitting inside a shady bookshelf has pale, drooping leaves even though she waters the damp soil every morning. Using our classroom plant-test evidence, what change will best help her basil recover? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched bean seedlings in identical pots, watering droppers, dark cardboard box, and height rulers on the table, at home, Priya notices her basil plant sitting inside a shady bookshelf has pale, drooping leaves even though she waters the damp soil every morning. Using our classroom plant-test evidence, what change will best help her basil recover? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-1-show", title: "Do plants need light and water?: show what you know",
     skillId: S_ngss2Ls21, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ls2-1","rubric-cards","help-cards"],
@@ -970,10 +829,8 @@ const activities: Activity[] = [
   }, [
     "Your group ran two separate fair tests: the unwatered sunlit plant dried up and wilted, and the watered dark-box plant turned pale and weak, while the plant with sun and water grew lush and tall. What conclusion do your recorded results prove? Take your time; one step at a time with read-aloud available.",
     "Your group ran two separate fair tests: the unwatered sunlit plant dried up and wilted, and the watered dark-box plant turned pale and weak, while the plant with sun and water grew lush and tall. What conclusion do your recorded results prove? Point, tap, or say one word to answer.",
-    "Your group ran two separate fair tests: the unwatered sunlit plant dried up and wilted, and the watered dark-box plant turned pale and weak, while the plant with sun and water grew lush and tall. What conclusion do your recorded results prove? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched bean seedlings in identical pots, watering droppers, dark cardboard box, and height rulers on the table, your group ran two separate fair tests: the unwatered sunlit plant dried up and wilted, and the watered dark-box plant turned pale and weak, while the plant with sun and water grew lush and tall. What conclusion do your recorded results prove? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-2-instruction", title: "Act like an animal that helps plants: watch and learn",
     skillId: S_ngss2Ls22, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ls2-2","steps"],
@@ -981,10 +838,8 @@ const activities: Activity[] = [
   }, [
     "Plants cannot walk across a meadow to spread their seeds or carry pollen to a neighbor flower, so many plants depend on animals to help! When a fuzzy bee visits a flower to sip sweet nectar, powdery pollen sticks to the bee's hairs and rubs off onto the next flower it visits, helping the plant make seeds. Later, hooked burrs cling to a passing fox's fur and drop off miles away, or a squirrel buries acorns in new soil. Today we can build simple classroom models that copy these animal helpers! One step at a time: we look at one example first, then review the key idea together.",
     "Plants cannot walk across a meadow to spread their seeds or carry pollen to a neighbor flower, so many plants depend on animals to help! When a fuzzy bee visits a flower to sip sweet nectar, powdery pollen sticks to the bee's hairs and rubs off onto the next flower it visits, helping the plant make seeds. Later, hooked burrs cling to a passing fox's fur and drop off miles away, or a squirrel buries acorns in new soil. Today we can build simple classroom models that copy these animal helpers! Watch and listen; tap, point, or say one word when ready.",
-    "Plants cannot walk across a meadow to spread their seeds or carry pollen to a neighbor flower, so many plants depend on animals to help! When a fuzzy bee visits a flower to sip sweet nectar, powdery pollen sticks to the bee's hairs and rubs off onto the next flower it visits, helping the plant make seeds. Later, hooked burrs cling to a passing fox's fur and drop off miles away, or a squirrel buries acorns in new soil. Today we can build simple classroom models that copy these animal helpers! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real fuzzy pipe cleaners, cotton swabs, yellow cornmeal pollen, paper flowers, and Velcro-tape seeds mirroring the board while reading aloud one step at a time; no response required yet. Say: Plants cannot walk across a meadow to spread their seeds or carry pollen to a neighbor flower, so many plants depend on animals to help! When a fuzzy bee visits a flower to sip sweet nectar, powdery pollen sticks to the bee's hairs and rubs off onto the next flower it visits, helping the plant make seeds. Later, hooked burrs cling to a passing fox's fur and drop off miles away, or a squirrel buries acorns in new soil. Today we can build simple classroom models that copy these animal helpers!",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-2-guided", title: "Act like an animal that helps plants: try it together",
     skillId: S_ngss2Ls22, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ls2-2","steps"],
@@ -993,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "To model a honeybee pollinating flowers, Maya dips a fuzzy chenille pipe cleaner into yellow cornmeal inside Paper Flower 1 and then brushes it onto Paper Flower 2. What part of a real bee does the fuzzy pipe cleaner copy? Take your time; one step at a time with read-aloud available.",
     "To model a honeybee pollinating flowers, Maya dips a fuzzy chenille pipe cleaner into yellow cornmeal inside Paper Flower 1 and then brushes it onto Paper Flower 2. What part of a real bee does the fuzzy pipe cleaner copy? Point, tap, or say one word to answer.",
-    "To model a honeybee pollinating flowers, Maya dips a fuzzy chenille pipe cleaner into yellow cornmeal inside Paper Flower 1 and then brushes it onto Paper Flower 2. What part of a real bee does the fuzzy pipe cleaner copy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real fuzzy pipe cleaners, cotton swabs, yellow cornmeal pollen, paper flowers, and Velcro-tape seeds on the table, to model a honeybee pollinating flowers, Maya dips a fuzzy chenille pipe cleaner into yellow cornmeal inside Paper Flower 1 and then brushes it onto Paper Flower 2. What part of a real bee does the fuzzy pipe cleaner copy? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-2-independent", title: "Act like an animal that helps plants: your turn",
     skillId: S_ngss2Ls22, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ls2-2"],
@@ -1005,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Noah wraps a fuzzy wool sock around his hand and brushes past a tray of hooked burdock seeds. Five seeds cling to the wool and fall off across the room when he shakes his hand. Which real animal behavior did Noah's model copy? Take your time; one step at a time with read-aloud available.",
     "Noah wraps a fuzzy wool sock around his hand and brushes past a tray of hooked burdock seeds. Five seeds cling to the wool and fall off across the room when he shakes his hand. Which real animal behavior did Noah's model copy? Point, tap, or say one word to answer.",
-    "Noah wraps a fuzzy wool sock around his hand and brushes past a tray of hooked burdock seeds. Five seeds cling to the wool and fall off across the room when he shakes his hand. Which real animal behavior did Noah's model copy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real fuzzy pipe cleaners, cotton swabs, yellow cornmeal pollen, paper flowers, and Velcro-tape seeds on the table, noah wraps a fuzzy wool sock around his hand and brushes past a tray of hooked burdock seeds. Five seeds cling to the wool and fall off across the room when he shakes his hand. Which real animal behavior did Noah's model copy? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-2-match", title: "Act like an animal that helps plants: sort and match",
     skillId: S_ngss2Ls22, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ls2-2"],
@@ -1022,10 +873,8 @@ const activities: Activity[] = [
   }, [
     "Match each classroom model to the real way animals help plants reproduce or spread. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each classroom model to the real way animals help plants reproduce or spread. Point, tap, or slide each card to its partner.",
-    "Match each classroom model to the real way animals help plants reproduce or spread. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real fuzzy pipe cleaners, cotton swabs, yellow cornmeal pollen, paper flowers, and Velcro-tape seeds on the table, match each classroom model to the real way animals help plants reproduce or spread. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-2-check", title: "Act like an animal that helps plants: quick check",
     skillId: S_ngss2Ls22, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ls2-2","rubric-cards"],
@@ -1034,10 +883,8 @@ const activities: Activity[] = [
   }, [
     "A student tries to model a pollinator using a smooth slick plastic straw, and almost no powdery chalk pollen sticks to it when moving between paper flowers. How could the student redesign the model to work more like a real bee? Take your time; one step at a time with read-aloud available.",
     "A student tries to model a pollinator using a smooth slick plastic straw, and almost no powdery chalk pollen sticks to it when moving between paper flowers. How could the student redesign the model to work more like a real bee? Point, tap, or say one word to answer.",
-    "A student tries to model a pollinator using a smooth slick plastic straw, and almost no powdery chalk pollen sticks to it when moving between paper flowers. How could the student redesign the model to work more like a real bee? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real fuzzy pipe cleaners, cotton swabs, yellow cornmeal pollen, paper flowers, and Velcro-tape seeds on the table, a student tries to model a pollinator using a smooth slick plastic straw, and almost no powdery chalk pollen sticks to it when moving between paper flowers. How could the student redesign the model to work more like a real bee? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-2-reteach", title: "Act like an animal that helps plants: another way in",
     skillId: S_ngss2Ls22, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ls2-2","steps"],
@@ -1045,10 +892,8 @@ const activities: Activity[] = [
   }, [
     "Let us walk through two simple plant-helper jobs! Job one is pollination: rub a fuzzy cotton ball inside a cup dusted with yellow cornmeal, then tap it inside a clean paper flower—see the yellow dust left behind? That copies a bee moving pollen so flowers can make seeds. Job two is seed dispersal: stick tiny hook-and-loop seeds onto a plush toy dog and walk it to the far end of the table before shaking them off. That copies furry animals carrying seeds to fresh sunny soil where new plants can sprout! One step at a time: we look at one example first, then review the key idea together.",
     "Let us walk through two simple plant-helper jobs! Job one is pollination: rub a fuzzy cotton ball inside a cup dusted with yellow cornmeal, then tap it inside a clean paper flower—see the yellow dust left behind? That copies a bee moving pollen so flowers can make seeds. Job two is seed dispersal: stick tiny hook-and-loop seeds onto a plush toy dog and walk it to the far end of the table before shaking them off. That copies furry animals carrying seeds to fresh sunny soil where new plants can sprout! Watch and listen; tap, point, or say one word when ready.",
-    "Let us walk through two simple plant-helper jobs! Job one is pollination: rub a fuzzy cotton ball inside a cup dusted with yellow cornmeal, then tap it inside a clean paper flower—see the yellow dust left behind? That copies a bee moving pollen so flowers can make seeds. Job two is seed dispersal: stick tiny hook-and-loop seeds onto a plush toy dog and walk it to the far end of the table before shaking them off. That copies furry animals carrying seeds to fresh sunny soil where new plants can sprout! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real fuzzy pipe cleaners, cotton swabs, yellow cornmeal pollen, paper flowers, and Velcro-tape seeds mirroring the board while reading aloud one step at a time; no response required yet. Say: Let us walk through two simple plant-helper jobs! Job one is pollination: rub a fuzzy cotton ball inside a cup dusted with yellow cornmeal, then tap it inside a clean paper flower—see the yellow dust left behind? That copies a bee moving pollen so flowers can make seeds. Job two is seed dispersal: stick tiny hook-and-loop seeds onto a plush toy dog and walk it to the far end of the table before shaking them off. That copies furry animals carrying seeds to fresh sunny soil where new plants can sprout!",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-2-transfer", title: "Act like an animal that helps plants: autumn nature trail",
     skillId: S_ngss2Ls22, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -1058,10 +903,8 @@ const activities: Activity[] = [
   }, [
     "Walking back from a meadow trail, Tessa notices tiny prickly burrs stuck tightly to her fleece jacket sleeves and pulls them off near the park gate. Which plant-and-animal interaction did Tessa accidentally mimic? Take your time; one step at a time with read-aloud available.",
     "Walking back from a meadow trail, Tessa notices tiny prickly burrs stuck tightly to her fleece jacket sleeves and pulls them off near the park gate. Which plant-and-animal interaction did Tessa accidentally mimic? Point, tap, or say one word to answer.",
-    "Walking back from a meadow trail, Tessa notices tiny prickly burrs stuck tightly to her fleece jacket sleeves and pulls them off near the park gate. Which plant-and-animal interaction did Tessa accidentally mimic? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real fuzzy pipe cleaners, cotton swabs, yellow cornmeal pollen, paper flowers, and Velcro-tape seeds on the table, walking back from a meadow trail, Tessa notices tiny prickly burrs stuck tightly to her fleece jacket sleeves and pulls them off near the park gate. Which plant-and-animal interaction did Tessa accidentally mimic? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls2-2-show", title: "Act like an animal that helps plants: show what you know",
     skillId: S_ngss2Ls22, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ls2-2","rubric-cards","help-cards"],
@@ -1071,10 +914,8 @@ const activities: Activity[] = [
   }, [
     "You design a handheld model with a soft pompom taped to a craft stick. When you press it into Flower A's cornmeal and tap Flower B, yellow grains stick to Flower B's center. How do you explain what your model shows? Take your time; one step at a time with read-aloud available.",
     "You design a handheld model with a soft pompom taped to a craft stick. When you press it into Flower A's cornmeal and tap Flower B, yellow grains stick to Flower B's center. How do you explain what your model shows? Point, tap, or say one word to answer.",
-    "You design a handheld model with a soft pompom taped to a craft stick. When you press it into Flower A's cornmeal and tap Flower B, yellow grains stick to Flower B's center. How do you explain what your model shows? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real fuzzy pipe cleaners, cotton swabs, yellow cornmeal pollen, paper flowers, and Velcro-tape seeds on the table, you design a handheld model with a soft pompom taped to a craft stick. When you press it into Flower A's cornmeal and tap Flower B, yellow grains stick to Flower B's center. How do you explain what your model shows? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls4-1-instruction", title: "Who lives in each habitat?: watch and learn",
     skillId: S_ngss2Ls41, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ls4-1","steps"],
@@ -1082,10 +923,8 @@ const activities: Activity[] = [
   }, [
     "A habitat is the natural neighborhood where plants and animals find the food, water, and shelter they need—and different habitats hold very different kinds and numbers of living things! If our class lays a sampling hoop on a mowed schoolyard lawn and a second hoop inside a leafy wildflower garden, we can count how many DIFFERENT kinds of living things live in each spot. Scientists call this variety of life biodiversity, and comparing counts shows why some habitats bustle with more kinds of organisms than others. One step at a time: we look at one example first, then review the key idea together.",
     "A habitat is the natural neighborhood where plants and animals find the food, water, and shelter they need—and different habitats hold very different kinds and numbers of living things! If our class lays a sampling hoop on a mowed schoolyard lawn and a second hoop inside a leafy wildflower garden, we can count how many DIFFERENT kinds of living things live in each spot. Scientists call this variety of life biodiversity, and comparing counts shows why some habitats bustle with more kinds of organisms than others. Watch and listen; tap, point, or say one word when ready.",
-    "A habitat is the natural neighborhood where plants and animals find the food, water, and shelter they need—and different habitats hold very different kinds and numbers of living things! If our class lays a sampling hoop on a mowed schoolyard lawn and a second hoop inside a leafy wildflower garden, we can count how many DIFFERENT kinds of living things live in each spot. Scientists call this variety of life biodiversity, and comparing counts shows why some habitats bustle with more kinds of organisms than others. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real habitat field tally clipboards, magnifying lenses, hula-hoop sampling rings, and organism photo guides mirroring the board while reading aloud one step at a time; no response required yet. Say: A habitat is the natural neighborhood where plants and animals find the food, water, and shelter they need—and different habitats hold very different kinds and numbers of living things! If our class lays a sampling hoop on a mowed schoolyard lawn and a second hoop inside a leafy wildflower garden, we can count how many DIFFERENT kinds of living things live in each spot. Scientists call this variety of life biodiversity, and comparing counts shows why some habitats bustle with more kinds of organisms than others.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls4-1-guided", title: "Who lives in each habitat?: try it together",
     skillId: S_ngss2Ls41, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ls4-1","steps"],
@@ -1094,10 +933,8 @@ const activities: Activity[] = [
   }, [
     "Our class counts organisms inside two schoolyard spots. Spot A (plain paved edge) has 2 kinds of living things: dandelions and ants. Spot B (mulched flower bed) has 7 kinds: daisies, clover, worms, ladybugs, bees, pill bugs, and spiders. Which habitat shows greater variety of life? Take your time; one step at a time with read-aloud available.",
     "Our class counts organisms inside two schoolyard spots. Spot A (plain paved edge) has 2 kinds of living things: dandelions and ants. Spot B (mulched flower bed) has 7 kinds: daisies, clover, worms, ladybugs, bees, pill bugs, and spiders. Which habitat shows greater variety of life? Point, tap, or say one word to answer.",
-    "Our class counts organisms inside two schoolyard spots. Spot A (plain paved edge) has 2 kinds of living things: dandelions and ants. Spot B (mulched flower bed) has 7 kinds: daisies, clover, worms, ladybugs, bees, pill bugs, and spiders. Which habitat shows greater variety of life? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat field tally clipboards, magnifying lenses, hula-hoop sampling rings, and organism photo guides on the table, our class counts organisms inside two schoolyard spots. Spot A (plain paved edge) has 2 kinds of living things: dandelions and ants. Spot B (mulched flower bed) has 7 kinds: daisies, clover, worms, ladybugs, bees, pill bugs, and spiders. Which habitat shows greater variety of life? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls4-1-independent", title: "Who lives in each habitat?: your turn",
     skillId: S_ngss2Ls41, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ls4-1"],
@@ -1106,10 +943,8 @@ const activities: Activity[] = [
   }, [
     "Sam compares a field guide of a hot dry desert with a field guide of a lush freshwater pond. He notices cacti and horned lizards in the desert, while water lilies, frogs, dragonflies, and catfish live at the pond. What pattern do his observations show? Take your time; one step at a time with read-aloud available.",
     "Sam compares a field guide of a hot dry desert with a field guide of a lush freshwater pond. He notices cacti and horned lizards in the desert, while water lilies, frogs, dragonflies, and catfish live at the pond. What pattern do his observations show? Point, tap, or say one word to answer.",
-    "Sam compares a field guide of a hot dry desert with a field guide of a lush freshwater pond. He notices cacti and horned lizards in the desert, while water lilies, frogs, dragonflies, and catfish live at the pond. What pattern do his observations show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat field tally clipboards, magnifying lenses, hula-hoop sampling rings, and organism photo guides on the table, sam compares a field guide of a hot dry desert with a field guide of a lush freshwater pond. He notices cacti and horned lizards in the desert, while water lilies, frogs, dragonflies, and catfish live at the pond. What pattern do his observations show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls4-1-match", title: "Who lives in each habitat?: sort and match",
     skillId: S_ngss2Ls41, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ls4-1"],
@@ -1123,10 +958,8 @@ const activities: Activity[] = [
   }, [
     "Match each observed living thing to the habitat where scientists are most likely to record it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each observed living thing to the habitat where scientists are most likely to record it. Point, tap, or slide each card to its partner.",
-    "Match each observed living thing to the habitat where scientists are most likely to record it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real habitat field tally clipboards, magnifying lenses, hula-hoop sampling rings, and organism photo guides on the table, match each observed living thing to the habitat where scientists are most likely to record it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls4-1-check", title: "Who lives in each habitat?: quick check",
     skillId: S_ngss2Ls41, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ls4-1","rubric-cards"],
@@ -1135,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "In a backyard survey, Group 1 counted 20 ants of the exact same kind on a brick patio. Group 2 counted 1 robin, 1 clover patch, 1 snail, 1 bee, and 1 maple sapling under a bush. Which spot had more KINDS of living things? Take your time; one step at a time with read-aloud available.",
     "In a backyard survey, Group 1 counted 20 ants of the exact same kind on a brick patio. Group 2 counted 1 robin, 1 clover patch, 1 snail, 1 bee, and 1 maple sapling under a bush. Which spot had more KINDS of living things? Point, tap, or say one word to answer.",
-    "In a backyard survey, Group 1 counted 20 ants of the exact same kind on a brick patio. Group 2 counted 1 robin, 1 clover patch, 1 snail, 1 bee, and 1 maple sapling under a bush. Which spot had more KINDS of living things? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat field tally clipboards, magnifying lenses, hula-hoop sampling rings, and organism photo guides on the table, in a backyard survey, Group 1 counted 20 ants of the exact same kind on a brick patio. Group 2 counted 1 robin, 1 clover patch, 1 snail, 1 bee, and 1 maple sapling under a bush. Which spot had more KINDS of living things? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls4-1-reteach", title: "Who lives in each habitat?: another way in",
     skillId: S_ngss2Ls41, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ls4-1","steps"],
@@ -1146,10 +977,8 @@ const activities: Activity[] = [
   }, [
     "Counting variety in a habitat is like counting flavors in an ice-cream shop—not just total scoops! If Shop A has ten scoops of plain vanilla, that is only 1 kind. If Shop B has one scoop each of vanilla, berry, mango, and mint, that is 4 different kinds! When we compare a grassy field and a mossy log, tally each NEW kind of plant, insect, bird, or worm you spot, then count the rows on your chart to see which habitat supports a wider variety of life. One step at a time: we look at one example first, then review the key idea together.",
     "Counting variety in a habitat is like counting flavors in an ice-cream shop—not just total scoops! If Shop A has ten scoops of plain vanilla, that is only 1 kind. If Shop B has one scoop each of vanilla, berry, mango, and mint, that is 4 different kinds! When we compare a grassy field and a mossy log, tally each NEW kind of plant, insect, bird, or worm you spot, then count the rows on your chart to see which habitat supports a wider variety of life. Watch and listen; tap, point, or say one word when ready.",
-    "Counting variety in a habitat is like counting flavors in an ice-cream shop—not just total scoops! If Shop A has ten scoops of plain vanilla, that is only 1 kind. If Shop B has one scoop each of vanilla, berry, mango, and mint, that is 4 different kinds! When we compare a grassy field and a mossy log, tally each NEW kind of plant, insect, bird, or worm you spot, then count the rows on your chart to see which habitat supports a wider variety of life. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real habitat field tally clipboards, magnifying lenses, hula-hoop sampling rings, and organism photo guides mirroring the board while reading aloud one step at a time; no response required yet. Say: Counting variety in a habitat is like counting flavors in an ice-cream shop—not just total scoops! If Shop A has ten scoops of plain vanilla, that is only 1 kind. If Shop B has one scoop each of vanilla, berry, mango, and mint, that is 4 different kinds! When we compare a grassy field and a mossy log, tally each NEW kind of plant, insect, bird, or worm you spot, then count the rows on your chart to see which habitat supports a wider variety of life.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls4-1-transfer", title: "Who lives in each habitat?: community nature center",
     skillId: S_ngss2Ls41, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -1159,10 +988,8 @@ const activities: Activity[] = [
   }, [
     "At a nature center, two observation boards sit side by side: the Mowed Grass Lawn board lists 3 kinds of organisms (grass, clover, earthworm), and the Wetland Marsh board lists 9 kinds (cattails, reeds, frogs, turtles, dragonflies, minnows, ducks, snails, water lilies). Which statement accurately compares the two habitats? Take your time; one step at a time with read-aloud available.",
     "At a nature center, two observation boards sit side by side: the Mowed Grass Lawn board lists 3 kinds of organisms (grass, clover, earthworm), and the Wetland Marsh board lists 9 kinds (cattails, reeds, frogs, turtles, dragonflies, minnows, ducks, snails, water lilies). Which statement accurately compares the two habitats? Point, tap, or say one word to answer.",
-    "At a nature center, two observation boards sit side by side: the Mowed Grass Lawn board lists 3 kinds of organisms (grass, clover, earthworm), and the Wetland Marsh board lists 9 kinds (cattails, reeds, frogs, turtles, dragonflies, minnows, ducks, snails, water lilies). Which statement accurately compares the two habitats? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat field tally clipboards, magnifying lenses, hula-hoop sampling rings, and organism photo guides on the table, at a nature center, two observation boards sit side by side: the Mowed Grass Lawn board lists 3 kinds of organisms (grass, clover, earthworm), and the Wetland Marsh board lists 9 kinds (cattails, reeds, frogs, turtles, dragonflies, minnows, ducks, snails, water lilies). Which statement accurately compares the two habitats? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ls4-1-show", title: "Who lives in each habitat?: show what you know",
     skillId: S_ngss2Ls41, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ls4-1","rubric-cards","help-cards"],
@@ -1172,10 +999,8 @@ const activities: Activity[] = [
   }, [
     "You tally living things in two habitats on your clipboard: School Garden (tomatoes, marigolds, bees, ants, worms, beetles = 6 kinds) and Gravel Walkway (crabgrass, ants = 2 kinds). Which conclusion accurately uses your field records? Take your time; one step at a time with read-aloud available.",
     "You tally living things in two habitats on your clipboard: School Garden (tomatoes, marigolds, bees, ants, worms, beetles = 6 kinds) and Gravel Walkway (crabgrass, ants = 2 kinds). Which conclusion accurately uses your field records? Point, tap, or say one word to answer.",
-    "You tally living things in two habitats on your clipboard: School Garden (tomatoes, marigolds, bees, ants, worms, beetles = 6 kinds) and Gravel Walkway (crabgrass, ants = 2 kinds). Which conclusion accurately uses your field records? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat field tally clipboards, magnifying lenses, hula-hoop sampling rings, and organism photo guides on the table, you tally living things in two habitats on your clipboard: School Garden (tomatoes, marigolds, bees, ants, worms, beetles = 6 kinds) and Gravel Walkway (crabgrass, ants = 2 kinds). Which conclusion accurately uses your field records? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-1-instruction", title: "Describe and classify materials by properties: watch and learn",
     skillId: S_ngss2Ps11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-1","steps"],
@@ -1183,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Everything around us is made of matter, and different materials have observable properties we can see and feel! We can test whether a material is hard or soft, rough or smooth, bendy or stiff, absorbent or waterproof, or solid versus liquid. Scientists group and classify materials by choosing one clear sorting rule—like putting all bendy items in one hoop and all stiff items in another—and recording each material's properties in an observation chart. One step at a time: we look at one example first, then review the key idea together.",
     "Everything around us is made of matter, and different materials have observable properties we can see and feel! We can test whether a material is hard or soft, rough or smooth, bendy or stiff, absorbent or waterproof, or solid versus liquid. Scientists group and classify materials by choosing one clear sorting rule—like putting all bendy items in one hoop and all stiff items in another—and recording each material's properties in an observation chart. Watch and listen; tap, point, or say one word when ready.",
-    "Everything around us is made of matter, and different materials have observable properties we can see and feel! We can test whether a material is hard or soft, rough or smooth, bendy or stiff, absorbent or waterproof, or solid versus liquid. Scientists group and classify materials by choosing one clear sorting rule—like putting all bendy items in one hoop and all stiff items in another—and recording each material's properties in an observation chart. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real material sample bags with sandpaper, silk cloth, wooden cubes, rubber bands, metal washers, and sponges mirroring the board while reading aloud one step at a time; no response required yet. Say: Everything around us is made of matter, and different materials have observable properties we can see and feel! We can test whether a material is hard or soft, rough or smooth, bendy or stiff, absorbent or waterproof, or solid versus liquid. Scientists group and classify materials by choosing one clear sorting rule—like putting all bendy items in one hoop and all stiff items in another—and recording each material's properties in an observation chart.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-1-guided", title: "Describe and classify materials by properties: try it together",
     skillId: S_ngss2Ps11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-1","steps"],
@@ -1195,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Jaden touches a square of rough sandpaper, a smooth glass marble, a soft cotton ball, and a stiff wooden craft stick. If he sorts them by texture into Smooth versus Rough, which item belongs in the Rough group? Take your time; one step at a time with read-aloud available.",
     "Jaden touches a square of rough sandpaper, a smooth glass marble, a soft cotton ball, and a stiff wooden craft stick. If he sorts them by texture into Smooth versus Rough, which item belongs in the Rough group? Point, tap, or say one word to answer.",
-    "Jaden touches a square of rough sandpaper, a smooth glass marble, a soft cotton ball, and a stiff wooden craft stick. If he sorts them by texture into Smooth versus Rough, which item belongs in the Rough group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material sample bags with sandpaper, silk cloth, wooden cubes, rubber bands, metal washers, and sponges on the table, jaden touches a square of rough sandpaper, a smooth glass marble, a soft cotton ball, and a stiff wooden craft stick. If he sorts them by texture into Smooth versus Rough, which item belongs in the Rough group? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-1-independent", title: "Describe and classify materials by properties: your turn",
     skillId: S_ngss2Ps11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-1"],
@@ -1207,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "Elena groups a rubber band, a cotton shoelace, and a foam strip in Hoop 1, and places a ceramic tile, a metal nail, and a wooden block in Hoop 2. Which observable property rule did Elena use to classify these materials? Take your time; one step at a time with read-aloud available.",
     "Elena groups a rubber band, a cotton shoelace, and a foam strip in Hoop 1, and places a ceramic tile, a metal nail, and a wooden block in Hoop 2. Which observable property rule did Elena use to classify these materials? Point, tap, or say one word to answer.",
-    "Elena groups a rubber band, a cotton shoelace, and a foam strip in Hoop 1, and places a ceramic tile, a metal nail, and a wooden block in Hoop 2. Which observable property rule did Elena use to classify these materials? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material sample bags with sandpaper, silk cloth, wooden cubes, rubber bands, metal washers, and sponges on the table, elena groups a rubber band, a cotton shoelace, and a foam strip in Hoop 1, and places a ceramic tile, a metal nail, and a wooden block in Hoop 2. Which observable property rule did Elena use to classify these materials? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-1-match", title: "Describe and classify materials by properties: sort and match",
     skillId: S_ngss2Ps11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-1"],
@@ -1224,10 +1043,8 @@ const activities: Activity[] = [
   }, [
     "Test four classroom materials at our table and match each one to its standout observable property. Match one pair at a time; I can read each card aloud as often as you need.",
     "Test four classroom materials at our table and match each one to its standout observable property. Point, tap, or slide each card to its partner.",
-    "Test four classroom materials at our table and match each one to its standout observable property. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real material sample bags with sandpaper, silk cloth, wooden cubes, rubber bands, metal washers, and sponges on the table, test four classroom materials at our table and match each one to its standout observable property. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-1-check", title: "Describe and classify materials by properties: quick check",
     skillId: S_ngss2Ps11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-1","rubric-cards"],
@@ -1236,10 +1053,8 @@ const activities: Activity[] = [
   }, [
     "A class pours water into a square cup and then into a tall round jar, watching the water spread to match each container's shape, while a wooden cube keeps its exact square shape in both cups. Which property difference did they observe? Take your time; one step at a time with read-aloud available.",
     "A class pours water into a square cup and then into a tall round jar, watching the water spread to match each container's shape, while a wooden cube keeps its exact square shape in both cups. Which property difference did they observe? Point, tap, or say one word to answer.",
-    "A class pours water into a square cup and then into a tall round jar, watching the water spread to match each container's shape, while a wooden cube keeps its exact square shape in both cups. Which property difference did they observe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material sample bags with sandpaper, silk cloth, wooden cubes, rubber bands, metal washers, and sponges on the table, a class pours water into a square cup and then into a tall round jar, watching the water spread to match each container's shape, while a wooden cube keeps its exact square shape in both cups. Which property difference did they observe? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-1-reteach", title: "Describe and classify materials by properties: another way in",
     skillId: S_ngss2Ps11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-1","steps"],
@@ -1247,10 +1062,8 @@ const activities: Activity[] = [
   }, [
     "Run a quick four-sense scientist check (eyes and gentle hands—never tasting lab items!). First, look: what color and shine does it have? Second, touch: is it smooth like foil or rough like tree bark? Third, press gently: is it hard like a rock or soft like felt? Fourth, bend gently: does it flex like a silicone straw or stay stiff like a wooden ruler? Pick just ONE of those properties as your sorting rule so every single object lands clearly in the right group. One step at a time: we look at one example first, then review the key idea together.",
     "Run a quick four-sense scientist check (eyes and gentle hands—never tasting lab items!). First, look: what color and shine does it have? Second, touch: is it smooth like foil or rough like tree bark? Third, press gently: is it hard like a rock or soft like felt? Fourth, bend gently: does it flex like a silicone straw or stay stiff like a wooden ruler? Pick just ONE of those properties as your sorting rule so every single object lands clearly in the right group. Watch and listen; tap, point, or say one word when ready.",
-    "Run a quick four-sense scientist check (eyes and gentle hands—never tasting lab items!). First, look: what color and shine does it have? Second, touch: is it smooth like foil or rough like tree bark? Third, press gently: is it hard like a rock or soft like felt? Fourth, bend gently: does it flex like a silicone straw or stay stiff like a wooden ruler? Pick just ONE of those properties as your sorting rule so every single object lands clearly in the right group. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real material sample bags with sandpaper, silk cloth, wooden cubes, rubber bands, metal washers, and sponges mirroring the board while reading aloud one step at a time; no response required yet. Say: Run a quick four-sense scientist check (eyes and gentle hands—never tasting lab items!). First, look: what color and shine does it have? Second, touch: is it smooth like foil or rough like tree bark? Third, press gently: is it hard like a rock or soft like felt? Fourth, bend gently: does it flex like a silicone straw or stay stiff like a wooden ruler? Pick just ONE of those properties as your sorting rule so every single object lands clearly in the right group.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-1-transfer", title: "Describe and classify materials by properties: home recycling bin",
     skillId: S_ngss2Ps11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -1260,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "Helping sort craft scraps at home, Leo wants to separate waterproof materials from materials that soak up water drops. He tests each scrap with one drop of water. Which sorting result is accurate? Take your time; one step at a time with read-aloud available.",
     "Helping sort craft scraps at home, Leo wants to separate waterproof materials from materials that soak up water drops. He tests each scrap with one drop of water. Which sorting result is accurate? Point, tap, or say one word to answer.",
-    "Helping sort craft scraps at home, Leo wants to separate waterproof materials from materials that soak up water drops. He tests each scrap with one drop of water. Which sorting result is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material sample bags with sandpaper, silk cloth, wooden cubes, rubber bands, metal washers, and sponges on the table, helping sort craft scraps at home, Leo wants to separate waterproof materials from materials that soak up water drops. He tests each scrap with one drop of water. Which sorting result is accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-1-show", title: "Describe and classify materials by properties: show what you know",
     skillId: S_ngss2Ps11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-1","rubric-cards","help-cards"],
@@ -1273,10 +1084,8 @@ const activities: Activity[] = [
   }, [
     "Your chart lists four materials: Copper coin (hard, shiny, stiff), Felt square (soft, fuzzy, bendy), Wooden dowel (hard, dull, stiff), Silicone bracelet (soft, smooth, bendy). Which pair belongs together if your sorting rule is 'Hard and stiff'? Take your time; one step at a time with read-aloud available.",
     "Your chart lists four materials: Copper coin (hard, shiny, stiff), Felt square (soft, fuzzy, bendy), Wooden dowel (hard, dull, stiff), Silicone bracelet (soft, smooth, bendy). Which pair belongs together if your sorting rule is 'Hard and stiff'? Point, tap, or say one word to answer.",
-    "Your chart lists four materials: Copper coin (hard, shiny, stiff), Felt square (soft, fuzzy, bendy), Wooden dowel (hard, dull, stiff), Silicone bracelet (soft, smooth, bendy). Which pair belongs together if your sorting rule is 'Hard and stiff'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material sample bags with sandpaper, silk cloth, wooden cubes, rubber bands, metal washers, and sponges on the table, your chart lists four materials: Copper coin (hard, shiny, stiff), Felt square (soft, fuzzy, bendy), Wooden dowel (hard, dull, stiff), Silicone bracelet (soft, smooth, bendy). Which pair belongs together if your sorting rule is 'Hard and stiff'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-2-instruction", title: "Pick the right material for a job: watch and learn",
     skillId: S_ngss2Ps12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-2","steps"],
@@ -1284,10 +1093,8 @@ const activities: Activity[] = [
   }, [
     "Once we test materials and record their properties in a chart, we can pick the very best material for a real job! Want to wipe up spilled juice? Look for the material whose test data shows the highest absorbency. Want to build a bridge for toy trucks? Pick the material that held the most washers without bending or tearing. Good scientists also explain why they rule out other materials by pointing right to the test chart. One step at a time: we look at one example first, then review the key idea together.",
     "Once we test materials and record their properties in a chart, we can pick the very best material for a real job! Want to wipe up spilled juice? Look for the material whose test data shows the highest absorbency. Want to build a bridge for toy trucks? Pick the material that held the most washers without bending or tearing. Good scientists also explain why they rule out other materials by pointing right to the test chart. Watch and listen; tap, point, or say one word when ready.",
-    "Once we test materials and record their properties in a chart, we can pick the very best material for a real job! Want to wipe up spilled juice? Look for the material whose test data shows the highest absorbency. Want to build a bridge for toy trucks? Pick the material that held the most washers without bending or tearing. Good scientists also explain why they rule out other materials by pointing right to the test chart. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real material test charts, water droppers, paper towels, foil, plastic wrap, foam pads, and toy bridges mirroring the board while reading aloud one step at a time; no response required yet. Say: Once we test materials and record their properties in a chart, we can pick the very best material for a real job! Want to wipe up spilled juice? Look for the material whose test data shows the highest absorbency. Want to build a bridge for toy trucks? Pick the material that held the most washers without bending or tearing. Good scientists also explain why they rule out other materials by pointing right to the test chart.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-2-guided", title: "Pick the right material for a job: try it together",
     skillId: S_ngss2Ps12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-2","steps"],
@@ -1296,10 +1103,8 @@ const activities: Activity[] = [
   }, [
     "Our spill-test chart shows how many drops of water each material soaked up: Cotton cloth = 18 drops, Paper towel = 14 drops, Plastic bag = 0 drops. Which material fits the job of wiping up a big juice spill? Take your time; one step at a time with read-aloud available.",
     "Our spill-test chart shows how many drops of water each material soaked up: Cotton cloth = 18 drops, Paper towel = 14 drops, Plastic bag = 0 drops. Which material fits the job of wiping up a big juice spill? Point, tap, or say one word to answer.",
-    "Our spill-test chart shows how many drops of water each material soaked up: Cotton cloth = 18 drops, Paper towel = 14 drops, Plastic bag = 0 drops. Which material fits the job of wiping up a big juice spill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material test charts, water droppers, paper towels, foil, plastic wrap, foam pads, and toy bridges on the table, our spill-test chart shows how many drops of water each material soaked up: Cotton cloth = 18 drops, Paper towel = 14 drops, Plastic bag = 0 drops. Which material fits the job of wiping up a big juice spill? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-2-independent", title: "Pick the right material for a job: your turn",
     skillId: S_ngss2Ps12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-2"],
@@ -1308,10 +1113,8 @@ const activities: Activity[] = [
   }, [
     "Next, we want to sew a raincoat to keep a teddy bear completely dry in a spray-bottle rain test. Using the same chart (Cotton cloth = 18 drops soaked, Paper towel = 14 drops soaked, Plastic sheet = 0 drops soaked), which material should we reject first, and why? Take your time; one step at a time with read-aloud available.",
     "Next, we want to sew a raincoat to keep a teddy bear completely dry in a spray-bottle rain test. Using the same chart (Cotton cloth = 18 drops soaked, Paper towel = 14 drops soaked, Plastic sheet = 0 drops soaked), which material should we reject first, and why? Point, tap, or say one word to answer.",
-    "Next, we want to sew a raincoat to keep a teddy bear completely dry in a spray-bottle rain test. Using the same chart (Cotton cloth = 18 drops soaked, Paper towel = 14 drops soaked, Plastic sheet = 0 drops soaked), which material should we reject first, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material test charts, water droppers, paper towels, foil, plastic wrap, foam pads, and toy bridges on the table, next, we want to sew a raincoat to keep a teddy bear completely dry in a spray-bottle rain test. Using the same chart (Cotton cloth = 18 drops soaked, Paper towel = 14 drops soaked, Plastic sheet = 0 drops soaked), which material should we reject first, and why? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-2-match", title: "Pick the right material for a job: sort and match",
     skillId: S_ngss2Ps12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-2"],
@@ -1325,10 +1128,8 @@ const activities: Activity[] = [
   }, [
     "Match each classroom engineering job to the material whose tested properties suit that job best. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each classroom engineering job to the material whose tested properties suit that job best. Point, tap, or slide each card to its partner.",
-    "Match each classroom engineering job to the material whose tested properties suit that job best. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real material test charts, water droppers, paper towels, foil, plastic wrap, foam pads, and toy bridges on the table, match each classroom engineering job to the material whose tested properties suit that job best. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-2-check", title: "Pick the right material for a job: quick check",
     skillId: S_ngss2Ps12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-2","rubric-cards"],
@@ -1337,10 +1138,8 @@ const activities: Activity[] = [
   }, [
     "Three bridge materials were tested by stacking metal washers until each bridge sagged: Tissue paper held 1 washer, Thin cardstock held 6 washers, Corrugated cardboard held 22 washers. Which material should the class choose for a heavy toy train bridge? Take your time; one step at a time with read-aloud available.",
     "Three bridge materials were tested by stacking metal washers until each bridge sagged: Tissue paper held 1 washer, Thin cardstock held 6 washers, Corrugated cardboard held 22 washers. Which material should the class choose for a heavy toy train bridge? Point, tap, or say one word to answer.",
-    "Three bridge materials were tested by stacking metal washers until each bridge sagged: Tissue paper held 1 washer, Thin cardstock held 6 washers, Corrugated cardboard held 22 washers. Which material should the class choose for a heavy toy train bridge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material test charts, water droppers, paper towels, foil, plastic wrap, foam pads, and toy bridges on the table, three bridge materials were tested by stacking metal washers until each bridge sagged: Tissue paper held 1 washer, Thin cardstock held 6 washers, Corrugated cardboard held 22 washers. Which material should the class choose for a heavy toy train bridge? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-2-reteach", title: "Pick the right material for a job: another way in",
     skillId: S_ngss2Ps12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-2","steps"],
@@ -1348,10 +1147,8 @@ const activities: Activity[] = [
   }, [
     "Choosing the right material is like picking shoes for the weather—you would never wear knit mittens as rain boots! Always read two things before deciding: first, what does the JOB require (waterproof? strong? stretchy? absorbent?); second, what did the TEST DATA show? Point to the winning row on the chart for your pick, then point to a weak row to explain why another material was ruled out. One step at a time: we look at one example first, then review the key idea together.",
     "Choosing the right material is like picking shoes for the weather—you would never wear knit mittens as rain boots! Always read two things before deciding: first, what does the JOB require (waterproof? strong? stretchy? absorbent?); second, what did the TEST DATA show? Point to the winning row on the chart for your pick, then point to a weak row to explain why another material was ruled out. Watch and listen; tap, point, or say one word when ready.",
-    "Choosing the right material is like picking shoes for the weather—you would never wear knit mittens as rain boots! Always read two things before deciding: first, what does the JOB require (waterproof? strong? stretchy? absorbent?); second, what did the TEST DATA show? Point to the winning row on the chart for your pick, then point to a weak row to explain why another material was ruled out. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real material test charts, water droppers, paper towels, foil, plastic wrap, foam pads, and toy bridges mirroring the board while reading aloud one step at a time; no response required yet. Say: Choosing the right material is like picking shoes for the weather—you would never wear knit mittens as rain boots! Always read two things before deciding: first, what does the JOB require (waterproof? strong? stretchy? absorbent?); second, what did the TEST DATA show? Point to the winning row on the chart for your pick, then point to a weak row to explain why another material was ruled out.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-2-transfer", title: "Pick the right material for a job: class picnic lunchbox",
     skillId: S_ngss2Ps12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -1361,10 +1158,8 @@ const activities: Activity[] = [
   }, [
     "Toby wants to pack a chilly ice pack inside a soft pouch that bends around his apple without tearing when damp. His test table shows: Paper bag (tears when damp), Hard metal tin (cannot bend), Flexible vinyl pouch (bends easily and stays strong when wet). Which choice does the data support? Take your time; one step at a time with read-aloud available.",
     "Toby wants to pack a chilly ice pack inside a soft pouch that bends around his apple without tearing when damp. His test table shows: Paper bag (tears when damp), Hard metal tin (cannot bend), Flexible vinyl pouch (bends easily and stays strong when wet). Which choice does the data support? Point, tap, or say one word to answer.",
-    "Toby wants to pack a chilly ice pack inside a soft pouch that bends around his apple without tearing when damp. His test table shows: Paper bag (tears when damp), Hard metal tin (cannot bend), Flexible vinyl pouch (bends easily and stays strong when wet). Which choice does the data support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material test charts, water droppers, paper towels, foil, plastic wrap, foam pads, and toy bridges on the table, toby wants to pack a chilly ice pack inside a soft pouch that bends around his apple without tearing when damp. His test table shows: Paper bag (tears when damp), Hard metal tin (cannot bend), Flexible vinyl pouch (bends easily and stays strong when wet). Which choice does the data support? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-2-show", title: "Pick the right material for a job: show what you know",
     skillId: S_ngss2Ps12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-2","rubric-cards","help-cards"],
@@ -1374,10 +1169,8 @@ const activities: Activity[] = [
   }, [
     "A shoe-grip chart records how steeply a ramp tilted before each material slipped: Felt slid at a low tilt, Wax paper slid almost immediately, and Bumpy rubber stayed put even at a steep tilt. Which design pick and rejection both match the test data? Take your time; one step at a time with read-aloud available.",
     "A shoe-grip chart records how steeply a ramp tilted before each material slipped: Felt slid at a low tilt, Wax paper slid almost immediately, and Bumpy rubber stayed put even at a steep tilt. Which design pick and rejection both match the test data? Point, tap, or say one word to answer.",
-    "A shoe-grip chart records how steeply a ramp tilted before each material slipped: Felt slid at a low tilt, Wax paper slid almost immediately, and Bumpy rubber stayed put even at a steep tilt. Which design pick and rejection both match the test data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real material test charts, water droppers, paper towels, foil, plastic wrap, foam pads, and toy bridges on the table, a shoe-grip chart records how steeply a ramp tilted before each material slipped: Felt slid at a low tilt, Wax paper slid almost immediately, and Bumpy rubber stayed put even at a steep tilt. Which design pick and rejection both match the test data? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-3-instruction", title: "Take small pieces and build something new: watch and learn",
     skillId: S_ngss2Ps13, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-3","steps"],
@@ -1385,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "Have you ever built a tall tower out of 10 wooden blocks, knocked it gently apart, and used those exact same 10 blocks to build a long bridge? In science, big objects are often made from smaller pieces put together! When you take an object apart and rearrange the very same pieces in a new way, you can create a totally different object—and every single piece is still there, unchanged, just organized into a brand-new design. One step at a time: we look at one example first, then review the key idea together.",
     "Have you ever built a tall tower out of 10 wooden blocks, knocked it gently apart, and used those exact same 10 blocks to build a long bridge? In science, big objects are often made from smaller pieces put together! When you take an object apart and rearrange the very same pieces in a new way, you can create a totally different object—and every single piece is still there, unchanged, just organized into a brand-new design. Watch and listen; tap, point, or say one word when ready.",
-    "Have you ever built a tall tower out of 10 wooden blocks, knocked it gently apart, and used those exact same 10 blocks to build a long bridge? In science, big objects are often made from smaller pieces put together! When you take an object apart and rearrange the very same pieces in a new way, you can create a totally different object—and every single piece is still there, unchanged, just organized into a brand-new design. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sets of 12 interlocking plastic bricks, wooden pattern blocks, snap cubes, and before-and-after photo mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Have you ever built a tall tower out of 10 wooden blocks, knocked it gently apart, and used those exact same 10 blocks to build a long bridge? In science, big objects are often made from smaller pieces put together! When you take an object apart and rearrange the very same pieces in a new way, you can create a totally different object—and every single piece is still there, unchanged, just organized into a brand-new design.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-3-guided", title: "Take small pieces and build something new: try it together",
     skillId: S_ngss2Ps13, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-3","steps"],
@@ -1397,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Nora uses 8 red snap cubes and 4 blue snap cubes to build a little dog. She takes the dog apart and builds a flat boat using all 8 red cubes and all 4 blue cubes. What changed and what stayed the same? Take your time; one step at a time with read-aloud available.",
     "Nora uses 8 red snap cubes and 4 blue snap cubes to build a little dog. She takes the dog apart and builds a flat boat using all 8 red cubes and all 4 blue cubes. What changed and what stayed the same? Point, tap, or say one word to answer.",
-    "Nora uses 8 red snap cubes and 4 blue snap cubes to build a little dog. She takes the dog apart and builds a flat boat using all 8 red cubes and all 4 blue cubes. What changed and what stayed the same? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sets of 12 interlocking plastic bricks, wooden pattern blocks, snap cubes, and before-and-after photo mats on the table, nora uses 8 red snap cubes and 4 blue snap cubes to build a little dog. She takes the dog apart and builds a flat boat using all 8 red cubes and all 4 blue cubes. What changed and what stayed the same? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-3-independent", title: "Take small pieces and build something new: your turn",
     skillId: S_ngss2Ps13, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-3"],
@@ -1409,10 +1198,8 @@ const activities: Activity[] = [
   }, [
     "Look at two photos on our science board: Photo 1 shows a rocket built from 2 triangles and 5 squares; Photo 2 shows a house built from the same 2 triangles and 5 squares. What science idea do these two photos prove? Take your time; one step at a time with read-aloud available.",
     "Look at two photos on our science board: Photo 1 shows a rocket built from 2 triangles and 5 squares; Photo 2 shows a house built from the same 2 triangles and 5 squares. What science idea do these two photos prove? Point, tap, or say one word to answer.",
-    "Look at two photos on our science board: Photo 1 shows a rocket built from 2 triangles and 5 squares; Photo 2 shows a house built from the same 2 triangles and 5 squares. What science idea do these two photos prove? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sets of 12 interlocking plastic bricks, wooden pattern blocks, snap cubes, and before-and-after photo mats on the table, look at two photos on our science board: Photo 1 shows a rocket built from 2 triangles and 5 squares; Photo 2 shows a house built from the same 2 triangles and 5 squares. What science idea do these two photos prove? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-3-match", title: "Take small pieces and build something new: sort and match",
     skillId: S_ngss2Ps13, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-3"],
@@ -1426,10 +1213,8 @@ const activities: Activity[] = [
   }, [
     "Match each before-and-after rebuild from our classroom block center to what happened with the same set of pieces. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each before-and-after rebuild from our classroom block center to what happened with the same set of pieces. Point, tap, or slide each card to its partner.",
-    "Match each before-and-after rebuild from our classroom block center to what happened with the same set of pieces. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real sets of 12 interlocking plastic bricks, wooden pattern blocks, snap cubes, and before-and-after photo mats on the table, match each before-and-after rebuild from our classroom block center to what happened with the same set of pieces. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-3-check", title: "Take small pieces and build something new: quick check",
     skillId: S_ngss2Ps13, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-3","rubric-cards"],
@@ -1438,10 +1223,8 @@ const activities: Activity[] = [
   }, [
     "Owen builds a sturdy chair from 14 interlocking bricks, takes it apart, and lays the 14 pieces in a neat line. His friend asks if he can make a totally new object without adding any extra bricks. What is true? Take your time; one step at a time with read-aloud available.",
     "Owen builds a sturdy chair from 14 interlocking bricks, takes it apart, and lays the 14 pieces in a neat line. His friend asks if he can make a totally new object without adding any extra bricks. What is true? Point, tap, or say one word to answer.",
-    "Owen builds a sturdy chair from 14 interlocking bricks, takes it apart, and lays the 14 pieces in a neat line. His friend asks if he can make a totally new object without adding any extra bricks. What is true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sets of 12 interlocking plastic bricks, wooden pattern blocks, snap cubes, and before-and-after photo mats on the table, owen builds a sturdy chair from 14 interlocking bricks, takes it apart, and lays the 14 pieces in a neat line. His friend asks if he can make a totally new object without adding any extra bricks. What is true? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-3-reteach", title: "Take small pieces and build something new: another way in",
     skillId: S_ngss2Ps13, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-3","steps"],
@@ -1449,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "Count 6 pattern blocks right onto your mat: four squares and two triangles. Put them together into a long train and snap a quick mental photo. Now slide those exact 6 pieces apart and push them into a little house with a triangle roof! Count them again: still four squares and two triangles—zero pieces added, zero pieces lost. The whole object looks completely new simply because you arranged the same building pieces in a fresh order. One step at a time: we look at one example first, then review the key idea together.",
     "Count 6 pattern blocks right onto your mat: four squares and two triangles. Put them together into a long train and snap a quick mental photo. Now slide those exact 6 pieces apart and push them into a little house with a triangle roof! Count them again: still four squares and two triangles—zero pieces added, zero pieces lost. The whole object looks completely new simply because you arranged the same building pieces in a fresh order. Watch and listen; tap, point, or say one word when ready.",
-    "Count 6 pattern blocks right onto your mat: four squares and two triangles. Put them together into a long train and snap a quick mental photo. Now slide those exact 6 pieces apart and push them into a little house with a triangle roof! Count them again: still four squares and two triangles—zero pieces added, zero pieces lost. The whole object looks completely new simply because you arranged the same building pieces in a fresh order. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sets of 12 interlocking plastic bricks, wooden pattern blocks, snap cubes, and before-and-after photo mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Count 6 pattern blocks right onto your mat: four squares and two triangles. Put them together into a long train and snap a quick mental photo. Now slide those exact 6 pieces apart and push them into a little house with a triangle roof! Count them again: still four squares and two triangles—zero pieces added, zero pieces lost. The whole object looks completely new simply because you arranged the same building pieces in a fresh order.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-3-transfer", title: "Take small pieces and build something new: family kitchen woodcraft box",
     skillId: S_ngss2Ps13, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -1462,10 +1243,8 @@ const activities: Activity[] = [
   }, [
     "At home, Rosa takes apart a wooden birdhouse kit made of 6 flat boards and 12 pegs and uses those exact boards and pegs to build a small open book tray for her desk. What observation best describes Rosa's project? Take your time; one step at a time with read-aloud available.",
     "At home, Rosa takes apart a wooden birdhouse kit made of 6 flat boards and 12 pegs and uses those exact boards and pegs to build a small open book tray for her desk. What observation best describes Rosa's project? Point, tap, or say one word to answer.",
-    "At home, Rosa takes apart a wooden birdhouse kit made of 6 flat boards and 12 pegs and uses those exact boards and pegs to build a small open book tray for her desk. What observation best describes Rosa's project? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sets of 12 interlocking plastic bricks, wooden pattern blocks, snap cubes, and before-and-after photo mats on the table, at home, Rosa takes apart a wooden birdhouse kit made of 6 flat boards and 12 pegs and uses those exact boards and pegs to build a small open book tray for her desk. What observation best describes Rosa's project? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-3-show", title: "Take small pieces and build something new: show what you know",
     skillId: S_ngss2Ps13, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-3","rubric-cards","help-cards"],
@@ -1475,10 +1254,8 @@ const activities: Activity[] = [
   }, [
     "Your partner shows before-and-after drawings of 9 craft sticks: first glued with removable clips into three small triangles, then unclipped and rebuilt into one big house outline with zero sticks left over. Which explanation matches this evidence? Take your time; one step at a time with read-aloud available.",
     "Your partner shows before-and-after drawings of 9 craft sticks: first glued with removable clips into three small triangles, then unclipped and rebuilt into one big house outline with zero sticks left over. Which explanation matches this evidence? Point, tap, or say one word to answer.",
-    "Your partner shows before-and-after drawings of 9 craft sticks: first glued with removable clips into three small triangles, then unclipped and rebuilt into one big house outline with zero sticks left over. Which explanation matches this evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sets of 12 interlocking plastic bricks, wooden pattern blocks, snap cubes, and before-and-after photo mats on the table, your partner shows before-and-after drawings of 9 craft sticks: first glued with removable clips into three small triangles, then unclipped and rebuilt into one big house outline with zero sticks left over. Which explanation matches this evidence? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-4-instruction", title: "Reversible vs. irreversible change: watch and learn",
     skillId: S_ngss2Ps14, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-4","steps"],
@@ -1486,10 +1263,8 @@ const activities: Activity[] = [
   }, [
     "Heating and cooling can change materials in dramatic ways—and scientists test whether those changes can be undone! Some changes are reversible: if warm air melts solid ice into liquid water, cooling that water in a freezer turns it right back into solid ice; melted butter or chocolate hardens again when cooled. Other changes are irreversible: once heat bakes runny cake batter into a fluffy muffin, cooks a raw egg, or burns bread into black toast, cooling it down will never turn it back into what it was before! One step at a time: we look at one example first, then review the key idea together.",
     "Heating and cooling can change materials in dramatic ways—and scientists test whether those changes can be undone! Some changes are reversible: if warm air melts solid ice into liquid water, cooling that water in a freezer turns it right back into solid ice; melted butter or chocolate hardens again when cooled. Other changes are irreversible: once heat bakes runny cake batter into a fluffy muffin, cooks a raw egg, or burns bread into black toast, cooling it down will never turn it back into what it was before! Watch and listen; tap, point, or say one word when ready.",
-    "Heating and cooling can change materials in dramatic ways—and scientists test whether those changes can be undone! Some changes are reversible: if warm air melts solid ice into liquid water, cooling that water in a freezer turns it right back into solid ice; melted butter or chocolate hardens again when cooled. Other changes are irreversible: once heat bakes runny cake batter into a fluffy muffin, cooks a raw egg, or burns bread into black toast, cooling it down will never turn it back into what it was before! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real ice cubes, melted-and-refrozen crayon molds, baked muffin photos, toasted bread cards, and sorting mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Heating and cooling can change materials in dramatic ways—and scientists test whether those changes can be undone! Some changes are reversible: if warm air melts solid ice into liquid water, cooling that water in a freezer turns it right back into solid ice; melted butter or chocolate hardens again when cooled. Other changes are irreversible: once heat bakes runny cake batter into a fluffy muffin, cooks a raw egg, or burns bread into black toast, cooling it down will never turn it back into what it was before!",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-4-guided", title: "Reversible vs. irreversible change: try it together",
     skillId: S_ngss2Ps14, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-4","steps"],
@@ -1498,10 +1273,8 @@ const activities: Activity[] = [
   }, [
     "We leave a cup of frozen orange juice pop on a warm sunny table until it melts into liquid juice. If we pour that liquid juice back into the freezer overnight, what will happen? Take your time; one step at a time with read-aloud available.",
     "We leave a cup of frozen orange juice pop on a warm sunny table until it melts into liquid juice. If we pour that liquid juice back into the freezer overnight, what will happen? Point, tap, or say one word to answer.",
-    "We leave a cup of frozen orange juice pop on a warm sunny table until it melts into liquid juice. If we pour that liquid juice back into the freezer overnight, what will happen? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ice cubes, melted-and-refrozen crayon molds, baked muffin photos, toasted bread cards, and sorting mats on the table, we leave a cup of frozen orange juice pop on a warm sunny table until it melts into liquid juice. If we pour that liquid juice back into the freezer overnight, what will happen? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-4-independent", title: "Reversible vs. irreversible change: your turn",
     skillId: S_ngss2Ps14, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-4"],
@@ -1510,10 +1283,8 @@ const activities: Activity[] = [
   }, [
     "Our class watches raw runny egg white turn firm and white in a warm skillet. Later we chill the cooked egg in a cold refrigerator for two hours, and it stays solid white. What evidence does this give? Take your time; one step at a time with read-aloud available.",
     "Our class watches raw runny egg white turn firm and white in a warm skillet. Later we chill the cooked egg in a cold refrigerator for two hours, and it stays solid white. What evidence does this give? Point, tap, or say one word to answer.",
-    "Our class watches raw runny egg white turn firm and white in a warm skillet. Later we chill the cooked egg in a cold refrigerator for two hours, and it stays solid white. What evidence does this give? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ice cubes, melted-and-refrozen crayon molds, baked muffin photos, toasted bread cards, and sorting mats on the table, our class watches raw runny egg white turn firm and white in a warm skillet. Later we chill the cooked egg in a cold refrigerator for two hours, and it stays solid white. What evidence does this give? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-4-match", title: "Reversible vs. irreversible change: sort and match",
     skillId: S_ngss2Ps14, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-4"],
@@ -1527,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Sort these four heating or cooling changes into Can be undone (reversible) or Cannot be undone (irreversible). Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort these four heating or cooling changes into Can be undone (reversible) or Cannot be undone (irreversible). Point, tap, or slide each card to its partner.",
-    "Sort these four heating or cooling changes into Can be undone (reversible) or Cannot be undone (irreversible). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real ice cubes, melted-and-refrozen crayon molds, baked muffin photos, toasted bread cards, and sorting mats on the table, sort these four heating or cooling changes into Can be undone (reversible) or Cannot be undone (irreversible). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-4-check", title: "Reversible vs. irreversible change: quick check",
     skillId: S_ngss2Ps14, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-4","rubric-cards"],
@@ -1539,10 +1308,8 @@ const activities: Activity[] = [
   }, [
     "A student melts small broken crayon pieces in a warm mold to make a star crayon, then lets the mold cool until the wax turns solid again. Which argument accurately describes this change? Take your time; one step at a time with read-aloud available.",
     "A student melts small broken crayon pieces in a warm mold to make a star crayon, then lets the mold cool until the wax turns solid again. Which argument accurately describes this change? Point, tap, or say one word to answer.",
-    "A student melts small broken crayon pieces in a warm mold to make a star crayon, then lets the mold cool until the wax turns solid again. Which argument accurately describes this change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ice cubes, melted-and-refrozen crayon molds, baked muffin photos, toasted bread cards, and sorting mats on the table, a student melts small broken crayon pieces in a warm mold to make a star crayon, then lets the mold cool until the wax turns solid again. Which argument accurately describes this change? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-4-reteach", title: "Reversible vs. irreversible change: another way in",
     skillId: S_ngss2Ps14, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-2-ps1-4","steps"],
@@ -1550,10 +1317,8 @@ const activities: Activity[] = [
   }, [
     "Ask the 'Rewind Button' question whenever heat or cold changes something! Imagine pressing rewind by doing the opposite temperature: heat melted solid butter into a golden liquid—now cool it in the fridge, and rewind works! It turns solid butter again, so melting butter is reversible. Now try pressing rewind on burned black toast or a baked birthday cake: even if you put toast in the freezer all week, it never turns back into soft white dough. That means baking and burning are irreversible changes. One step at a time: we look at one example first, then review the key idea together.",
     "Ask the 'Rewind Button' question whenever heat or cold changes something! Imagine pressing rewind by doing the opposite temperature: heat melted solid butter into a golden liquid—now cool it in the fridge, and rewind works! It turns solid butter again, so melting butter is reversible. Now try pressing rewind on burned black toast or a baked birthday cake: even if you put toast in the freezer all week, it never turns back into soft white dough. That means baking and burning are irreversible changes. Watch and listen; tap, point, or say one word when ready.",
-    "Ask the 'Rewind Button' question whenever heat or cold changes something! Imagine pressing rewind by doing the opposite temperature: heat melted solid butter into a golden liquid—now cool it in the fridge, and rewind works! It turns solid butter again, so melting butter is reversible. Now try pressing rewind on burned black toast or a baked birthday cake: even if you put toast in the freezer all week, it never turns back into soft white dough. That means baking and burning are irreversible changes. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real ice cubes, melted-and-refrozen crayon molds, baked muffin photos, toasted bread cards, and sorting mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Ask the 'Rewind Button' question whenever heat or cold changes something! Imagine pressing rewind by doing the opposite temperature: heat melted solid butter into a golden liquid—now cool it in the fridge, and rewind works! It turns solid butter again, so melting butter is reversible. Now try pressing rewind on burned black toast or a baked birthday cake: even if you put toast in the freezer all week, it never turns back into soft white dough. That means baking and burning are irreversible changes.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-4-transfer", title: "Reversible vs. irreversible change: family camping breakfast",
     skillId: S_ngss2Ps14, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g2-transfer","band:1-2"],
@@ -1563,10 +1328,8 @@ const activities: Activity[] = [
   }, [
     "At a campsite, Dad melts a square of solid butter in one pan and toasts white bread golden-brown over the camp stove. When breakfast cools down in the crisp morning air, which observation proves which change is reversible and which is irreversible? Take your time; one step at a time with read-aloud available.",
     "At a campsite, Dad melts a square of solid butter in one pan and toasts white bread golden-brown over the camp stove. When breakfast cools down in the crisp morning air, which observation proves which change is reversible and which is irreversible? Point, tap, or say one word to answer.",
-    "At a campsite, Dad melts a square of solid butter in one pan and toasts white bread golden-brown over the camp stove. When breakfast cools down in the crisp morning air, which observation proves which change is reversible and which is irreversible? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ice cubes, melted-and-refrozen crayon molds, baked muffin photos, toasted bread cards, and sorting mats on the table, at a campsite, Dad melts a square of solid butter in one pan and toasts white bread golden-brown over the camp stove. When breakfast cools down in the crisp morning air, which observation proves which change is reversible and which is irreversible? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
-  remActivity({
+  ], "1-2", "science-g2", unclaimedLevels),
+  remWaveActivity({
     id: "science-g2-ngss-2-ps1-4-show", title: "Reversible vs. irreversible change: show what you know",
     skillId: S_ngss2Ps14, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-2-ps1-4","rubric-cards","help-cards"],
@@ -1576,9 +1339,7 @@ const activities: Activity[] = [
   }, [
     "Your classmate argues that ALL heating changes are permanent and can never be undone. Which observed example gives the strongest evidence against that claim? Take your time; one step at a time with read-aloud available.",
     "Your classmate argues that ALL heating changes are permanent and can never be undone. Which observed example gives the strongest evidence against that claim? Point, tap, or say one word to answer.",
-    "Your classmate argues that ALL heating changes are permanent and can never be undone. Which observed example gives the strongest evidence against that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ice cubes, melted-and-refrozen crayon molds, baked muffin photos, toasted bread cards, and sorting mats on the table, your classmate argues that ALL heating changes are permanent and can never be undone. Which observed example gives the strongest evidence against that claim? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g2"),
+  ], "1-2", "science-g2", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1598,7 +1359,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Science · Grade 2 · Skill Lessons · Fall 2026", "1-2", "investigation data charts, two toy ramps, sticky notes, and magnifying glasses; classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts; lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses"),
+  levelAdaptations: remWaveLevelAdaptations("Science · Grade 2 · Skill Lessons · Fall 2026", "1-2", "investigation data charts, two toy ramps, sticky notes, and magnifying glasses; classroom globes, clay mountain models, toy skeletons, and match-vs-differ T-charts; lined-and-blank science notebooks, colored pencils, date stamps, and hand lenses", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

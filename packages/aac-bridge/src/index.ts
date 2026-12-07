@@ -52,8 +52,23 @@ export { CoughDropSync } from "./coughdrop/CoughDropSync.js";
 export type { SyncStatus, SyncState } from "./coughdrop/CoughDropSync.js";
 
 // Core-word vocabulary (board anchoring)
-export { coreWordsForLocale, resolveSymbolUrl, CORE_GRID_COLS } from "./vocabulary/coreWords.js";
-export type { CoreWord } from "./vocabulary/coreWords.js";
+export {
+  AAC_COLOUR_CONVENTION,
+  AAC_SAFETY_SYMBOL_KEYS,
+  CORE_GRID_COLS,
+  CORE_VOCABULARY_REVIEW,
+  CORE_VOCABULARY_AGENT_REVIEW,
+  CORE_SAFETY_LABELS_SIGNED,
+  coreVocabularyFindings,
+  coreVocabularyServable,
+  coreWordsForLocale,
+  resolveCoreVocabulary,
+  resolveSymbolUrl,
+  type CoreVocabularyLocale,
+  type CoreVocabularyOptions,
+  type ResolvedCoreVocabulary,
+} from "./vocabulary/coreWords.js";
+export type { CoreWord, CoreVocabularyReviewStatus, CoreVocabularyAgentReview } from "./vocabulary/coreWords.js";
 
 // Eye-gaze pipeline (§9.3)
 export { CalibrationState, GazeTargetMapper, DwellClickController } from "./eye-gaze/pipeline.js";

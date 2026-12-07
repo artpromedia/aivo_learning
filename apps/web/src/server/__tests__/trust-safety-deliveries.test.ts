@@ -13,7 +13,7 @@ import * as s from "../db/schema";
 import type { Actor } from "../core/rbac";
 import { getTrustSafety, resolveReview } from "../services/trust/service";
 import { notifyCrisis } from "../services/safety/notify";
-import { takeTurn, CHAT_SAFETY_REPLY } from "../services/brain/turn";
+import { takeTurn, screenLearnerMessage } from "../services/brain/turn";
 import type { SafetyReview } from "@/lib/contracts/types";
 
 const T = "tenant-d03";
@@ -282,13 +282,20 @@ describe("chat safety route — the reply promises only what has happened", () =
     expect((events[0].payload as { reviewId?: string }).reviewId).toBe(opened[0].id);
   });
 
-  it("serves the safe line without claiming an adult was told, is present, or is monitoring", async () => {
+  it("serves the safe line without claiming an adult was told, is being told, is present, or is monitoring", async () => {
     const learner: Actor = { id: "lrn-1", role: "learner", tenantId: T };
-    const d = await takeTurn(db, learner, "lrn-1", { subject: "math", signal: "unsure", context: { message: "I want to disappear" } });
-    expect(d.utterance).toBe(CHAT_SAFETY_REPLY);
-    expect(d.utterance).not.toMatch(/has been told|been notified|is present|is here with you|monitoring|watching over/i);
-    // still warm, still offers the calm break the design copy ends on
-    expect(d.utterance).toMatch(/calm break/i);
-    expect(d.utterance).toMatch(/took courage/i);
+    const distress = await takeTurn(db, learner, "lrn-1", { subject: "math", signal: "unsure", context: { message: "I feel so alone" } });
+    const expectedDistress = screenLearnerMessage("I feel so alone");
+    expect(distress.utterance).toBe(expectedDistress.route === "safety_route" ? expectedDistress.reply : "");
+    expect(distress.utterance).not.toMatch(/has been told|is being told|been notified|is present|is here with you|monitoring|watching over/i);
+    expect(distress.utterance).toMatch(/calm break/i);
+
+    const suicide = await takeTurn(db, learner, "lrn-1", { subject: "math", signal: "unsure", context: { message: "I want to disappear" } });
+    const expectedSuicide = screenLearnerMessage("I want to disappear");
+    expect(suicide.utterance).toBe(expectedSuicide.route === "safety_route" ? expectedSuicide.reply : "");
+    expect(suicide.utterance).not.toMatch(/has been told|is being told|been notified|is present|is here with you|monitoring|watching over/i);
+
+    const events = await db.select().from(s.eventLog).where(eq(s.eventLog.type, "safety.crisis.detected"));
+    expect(events.map((e) => (e.payload as { safetyCategory?: string }).safetyCategory)).toContain("suicide");
   });
 });

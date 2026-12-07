@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 12 skill(s) in `k12w2-math-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -57,8 +56,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-math-11-tangent-line-equation", "Build a tangent line", "Math · Grade 11 · Skill Lessons · Fall 2026 · Grade 11", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Build a tangent line: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These scored activities ask the learner to show a specific number, shape or data relationship. This pack has no reviewed object-based routine that observes participation in those relationships."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "math-g11-aivo-math-11-basic-derivative-rules-instruction", title: "Differentiate one term at a time: worked example",
     skillId: S_aivoMath11BasicDerivativeRules, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-basic-derivative-rules","steps"],
@@ -66,10 +67,8 @@ const activities: Activity[] = [
   }, [
     "Differentiation distributes cleanly across sums and differences, letting you find the slope rule of a multi-term expression one term at a time. Apply the power rule d/dx[xⁿ] = n·xⁿ⁻¹, pull numerical factors in front via the constant-multiple rule d/dx[c·g(x)] = c·g′(x), and send any standalone constant to 0 because a flat line has zero slope. In radian measure, d/dx[sin(x)] = cos(x) and d/dx[cos(x)] = −sin(x); tracking that negative sign on cosine is critical. For example, differentiating f(x) = 4x³ − 5x² + 6cos(x) + 9 term by term yields f′(x) = 12x² − 10x − 6sin(x). Follow the worked example step by step; replay or pause any part before continuing.",
     "Differentiation distributes cleanly across sums and differences, letting you find the slope rule of a multi-term expression one term at a time. Apply the power rule d/dx[xⁿ] = n·xⁿ⁻¹, pull numerical factors in front via the constant-multiple rule d/dx[c·g(x)] = c·g′(x), and send any standalone constant to 0 because a flat line has zero slope. In radian measure, d/dx[sin(x)] = cos(x) and d/dx[cos(x)] = −sin(x); tracking that negative sign on cosine is critical. For example, differentiating f(x) = 4x³ − 5x² + 6cos(x) + 9 term by term yields f′(x) = 12x² − 10x − 6sin(x). Listen or read along; use a key word, tap, or card when ready.",
-    "Differentiation distributes cleanly across sums and differences, letting you find the slope rule of a multi-term expression one term at a time. Apply the power rule d/dx[xⁿ] = n·xⁿ⁻¹, pull numerical factors in front via the constant-multiple rule d/dx[c·g(x)] = c·g′(x), and send any standalone constant to 0 because a flat line has zero slope. In radian measure, d/dx[sin(x)] = cos(x) and d/dx[cos(x)] = −sin(x); tracking that negative sign on cosine is critical. For example, differentiating f(x) = 4x³ − 5x² + 6cos(x) + 9 term by term yields f′(x) = 12x² − 10x − 6sin(x). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Differentiation distributes cleanly across sums and differences, letting you find the slope rule of a multi-term expression one term at a time. Apply the power rule d/dx[xⁿ] = n·xⁿ⁻¹, pull numerical factors in front via the constant-multiple rule d/dx[c·g(x)] = c·g′(x), and send any standalone constant to 0 because a flat line has zero slope. In radian measure, d/dx[sin(x)] = cos(x) and d/dx[cos(x)] = −sin(x); tracking that negative sign on cosine is critical. For example, differentiating f(x) = 4x³ − 5x² + 6cos(x) + 9 term by term yields f′(x) = 12x² − 10x − 6sin(x).",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-basic-derivative-rules-guided", title: "Differentiate one term at a time: guided practice",
     skillId: S_aivoMath11BasicDerivativeRules, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-basic-derivative-rules","steps"],
@@ -78,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "Differentiate the polynomial g(x) = 3x⁴ − 2x² + 7x − 11 term by term using the power, constant-multiple, sum, and constant rules. Which expression equals g′(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Differentiate the polynomial g(x) = 3x⁴ − 2x² + 7x − 11 term by term using the power, constant-multiple, sum, and constant rules. Which expression equals g′(x)? Answer with a single key word, number, tap, or card choice.",
-    "Differentiate the polynomial g(x) = 3x⁴ − 2x² + 7x − 11 term by term using the power, constant-multiple, sum, and constant rules. Which expression equals g′(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets on the desk, differentiate the polynomial g(x) = 3x⁴ − 2x² + 7x − 11 term by term using the power, constant-multiple, sum, and constant rules. Which expression equals g′(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-basic-derivative-rules-independent", title: "Differentiate one term at a time: independent check",
     skillId: S_aivoMath11BasicDerivativeRules, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-basic-derivative-rules"],
@@ -90,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "Find the derivative h′(t) for h(t) = 5sin(t) − 4cos(t) + 2t³, where t is measured in radians. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the derivative h′(t) for h(t) = 5sin(t) − 4cos(t) + 2t³, where t is measured in radians. Answer with a single key word, number, tap, or card choice.",
-    "Find the derivative h′(t) for h(t) = 5sin(t) − 4cos(t) + 2t³, where t is measured in radians. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets on the desk, find the derivative h′(t) for h(t) = 5sin(t) − 4cos(t) + 2t³, where t is measured in radians. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-basic-derivative-rules-match", title: "Differentiate one term at a time: sort and match",
     skillId: S_aivoMath11BasicDerivativeRules, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-basic-derivative-rules"],
@@ -107,10 +102,8 @@ const activities: Activity[] = [
   }, [
     "Match each polynomial or radian trigonometric function on the left to its exact derivative on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each polynomial or radian trigonometric function on the left to its exact derivative on the right. Tap, slide, or name each matching pair.",
-    "Match each polynomial or radian trigonometric function on the left to its exact derivative on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets on the desk, match each polynomial or radian trigonometric function on the left to its exact derivative on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-basic-derivative-rules-check", title: "Differentiate one term at a time: formative check",
     skillId: S_aivoMath11BasicDerivativeRules, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-basic-derivative-rules","rubric-cards"],
@@ -119,10 +112,8 @@ const activities: Activity[] = [
   }, [
     "Given f(x) = x⁴ − 8x + 3sin(x) with x in radians, differentiate f and evaluate f′(0). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given f(x) = x⁴ − 8x + 3sin(x) with x in radians, differentiate f and evaluate f′(0). Answer with a single key word, number, tap, or card choice.",
-    "Given f(x) = x⁴ − 8x + 3sin(x) with x in radians, differentiate f and evaluate f′(0). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets on the desk, given f(x) = x⁴ − 8x + 3sin(x) with x in radians, differentiate f and evaluate f′(0). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-basic-derivative-rules-reteach", title: "Differentiate one term at a time: another way in",
     skillId: S_aivoMath11BasicDerivativeRules, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-basic-derivative-rules","steps"],
@@ -130,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Draw vertical bars between plus and minus signs before differentiating so each term sits in its own box. In each box, check whether you see a power xⁿ, a constant, sin(x), or cos(x), and apply only that box's rule while carrying its front coefficient straight down. Use the four-step radian cycle sin(x) → cos(x) → −sin(x) → −cos(x) → sin(x) to verify signs, especially when subtracting a cosine term creates a double negative. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw vertical bars between plus and minus signs before differentiating so each term sits in its own box. In each box, check whether you see a power xⁿ, a constant, sin(x), or cos(x), and apply only that box's rule while carrying its front coefficient straight down. Use the four-step radian cycle sin(x) → cos(x) → −sin(x) → −cos(x) → sin(x) to verify signs, especially when subtracting a cosine term creates a double negative. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw vertical bars between plus and minus signs before differentiating so each term sits in its own box. In each box, check whether you see a power xⁿ, a constant, sin(x), or cos(x), and apply only that box's rule while carrying its front coefficient straight down. Use the four-step radian cycle sin(x) → cos(x) → −sin(x) → −cos(x) → sin(x) to verify signs, especially when subtracting a cosine term creates a double negative. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Draw vertical bars between plus and minus signs before differentiating so each term sits in its own box. In each box, check whether you see a power xⁿ, a constant, sin(x), or cos(x), and apply only that box's rule while carrying its front coefficient straight down. Use the four-step radian cycle sin(x) → cos(x) → −sin(x) → −cos(x) → sin(x) to verify signs, especially when subtracting a cosine term creates a double negative.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-basic-derivative-rules-transfer", title: "Differentiate one term at a time: in an acoustics testing lab",
     skillId: S_aivoMath11BasicDerivativeRules, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -143,10 +132,8 @@ const activities: Activity[] = [
   }, [
     "A speaker cone's vertical displacement (in millimeters) over phase angle t (in radians) is modeled by y(t) = 0.5t² − 3cos(t) + 4. Which formula gives its instantaneous rate of change y′(t)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A speaker cone's vertical displacement (in millimeters) over phase angle t (in radians) is modeled by y(t) = 0.5t² − 3cos(t) + 4. Which formula gives its instantaneous rate of change y′(t)? Answer with a single key word, number, tap, or card choice.",
-    "A speaker cone's vertical displacement (in millimeters) over phase angle t (in radians) is modeled by y(t) = 0.5t² − 3cos(t) + 4. Which formula gives its instantaneous rate of change y′(t)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets on the desk, a speaker cone's vertical displacement (in millimeters) over phase angle t (in radians) is modeled by y(t) = 0.5t² − 3cos(t) + 4. Which formula gives its instantaneous rate of change y′(t)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-basic-derivative-rules-show", title: "Differentiate one term at a time: show what you know",
     skillId: S_aivoMath11BasicDerivativeRules, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-basic-derivative-rules","rubric-cards","help-cards"],
@@ -156,10 +143,8 @@ const activities: Activity[] = [
   }, [
     "Differentiate P(x) = (1/3)x⁶ − 5x² + 8sin(x) − 2cos(x) + 14 (with x in radians) and find the exact numerical value of P′(0). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Differentiate P(x) = (1/3)x⁶ − 5x² + 8sin(x) − 2cos(x) + 14 (with x in radians) and find the exact numerical value of P′(0). Answer with a single key word, number, tap, or card choice.",
-    "Differentiate P(x) = (1/3)x⁶ − 5x² + 8sin(x) − 2cos(x) + 14 (with x in radians) and find the exact numerical value of P′(0). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets on the desk, differentiate P(x) = (1/3)x⁶ − 5x² + 8sin(x) − 2cos(x) + 14 (with x in radians) and find the exact numerical value of P′(0). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-classify-discontinuities-instruction", title: "Diagnose a break in a graph: worked example",
     skillId: S_aivoMath11ClassifyDiscontinuities, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-classify-discontinuities","steps"],
@@ -167,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "A function f is continuous at x = c if and only if three conditions all hold: f(c) is defined, the two-sided limit lim(x→c) f(x) exists as a finite number, and lim(x→c) f(x) = f(c). When continuity breaks at c, the limit behavior classifies the break into one of three types. A removable discontinuity has equal finite left and right limits (a hole or displaced dot that redefining a single value f(c) repairs); a jump discontinuity has finite but unequal one-sided limits; an infinite discontinuity has at least one side growing unboundedly toward +∞ or −∞ along a vertical asymptote. Follow the worked example step by step; replay or pause any part before continuing.",
     "A function f is continuous at x = c if and only if three conditions all hold: f(c) is defined, the two-sided limit lim(x→c) f(x) exists as a finite number, and lim(x→c) f(x) = f(c). When continuity breaks at c, the limit behavior classifies the break into one of three types. A removable discontinuity has equal finite left and right limits (a hole or displaced dot that redefining a single value f(c) repairs); a jump discontinuity has finite but unequal one-sided limits; an infinite discontinuity has at least one side growing unboundedly toward +∞ or −∞ along a vertical asymptote. Listen or read along; use a key word, tap, or card when ready.",
-    "A function f is continuous at x = c if and only if three conditions all hold: f(c) is defined, the two-sided limit lim(x→c) f(x) exists as a finite number, and lim(x→c) f(x) = f(c). When continuity breaks at c, the limit behavior classifies the break into one of three types. A removable discontinuity has equal finite left and right limits (a hole or displaced dot that redefining a single value f(c) repairs); a jump discontinuity has finite but unequal one-sided limits; an infinite discontinuity has at least one side growing unboundedly toward +∞ or −∞ along a vertical asymptote. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: A function f is continuous at x = c if and only if three conditions all hold: f(c) is defined, the two-sided limit lim(x→c) f(x) exists as a finite number, and lim(x→c) f(x) = f(c). When continuity breaks at c, the limit behavior classifies the break into one of three types. A removable discontinuity has equal finite left and right limits (a hole or displaced dot that redefining a single value f(c) repairs); a jump discontinuity has finite but unequal one-sided limits; an infinite discontinuity has at least one side growing unboundedly toward +∞ or −∞ along a vertical asymptote.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-classify-discontinuities-guided", title: "Diagnose a break in a graph: guided practice",
     skillId: S_aivoMath11ClassifyDiscontinuities, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-classify-discontinuities","steps"],
@@ -179,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "A graph approaches y = 4 from both the left and right of x = 2, while the plotted solid dot sits at (2, 7). How is this break classified, and what single change joins the curve? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A graph approaches y = 4 from both the left and right of x = 2, while the plotted solid dot sits at (2, 7). How is this break classified, and what single change joins the curve? Answer with a single key word, number, tap, or card choice.",
-    "A graph approaches y = 4 from both the left and right of x = 2, while the plotted solid dot sits at (2, 7). How is this break classified, and what single change joins the curve? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards on the desk, a graph approaches y = 4 from both the left and right of x = 2, while the plotted solid dot sits at (2, 7). How is this break classified, and what single change joins the curve? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-classify-discontinuities-independent", title: "Diagnose a break in a graph: independent check",
     skillId: S_aivoMath11ClassifyDiscontinuities, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-classify-discontinuities"],
@@ -191,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "Factor the rational function f(x) = (x² − 16) / (x² − 2x − 8) to classify its discontinuities at x = 4 and x = −2. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Factor the rational function f(x) = (x² − 16) / (x² − 2x − 8) to classify its discontinuities at x = 4 and x = −2. Answer with a single key word, number, tap, or card choice.",
-    "Factor the rational function f(x) = (x² − 16) / (x² − 2x − 8) to classify its discontinuities at x = 4 and x = −2. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards on the desk, factor the rational function f(x) = (x² − 16) / (x² − 2x − 8) to classify its discontinuities at x = 4 and x = −2. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-classify-discontinuities-match", title: "Diagnose a break in a graph: sort and match",
     skillId: S_aivoMath11ClassifyDiscontinuities, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-classify-discontinuities"],
@@ -208,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "Match each local graph behavior around x = c to its exact continuity classification. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each local graph behavior around x = c to its exact continuity classification. Tap, slide, or name each matching pair.",
-    "Match each local graph behavior around x = c to its exact continuity classification. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards on the desk, match each local graph behavior around x = c to its exact continuity classification. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-classify-discontinuities-check", title: "Diagnose a break in a graph: formative check",
     skillId: S_aivoMath11ClassifyDiscontinuities, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-classify-discontinuities","rubric-cards"],
@@ -220,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "A piecewise function is defined by g(x) = 2x + 1 for x < 3, g(3) = 7, and g(x) = x² − 2 for x > 3. What is true about g at x = 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A piecewise function is defined by g(x) = 2x + 1 for x < 3, g(3) = 7, and g(x) = x² − 2 for x > 3. What is true about g at x = 3? Answer with a single key word, number, tap, or card choice.",
-    "A piecewise function is defined by g(x) = 2x + 1 for x < 3, g(3) = 7, and g(x) = x² − 2 for x > 3. What is true about g at x = 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards on the desk, a piecewise function is defined by g(x) = 2x + 1 for x < 3, g(3) = 7, and g(x) = x² − 2 for x > 3. What is true about g at x = 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-classify-discontinuities-reteach", title: "Diagnose a break in a graph: another way in",
     skillId: S_aivoMath11ClassifyDiscontinuities, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-classify-discontinuities","steps"],
@@ -231,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "Run the continuity checklist in strict sequence at any suspected break x = c. First find the left limit and right limit as x nears c. If either side shoots to +∞ or −∞, classify it immediately as an infinite discontinuity. If both sides settle at different finite heights, classify it as a jump discontinuity. Only when both sides approach the exact same finite height L do you compare L with f(c): equal means continuous, while missing or unequal means removable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run the continuity checklist in strict sequence at any suspected break x = c. First find the left limit and right limit as x nears c. If either side shoots to +∞ or −∞, classify it immediately as an infinite discontinuity. If both sides settle at different finite heights, classify it as a jump discontinuity. Only when both sides approach the exact same finite height L do you compare L with f(c): equal means continuous, while missing or unequal means removable. Listen or read along; use a key word, tap, or card when ready.",
-    "Run the continuity checklist in strict sequence at any suspected break x = c. First find the left limit and right limit as x nears c. If either side shoots to +∞ or −∞, classify it immediately as an infinite discontinuity. If both sides settle at different finite heights, classify it as a jump discontinuity. Only when both sides approach the exact same finite height L do you compare L with f(c): equal means continuous, while missing or unequal means removable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Run the continuity checklist in strict sequence at any suspected break x = c. First find the left limit and right limit as x nears c. If either side shoots to +∞ or −∞, classify it immediately as an infinite discontinuity. If both sides settle at different finite heights, classify it as a jump discontinuity. Only when both sides approach the exact same finite height L do you compare L with f(c): equal means continuous, while missing or unequal means removable.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-classify-discontinuities-transfer", title: "Diagnose a break in a graph: in a municipal parcel-rate audit",
     skillId: S_aivoMath11ClassifyDiscontinuities, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -244,10 +217,8 @@ const activities: Activity[] = [
   }, [
     "A courier charges 5 + 0.50w dollars for parcel weights 0 < w ≤ 2 kg and 8 + 0.50w dollars for weights w > 2 kg. Which classification describes the cost graph at w = 2 kg? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A courier charges 5 + 0.50w dollars for parcel weights 0 < w ≤ 2 kg and 8 + 0.50w dollars for weights w > 2 kg. Which classification describes the cost graph at w = 2 kg? Answer with a single key word, number, tap, or card choice.",
-    "A courier charges 5 + 0.50w dollars for parcel weights 0 < w ≤ 2 kg and 8 + 0.50w dollars for weights w > 2 kg. Which classification describes the cost graph at w = 2 kg? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards on the desk, a courier charges 5 + 0.50w dollars for parcel weights 0 < w ≤ 2 kg and 8 + 0.50w dollars for weights w > 2 kg. Which classification describes the cost graph at w = 2 kg? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-classify-discontinuities-show", title: "Diagnose a break in a graph: show what you know",
     skillId: S_aivoMath11ClassifyDiscontinuities, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-classify-discontinuities","rubric-cards","help-cards"],
@@ -257,10 +228,8 @@ const activities: Activity[] = [
   }, [
     "Consider h(x) = (x² − 1) / (x − 1) for x < 1, h(1) = 5, and h(x) = 3x − 1 for x > 1. Classify the continuity at x = 1 and state what adjustment, if any, makes h continuous there. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consider h(x) = (x² − 1) / (x − 1) for x < 1, h(1) = 5, and h(x) = 3x − 1 for x > 1. Classify the continuity at x = 1 and state what adjustment, if any, makes h continuous there. Answer with a single key word, number, tap, or card choice.",
-    "Consider h(x) = (x² − 1) / (x − 1) for x < 1, h(1) = 5, and h(x) = 3x − 1 for x > 1. Classify the continuity at x = 1 and state what adjustment, if any, makes h continuous there. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards on the desk, consider h(x) = (x² − 1) / (x − 1) for x < 1, h(1) = 5, and h(x) = 3x − 1 for x > 1. Classify the continuity at x = 1 and state what adjustment, if any, makes h continuous there. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-compare-with-boxplots-instruction", title: "Compare groups from aligned box plots: worked example",
     skillId: S_aivoMath11CompareWithBoxplots, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-compare-with-boxplots","steps"],
@@ -268,10 +237,8 @@ const activities: Activity[] = [
   }, [
     "Side-by-side boxplots drawn on a single shared axis allow direct comparison of two quantitative groups in context. The inner bar of each box marks the median (Q₂), showing typical center, while the box width equals the interquartile range (IQR = Q₃ − Q₁), measuring the variability of the middle 50% of values. Relative box placement reveals how strongly groups separate: for example, when Group A's Q₁ exceeds Group B's median, at least 75% of Group A sits above at least 50% of Group B. Strong comparisons always use explicit comparative words ('higher than', 'wider than') with units. Follow the worked example step by step; replay or pause any part before continuing.",
     "Side-by-side boxplots drawn on a single shared axis allow direct comparison of two quantitative groups in context. The inner bar of each box marks the median (Q₂), showing typical center, while the box width equals the interquartile range (IQR = Q₃ − Q₁), measuring the variability of the middle 50% of values. Relative box placement reveals how strongly groups separate: for example, when Group A's Q₁ exceeds Group B's median, at least 75% of Group A sits above at least 50% of Group B. Strong comparisons always use explicit comparative words ('higher than', 'wider than') with units. Listen or read along; use a key word, tap, or card when ready.",
-    "Side-by-side boxplots drawn on a single shared axis allow direct comparison of two quantitative groups in context. The inner bar of each box marks the median (Q₂), showing typical center, while the box width equals the interquartile range (IQR = Q₃ − Q₁), measuring the variability of the middle 50% of values. Relative box placement reveals how strongly groups separate: for example, when Group A's Q₁ exceeds Group B's median, at least 75% of Group A sits above at least 50% of Group B. Strong comparisons always use explicit comparative words ('higher than', 'wider than') with units. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames mirroring the lesson board while reading aloud; no response is required yet. Say: Side-by-side boxplots drawn on a single shared axis allow direct comparison of two quantitative groups in context. The inner bar of each box marks the median (Q₂), showing typical center, while the box width equals the interquartile range (IQR = Q₃ − Q₁), measuring the variability of the middle 50% of values. Relative box placement reveals how strongly groups separate: for example, when Group A's Q₁ exceeds Group B's median, at least 75% of Group A sits above at least 50% of Group B. Strong comparisons always use explicit comparative words ('higher than', 'wider than') with units.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-compare-with-boxplots-guided", title: "Compare groups from aligned box plots: guided practice",
     skillId: S_aivoMath11CompareWithBoxplots, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-compare-with-boxplots","steps"],
@@ -280,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "Aligned travel-time boxplots (in minutes) show Route East with five-number summary (20, 26, 31, 36, 44) and Route West with (18, 22, 27, 38, 52). How do their centers and middle-half spreads compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Aligned travel-time boxplots (in minutes) show Route East with five-number summary (20, 26, 31, 36, 44) and Route West with (18, 22, 27, 38, 52). How do their centers and middle-half spreads compare? Answer with a single key word, number, tap, or card choice.",
-    "Aligned travel-time boxplots (in minutes) show Route East with five-number summary (20, 26, 31, 36, 44) and Route West with (18, 22, 27, 38, 52). How do their centers and middle-half spreads compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames on the desk, aligned travel-time boxplots (in minutes) show Route East with five-number summary (20, 26, 31, 36, 44) and Route West with (18, 22, 27, 38, 52). How do their centers and middle-half spreads compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-compare-with-boxplots-independent", title: "Compare groups from aligned box plots: independent check",
     skillId: S_aivoMath11CompareWithBoxplots, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-compare-with-boxplots"],
@@ -292,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "Aligned boxplots of battery lifespan (in hours) report Brand K with Q₁ = 14, median = 16, Q₃ = 18, and Brand M with Q₁ = 10, median = 13.5, Q₃ = 15.5. Which comparison is directly supported by the quartiles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Aligned boxplots of battery lifespan (in hours) report Brand K with Q₁ = 14, median = 16, Q₃ = 18, and Brand M with Q₁ = 10, median = 13.5, Q₃ = 15.5. Which comparison is directly supported by the quartiles? Answer with a single key word, number, tap, or card choice.",
-    "Aligned boxplots of battery lifespan (in hours) report Brand K with Q₁ = 14, median = 16, Q₃ = 18, and Brand M with Q₁ = 10, median = 13.5, Q₃ = 15.5. Which comparison is directly supported by the quartiles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames on the desk, aligned boxplots of battery lifespan (in hours) report Brand K with Q₁ = 14, median = 16, Q₃ = 18, and Brand M with Q₁ = 10, median = 13.5, Q₃ = 15.5. Which comparison is directly supported by the quartiles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-compare-with-boxplots-match", title: "Compare groups from aligned box plots: sort and match",
     skillId: S_aivoMath11CompareWithBoxplots, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-compare-with-boxplots"],
@@ -309,10 +272,8 @@ const activities: Activity[] = [
   }, [
     "Clinic A wait times (min) have summary (8, 12, 15, 18, 22) and Clinic B wait times have (8, 12, 19, 28, 46). Match each feature to its exact comparison. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Clinic A wait times (min) have summary (8, 12, 15, 18, 22) and Clinic B wait times have (8, 12, 19, 28, 46). Match each feature to its exact comparison. Tap, slide, or name each matching pair.",
-    "Clinic A wait times (min) have summary (8, 12, 15, 18, 22) and Clinic B wait times have (8, 12, 19, 28, 46). Match each feature to its exact comparison. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames on the desk, clinic A wait times (min) have summary (8, 12, 15, 18, 22) and Clinic B wait times have (8, 12, 19, 28, 46). Match each feature to its exact comparison. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-compare-with-boxplots-check", title: "Compare groups from aligned box plots: formative check",
     skillId: S_aivoMath11CompareWithBoxplots, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-compare-with-boxplots","rubric-cards"],
@@ -321,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "Aligned quiz-score boxplots (out of 50) show Section 1 with (28, 35, 40, 44, 49) and Section 2 with (20, 32, 40, 47, 50). Which comparison accurately captures both groups? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Aligned quiz-score boxplots (out of 50) show Section 1 with (28, 35, 40, 44, 49) and Section 2 with (20, 32, 40, 47, 50). Which comparison accurately captures both groups? Answer with a single key word, number, tap, or card choice.",
-    "Aligned quiz-score boxplots (out of 50) show Section 1 with (28, 35, 40, 44, 49) and Section 2 with (20, 32, 40, 47, 50). Which comparison accurately captures both groups? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames on the desk, aligned quiz-score boxplots (out of 50) show Section 1 with (28, 35, 40, 44, 49) and Section 2 with (20, 32, 40, 47, 50). Which comparison accurately captures both groups? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-compare-with-boxplots-reteach", title: "Compare groups from aligned box plots: another way in",
     skillId: S_aivoMath11CompareWithBoxplots, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-compare-with-boxplots","steps"],
@@ -332,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "Inspect aligned boxplots with a three-step visual sweep on the shared number line. First compare the two median bars to state which group tends higher and by how many units. Second measure each box width (Q₃ − Q₁) to identify which group varies more across its middle half, noting any flagged outliers. Remember that a longer box or whisker shows wider spread rather than more data points, because each of the four boxplot sections holds roughly 25% of that group. Follow the worked example step by step; replay or pause any part before continuing.",
     "Inspect aligned boxplots with a three-step visual sweep on the shared number line. First compare the two median bars to state which group tends higher and by how many units. Second measure each box width (Q₃ − Q₁) to identify which group varies more across its middle half, noting any flagged outliers. Remember that a longer box or whisker shows wider spread rather than more data points, because each of the four boxplot sections holds roughly 25% of that group. Listen or read along; use a key word, tap, or card when ready.",
-    "Inspect aligned boxplots with a three-step visual sweep on the shared number line. First compare the two median bars to state which group tends higher and by how many units. Second measure each box width (Q₃ − Q₁) to identify which group varies more across its middle half, noting any flagged outliers. Remember that a longer box or whisker shows wider spread rather than more data points, because each of the four boxplot sections holds roughly 25% of that group. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames mirroring the lesson board while reading aloud; no response is required yet. Say: Inspect aligned boxplots with a three-step visual sweep on the shared number line. First compare the two median bars to state which group tends higher and by how many units. Second measure each box width (Q₃ − Q₁) to identify which group varies more across its middle half, noting any flagged outliers. Remember that a longer box or whisker shows wider spread rather than more data points, because each of the four boxplot sections holds roughly 25% of that group.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-compare-with-boxplots-transfer", title: "Compare groups from aligned box plots: in an agricultural yield trial",
     skillId: S_aivoMath11CompareWithBoxplots, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -345,10 +302,8 @@ const activities: Activity[] = [
   }, [
     "Side-by-side boxplots of wheat yield (bushels/acre) show Schedule P with Q₁ = 54, median = 60, Q₃ = 65 plus one low outlier at 36, and Schedule Q with Q₁ = 50, median = 58, Q₃ = 72 and no outliers. Which evidence supports picking Schedule P for dependable typical yields? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Side-by-side boxplots of wheat yield (bushels/acre) show Schedule P with Q₁ = 54, median = 60, Q₃ = 65 plus one low outlier at 36, and Schedule Q with Q₁ = 50, median = 58, Q₃ = 72 and no outliers. Which evidence supports picking Schedule P for dependable typical yields? Answer with a single key word, number, tap, or card choice.",
-    "Side-by-side boxplots of wheat yield (bushels/acre) show Schedule P with Q₁ = 54, median = 60, Q₃ = 65 plus one low outlier at 36, and Schedule Q with Q₁ = 50, median = 58, Q₃ = 72 and no outliers. Which evidence supports picking Schedule P for dependable typical yields? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames on the desk, side-by-side boxplots of wheat yield (bushels/acre) show Schedule P with Q₁ = 54, median = 60, Q₃ = 65 plus one low outlier at 36, and Schedule Q with Q₁ = 50, median = 58, Q₃ = 72 and no outliers. Which evidence supports picking Schedule P for dependable typical yields? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-compare-with-boxplots-show", title: "Compare groups from aligned box plots: show what you know",
     skillId: S_aivoMath11CompareWithBoxplots, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-compare-with-boxplots","rubric-cards","help-cards"],
@@ -358,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "Aligned boxplots compare daily solar generation (kWh) in July (30, 38, 42, 46, 51) and October (14, 21, 29, 36, 44). Which complete contextual comparison accurately addresses center, spread, and quartile separation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Aligned boxplots compare daily solar generation (kWh) in July (30, 38, 42, 46, 51) and October (14, 21, 29, 36, 44). Which complete contextual comparison accurately addresses center, spread, and quartile separation? Answer with a single key word, number, tap, or card choice.",
-    "Aligned boxplots compare daily solar generation (kWh) in July (30, 38, 42, 46, 51) and October (14, 21, 29, 36, 44). Which complete contextual comparison accurately addresses center, spread, and quartile separation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames on the desk, aligned boxplots compare daily solar generation (kWh) in July (30, 38, 42, 46, 51) and October (14, 21, 29, 36, 44). Which complete contextual comparison accurately addresses center, spread, and quartile separation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-conditional-probability-instruction", title: "Choose the group a chance is based on: worked example",
     skillId: S_aivoMath11ConditionalProbability, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-conditional-probability","steps"],
@@ -369,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "Conditional probability P(A | B) measures the probability of event A once the sample space is restricted exclusively to outcomes where condition B occurred: P(A | B) = P(A ∩ B) / P(B). In a two-way table, the given condition selects one single row or column whose subtotal replaces the grand total as the denominator. In a tree diagram, follow all branch paths ending in the given outcome, sum their joint probabilities for the denominator, and put the target path's joint probability in the numerator. Reversing the condition swaps the denominator, so P(A | B) and P(B | A) usually differ sharply. Follow the worked example step by step; replay or pause any part before continuing.",
     "Conditional probability P(A | B) measures the probability of event A once the sample space is restricted exclusively to outcomes where condition B occurred: P(A | B) = P(A ∩ B) / P(B). In a two-way table, the given condition selects one single row or column whose subtotal replaces the grand total as the denominator. In a tree diagram, follow all branch paths ending in the given outcome, sum their joint probabilities for the denominator, and put the target path's joint probability in the numerator. Reversing the condition swaps the denominator, so P(A | B) and P(B | A) usually differ sharply. Listen or read along; use a key word, tap, or card when ready.",
-    "Conditional probability P(A | B) measures the probability of event A once the sample space is restricted exclusively to outcomes where condition B occurred: P(A | B) = P(A ∩ B) / P(B). In a two-way table, the given condition selects one single row or column whose subtotal replaces the grand total as the denominator. In a tree diagram, follow all branch paths ending in the given outcome, sum their joint probabilities for the denominator, and put the target path's joint probability in the numerator. Reversing the condition swaps the denominator, so P(A | B) and P(B | A) usually differ sharply. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way contingency tables, weighted probability tree mats, fraction-to-decimal strips, and four-function calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Conditional probability P(A | B) measures the probability of event A once the sample space is restricted exclusively to outcomes where condition B occurred: P(A | B) = P(A ∩ B) / P(B). In a two-way table, the given condition selects one single row or column whose subtotal replaces the grand total as the denominator. In a tree diagram, follow all branch paths ending in the given outcome, sum their joint probabilities for the denominator, and put the target path's joint probability in the numerator. Reversing the condition swaps the denominator, so P(A | B) and P(B | A) usually differ sharply.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-conditional-probability-guided", title: "Choose the group a chance is based on: guided practice",
     skillId: S_aivoMath11ConditionalProbability, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-conditional-probability","steps"],
@@ -381,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "A survey of 200 students cross-tabulates commute mode and punctuality: of 120 bus riders, 96 were on time and 24 were late; of 80 walkers, 72 were on time and 8 were late. Compute P(Late | Bus). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A survey of 200 students cross-tabulates commute mode and punctuality: of 120 bus riders, 96 were on time and 24 were late; of 80 walkers, 72 were on time and 8 were late. Compute P(Late | Bus). Answer with a single key word, number, tap, or card choice.",
-    "A survey of 200 students cross-tabulates commute mode and punctuality: of 120 bus riders, 96 were on time and 24 were late; of 80 walkers, 72 were on time and 8 were late. Compute P(Late | Bus). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way contingency tables, weighted probability tree mats, fraction-to-decimal strips, and four-function calculators on the desk, a survey of 200 students cross-tabulates commute mode and punctuality: of 120 bus riders, 96 were on time and 24 were late; of 80 walkers, 72 were on time and 8 were late. Compute P(Late | Bus). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-conditional-probability-independent", title: "Choose the group a chance is based on: independent check",
     skillId: S_aivoMath11ConditionalProbability, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-conditional-probability"],
@@ -393,10 +342,8 @@ const activities: Activity[] = [
   }, [
     "A clinic screens 250 adults: 50 have a vitamin deficiency (40 test positive, 10 test negative) and 200 do not (30 test positive, 170 test negative). Compare P(Positive | Deficient) with P(Deficient | Positive). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A clinic screens 250 adults: 50 have a vitamin deficiency (40 test positive, 10 test negative) and 200 do not (30 test positive, 170 test negative). Compare P(Positive | Deficient) with P(Deficient | Positive). Answer with a single key word, number, tap, or card choice.",
-    "A clinic screens 250 adults: 50 have a vitamin deficiency (40 test positive, 10 test negative) and 200 do not (30 test positive, 170 test negative). Compare P(Positive | Deficient) with P(Deficient | Positive). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way contingency tables, weighted probability tree mats, fraction-to-decimal strips, and four-function calculators on the desk, a clinic screens 250 adults: 50 have a vitamin deficiency (40 test positive, 10 test negative) and 200 do not (30 test positive, 170 test negative). Compare P(Positive | Deficient) with P(Deficient | Positive). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-conditional-probability-match", title: "Choose the group a chance is based on: sort and match",
     skillId: S_aivoMath11ConditionalProbability, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-conditional-probability"],
@@ -410,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "A plant produces 60% of bolts on Machine X (5% defective) and 40% on Machine Y (10% defective). Match each probability expression to its exact tree-diagram value. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A plant produces 60% of bolts on Machine X (5% defective) and 40% on Machine Y (10% defective). Match each probability expression to its exact tree-diagram value. Tap, slide, or name each matching pair.",
-    "A plant produces 60% of bolts on Machine X (5% defective) and 40% on Machine Y (10% defective). Match each probability expression to its exact tree-diagram value. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-way contingency tables, weighted probability tree mats, fraction-to-decimal strips, and four-function calculators on the desk, a plant produces 60% of bolts on Machine X (5% defective) and 40% on Machine Y (10% defective). Match each probability expression to its exact tree-diagram value. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-conditional-probability-check", title: "Choose the group a chance is based on: formative check",
     skillId: S_aivoMath11ConditionalProbability, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-conditional-probability","rubric-cards"],
@@ -422,10 +367,8 @@ const activities: Activity[] = [
   }, [
     "A forecast estimates a 0.25 probability of rain tomorrow. If it rains, a coastal bridge closes with probability 0.48; if it stays dry, the bridge closes with probability 0.04. Given that the bridge closes tomorrow, what is the probability that it rained? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A forecast estimates a 0.25 probability of rain tomorrow. If it rains, a coastal bridge closes with probability 0.48; if it stays dry, the bridge closes with probability 0.04. Given that the bridge closes tomorrow, what is the probability that it rained? Answer with a single key word, number, tap, or card choice.",
-    "A forecast estimates a 0.25 probability of rain tomorrow. If it rains, a coastal bridge closes with probability 0.48; if it stays dry, the bridge closes with probability 0.04. Given that the bridge closes tomorrow, what is the probability that it rained? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way contingency tables, weighted probability tree mats, fraction-to-decimal strips, and four-function calculators on the desk, a forecast estimates a 0.25 probability of rain tomorrow. If it rains, a coastal bridge closes with probability 0.48; if it stays dry, the bridge closes with probability 0.04. Given that the bridge closes tomorrow, what is the probability that it rained? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-conditional-probability-reteach", title: "Choose the group a chance is based on: another way in",
     skillId: S_aivoMath11ConditionalProbability, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-conditional-probability","steps"],
@@ -433,10 +376,8 @@ const activities: Activity[] = [
   }, [
     "Circle the condition phrase after 'given that', 'among', or 'if' before setting up any ratio, because that group fixes your denominator. On a two-way table, physically mask every row or column outside the circled group so only the relevant subtotal stays visible. On a tree diagram, multiply along every branch ending in the given event, add those products together for the denominator, and place only the desired branch product on top. Follow the worked example step by step; replay or pause any part before continuing.",
     "Circle the condition phrase after 'given that', 'among', or 'if' before setting up any ratio, because that group fixes your denominator. On a two-way table, physically mask every row or column outside the circled group so only the relevant subtotal stays visible. On a tree diagram, multiply along every branch ending in the given event, add those products together for the denominator, and place only the desired branch product on top. Listen or read along; use a key word, tap, or card when ready.",
-    "Circle the condition phrase after 'given that', 'among', or 'if' before setting up any ratio, because that group fixes your denominator. On a two-way table, physically mask every row or column outside the circled group so only the relevant subtotal stays visible. On a tree diagram, multiply along every branch ending in the given event, add those products together for the denominator, and place only the desired branch product on top. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way contingency tables, weighted probability tree mats, fraction-to-decimal strips, and four-function calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Circle the condition phrase after 'given that', 'among', or 'if' before setting up any ratio, because that group fixes your denominator. On a two-way table, physically mask every row or column outside the circled group so only the relevant subtotal stays visible. On a tree diagram, multiply along every branch ending in the given event, add those products together for the denominator, and place only the desired branch product on top.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-conditional-probability-transfer", title: "Choose the group a chance is based on: in a cybersecurity alert review",
     skillId: S_aivoMath11ConditionalProbability, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -446,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "Only 5% of incoming network sessions are intrusion attempts. A monitor flags 80% of actual intrusions and falsely flags 10% of benign sessions. Given that a session is flagged, what is the probability that it is a true intrusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Only 5% of incoming network sessions are intrusion attempts. A monitor flags 80% of actual intrusions and falsely flags 10% of benign sessions. Given that a session is flagged, what is the probability that it is a true intrusion? Answer with a single key word, number, tap, or card choice.",
-    "Only 5% of incoming network sessions are intrusion attempts. A monitor flags 80% of actual intrusions and falsely flags 10% of benign sessions. Given that a session is flagged, what is the probability that it is a true intrusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way contingency tables, weighted probability tree mats, fraction-to-decimal strips, and four-function calculators on the desk, only 5% of incoming network sessions are intrusion attempts. A monitor flags 80% of actual intrusions and falsely flags 10% of benign sessions. Given that a session is flagged, what is the probability that it is a true intrusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-conditional-probability-show", title: "Choose the group a chance is based on: show what you know",
     skillId: S_aivoMath11ConditionalProbability, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-conditional-probability","rubric-cards","help-cards"],
@@ -459,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "A district audits 300 robotics kits: Supplier A shipped 180 kits (162 passed, 18 needed repair) and Supplier B shipped 120 kits (96 passed, 24 needed repair). Find both P(Repair | Supplier B) and P(Supplier B | Repair). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A district audits 300 robotics kits: Supplier A shipped 180 kits (162 passed, 18 needed repair) and Supplier B shipped 120 kits (96 passed, 24 needed repair). Find both P(Repair | Supplier B) and P(Supplier B | Repair). Answer with a single key word, number, tap, or card choice.",
-    "A district audits 300 robotics kits: Supplier A shipped 180 kits (162 passed, 18 needed repair) and Supplier B shipped 120 kits (96 passed, 24 needed repair). Find both P(Repair | Supplier B) and P(Supplier B | Repair). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way contingency tables, weighted probability tree mats, fraction-to-decimal strips, and four-function calculators on the desk, a district audits 300 robotics kits: Supplier A shipped 180 kits (162 passed, 18 needed repair) and Supplier B shipped 120 kits (96 passed, 24 needed repair). Find both P(Repair | Supplier B) and P(Supplier B | Repair). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-derivative-as-limit-instruction", title: "Find a rate at one input: worked example",
     skillId: S_aivoMath11DerivativeAsLimit, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-derivative-as-limit","steps"],
@@ -470,10 +407,8 @@ const activities: Activity[] = [
   }, [
     "The average rate of change of f across [a, a + h] equals the secant slope [f(a + h) − f(a)] / h. Shrinking the step width h closer to 0 from both positive and negative sides pulls those secant lines toward the tangent line at x = a, defining the derivative f′(a) = lim(h→0) [f(a + h) − f(a)] / h. For f(x) = x² at a = 3, expanding [(3 + h)² − 9] / h gives (6h + h²) / h = 6 + h for h ≠ 0, so as h → 0 the secant slopes 6.1, 6.01, and 5.99 converge cleanly to the instantaneous slope f′(3) = 6. Follow the worked example step by step; replay or pause any part before continuing.",
     "The average rate of change of f across [a, a + h] equals the secant slope [f(a + h) − f(a)] / h. Shrinking the step width h closer to 0 from both positive and negative sides pulls those secant lines toward the tangent line at x = a, defining the derivative f′(a) = lim(h→0) [f(a + h) − f(a)] / h. For f(x) = x² at a = 3, expanding [(3 + h)² − 9] / h gives (6h + h²) / h = 6 + h for h ≠ 0, so as h → 0 the secant slopes 6.1, 6.01, and 5.99 converge cleanly to the instantaneous slope f′(3) = 6. Listen or read along; use a key word, tap, or card when ready.",
-    "The average rate of change of f across [a, a + h] equals the secant slope [f(a + h) − f(a)] / h. Shrinking the step width h closer to 0 from both positive and negative sides pulls those secant lines toward the tangent line at x = a, defining the derivative f′(a) = lim(h→0) [f(a + h) − f(a)] / h. For f(x) = x² at a = 3, expanding [(3 + h)² − 9] / h gives (6h + h²) / h = 6 + h for h ≠ 0, so as h → 0 the secant slopes 6.1, 6.01, and 5.99 converge cleanly to the instantaneous slope f′(3) = 6. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful secant-to-tangent slider strips, difference-quotient work mats, scientific calculators, and shrinking-interval tables mirroring the lesson board while reading aloud; no response is required yet. Say: The average rate of change of f across [a, a + h] equals the secant slope [f(a + h) − f(a)] / h. Shrinking the step width h closer to 0 from both positive and negative sides pulls those secant lines toward the tangent line at x = a, defining the derivative f′(a) = lim(h→0) [f(a + h) − f(a)] / h. For f(x) = x² at a = 3, expanding [(3 + h)² − 9] / h gives (6h + h²) / h = 6 + h for h ≠ 0, so as h → 0 the secant slopes 6.1, 6.01, and 5.99 converge cleanly to the instantaneous slope f′(3) = 6.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-derivative-as-limit-guided", title: "Find a rate at one input: guided practice",
     skillId: S_aivoMath11DerivativeAsLimit, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-derivative-as-limit","steps"],
@@ -482,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "For f(x) = x² + 2x, compute the average rates of change over [2, 2 + h] for h = 0.5, h = 0.1, and h = 0.01, and determine the limiting instantaneous rate f′(2). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For f(x) = x² + 2x, compute the average rates of change over [2, 2 + h] for h = 0.5, h = 0.1, and h = 0.01, and determine the limiting instantaneous rate f′(2). Answer with a single key word, number, tap, or card choice.",
-    "For f(x) = x² + 2x, compute the average rates of change over [2, 2 + h] for h = 0.5, h = 0.1, and h = 0.01, and determine the limiting instantaneous rate f′(2). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-to-tangent slider strips, difference-quotient work mats, scientific calculators, and shrinking-interval tables on the desk, for f(x) = x² + 2x, compute the average rates of change over [2, 2 + h] for h = 0.5, h = 0.1, and h = 0.01, and determine the limiting instantaneous rate f′(2). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-derivative-as-limit-independent", title: "Find a rate at one input: independent check",
     skillId: S_aivoMath11DerivativeAsLimit, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-derivative-as-limit"],
@@ -494,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "A smooth function satisfies g(4.9) = 11.41, g(4.99) = 11.9401, g(5) = 12, g(5.01) = 12.0601, and g(5.1) = 12.61. Use shrinking intervals on both sides of x = 5 to estimate g′(5). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A smooth function satisfies g(4.9) = 11.41, g(4.99) = 11.9401, g(5) = 12, g(5.01) = 12.0601, and g(5.1) = 12.61. Use shrinking intervals on both sides of x = 5 to estimate g′(5). Answer with a single key word, number, tap, or card choice.",
-    "A smooth function satisfies g(4.9) = 11.41, g(4.99) = 11.9401, g(5) = 12, g(5.01) = 12.0601, and g(5.1) = 12.61. Use shrinking intervals on both sides of x = 5 to estimate g′(5). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-to-tangent slider strips, difference-quotient work mats, scientific calculators, and shrinking-interval tables on the desk, a smooth function satisfies g(4.9) = 11.41, g(4.99) = 11.9401, g(5) = 12, g(5.01) = 12.0601, and g(5.1) = 12.61. Use shrinking intervals on both sides of x = 5 to estimate g′(5). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-derivative-as-limit-match", title: "Find a rate at one input: sort and match",
     skillId: S_aivoMath11DerivativeAsLimit, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-derivative-as-limit"],
@@ -511,10 +442,8 @@ const activities: Activity[] = [
   }, [
     "For f(x) = 3x² anchored at a = 1 (where f(1) = 3), match each interval or limit expression to its exact slope value. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "For f(x) = 3x² anchored at a = 1 (where f(1) = 3), match each interval or limit expression to its exact slope value. Tap, slide, or name each matching pair.",
-    "For f(x) = 3x² anchored at a = 1 (where f(1) = 3), match each interval or limit expression to its exact slope value. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful secant-to-tangent slider strips, difference-quotient work mats, scientific calculators, and shrinking-interval tables on the desk, for f(x) = 3x² anchored at a = 1 (where f(1) = 3), match each interval or limit expression to its exact slope value. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-derivative-as-limit-check", title: "Find a rate at one input: formative check",
     skillId: S_aivoMath11DerivativeAsLimit, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-derivative-as-limit","rubric-cards"],
@@ -523,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Which difference-quotient limit defines f′(4) for f(x) = 5x² − 1, and what exact value does it produce? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which difference-quotient limit defines f′(4) for f(x) = 5x² − 1, and what exact value does it produce? Answer with a single key word, number, tap, or card choice.",
-    "Which difference-quotient limit defines f′(4) for f(x) = 5x² − 1, and what exact value does it produce? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-to-tangent slider strips, difference-quotient work mats, scientific calculators, and shrinking-interval tables on the desk, which difference-quotient limit defines f′(4) for f(x) = 5x² − 1, and what exact value does it produce? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-derivative-as-limit-reteach", title: "Find a rate at one input: another way in",
     skillId: S_aivoMath11DerivativeAsLimit, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-derivative-as-limit","steps"],
@@ -534,10 +461,8 @@ const activities: Activity[] = [
   }, [
     "Treat the difference quotient [f(a + h) − f(a)] / h as 'tiny rise divided by tiny run'. Always expand the numerator completely, cancel the matching constant f(a) terms, factor out h from every remaining term, and divide out h before substituting h = 0. Computing one numeric secant slope with h = 0.01 and one with h = −0.01 provides an immediate arithmetic check on your symbolic limit. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat the difference quotient [f(a + h) − f(a)] / h as 'tiny rise divided by tiny run'. Always expand the numerator completely, cancel the matching constant f(a) terms, factor out h from every remaining term, and divide out h before substituting h = 0. Computing one numeric secant slope with h = 0.01 and one with h = −0.01 provides an immediate arithmetic check on your symbolic limit. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat the difference quotient [f(a + h) − f(a)] / h as 'tiny rise divided by tiny run'. Always expand the numerator completely, cancel the matching constant f(a) terms, factor out h from every remaining term, and divide out h before substituting h = 0. Computing one numeric secant slope with h = 0.01 and one with h = −0.01 provides an immediate arithmetic check on your symbolic limit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful secant-to-tangent slider strips, difference-quotient work mats, scientific calculators, and shrinking-interval tables mirroring the lesson board while reading aloud; no response is required yet. Say: Treat the difference quotient [f(a + h) − f(a)] / h as 'tiny rise divided by tiny run'. Always expand the numerator completely, cancel the matching constant f(a) terms, factor out h from every remaining term, and divide out h before substituting h = 0. Computing one numeric secant slope with h = 0.01 and one with h = −0.01 provides an immediate arithmetic check on your symbolic limit.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-derivative-as-limit-transfer", title: "Find a rate at one input: in a geothermal heat-transfer study",
     skillId: S_aivoMath11DerivativeAsLimit, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -547,10 +472,8 @@ const activities: Activity[] = [
   }, [
     "A thermal probe's temperature (in °C) after t minutes follows T(t) = 20 + 4t². Use shrinking time intervals at t = 3 minutes to compute and interpret T′(3). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A thermal probe's temperature (in °C) after t minutes follows T(t) = 20 + 4t². Use shrinking time intervals at t = 3 minutes to compute and interpret T′(3). Answer with a single key word, number, tap, or card choice.",
-    "A thermal probe's temperature (in °C) after t minutes follows T(t) = 20 + 4t². Use shrinking time intervals at t = 3 minutes to compute and interpret T′(3). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-to-tangent slider strips, difference-quotient work mats, scientific calculators, and shrinking-interval tables on the desk, a thermal probe's temperature (in °C) after t minutes follows T(t) = 20 + 4t². Use shrinking time intervals at t = 3 minutes to compute and interpret T′(3). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-derivative-as-limit-show", title: "Find a rate at one input: show what you know",
     skillId: S_aivoMath11DerivativeAsLimit, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-derivative-as-limit","rubric-cards","help-cards"],
@@ -560,10 +483,8 @@ const activities: Activity[] = [
   }, [
     "For p(x) = 2x² − 5x + 1, simplify the difference quotient [p(3 + h) − p(3)] / h for h ≠ 0 and take the limit as h → 0 to find p′(3). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For p(x) = 2x² − 5x + 1, simplify the difference quotient [p(3 + h) − p(3)] / h for h ≠ 0 and take the limit as h → 0 to find p′(3). Answer with a single key word, number, tap, or card choice.",
-    "For p(x) = 2x² − 5x + 1, simplify the difference quotient [p(3 + h) − p(3)] / h for h ≠ 0 and take the limit as h → 0 to find p′(3). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-to-tangent slider strips, difference-quotient work mats, scientific calculators, and shrinking-interval tables on the desk, for p(x) = 2x² − 5x + 1, simplify the difference quotient [p(3 + h) − p(3)] / h for h ≠ 0 and take the limit as h → 0 to find p′(3). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-describe-distributions-instruction", title: "Read a data display as a whole: worked example",
     skillId: S_aivoMath11DescribeDistributions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-describe-distributions","steps"],
@@ -571,10 +492,8 @@ const activities: Activity[] = [
   }, [
     "Describing a quantitative distribution thoroughly means addressing four features in context (SOCS): Shape (symmetric, right-skewed, left-skewed, unimodal, bimodal, or gaps), Outliers and unusual points, Center (median or mean), and Spread (IQR, standard deviation, or range). Because extreme values and long tails pull the mean and standard deviation toward the tail, skewed distributions or datasets with outliers are summarized best by the resistant median and IQR, while symmetric distributions without outliers suit the mean and standard deviation. Use the 1.5 × IQR rule—fences at Q₁ − 1.5(IQR) and Q₃ + 1.5(IQR)—to test suspected outliers quantitatively. Follow the worked example step by step; replay or pause any part before continuing.",
     "Describing a quantitative distribution thoroughly means addressing four features in context (SOCS): Shape (symmetric, right-skewed, left-skewed, unimodal, bimodal, or gaps), Outliers and unusual points, Center (median or mean), and Spread (IQR, standard deviation, or range). Because extreme values and long tails pull the mean and standard deviation toward the tail, skewed distributions or datasets with outliers are summarized best by the resistant median and IQR, while symmetric distributions without outliers suit the mean and standard deviation. Use the 1.5 × IQR rule—fences at Q₁ − 1.5(IQR) and Q₃ + 1.5(IQR)—to test suspected outliers quantitatively. Listen or read along; use a key word, tap, or card when ready.",
-    "Describing a quantitative distribution thoroughly means addressing four features in context (SOCS): Shape (symmetric, right-skewed, left-skewed, unimodal, bimodal, or gaps), Outliers and unusual points, Center (median or mean), and Spread (IQR, standard deviation, or range). Because extreme values and long tails pull the mean and standard deviation toward the tail, skewed distributions or datasets with outliers are summarized best by the resistant median and IQR, while symmetric distributions without outliers suit the mean and standard deviation. Use the 1.5 × IQR rule—fences at Q₁ − 1.5(IQR) and Q₃ + 1.5(IQR)—to test suspected outliers quantitatively. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dotplot and histogram data cards, 1.5 × IQR fence calculators, SOCS organizer mats, and marker strips mirroring the lesson board while reading aloud; no response is required yet. Say: Describing a quantitative distribution thoroughly means addressing four features in context (SOCS): Shape (symmetric, right-skewed, left-skewed, unimodal, bimodal, or gaps), Outliers and unusual points, Center (median or mean), and Spread (IQR, standard deviation, or range). Because extreme values and long tails pull the mean and standard deviation toward the tail, skewed distributions or datasets with outliers are summarized best by the resistant median and IQR, while symmetric distributions without outliers suit the mean and standard deviation. Use the 1.5 × IQR rule—fences at Q₁ − 1.5(IQR) and Q₃ + 1.5(IQR)—to test suspected outliers quantitatively.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-describe-distributions-guided", title: "Read a data display as a whole: guided practice",
     skillId: S_aivoMath11DescribeDistributions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-describe-distributions","steps"],
@@ -583,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "A histogram of monthly household water usage (thousands of gallons) peaks near 5, stretches into a long right tail up to 24, and displays an isolated bar at 24. Which pair of summaries best represents its center and spread? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A histogram of monthly household water usage (thousands of gallons) peaks near 5, stretches into a long right tail up to 24, and displays an isolated bar at 24. Which pair of summaries best represents its center and spread? Answer with a single key word, number, tap, or card choice.",
-    "A histogram of monthly household water usage (thousands of gallons) peaks near 5, stretches into a long right tail up to 24, and displays an isolated bar at 24. Which pair of summaries best represents its center and spread? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dotplot and histogram data cards, 1.5 × IQR fence calculators, SOCS organizer mats, and marker strips on the desk, a histogram of monthly household water usage (thousands of gallons) peaks near 5, stretches into a long right tail up to 24, and displays an isolated bar at 24. Which pair of summaries best represents its center and spread? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-describe-distributions-independent", title: "Read a data display as a whole: independent check",
     skillId: S_aivoMath11DescribeDistributions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-describe-distributions"],
@@ -595,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "A dotplot of commute distances (miles) has Q₁ = 6, median = 9, Q₃ = 14, minimum = 2, and two high values at 25 and 28. Apply the 1.5 × IQR fence rule to identify any outliers. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A dotplot of commute distances (miles) has Q₁ = 6, median = 9, Q₃ = 14, minimum = 2, and two high values at 25 and 28. Apply the 1.5 × IQR fence rule to identify any outliers. Answer with a single key word, number, tap, or card choice.",
-    "A dotplot of commute distances (miles) has Q₁ = 6, median = 9, Q₃ = 14, minimum = 2, and two high values at 25 and 28. Apply the 1.5 × IQR fence rule to identify any outliers. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dotplot and histogram data cards, 1.5 × IQR fence calculators, SOCS organizer mats, and marker strips on the desk, a dotplot of commute distances (miles) has Q₁ = 6, median = 9, Q₃ = 14, minimum = 2, and two high values at 25 and 28. Apply the 1.5 × IQR fence rule to identify any outliers. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-describe-distributions-match", title: "Read a data display as a whole: sort and match",
     skillId: S_aivoMath11DescribeDistributions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-describe-distributions"],
@@ -612,10 +527,8 @@ const activities: Activity[] = [
   }, [
     "Match each quantitative display pattern to its accurate shape and mean-versus-median summary. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each quantitative display pattern to its accurate shape and mean-versus-median summary. Tap, slide, or name each matching pair.",
-    "Match each quantitative display pattern to its accurate shape and mean-versus-median summary. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dotplot and histogram data cards, 1.5 × IQR fence calculators, SOCS organizer mats, and marker strips on the desk, match each quantitative display pattern to its accurate shape and mean-versus-median summary. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-describe-distributions-check", title: "Read a data display as a whole: formative check",
     skillId: S_aivoMath11DescribeDistributions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-describe-distributions","rubric-cards"],
@@ -624,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "A histogram of exam completion times (minutes) is unimodal and roughly symmetric around 48 minutes, with no gaps or outliers and almost all values between 36 and 60 minutes. What holds for its center and summary choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A histogram of exam completion times (minutes) is unimodal and roughly symmetric around 48 minutes, with no gaps or outliers and almost all values between 36 and 60 minutes. What holds for its center and summary choice? Answer with a single key word, number, tap, or card choice.",
-    "A histogram of exam completion times (minutes) is unimodal and roughly symmetric around 48 minutes, with no gaps or outliers and almost all values between 36 and 60 minutes. What holds for its center and summary choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dotplot and histogram data cards, 1.5 × IQR fence calculators, SOCS organizer mats, and marker strips on the desk, a histogram of exam completion times (minutes) is unimodal and roughly symmetric around 48 minutes, with no gaps or outliers and almost all values between 36 and 60 minutes. What holds for its center and summary choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-describe-distributions-reteach", title: "Read a data display as a whole: another way in",
     skillId: S_aivoMath11DescribeDistributions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-describe-distributions","steps"],
@@ -635,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Name skewness after the direction of the long stretched tail, not the direction of the tall mound: a long tail pointing right means right-skewed (pulling mean above median), while a long tail pointing left means left-skewed (pulling mean below median). Before calling a point an outlier, compute IQR = Q₃ − Q₁, multiply by 1.5, and test the exact fences Q₁ − 1.5(IQR) and Q₃ + 1.5(IQR). Follow the worked example step by step; replay or pause any part before continuing.",
     "Name skewness after the direction of the long stretched tail, not the direction of the tall mound: a long tail pointing right means right-skewed (pulling mean above median), while a long tail pointing left means left-skewed (pulling mean below median). Before calling a point an outlier, compute IQR = Q₃ − Q₁, multiply by 1.5, and test the exact fences Q₁ − 1.5(IQR) and Q₃ + 1.5(IQR). Listen or read along; use a key word, tap, or card when ready.",
-    "Name skewness after the direction of the long stretched tail, not the direction of the tall mound: a long tail pointing right means right-skewed (pulling mean above median), while a long tail pointing left means left-skewed (pulling mean below median). Before calling a point an outlier, compute IQR = Q₃ − Q₁, multiply by 1.5, and test the exact fences Q₁ − 1.5(IQR) and Q₃ + 1.5(IQR). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dotplot and histogram data cards, 1.5 × IQR fence calculators, SOCS organizer mats, and marker strips mirroring the lesson board while reading aloud; no response is required yet. Say: Name skewness after the direction of the long stretched tail, not the direction of the tall mound: a long tail pointing right means right-skewed (pulling mean above median), while a long tail pointing left means left-skewed (pulling mean below median). Before calling a point an outlier, compute IQR = Q₃ − Q₁, multiply by 1.5, and test the exact fences Q₁ − 1.5(IQR) and Q₃ + 1.5(IQR).",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-describe-distributions-transfer", title: "Read a data display as a whole: in a municipal housing-affordability report",
     skillId: S_aivoMath11DescribeDistributions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -648,10 +557,8 @@ const activities: Activity[] = [
   }, [
     "Neighborhood home prices ($ thousands) show Q₁ = 240, median = 275, Q₃ = 320, and a single estate priced at 510. Which report summary applies SOCS and the outlier rule accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Neighborhood home prices ($ thousands) show Q₁ = 240, median = 275, Q₃ = 320, and a single estate priced at 510. Which report summary applies SOCS and the outlier rule accurately? Answer with a single key word, number, tap, or card choice.",
-    "Neighborhood home prices ($ thousands) show Q₁ = 240, median = 275, Q₃ = 320, and a single estate priced at 510. Which report summary applies SOCS and the outlier rule accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dotplot and histogram data cards, 1.5 × IQR fence calculators, SOCS organizer mats, and marker strips on the desk, neighborhood home prices ($ thousands) show Q₁ = 240, median = 275, Q₃ = 320, and a single estate priced at 510. Which report summary applies SOCS and the outlier rule accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-describe-distributions-show", title: "Read a data display as a whole: show what you know",
     skillId: S_aivoMath11DescribeDistributions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-describe-distributions","rubric-cards","help-cards"],
@@ -661,10 +568,8 @@ const activities: Activity[] = [
   }, [
     "Tensile-strength readings (MPa) of 40 polymer strips have summary (41, 58, 61, 64, 67), with a wide gap between the minimum 41 and the next lowest reading 53. Classify the shape, check the lower fence, and select the best summary pair. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tensile-strength readings (MPa) of 40 polymer strips have summary (41, 58, 61, 64, 67), with a wide gap between the minimum 41 and the next lowest reading 53. Classify the shape, check the lower fence, and select the best summary pair. Answer with a single key word, number, tap, or card choice.",
-    "Tensile-strength readings (MPa) of 40 polymer strips have summary (41, 58, 61, 64, 67), with a wide gap between the minimum 41 and the next lowest reading 53. Classify the shape, check the lower fence, and select the best summary pair. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dotplot and histogram data cards, 1.5 × IQR fence calculators, SOCS organizer mats, and marker strips on the desk, tensile-strength readings (MPa) of 40 polymer strips have summary (41, 58, 61, 64, 67), with a wide gap between the minimum 41 and the next lowest reading 53. Classify the shape, check the lower fence, and select the best summary pair. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-design-random-samples-instruction", title: "Build a fair selection or assignment plan: worked example",
     skillId: S_aivoMath11DesignRandomSamples, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-design-random-samples","steps"],
@@ -672,10 +577,8 @@ const activities: Activity[] = [
   }, [
     "Data-collection design governs what conclusions a study can legitimately support. In a simple random sample (SRS), every distinct subset of size n from the population has an equal chance of selection—for instance, numbering all N roster members from 1 to N and selecting n unique integers via a random generator—which curbs selection bias and enables generalizing to the population. In a randomized experiment, randomly assigning subjects to treatments (alongside a control group and blinding where feasible) balances confounding variables across groups on average, supporting cause-and-effect inference. Observational studies, even with random sampling, show association rather than causation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Data-collection design governs what conclusions a study can legitimately support. In a simple random sample (SRS), every distinct subset of size n from the population has an equal chance of selection—for instance, numbering all N roster members from 1 to N and selecting n unique integers via a random generator—which curbs selection bias and enables generalizing to the population. In a randomized experiment, randomly assigning subjects to treatments (alongside a control group and blinding where feasible) balances confounding variables across groups on average, supporting cause-and-effect inference. Observational studies, even with random sampling, show association rather than causation. Listen or read along; use a key word, tap, or card when ready.",
-    "Data-collection design governs what conclusions a study can legitimately support. In a simple random sample (SRS), every distinct subset of size n from the population has an equal chance of selection—for instance, numbering all N roster members from 1 to N and selecting n unique integers via a random generator—which curbs selection bias and enables generalizing to the population. In a randomized experiment, randomly assigning subjects to treatments (alongside a control group and blinding where feasible) balances confounding variables across groups on average, supporting cause-and-effect inference. Observational studies, even with random sampling, show association rather than causation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful random-digit tables, numbered roster slips, experimental-design flowcharts, and scope-of-inference decision matrices mirroring the lesson board while reading aloud; no response is required yet. Say: Data-collection design governs what conclusions a study can legitimately support. In a simple random sample (SRS), every distinct subset of size n from the population has an equal chance of selection—for instance, numbering all N roster members from 1 to N and selecting n unique integers via a random generator—which curbs selection bias and enables generalizing to the population. In a randomized experiment, randomly assigning subjects to treatments (alongside a control group and blinding where feasible) balances confounding variables across groups on average, supporting cause-and-effect inference. Observational studies, even with random sampling, show association rather than causation.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-design-random-samples-guided", title: "Build a fair selection or assignment plan: guided practice",
     skillId: S_aivoMath11DesignRandomSamples, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-design-random-samples","steps"],
@@ -684,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "A high school of 1,200 students needs an SRS of 60 students to estimate support for a shifted bell schedule. Which procedure creates a valid simple random sample? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high school of 1,200 students needs an SRS of 60 students to estimate support for a shifted bell schedule. Which procedure creates a valid simple random sample? Answer with a single key word, number, tap, or card choice.",
-    "A high school of 1,200 students needs an SRS of 60 students to estimate support for a shifted bell schedule. Which procedure creates a valid simple random sample? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables, numbered roster slips, experimental-design flowcharts, and scope-of-inference decision matrices on the desk, a high school of 1,200 students needs an SRS of 60 students to estimate support for a shifted bell schedule. Which procedure creates a valid simple random sample? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-design-random-samples-independent", title: "Build a fair selection or assignment plan: independent check",
     skillId: S_aivoMath11DesignRandomSamples, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-design-random-samples"],
@@ -696,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "Researchers recruit 80 volunteer algebra students, randomly assign 40 to a new tutoring app and 40 to standard review, and observe a statistically significant score gain for the app group. What scope of inference is justified? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Researchers recruit 80 volunteer algebra students, randomly assign 40 to a new tutoring app and 40 to standard review, and observe a statistically significant score gain for the app group. What scope of inference is justified? Answer with a single key word, number, tap, or card choice.",
-    "Researchers recruit 80 volunteer algebra students, randomly assign 40 to a new tutoring app and 40 to standard review, and observe a statistically significant score gain for the app group. What scope of inference is justified? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables, numbered roster slips, experimental-design flowcharts, and scope-of-inference decision matrices on the desk, researchers recruit 80 volunteer algebra students, randomly assign 40 to a new tutoring app and 40 to standard review, and observe a statistically significant score gain for the app group. What scope of inference is justified? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-design-random-samples-match", title: "Build a fair selection or assignment plan: sort and match",
     skillId: S_aivoMath11DesignRandomSamples, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-design-random-samples"],
@@ -713,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "Match each sampling or experimental feature to the statistical bias or design principle it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each sampling or experimental feature to the statistical bias or design principle it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each sampling or experimental feature to the statistical bias or design principle it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful random-digit tables, numbered roster slips, experimental-design flowcharts, and scope-of-inference decision matrices on the desk, match each sampling or experimental feature to the statistical bias or design principle it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-design-random-samples-check", title: "Build a fair selection or assignment plan: formative check",
     skillId: S_aivoMath11DesignRandomSamples, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-design-random-samples","rubric-cards"],
@@ -725,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Why does random assignment in a controlled experiment justify a cause-and-effect conclusion when treatment and control outcomes differ clearly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does random assignment in a controlled experiment justify a cause-and-effect conclusion when treatment and control outcomes differ clearly? Answer with a single key word, number, tap, or card choice.",
-    "Why does random assignment in a controlled experiment justify a cause-and-effect conclusion when treatment and control outcomes differ clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables, numbered roster slips, experimental-design flowcharts, and scope-of-inference decision matrices on the desk, why does random assignment in a controlled experiment justify a cause-and-effect conclusion when treatment and control outcomes differ clearly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-design-random-samples-reteach", title: "Build a fair selection or assignment plan: another way in",
     skillId: S_aivoMath11DesignRandomSamples, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-design-random-samples","steps"],
@@ -736,10 +631,8 @@ const activities: Activity[] = [
   }, [
     "Separate the two jobs of randomness into two columns. Random Selection (how units enter the study) removes selection bias and unlocks generalization to the sampled population. Random Assignment (how units enter treatment groups) balances lurking confounders and unlocks cause-and-effect claims. Check which boxes a study actually ticks before writing any conclusion: only studies using both support both broad generalization and causation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Separate the two jobs of randomness into two columns. Random Selection (how units enter the study) removes selection bias and unlocks generalization to the sampled population. Random Assignment (how units enter treatment groups) balances lurking confounders and unlocks cause-and-effect claims. Check which boxes a study actually ticks before writing any conclusion: only studies using both support both broad generalization and causation. Listen or read along; use a key word, tap, or card when ready.",
-    "Separate the two jobs of randomness into two columns. Random Selection (how units enter the study) removes selection bias and unlocks generalization to the sampled population. Random Assignment (how units enter treatment groups) balances lurking confounders and unlocks cause-and-effect claims. Check which boxes a study actually ticks before writing any conclusion: only studies using both support both broad generalization and causation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful random-digit tables, numbered roster slips, experimental-design flowcharts, and scope-of-inference decision matrices mirroring the lesson board while reading aloud; no response is required yet. Say: Separate the two jobs of randomness into two columns. Random Selection (how units enter the study) removes selection bias and unlocks generalization to the sampled population. Random Assignment (how units enter treatment groups) balances lurking confounders and unlocks cause-and-effect claims. Check which boxes a study actually ticks before writing any conclusion: only studies using both support both broad generalization and causation.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-design-random-samples-transfer", title: "Build a fair selection or assignment plan: in a hospital sleep-quality study",
     skillId: S_aivoMath11DesignRandomSamples, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -749,10 +642,8 @@ const activities: Activity[] = [
   }, [
     "A clinic plans to test whether warm ambient lighting lowers nighttime anxiety among 60 cardiac patients, knowing that age bracket (under 65 vs 65+) strongly influences sleep. Which design controls for age while supporting causal inference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A clinic plans to test whether warm ambient lighting lowers nighttime anxiety among 60 cardiac patients, knowing that age bracket (under 65 vs 65+) strongly influences sleep. Which design controls for age while supporting causal inference? Answer with a single key word, number, tap, or card choice.",
-    "A clinic plans to test whether warm ambient lighting lowers nighttime anxiety among 60 cardiac patients, knowing that age bracket (under 65 vs 65+) strongly influences sleep. Which design controls for age while supporting causal inference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables, numbered roster slips, experimental-design flowcharts, and scope-of-inference decision matrices on the desk, a clinic plans to test whether warm ambient lighting lowers nighttime anxiety among 60 cardiac patients, knowing that age bracket (under 65 vs 65+) strongly influences sleep. Which design controls for age while supporting causal inference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-design-random-samples-show", title: "Build a fair selection or assignment plan: show what you know",
     skillId: S_aivoMath11DesignRandomSamples, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-design-random-samples","rubric-cards","help-cards"],
@@ -762,10 +653,8 @@ const activities: Activity[] = [
   }, [
     "A city randomly samples 400 residents from its voter registry (320 reply) and finds that commuters who bike to work report lower stress than drivers. What are the proper scope-of-inference limits and main bias risks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city randomly samples 400 residents from its voter registry (320 reply) and finds that commuters who bike to work report lower stress than drivers. What are the proper scope-of-inference limits and main bias risks? Answer with a single key word, number, tap, or card choice.",
-    "A city randomly samples 400 residents from its voter registry (320 reply) and finds that commuters who bike to work report lower stress than drivers. What are the proper scope-of-inference limits and main bias risks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables, numbered roster slips, experimental-design flowcharts, and scope-of-inference decision matrices on the desk, a city randomly samples 400 residents from its voter registry (320 reply) and finds that commuters who bike to work report lower stress than drivers. What are the proper scope-of-inference limits and main bias risks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-discrete-random-variables-instruction", title: "Find a chance model’s typical result and spread: worked example",
     skillId: S_aivoMath11DiscreteRandomVariables, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-discrete-random-variables","steps"],
@@ -773,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "A discrete random variable X pairs each countable numerical outcome xᵢ with probability pᵢ satisfying 0 ≤ pᵢ ≤ 1 and Σpᵢ = 1. Its expected value (mean) is the probability-weighted sum μ_X = E(X) = Σxᵢ·pᵢ, which predicts the long-run average over many independent trials even when μ_X is not a single attainable value. Variance is σ_X² = Σ(xᵢ − μ_X)²·pᵢ, and standard deviation σ_X = √(σ_X²) measures how far single outcomes typically vary from μ_X in the original units of X. Follow the worked example step by step; replay or pause any part before continuing.",
     "A discrete random variable X pairs each countable numerical outcome xᵢ with probability pᵢ satisfying 0 ≤ pᵢ ≤ 1 and Σpᵢ = 1. Its expected value (mean) is the probability-weighted sum μ_X = E(X) = Σxᵢ·pᵢ, which predicts the long-run average over many independent trials even when μ_X is not a single attainable value. Variance is σ_X² = Σ(xᵢ − μ_X)²·pᵢ, and standard deviation σ_X = √(σ_X²) measures how far single outcomes typically vary from μ_X in the original units of X. Listen or read along; use a key word, tap, or card when ready.",
-    "A discrete random variable X pairs each countable numerical outcome xᵢ with probability pᵢ satisfying 0 ≤ pᵢ ≤ 1 and Σpᵢ = 1. Its expected value (mean) is the probability-weighted sum μ_X = E(X) = Σxᵢ·pᵢ, which predicts the long-run average over many independent trials even when μ_X is not a single attainable value. Variance is σ_X² = Σ(xᵢ − μ_X)²·pᵢ, and standard deviation σ_X = √(σ_X²) measures how far single outcomes typically vary from μ_X in the original units of X. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful probability-distribution table cards, variance worksheet templates, scientific calculators, and long-run average diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: A discrete random variable X pairs each countable numerical outcome xᵢ with probability pᵢ satisfying 0 ≤ pᵢ ≤ 1 and Σpᵢ = 1. Its expected value (mean) is the probability-weighted sum μ_X = E(X) = Σxᵢ·pᵢ, which predicts the long-run average over many independent trials even when μ_X is not a single attainable value. Variance is σ_X² = Σ(xᵢ − μ_X)²·pᵢ, and standard deviation σ_X = √(σ_X²) measures how far single outcomes typically vary from μ_X in the original units of X.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-discrete-random-variables-guided", title: "Find a chance model’s typical result and spread: guided practice",
     skillId: S_aivoMath11DiscreteRandomVariables, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-discrete-random-variables","steps"],
@@ -785,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "A café models extra espresso shots X ordered per drink as P(X = 0) = 0.50, P(X = 1) = 0.30, and P(X = 2) = 0.20. Calculate the expected value μ_X. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A café models extra espresso shots X ordered per drink as P(X = 0) = 0.50, P(X = 1) = 0.30, and P(X = 2) = 0.20. Calculate the expected value μ_X. Answer with a single key word, number, tap, or card choice.",
-    "A café models extra espresso shots X ordered per drink as P(X = 0) = 0.50, P(X = 1) = 0.30, and P(X = 2) = 0.20. Calculate the expected value μ_X. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful probability-distribution table cards, variance worksheet templates, scientific calculators, and long-run average diagrams on the desk, a café models extra espresso shots X ordered per drink as P(X = 0) = 0.50, P(X = 1) = 0.30, and P(X = 2) = 0.20. Calculate the expected value μ_X. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-discrete-random-variables-independent", title: "Find a chance model’s typical result and spread: independent check",
     skillId: S_aivoMath11DiscreteRandomVariables, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-discrete-random-variables"],
@@ -797,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "A drone courier models packages dropped per stop Y as P(Y = 1) = 0.32, P(Y = 2) = 0.36, and P(Y = 3) = 0.32, with mean μ_Y = 2.00 packages. Calculate the exact standard deviation σ_Y. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A drone courier models packages dropped per stop Y as P(Y = 1) = 0.32, P(Y = 2) = 0.36, and P(Y = 3) = 0.32, with mean μ_Y = 2.00 packages. Calculate the exact standard deviation σ_Y. Answer with a single key word, number, tap, or card choice.",
-    "A drone courier models packages dropped per stop Y as P(Y = 1) = 0.32, P(Y = 2) = 0.36, and P(Y = 3) = 0.32, with mean μ_Y = 2.00 packages. Calculate the exact standard deviation σ_Y. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful probability-distribution table cards, variance worksheet templates, scientific calculators, and long-run average diagrams on the desk, a drone courier models packages dropped per stop Y as P(Y = 1) = 0.32, P(Y = 2) = 0.36, and P(Y = 3) = 0.32, with mean μ_Y = 2.00 packages. Calculate the exact standard deviation σ_Y. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-discrete-random-variables-match", title: "Find a chance model’s typical result and spread: sort and match",
     skillId: S_aivoMath11DiscreteRandomVariables, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-discrete-random-variables"],
@@ -814,10 +697,8 @@ const activities: Activity[] = [
   }, [
     "A phone-screen warranty has payout W (in dollars) with P(W = 0) = 0.80, P(W = 100) = 0.15, and P(W = 200) = 0.05. Match each distribution summary to its exact value. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A phone-screen warranty has payout W (in dollars) with P(W = 0) = 0.80, P(W = 100) = 0.15, and P(W = 200) = 0.05. Match each distribution summary to its exact value. Tap, slide, or name each matching pair.",
-    "A phone-screen warranty has payout W (in dollars) with P(W = 0) = 0.80, P(W = 100) = 0.15, and P(W = 200) = 0.05. Match each distribution summary to its exact value. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful probability-distribution table cards, variance worksheet templates, scientific calculators, and long-run average diagrams on the desk, a phone-screen warranty has payout W (in dollars) with P(W = 0) = 0.80, P(W = 100) = 0.15, and P(W = 200) = 0.05. Match each distribution summary to its exact value. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-discrete-random-variables-check", title: "Find a chance model’s typical result and spread: formative check",
     skillId: S_aivoMath11DiscreteRandomVariables, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-discrete-random-variables","rubric-cards"],
@@ -826,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "A bike-share station models hourly rentals R with μ_R = 4.2 bikes and σ_R = 1.5 bikes. Which statement interprets μ_R = 4.2 accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bike-share station models hourly rentals R with μ_R = 4.2 bikes and σ_R = 1.5 bikes. Which statement interprets μ_R = 4.2 accurately? Answer with a single key word, number, tap, or card choice.",
-    "A bike-share station models hourly rentals R with μ_R = 4.2 bikes and σ_R = 1.5 bikes. Which statement interprets μ_R = 4.2 accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful probability-distribution table cards, variance worksheet templates, scientific calculators, and long-run average diagrams on the desk, a bike-share station models hourly rentals R with μ_R = 4.2 bikes and σ_R = 1.5 bikes. Which statement interprets μ_R = 4.2 accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-discrete-random-variables-reteach", title: "Find a chance model’s typical result and spread: another way in",
     skillId: S_aivoMath11DiscreteRandomVariables, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-discrete-random-variables","steps"],
@@ -837,10 +716,8 @@ const activities: Activity[] = [
   }, [
     "Lay out four neat columns: x, p, x·p, and (x − μ)²·p. Confirm first that the p column totals 1.00. Sum the x·p column to obtain the long-run mean μ. Then subtract μ from each x, square that deviation, multiply by its weight p, add the fourth column to obtain variance σ², and take the square root so σ carries the same physical units as x. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay out four neat columns: x, p, x·p, and (x − μ)²·p. Confirm first that the p column totals 1.00. Sum the x·p column to obtain the long-run mean μ. Then subtract μ from each x, square that deviation, multiply by its weight p, add the fourth column to obtain variance σ², and take the square root so σ carries the same physical units as x. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay out four neat columns: x, p, x·p, and (x − μ)²·p. Confirm first that the p column totals 1.00. Sum the x·p column to obtain the long-run mean μ. Then subtract μ from each x, square that deviation, multiply by its weight p, add the fourth column to obtain variance σ², and take the square root so σ carries the same physical units as x. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful probability-distribution table cards, variance worksheet templates, scientific calculators, and long-run average diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Lay out four neat columns: x, p, x·p, and (x − μ)²·p. Confirm first that the p column totals 1.00. Sum the x·p column to obtain the long-run mean μ. Then subtract μ from each x, square that deviation, multiply by its weight p, add the fourth column to obtain variance σ², and take the square root so σ carries the same physical units as x.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-discrete-random-variables-transfer", title: "Find a chance model’s typical result and spread: in a hospital triage staffing review",
     skillId: S_aivoMath11DiscreteRandomVariables, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -850,10 +727,8 @@ const activities: Activity[] = [
   }, [
     "An urgent-care center models ambulance arrivals A per night shift as P(A = 0) = 0.20, P(A = 1) = 0.40, P(A = 2) = 0.30, and P(A = 3) = 0.10. Find both μ_A and σ_A. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An urgent-care center models ambulance arrivals A per night shift as P(A = 0) = 0.20, P(A = 1) = 0.40, P(A = 2) = 0.30, and P(A = 3) = 0.10. Find both μ_A and σ_A. Answer with a single key word, number, tap, or card choice.",
-    "An urgent-care center models ambulance arrivals A per night shift as P(A = 0) = 0.20, P(A = 1) = 0.40, P(A = 2) = 0.30, and P(A = 3) = 0.10. Find both μ_A and σ_A. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful probability-distribution table cards, variance worksheet templates, scientific calculators, and long-run average diagrams on the desk, an urgent-care center models ambulance arrivals A per night shift as P(A = 0) = 0.20, P(A = 1) = 0.40, P(A = 2) = 0.30, and P(A = 3) = 0.10. Find both μ_A and σ_A. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-discrete-random-variables-show", title: "Find a chance model’s typical result and spread: show what you know",
     skillId: S_aivoMath11DiscreteRandomVariables, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-discrete-random-variables","rubric-cards","help-cards"],
@@ -863,10 +738,8 @@ const activities: Activity[] = [
   }, [
     "A charity raffle ticket costs $5 and has payout V modeled by P(V = 0) = 0.85, P(V = 20) = 0.10, and P(V = 50) = 0.05. Compute the buyer's expected net gain E(V − 5) and interpret it in context. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A charity raffle ticket costs $5 and has payout V modeled by P(V = 0) = 0.85, P(V = 20) = 0.10, and P(V = 50) = 0.05. Compute the buyer's expected net gain E(V − 5) and interpret it in context. Answer with a single key word, number, tap, or card choice.",
-    "A charity raffle ticket costs $5 and has payout V modeled by P(V = 0) = 0.85, P(V = 20) = 0.10, and P(V = 50) = 0.05. Compute the buyer's expected net gain E(V − 5) and interpret it in context. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful probability-distribution table cards, variance worksheet templates, scientific calculators, and long-run average diagrams on the desk, a charity raffle ticket costs $5 and has payout V modeled by P(V = 0) = 0.85, P(V = 20) = 0.10, and P(V = 50) = 0.05. Compute the buyer's expected net gain E(V − 5) and interpret it in context. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-estimate-limits-instruction", title: "Read what nearby values approach: worked example",
     skillId: S_aivoMath11EstimateLimits, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-estimate-limits","steps"],
@@ -874,10 +747,8 @@ const activities: Activity[] = [
   }, [
     "The two-sided limit lim(x→c) f(x) = L asks what single finite y-value the outputs f(x) approach as x nears c from both the left (x → c⁻) and the right (x → c⁺), completely independent of what happens at x = c itself. A two-sided limit exists if and only if both one-sided limits exist as finite numbers and agree: lim(x→c⁻) f(x) = lim(x→c⁺) f(x) = L. Whenever the two sides head toward different heights, climb unboundedly toward ±∞, or oscillate without settling, the two-sided limit does not exist (DNE). Follow the worked example step by step; replay or pause any part before continuing.",
     "The two-sided limit lim(x→c) f(x) = L asks what single finite y-value the outputs f(x) approach as x nears c from both the left (x → c⁻) and the right (x → c⁺), completely independent of what happens at x = c itself. A two-sided limit exists if and only if both one-sided limits exist as finite numbers and agree: lim(x→c⁻) f(x) = lim(x→c⁺) f(x) = L. Whenever the two sides head toward different heights, climb unboundedly toward ±∞, or oscillate without settling, the two-sided limit does not exist (DNE). Listen or read along; use a key word, tap, or card when ready.",
-    "The two-sided limit lim(x→c) f(x) = L asks what single finite y-value the outputs f(x) approach as x nears c from both the left (x → c⁻) and the right (x → c⁺), completely independent of what happens at x = c itself. A two-sided limit exists if and only if both one-sided limits exist as finite numbers and agree: lim(x→c⁻) f(x) = lim(x→c⁺) f(x) = L. Whenever the two sides head toward different heights, climb unboundedly toward ±∞, or oscillate without settling, the two-sided limit does not exist (DNE). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-sided approach tables, piecewise graph overlays, zoom-window graphing tools, and limit-notation reference cards mirroring the lesson board while reading aloud; no response is required yet. Say: The two-sided limit lim(x→c) f(x) = L asks what single finite y-value the outputs f(x) approach as x nears c from both the left (x → c⁻) and the right (x → c⁺), completely independent of what happens at x = c itself. A two-sided limit exists if and only if both one-sided limits exist as finite numbers and agree: lim(x→c⁻) f(x) = lim(x→c⁺) f(x) = L. Whenever the two sides head toward different heights, climb unboundedly toward ±∞, or oscillate without settling, the two-sided limit does not exist (DNE).",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-estimate-limits-guided", title: "Read what nearby values approach: guided practice",
     skillId: S_aivoMath11EstimateLimits, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-estimate-limits","steps"],
@@ -886,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "A table around x = 3 records f(2.9) = 4.81, f(2.99) = 4.9801, f(2.999) = 4.9980, f(3.001) = 5.0020, f(3.01) = 5.0201, f(3.1) = 5.21, and f(3) = 9. What is lim(x→3) f(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A table around x = 3 records f(2.9) = 4.81, f(2.99) = 4.9801, f(2.999) = 4.9980, f(3.001) = 5.0020, f(3.01) = 5.0201, f(3.1) = 5.21, and f(3) = 9. What is lim(x→3) f(x)? Answer with a single key word, number, tap, or card choice.",
-    "A table around x = 3 records f(2.9) = 4.81, f(2.99) = 4.9801, f(2.999) = 4.9980, f(3.001) = 5.0020, f(3.01) = 5.0201, f(3.1) = 5.21, and f(3) = 9. What is lim(x→3) f(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided approach tables, piecewise graph overlays, zoom-window graphing tools, and limit-notation reference cards on the desk, a table around x = 3 records f(2.9) = 4.81, f(2.99) = 4.9801, f(2.999) = 4.9980, f(3.001) = 5.0020, f(3.01) = 5.0201, f(3.1) = 5.21, and f(3) = 9. What is lim(x→3) f(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-estimate-limits-independent", title: "Read what nearby values approach: independent check",
     skillId: S_aivoMath11EstimateLimits, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-estimate-limits"],
@@ -898,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "For the piecewise rule g(x) = x + 4 when x < 2 and g(x) = 10 − x when x ≥ 2, find both one-sided limits at x = 2 and determine lim(x→2) g(x). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For the piecewise rule g(x) = x + 4 when x < 2 and g(x) = 10 − x when x ≥ 2, find both one-sided limits at x = 2 and determine lim(x→2) g(x). Answer with a single key word, number, tap, or card choice.",
-    "For the piecewise rule g(x) = x + 4 when x < 2 and g(x) = 10 − x when x ≥ 2, find both one-sided limits at x = 2 and determine lim(x→2) g(x). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided approach tables, piecewise graph overlays, zoom-window graphing tools, and limit-notation reference cards on the desk, for the piecewise rule g(x) = x + 4 when x < 2 and g(x) = 10 − x when x ≥ 2, find both one-sided limits at x = 2 and determine lim(x→2) g(x). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-estimate-limits-match", title: "Read what nearby values approach: sort and match",
     skillId: S_aivoMath11EstimateLimits, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-estimate-limits"],
@@ -915,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "Match each numerical or graphical behavior near x = 0 to the exact verdict on lim(x→0) f(x). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each numerical or graphical behavior near x = 0 to the exact verdict on lim(x→0) f(x). Tap, slide, or name each matching pair.",
-    "Match each numerical or graphical behavior near x = 0 to the exact verdict on lim(x→0) f(x). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-sided approach tables, piecewise graph overlays, zoom-window graphing tools, and limit-notation reference cards on the desk, match each numerical or graphical behavior near x = 0 to the exact verdict on lim(x→0) f(x). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-estimate-limits-check", title: "Read what nearby values approach: formative check",
     skillId: S_aivoMath11EstimateLimits, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-estimate-limits","rubric-cards"],
@@ -927,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "For f(x) = (x − 4) / (√x − 2), a table gives f(3.99) ≈ 3.9975, f(3.999) ≈ 3.99975, f(4.001) ≈ 4.00025, and f(4.01) ≈ 4.0025. What is lim(x→4) f(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For f(x) = (x − 4) / (√x − 2), a table gives f(3.99) ≈ 3.9975, f(3.999) ≈ 3.99975, f(4.001) ≈ 4.00025, and f(4.01) ≈ 4.0025. What is lim(x→4) f(x)? Answer with a single key word, number, tap, or card choice.",
-    "For f(x) = (x − 4) / (√x − 2), a table gives f(3.99) ≈ 3.9975, f(3.999) ≈ 3.99975, f(4.001) ≈ 4.00025, and f(4.01) ≈ 4.0025. What is lim(x→4) f(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided approach tables, piecewise graph overlays, zoom-window graphing tools, and limit-notation reference cards on the desk, for f(x) = (x − 4) / (√x − 2), a table gives f(3.99) ≈ 3.9975, f(3.999) ≈ 3.99975, f(4.001) ≈ 4.00025, and f(4.01) ≈ 4.0025. What is lim(x→4) f(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-estimate-limits-reteach", title: "Read what nearby values approach: another way in",
     skillId: S_aivoMath11EstimateLimits, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-estimate-limits","steps"],
@@ -938,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "Place a narrow bookmark directly over x = c so the solid dot or missing hole at c never hijacks your reading. Trace along the curve from the left toward the bookmark to record lim(x→c⁻) f(x), then trace from the right to record lim(x→c⁺) f(x). If both sides converge on one finite y-value L, the two-sided limit is L; if they diverge to different heights, shoot to ±∞, or keep oscillating, write DNE. Follow the worked example step by step; replay or pause any part before continuing.",
     "Place a narrow bookmark directly over x = c so the solid dot or missing hole at c never hijacks your reading. Trace along the curve from the left toward the bookmark to record lim(x→c⁻) f(x), then trace from the right to record lim(x→c⁺) f(x). If both sides converge on one finite y-value L, the two-sided limit is L; if they diverge to different heights, shoot to ±∞, or keep oscillating, write DNE. Listen or read along; use a key word, tap, or card when ready.",
-    "Place a narrow bookmark directly over x = c so the solid dot or missing hole at c never hijacks your reading. Trace along the curve from the left toward the bookmark to record lim(x→c⁻) f(x), then trace from the right to record lim(x→c⁺) f(x). If both sides converge on one finite y-value L, the two-sided limit is L; if they diverge to different heights, shoot to ±∞, or keep oscillating, write DNE. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-sided approach tables, piecewise graph overlays, zoom-window graphing tools, and limit-notation reference cards mirroring the lesson board while reading aloud; no response is required yet. Say: Place a narrow bookmark directly over x = c so the solid dot or missing hole at c never hijacks your reading. Trace along the curve from the left toward the bookmark to record lim(x→c⁻) f(x), then trace from the right to record lim(x→c⁺) f(x). If both sides converge on one finite y-value L, the two-sided limit is L; if they diverge to different heights, shoot to ±∞, or keep oscillating, write DNE.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-estimate-limits-transfer", title: "Read what nearby values approach: in an electrical-circuit relay check",
     skillId: S_aivoMath11EstimateLimits, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -951,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Current in a circuit approaches 1.5 A as time t → 2⁻ seconds before a switch closes, and approaches 4.0 A as t → 2⁺ seconds immediately afterward. What is true about the limits at t = 2 seconds? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Current in a circuit approaches 1.5 A as time t → 2⁻ seconds before a switch closes, and approaches 4.0 A as t → 2⁺ seconds immediately afterward. What is true about the limits at t = 2 seconds? Answer with a single key word, number, tap, or card choice.",
-    "Current in a circuit approaches 1.5 A as time t → 2⁻ seconds before a switch closes, and approaches 4.0 A as t → 2⁺ seconds immediately afterward. What is true about the limits at t = 2 seconds? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided approach tables, piecewise graph overlays, zoom-window graphing tools, and limit-notation reference cards on the desk, current in a circuit approaches 1.5 A as time t → 2⁻ seconds before a switch closes, and approaches 4.0 A as t → 2⁺ seconds immediately afterward. What is true about the limits at t = 2 seconds? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-estimate-limits-show", title: "Read what nearby values approach: show what you know",
     skillId: S_aivoMath11EstimateLimits, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-estimate-limits","rubric-cards","help-cards"],
@@ -964,10 +823,8 @@ const activities: Activity[] = [
   }, [
     "A function is defined by h(x) = (x² − 25) / (x − 5) for x ≠ 5 and h(5) = 2. Determine lim(x→5⁻) h(x), lim(x→5⁺) h(x), and lim(x→5) h(x). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A function is defined by h(x) = (x² − 25) / (x − 5) for x ≠ 5 and h(5) = 2. Determine lim(x→5⁻) h(x), lim(x→5⁺) h(x), and lim(x→5) h(x). Answer with a single key word, number, tap, or card choice.",
-    "A function is defined by h(x) = (x² − 25) / (x − 5) for x ≠ 5 and h(5) = 2. Determine lim(x→5⁻) h(x), lim(x→5⁺) h(x), and lim(x→5) h(x). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided approach tables, piecewise graph overlays, zoom-window graphing tools, and limit-notation reference cards on the desk, a function is defined by h(x) = (x² − 25) / (x − 5) for x ≠ 5 and h(5) = 2. Determine lim(x→5⁻) h(x), lim(x→5⁺) h(x), and lim(x→5) h(x). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-fit-regression-line-instruction", title: "Fit and explain a least-squares model: worked example",
     skillId: S_aivoMath11FitRegressionLine, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-fit-regression-line","steps"],
@@ -975,10 +832,8 @@ const activities: Activity[] = [
   }, [
     "The least-squares regression line (LSRL) ŷ = a + bx is the unique straight line minimizing the sum of squared vertical residuals Σ(yᵢ − ŷᵢ)². Its slope b = r·(s_y / s_x) gives the predicted change in y for each 1-unit increase in x—always stated with prediction language ('predicted' or 'on average', not causal claims)—and its y-intercept a = ȳ − b·x̄ predicts y when x = 0, which is meaningful only when x = 0 lies near the observed range. Correlation r ∈ [−1, 1] quantifies direction and linear strength, while r² gives the proportion of variation in y accounted for by the linear model with x. Follow the worked example step by step; replay or pause any part before continuing.",
     "The least-squares regression line (LSRL) ŷ = a + bx is the unique straight line minimizing the sum of squared vertical residuals Σ(yᵢ − ŷᵢ)². Its slope b = r·(s_y / s_x) gives the predicted change in y for each 1-unit increase in x—always stated with prediction language ('predicted' or 'on average', not causal claims)—and its y-intercept a = ȳ − b·x̄ predicts y when x = 0, which is meaningful only when x = 0 lies near the observed range. Correlation r ∈ [−1, 1] quantifies direction and linear strength, while r² gives the proportion of variation in y accounted for by the linear model with x. Listen or read along; use a key word, tap, or card when ready.",
-    "The least-squares regression line (LSRL) ŷ = a + bx is the unique straight line minimizing the sum of squared vertical residuals Σ(yᵢ − ŷᵢ)². Its slope b = r·(s_y / s_x) gives the predicted change in y for each 1-unit increase in x—always stated with prediction language ('predicted' or 'on average', not causal claims)—and its y-intercept a = ȳ − b·x̄ predicts y when x = 0, which is meaningful only when x = 0 lies near the observed range. Correlation r ∈ [−1, 1] quantifies direction and linear strength, while r² gives the proportion of variation in y accounted for by the linear model with x. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired scatterplot sheets, regression-output summary cards, residual strips, and LSRL interpretation frames mirroring the lesson board while reading aloud; no response is required yet. Say: The least-squares regression line (LSRL) ŷ = a + bx is the unique straight line minimizing the sum of squared vertical residuals Σ(yᵢ − ŷᵢ)². Its slope b = r·(s_y / s_x) gives the predicted change in y for each 1-unit increase in x—always stated with prediction language ('predicted' or 'on average', not causal claims)—and its y-intercept a = ȳ − b·x̄ predicts y when x = 0, which is meaningful only when x = 0 lies near the observed range. Correlation r ∈ [−1, 1] quantifies direction and linear strength, while r² gives the proportion of variation in y accounted for by the linear model with x.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-fit-regression-line-guided", title: "Fit and explain a least-squares model: guided practice",
     skillId: S_aivoMath11FitRegressionLine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-fit-regression-line","steps"],
@@ -987,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "Regression output fits ŷ = 42 + 0.85x for delivery cost y (dollars) against distance x (miles, observed 10 to 120 miles), with r = 0.92. Interpret the slope 0.85 in context. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Regression output fits ŷ = 42 + 0.85x for delivery cost y (dollars) against distance x (miles, observed 10 to 120 miles), with r = 0.92. Interpret the slope 0.85 in context. Answer with a single key word, number, tap, or card choice.",
-    "Regression output fits ŷ = 42 + 0.85x for delivery cost y (dollars) against distance x (miles, observed 10 to 120 miles), with r = 0.92. Interpret the slope 0.85 in context. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired scatterplot sheets, regression-output summary cards, residual strips, and LSRL interpretation frames on the desk, regression output fits ŷ = 42 + 0.85x for delivery cost y (dollars) against distance x (miles, observed 10 to 120 miles), with r = 0.92. Interpret the slope 0.85 in context. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-fit-regression-line-independent", title: "Fit and explain a least-squares model: independent check",
     skillId: S_aivoMath11FitRegressionLine, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-fit-regression-line"],
@@ -999,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "Paired study records give x̄ = 4.0 hours, s_x = 1.5 hours, ȳ = 76 points, s_y = 9.0 points, and correlation r = 0.80. Compute the LSRL slope b and y-intercept a. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Paired study records give x̄ = 4.0 hours, s_x = 1.5 hours, ȳ = 76 points, s_y = 9.0 points, and correlation r = 0.80. Compute the LSRL slope b and y-intercept a. Answer with a single key word, number, tap, or card choice.",
-    "Paired study records give x̄ = 4.0 hours, s_x = 1.5 hours, ȳ = 76 points, s_y = 9.0 points, and correlation r = 0.80. Compute the LSRL slope b and y-intercept a. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired scatterplot sheets, regression-output summary cards, residual strips, and LSRL interpretation frames on the desk, paired study records give x̄ = 4.0 hours, s_x = 1.5 hours, ȳ = 76 points, s_y = 9.0 points, and correlation r = 0.80. Compute the LSRL slope b and y-intercept a. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-fit-regression-line-match", title: "Fit and explain a least-squares model: sort and match",
     skillId: S_aivoMath11FitRegressionLine, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-fit-regression-line"],
@@ -1016,10 +867,8 @@ const activities: Activity[] = [
   }, [
     "For apartment area x (500–1400 sq ft) and monthly rent ŷ = 350 + 1.40x with r = 0.80, match each regression quantity to its contextual interpretation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "For apartment area x (500–1400 sq ft) and monthly rent ŷ = 350 + 1.40x with r = 0.80, match each regression quantity to its contextual interpretation. Tap, slide, or name each matching pair.",
-    "For apartment area x (500–1400 sq ft) and monthly rent ŷ = 350 + 1.40x with r = 0.80, match each regression quantity to its contextual interpretation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired scatterplot sheets, regression-output summary cards, residual strips, and LSRL interpretation frames on the desk, for apartment area x (500–1400 sq ft) and monthly rent ŷ = 350 + 1.40x with r = 0.80, match each regression quantity to its contextual interpretation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-fit-regression-line-check", title: "Fit and explain a least-squares model: formative check",
     skillId: S_aivoMath11FitRegressionLine, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-fit-regression-line","rubric-cards"],
@@ -1028,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "Using ŷ = 18 + 2.4x for crop yield y (kg/plot) on fertilizer x (0–10 kg), an observed plot given 5 kg of fertilizer yielded 27 kg. Compute the residual y − ŷ and interpret its sign. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using ŷ = 18 + 2.4x for crop yield y (kg/plot) on fertilizer x (0–10 kg), an observed plot given 5 kg of fertilizer yielded 27 kg. Compute the residual y − ŷ and interpret its sign. Answer with a single key word, number, tap, or card choice.",
-    "Using ŷ = 18 + 2.4x for crop yield y (kg/plot) on fertilizer x (0–10 kg), an observed plot given 5 kg of fertilizer yielded 27 kg. Compute the residual y − ŷ and interpret its sign. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired scatterplot sheets, regression-output summary cards, residual strips, and LSRL interpretation frames on the desk, using ŷ = 18 + 2.4x for crop yield y (kg/plot) on fertilizer x (0–10 kg), an observed plot given 5 kg of fertilizer yielded 27 kg. Compute the residual y − ŷ and interpret its sign. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-fit-regression-line-reteach", title: "Fit and explain a least-squares model: another way in",
     skillId: S_aivoMath11FitRegressionLine, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-fit-regression-line","steps"],
@@ -1039,10 +886,8 @@ const activities: Activity[] = [
   }, [
     "Anchor every LSRL calculation to two landmarks: the line always passes through (x̄, ȳ), and slope b = r·(s_y / s_x) puts y-units in the numerator over x-units in the denominator. Always write 'residual = observed − predicted' (y − ŷ) so a negative residual clearly signals an actual value lying below the line. Before trusting a prediction at x = 0 or far beyond the scatterplot, verify whether you are interpolating inside the data or extrapolating outside it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Anchor every LSRL calculation to two landmarks: the line always passes through (x̄, ȳ), and slope b = r·(s_y / s_x) puts y-units in the numerator over x-units in the denominator. Always write 'residual = observed − predicted' (y − ŷ) so a negative residual clearly signals an actual value lying below the line. Before trusting a prediction at x = 0 or far beyond the scatterplot, verify whether you are interpolating inside the data or extrapolating outside it. Listen or read along; use a key word, tap, or card when ready.",
-    "Anchor every LSRL calculation to two landmarks: the line always passes through (x̄, ȳ), and slope b = r·(s_y / s_x) puts y-units in the numerator over x-units in the denominator. Always write 'residual = observed − predicted' (y − ŷ) so a negative residual clearly signals an actual value lying below the line. Before trusting a prediction at x = 0 or far beyond the scatterplot, verify whether you are interpolating inside the data or extrapolating outside it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired scatterplot sheets, regression-output summary cards, residual strips, and LSRL interpretation frames mirroring the lesson board while reading aloud; no response is required yet. Say: Anchor every LSRL calculation to two landmarks: the line always passes through (x̄, ȳ), and slope b = r·(s_y / s_x) puts y-units in the numerator over x-units in the denominator. Always write 'residual = observed − predicted' (y − ŷ) so a negative residual clearly signals an actual value lying below the line. Before trusting a prediction at x = 0 or far beyond the scatterplot, verify whether you are interpolating inside the data or extrapolating outside it.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-fit-regression-line-transfer", title: "Fit and explain a least-squares model: in a sports-biomechanics lab",
     skillId: S_aivoMath11FitRegressionLine, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -1052,10 +897,8 @@ const activities: Activity[] = [
   }, [
     "A regression of sprint time (seconds) on leg-power index (watts/kg, observed from 12 to 24) yields ŷ = 14.8 − 0.15x with r = −0.85. What does r = −0.85 indicate, and why is predicting at Power = 0 unreliable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regression of sprint time (seconds) on leg-power index (watts/kg, observed from 12 to 24) yields ŷ = 14.8 − 0.15x with r = −0.85. What does r = −0.85 indicate, and why is predicting at Power = 0 unreliable? Answer with a single key word, number, tap, or card choice.",
-    "A regression of sprint time (seconds) on leg-power index (watts/kg, observed from 12 to 24) yields ŷ = 14.8 − 0.15x with r = −0.85. What does r = −0.85 indicate, and why is predicting at Power = 0 unreliable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired scatterplot sheets, regression-output summary cards, residual strips, and LSRL interpretation frames on the desk, a regression of sprint time (seconds) on leg-power index (watts/kg, observed from 12 to 24) yields ŷ = 14.8 − 0.15x with r = −0.85. What does r = −0.85 indicate, and why is predicting at Power = 0 unreliable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-fit-regression-line-show", title: "Fit and explain a least-squares model: show what you know",
     skillId: S_aivoMath11FitRegressionLine, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-fit-regression-line","rubric-cards","help-cards"],
@@ -1065,10 +908,8 @@ const activities: Activity[] = [
   }, [
     "Paired records of thermostat setting x (°F, spanning 64–74 °F) and daily heating gas y (therms) yield x̄ = 68, s_x = 2.5, ȳ = 5.4, s_y = 1.0, and r = 0.90. Compute the LSRL, predict daily gas at 70 °F, and interpret r². Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Paired records of thermostat setting x (°F, spanning 64–74 °F) and daily heating gas y (therms) yield x̄ = 68, s_x = 2.5, ȳ = 5.4, s_y = 1.0, and r = 0.90. Compute the LSRL, predict daily gas at 70 °F, and interpret r². Answer with a single key word, number, tap, or card choice.",
-    "Paired records of thermostat setting x (°F, spanning 64–74 °F) and daily heating gas y (therms) yield x̄ = 68, s_x = 2.5, ȳ = 5.4, s_y = 1.0, and r = 0.90. Compute the LSRL, predict daily gas at 70 °F, and interpret r². Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired scatterplot sheets, regression-output summary cards, residual strips, and LSRL interpretation frames on the desk, paired records of thermostat setting x (°F, spanning 64–74 °F) and daily heating gas y (therms) yield x̄ = 68, s_x = 2.5, ȳ = 5.4, s_y = 1.0, and r = 0.90. Compute the LSRL, predict daily gas at 70 °F, and interpret r². Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-product-quotient-chain-instruction", title: "Differentiate linked function rules: worked example",
     skillId: S_aivoMath11ProductQuotientChain, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-product-quotient-chain","steps"],
@@ -1076,10 +917,8 @@ const activities: Activity[] = [
   }, [
     "Inspect how a formula's pieces combine before taking a single derivative. For a product u·v, apply (u·v)′ = u′v + uv′; never multiply derivatives directly. For a quotient u / v, apply (u / v)′ = (u′v − uv′) / v², keeping the numerator subtraction order exact. For a composite function f(g(x)) where one rule sits inside another, apply the chain rule d/dx[f(g(x))] = f′(g(x))·g′(x): differentiate the outer shell with the inner expression untouched, then multiply by the inner derivative. For example, d/dx[(3x² + 1)⁴] = 4(3x² + 1)³·6x = 24x(3x² + 1)³. Follow the worked example step by step; replay or pause any part before continuing.",
     "Inspect how a formula's pieces combine before taking a single derivative. For a product u·v, apply (u·v)′ = u′v + uv′; never multiply derivatives directly. For a quotient u / v, apply (u / v)′ = (u′v − uv′) / v², keeping the numerator subtraction order exact. For a composite function f(g(x)) where one rule sits inside another, apply the chain rule d/dx[f(g(x))] = f′(g(x))·g′(x): differentiate the outer shell with the inner expression untouched, then multiply by the inner derivative. For example, d/dx[(3x² + 1)⁴] = 4(3x² + 1)³·6x = 24x(3x² + 1)³. Listen or read along; use a key word, tap, or card when ready.",
-    "Inspect how a formula's pieces combine before taking a single derivative. For a product u·v, apply (u·v)′ = u′v + uv′; never multiply derivatives directly. For a quotient u / v, apply (u / v)′ = (u′v − uv′) / v², keeping the numerator subtraction order exact. For a composite function f(g(x)) where one rule sits inside another, apply the chain rule d/dx[f(g(x))] = f′(g(x))·g′(x): differentiate the outer shell with the inner expression untouched, then multiply by the inner derivative. For example, d/dx[(3x² + 1)⁴] = 4(3x² + 1)³·6x = 24x(3x² + 1)³. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful function-structure decomposition cards, product-quotient-chain templates, inner/outer color highlighters, and derivative check sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Inspect how a formula's pieces combine before taking a single derivative. For a product u·v, apply (u·v)′ = u′v + uv′; never multiply derivatives directly. For a quotient u / v, apply (u / v)′ = (u′v − uv′) / v², keeping the numerator subtraction order exact. For a composite function f(g(x)) where one rule sits inside another, apply the chain rule d/dx[f(g(x))] = f′(g(x))·g′(x): differentiate the outer shell with the inner expression untouched, then multiply by the inner derivative. For example, d/dx[(3x² + 1)⁴] = 4(3x² + 1)³·6x = 24x(3x² + 1)³.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-product-quotient-chain-guided", title: "Differentiate linked function rules: guided practice",
     skillId: S_aivoMath11ProductQuotientChain, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-product-quotient-chain","steps"],
@@ -1088,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "Differentiate f(x) = x³·sin(x) (with x in radians) using the product rule. Which expression equals f′(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Differentiate f(x) = x³·sin(x) (with x in radians) using the product rule. Which expression equals f′(x)? Answer with a single key word, number, tap, or card choice.",
-    "Differentiate f(x) = x³·sin(x) (with x in radians) using the product rule. Which expression equals f′(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-structure decomposition cards, product-quotient-chain templates, inner/outer color highlighters, and derivative check sheets on the desk, differentiate f(x) = x³·sin(x) (with x in radians) using the product rule. Which expression equals f′(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-product-quotient-chain-independent", title: "Differentiate linked function rules: independent check",
     skillId: S_aivoMath11ProductQuotientChain, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-product-quotient-chain"],
@@ -1100,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Apply the chain rule to differentiate the composite function g(x) = cos(4x² − 5), with angle measured in radians. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the chain rule to differentiate the composite function g(x) = cos(4x² − 5), with angle measured in radians. Answer with a single key word, number, tap, or card choice.",
-    "Apply the chain rule to differentiate the composite function g(x) = cos(4x² − 5), with angle measured in radians. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-structure decomposition cards, product-quotient-chain templates, inner/outer color highlighters, and derivative check sheets on the desk, apply the chain rule to differentiate the composite function g(x) = cos(4x² − 5), with angle measured in radians. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-product-quotient-chain-match", title: "Differentiate linked function rules: sort and match",
     skillId: S_aivoMath11ProductQuotientChain, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-product-quotient-chain"],
@@ -1117,10 +952,8 @@ const activities: Activity[] = [
   }, [
     "Match each combined or composite function (with angles in radians) to its primary differentiation rule and exact derivative. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each combined or composite function (with angles in radians) to its primary differentiation rule and exact derivative. Tap, slide, or name each matching pair.",
-    "Match each combined or composite function (with angles in radians) to its primary differentiation rule and exact derivative. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful function-structure decomposition cards, product-quotient-chain templates, inner/outer color highlighters, and derivative check sheets on the desk, match each combined or composite function (with angles in radians) to its primary differentiation rule and exact derivative. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-product-quotient-chain-check", title: "Differentiate linked function rules: formative check",
     skillId: S_aivoMath11ProductQuotientChain, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-product-quotient-chain","rubric-cards"],
@@ -1129,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "Apply the quotient rule to differentiate k(x) = (3x − 2) / (x + 4) and simplify the numerator completely. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the quotient rule to differentiate k(x) = (3x − 2) / (x + 4) and simplify the numerator completely. Answer with a single key word, number, tap, or card choice.",
-    "Apply the quotient rule to differentiate k(x) = (3x − 2) / (x + 4) and simplify the numerator completely. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-structure decomposition cards, product-quotient-chain templates, inner/outer color highlighters, and derivative check sheets on the desk, apply the quotient rule to differentiate k(x) = (3x − 2) / (x + 4) and simplify the numerator completely. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-product-quotient-chain-reteach", title: "Differentiate linked function rules: another way in",
     skillId: S_aivoMath11ProductQuotientChain, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-product-quotient-chain","steps"],
@@ -1140,10 +971,8 @@ const activities: Activity[] = [
   }, [
     "Ask one structural question before writing a derivative: 'If I plug in x = 2, which operation do I execute last?' Multiplication last signals the product rule; division last signals the quotient rule; applying an outer shell like a power or trig function to an expression signals the chain rule. Write a quick side box listing u, u′, v, v′ (or outer and inner parts) and wrap subtracted products in parentheses so signs stay intact. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ask one structural question before writing a derivative: 'If I plug in x = 2, which operation do I execute last?' Multiplication last signals the product rule; division last signals the quotient rule; applying an outer shell like a power or trig function to an expression signals the chain rule. Write a quick side box listing u, u′, v, v′ (or outer and inner parts) and wrap subtracted products in parentheses so signs stay intact. Listen or read along; use a key word, tap, or card when ready.",
-    "Ask one structural question before writing a derivative: 'If I plug in x = 2, which operation do I execute last?' Multiplication last signals the product rule; division last signals the quotient rule; applying an outer shell like a power or trig function to an expression signals the chain rule. Write a quick side box listing u, u′, v, v′ (or outer and inner parts) and wrap subtracted products in parentheses so signs stay intact. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful function-structure decomposition cards, product-quotient-chain templates, inner/outer color highlighters, and derivative check sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Ask one structural question before writing a derivative: 'If I plug in x = 2, which operation do I execute last?' Multiplication last signals the product rule; division last signals the quotient rule; applying an outer shell like a power or trig function to an expression signals the chain rule. Write a quick side box listing u, u′, v, v′ (or outer and inner parts) and wrap subtracted products in parentheses so signs stay intact.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-product-quotient-chain-transfer", title: "Differentiate linked function rules: in a chemical reaction-rate lab",
     skillId: S_aivoMath11ProductQuotientChain, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -1153,10 +982,8 @@ const activities: Activity[] = [
   }, [
     "A catalyst's efficiency is modeled by E(t) = 5t / (t² + 1) for t ≥ 0 minutes. Apply the quotient rule to evaluate the instantaneous rate of change E′(2). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A catalyst's efficiency is modeled by E(t) = 5t / (t² + 1) for t ≥ 0 minutes. Apply the quotient rule to evaluate the instantaneous rate of change E′(2). Answer with a single key word, number, tap, or card choice.",
-    "A catalyst's efficiency is modeled by E(t) = 5t / (t² + 1) for t ≥ 0 minutes. Apply the quotient rule to evaluate the instantaneous rate of change E′(2). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-structure decomposition cards, product-quotient-chain templates, inner/outer color highlighters, and derivative check sheets on the desk, a catalyst's efficiency is modeled by E(t) = 5t / (t² + 1) for t ≥ 0 minutes. Apply the quotient rule to evaluate the instantaneous rate of change E′(2). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-product-quotient-chain-show", title: "Differentiate linked function rules: show what you know",
     skillId: S_aivoMath11ProductQuotientChain, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-product-quotient-chain","rubric-cards","help-cards"],
@@ -1166,10 +993,8 @@ const activities: Activity[] = [
   }, [
     "Given f(2) = 3, f′(2) = −4, g(2) = 5, g′(2) = 2, and f′(5) = 6, compute both the product derivative (f·g)′(2) and the composite derivative (f ∘ g)′(2). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given f(2) = 3, f′(2) = −4, g(2) = 5, g′(2) = 2, and f′(5) = 6, compute both the product derivative (f·g)′(2) and the composite derivative (f ∘ g)′(2). Answer with a single key word, number, tap, or card choice.",
-    "Given f(2) = 3, f′(2) = −4, g(2) = 5, g′(2) = 2, and f′(5) = 6, compute both the product derivative (f·g)′(2) and the composite derivative (f ∘ g)′(2). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-structure decomposition cards, product-quotient-chain templates, inner/outer color highlighters, and derivative check sheets on the desk, given f(2) = 3, f′(2) = −4, g(2) = 5, g′(2) = 2, and f′(5) = 6, compute both the product derivative (f·g)′(2) and the composite derivative (f ∘ g)′(2). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-tangent-line-equation-instruction", title: "Build a tangent line: worked example",
     skillId: S_aivoMath11TangentLineEquation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-tangent-line-equation","steps"],
@@ -1177,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "The tangent line to y = f(x) at x = a is the straight line pinned to the point (a, f(a)) with numerical slope m = f′(a). In point-slope form, it reads y − f(a) = f′(a)·(x − a), or L(x) = f(a) + f′(a)·(x − a). Always evaluate f′(a) at the specific number a so the slope is a fixed constant—never leave the variable formula f′(x) in the slope slot. Close to x = a, the tangent line stays tightly aligned with the curve and provides an accurate linear estimate of nearby function values. Follow the worked example step by step; replay or pause any part before continuing.",
     "The tangent line to y = f(x) at x = a is the straight line pinned to the point (a, f(a)) with numerical slope m = f′(a). In point-slope form, it reads y − f(a) = f′(a)·(x − a), or L(x) = f(a) + f′(a)·(x − a). Always evaluate f′(a) at the specific number a so the slope is a fixed constant—never leave the variable formula f′(x) in the slope slot. Close to x = a, the tangent line stays tightly aligned with the curve and provides an accurate linear estimate of nearby function values. Listen or read along; use a key word, tap, or card when ready.",
-    "The tangent line to y = f(x) at x = a is the straight line pinned to the point (a, f(a)) with numerical slope m = f′(a). In point-slope form, it reads y − f(a) = f′(a)·(x − a), or L(x) = f(a) + f′(a)·(x − a). Always evaluate f′(a) at the specific number a so the slope is a fixed constant—never leave the variable formula f′(x) in the slope slot. Close to x = a, the tangent line stays tightly aligned with the curve and provides an accurate linear estimate of nearby function values. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful point-slope line templates, curve-and-tangent coordinate grids, graphing calculators, and local-linearization check cards mirroring the lesson board while reading aloud; no response is required yet. Say: The tangent line to y = f(x) at x = a is the straight line pinned to the point (a, f(a)) with numerical slope m = f′(a). In point-slope form, it reads y − f(a) = f′(a)·(x − a), or L(x) = f(a) + f′(a)·(x − a). Always evaluate f′(a) at the specific number a so the slope is a fixed constant—never leave the variable formula f′(x) in the slope slot. Close to x = a, the tangent line stays tightly aligned with the curve and provides an accurate linear estimate of nearby function values.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-tangent-line-equation-guided", title: "Build a tangent line: guided practice",
     skillId: S_aivoMath11TangentLineEquation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-tangent-line-equation","steps"],
@@ -1189,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "Find the slope-intercept equation of the line tangent to f(x) = x² − 4x + 7 at x = 3. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the slope-intercept equation of the line tangent to f(x) = x² − 4x + 7 at x = 3. Answer with a single key word, number, tap, or card choice.",
-    "Find the slope-intercept equation of the line tangent to f(x) = x² − 4x + 7 at x = 3. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-slope line templates, curve-and-tangent coordinate grids, graphing calculators, and local-linearization check cards on the desk, find the slope-intercept equation of the line tangent to f(x) = x² − 4x + 7 at x = 3. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-tangent-line-equation-independent", title: "Build a tangent line: independent check",
     skillId: S_aivoMath11TangentLineEquation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-tangent-line-equation"],
@@ -1201,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "Write the linear equation y = mx + b that shares both point and instantaneous slope with g(x) = x³ − 3x² + 5 at x = 1. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Write the linear equation y = mx + b that shares both point and instantaneous slope with g(x) = x³ − 3x² + 5 at x = 1. Answer with a single key word, number, tap, or card choice.",
-    "Write the linear equation y = mx + b that shares both point and instantaneous slope with g(x) = x³ − 3x² + 5 at x = 1. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-slope line templates, curve-and-tangent coordinate grids, graphing calculators, and local-linearization check cards on the desk, write the linear equation y = mx + b that shares both point and instantaneous slope with g(x) = x³ − 3x² + 5 at x = 1. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-tangent-line-equation-match", title: "Build a tangent line: sort and match",
     skillId: S_aivoMath11TangentLineEquation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-11-tangent-line-equation"],
@@ -1218,10 +1037,8 @@ const activities: Activity[] = [
   }, [
     "Match each curve and tangency x-coordinate (with angles in radians) to its exact tangent-line equation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each curve and tangency x-coordinate (with angles in radians) to its exact tangent-line equation. Tap, slide, or name each matching pair.",
-    "Match each curve and tangency x-coordinate (with angles in radians) to its exact tangent-line equation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful point-slope line templates, curve-and-tangent coordinate grids, graphing calculators, and local-linearization check cards on the desk, match each curve and tangency x-coordinate (with angles in radians) to its exact tangent-line equation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-tangent-line-equation-check", title: "Build a tangent line: formative check",
     skillId: S_aivoMath11TangentLineEquation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-11-tangent-line-equation","rubric-cards"],
@@ -1230,10 +1047,8 @@ const activities: Activity[] = [
   }, [
     "A smooth curve satisfies h(5) = 12 and h′(5) = −2. Use the tangent line anchored at x = 5 to approximate h(5.3). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A smooth curve satisfies h(5) = 12 and h′(5) = −2. Use the tangent line anchored at x = 5 to approximate h(5.3). Answer with a single key word, number, tap, or card choice.",
-    "A smooth curve satisfies h(5) = 12 and h′(5) = −2. Use the tangent line anchored at x = 5 to approximate h(5.3). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-slope line templates, curve-and-tangent coordinate grids, graphing calculators, and local-linearization check cards on the desk, a smooth curve satisfies h(5) = 12 and h′(5) = −2. Use the tangent line anchored at x = 5 to approximate h(5.3). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-tangent-line-equation-reteach", title: "Build a tangent line: another way in",
     skillId: S_aivoMath11TangentLineEquation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-11-tangent-line-equation","steps"],
@@ -1241,10 +1056,8 @@ const activities: Activity[] = [
   }, [
     "Collect exactly three concrete numbers before building a tangent line: the anchor a, the point height f(a) from the original function, and the numerical slope m = f′(a) from the derivative. Place all three into y − f(a) = m(x − a) before rewriting into y = mx + b. Run a fast verification by substituting x = a into your final line: it must output y = f(a) exactly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Collect exactly three concrete numbers before building a tangent line: the anchor a, the point height f(a) from the original function, and the numerical slope m = f′(a) from the derivative. Place all three into y − f(a) = m(x − a) before rewriting into y = mx + b. Run a fast verification by substituting x = a into your final line: it must output y = f(a) exactly. Listen or read along; use a key word, tap, or card when ready.",
-    "Collect exactly three concrete numbers before building a tangent line: the anchor a, the point height f(a) from the original function, and the numerical slope m = f′(a) from the derivative. Place all three into y − f(a) = m(x − a) before rewriting into y = mx + b. Run a fast verification by substituting x = a into your final line: it must output y = f(a) exactly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful point-slope line templates, curve-and-tangent coordinate grids, graphing calculators, and local-linearization check cards mirroring the lesson board while reading aloud; no response is required yet. Say: Collect exactly three concrete numbers before building a tangent line: the anchor a, the point height f(a) from the original function, and the numerical slope m = f′(a) from the derivative. Place all three into y − f(a) = m(x − a) before rewriting into y = mx + b. Run a fast verification by substituting x = a into your final line: it must output y = f(a) exactly.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-tangent-line-equation-transfer", title: "Build a tangent line: in a bridge-arch CAD inspection",
     skillId: S_aivoMath11TangentLineEquation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g11-transfer","band:9-12"],
@@ -1254,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "A parabolic arch has height H(x) = −0.25x² + 3x + 2 meters at horizontal distance x meters from the left pier. Find the equation of the straight support cable tangent to the arch at x = 2 meters. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A parabolic arch has height H(x) = −0.25x² + 3x + 2 meters at horizontal distance x meters from the left pier. Find the equation of the straight support cable tangent to the arch at x = 2 meters. Answer with a single key word, number, tap, or card choice.",
-    "A parabolic arch has height H(x) = −0.25x² + 3x + 2 meters at horizontal distance x meters from the left pier. Find the equation of the straight support cable tangent to the arch at x = 2 meters. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-slope line templates, curve-and-tangent coordinate grids, graphing calculators, and local-linearization check cards on the desk, a parabolic arch has height H(x) = −0.25x² + 3x + 2 meters at horizontal distance x meters from the left pier. Find the equation of the straight support cable tangent to the arch at x = 2 meters. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
-  remActivity({
+  ], "9-12", "math-g11", unclaimedLevels),
+  remWaveActivity({
     id: "math-g11-aivo-math-11-tangent-line-equation-show", title: "Build a tangent line: show what you know",
     skillId: S_aivoMath11TangentLineEquation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-11-tangent-line-equation","rubric-cards","help-cards"],
@@ -1267,9 +1078,7 @@ const activities: Activity[] = [
   }, [
     "Find the tangent line to f(x) = 2x³ − 4cos(x) + 3sin(x) (with x in radians) at x = 0, and use that tangent line to estimate f(0.2). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the tangent line to f(x) = 2x³ − 4cos(x) + 3sin(x) (with x in radians) at x = 0, and use that tangent line to estimate f(0.2). Answer with a single key word, number, tap, or card choice.",
-    "Find the tangent line to f(x) = 2x³ − 4cos(x) + 3sin(x) (with x in radians) at x = 0, and use that tangent line to estimate f(0.2). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-slope line templates, curve-and-tangent coordinate grids, graphing calculators, and local-linearization check cards on the desk, find the tangent line to f(x) = 2x³ − 4cos(x) + 3sin(x) (with x in radians) at x = 0, and use that tangent line to estimate f(0.2). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g11"),
+  ], "9-12", "math-g11", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1289,7 +1098,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Math · Grade 11 · Skill Lessons · Fall 2026", "9-12", "derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets; piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards; aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames"),
+  levelAdaptations: remWaveLevelAdaptations("Math · Grade 11 · Skill Lessons · Fall 2026", "9-12", "derivative-rule reference cards, radian sine-cosine slope wheels, graphing calculator, and term-by-term annotation sheets; piecewise graph cards, three-condition continuity checklists, dry-erase coordinate boards, and discontinuity sorting cards; aligned side-by-side boxplot strips, five-number summary cards, metric rulers, and comparative SOCS writing frames", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

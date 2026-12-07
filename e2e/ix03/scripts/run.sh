@@ -137,9 +137,12 @@ for svc in brain-svc ai-svc; do
   if [ ! -x "$VENV/bin/python" ]; then
     command -v python3 >/dev/null 2>&1 || bail "python3 unavailable for the $svc venv"
     log "creating services/$svc/.venv..."
+    # Install from the repo root: requirements files are root-relative
+    # (ai-svc names ./ml), as CI and docker/Dockerfile.python-service install them.
     (cd "$REPO_ROOT/services/$svc" \
       && python3 -m venv .venv \
-      && .venv/bin/pip install -q -r requirements.txt) >"$SCRATCH/venv-$svc.log" 2>&1 \
+      && cd "$REPO_ROOT" \
+      && "$VENV/bin/pip" install -q -r "services/$svc/requirements.txt") >"$SCRATCH/venv-$svc.log" 2>&1 \
       || { tail -20 "$SCRATCH/venv-$svc.log"; bail "$svc venv provisioning failed"; }
   fi
   log "$svc venv ready"

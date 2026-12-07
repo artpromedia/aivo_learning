@@ -282,7 +282,7 @@ describe("SpeakPanel practice mode (no capture consent)", () => {
     act(() => {
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     });
-    expect(onAnswerText).toHaveBeenCalledWith("120");
+    expect(onAnswerText).toHaveBeenCalledWith("120", "type");
     expect(input.value).toBe("");
 
     renderTalkBar(onAnswerText, { answerVerdictKey: "numeric-attempt", interpretationRetryKey: "numeric-attempt" });
@@ -649,5 +649,23 @@ describe("SpeakPanel no-speech feedback (§5.6)", () => {
     expect(container.textContent).toContain("echo.noSpeechHeard");
     expect(container.textContent).not.toContain("echo.micDeniedTitle");
     expect(container.querySelector('[aria-label="a11y.micButton"]')).toBeTruthy();
+  });
+});
+
+describe("SpeakPanel word prediction on check steps (Finding 3)", () => {
+  it("never leaks hidden step.micSeed words into WordPredictionBar while modelHidden is true", () => {
+    render(false, undefined, {
+      ...step,
+      isCheck: true,
+      prompt: "Say the word for this picture.",
+      micSeed: "xylophone",
+    });
+    const input = container.querySelector("input")!;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "xyl");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(container.querySelector('[data-testid="word-prediction-xylophone"]')).toBeNull();
   });
 });

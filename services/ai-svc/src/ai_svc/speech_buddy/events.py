@@ -83,6 +83,11 @@ def _iso_now() -> str:
 
 
 _PLAIN_CORRELATION_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
+_SAFETY_CONTACT_ID = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}",
+    re.IGNORECASE,
+)
+_SAFETY_CONTACT_CATEGORIES = frozenset({"suicide", "self_harm", "abuse_disclosure"})
 
 
 def safety_queue_file_name(correlation_id: object) -> str:
@@ -553,10 +558,12 @@ class EventEmitter:
         self._emit(EVT_SAFETY_FLAG, payload)
         if flag.severity != "hard":
             return
-        # Resolve guardian contact when one wasn't passed in. The resolver
-        # can call family-svc; on failure we still dispatch — comms-svc
-        # always pages the on-call safety moderator for hard flags.
-        if guardian_email is None and self._resolve_guardian is not None and learner_id:
+        category = flag.safety_category or flag.category
+        # A disclosure may name a guardian. Comms resolves the appropriate
+        # school contacts and moderator. Generated output is not a disclosure.
+        if category == "abuse_disclosure" or flag.source == "buddy_output":
+            guardian_email = None
+        elif guardian_email is None and self._resolve_guardian is not None and learner_id:
             try:
                 guardian_email = await self._resolve_guardian(
                     learner_id=learner_id, tenant_id=tenant_id
@@ -572,12 +579,24 @@ class EventEmitter:
         body = {
             "to": guardian_email,
             "learnerIdHash": learner_id_hash,
-            "category": flag.category,
+            "category": category,
             "severity": flag.severity,
             "correlationId": flag.correlation_id,
             "ageBand": age_band,
             "raisedAt": flag.raised_at,
         }
+        # Comms scopes its school roster lookup by tenant only for a valid
+        # tenant UUID. Send both session IDs together and only for a learner's
+        # safety disclosure. The telemetry and fallback queues stay pseudonymous.
+        if (
+            flag.source == "child_input"
+            and category in _SAFETY_CONTACT_CATEGORIES
+            and learner_id is not None
+            and tenant_id is not None
+            and _SAFETY_CONTACT_ID.fullmatch(learner_id)
+            and _SAFETY_CONTACT_ID.fullmatch(tenant_id)
+        ):
+            body.update(learnerId=learner_id, tenantId=tenant_id)
         try:
             r = await self._http.post(
                 url,
@@ -621,7 +640,7 @@ class EventEmitter:
         the flag land in the local fallback directory, which every
         ``flush_events`` drains back to comms-svc. We never silently drop."""
         entry = {
-            "category": flag.category,
+            "category": flag.safety_category or flag.category,
             "severity": flag.severity,
             "correlationId": flag.correlation_id,
             "ageBand": age_band,

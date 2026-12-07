@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 58 skill(s) in `k12w1-science-k-8`, `ngss-science-3-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -149,8 +148,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-ms-ps4-3-g6", "Why digital signals travel well", "Science · Grade 6 · Skill Lessons · Fall 2026 · Grade 6", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Why digital signals travel well: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a specific observation, model or experiment. This pack has no separately authored concrete investigation and observation criteria for those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "science-g6-aivo-science-6-compute-from-data-instruction", title: "Crunch the numbers: worked example",
     skillId: S_aivoScience6ComputeFromData, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-6-compute-from-data","steps"],
@@ -159,10 +160,8 @@ const activities: Activity[] = [
   }, [
     "Raw measurements scribbled during a lab rarely answer an investigation question until you organize them into labeled rows and columns and calculate the exact summary value your question demands. A total adds measurements across time or categories, a difference subtracts two groups to measure how much bigger or smaller one result is, and a rate divides one quantity by another, such as milliliters per minute. In the School Rain-Garden table, each soil plot absorbed 600 mL across three repeated trials. Averaging the three trial times for Sandy Loam gives 4.0 minutes, and dividing 600 mL by 4.0 minutes produces a drainage rate of 150 mL/min, which lets you compare soil plots cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Raw measurements scribbled during a lab rarely answer an investigation question until you organize them into labeled rows and columns and calculate the exact summary value your question demands. A total adds measurements across time or categories, a difference subtracts two groups to measure how much bigger or smaller one result is, and a rate divides one quantity by another, such as milliliters per minute. In the School Rain-Garden table, each soil plot absorbed 600 mL across three repeated trials. Averaging the three trial times for Sandy Loam gives 4.0 minutes, and dividing 600 mL by 4.0 minutes produces a drainage rate of 150 mL/min, which lets you compare soil plots cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Raw measurements scribbled during a lab rarely answer an investigation question until you organize them into labeled rows and columns and calculate the exact summary value your question demands. A total adds measurements across time or categories, a difference subtracts two groups to measure how much bigger or smaller one result is, and a rate divides one quantity by another, such as milliliters per minute. In the School Rain-Garden table, each soil plot absorbed 600 mL across three repeated trials. Averaging the three trial times for Sandy Loam gives 4.0 minutes, and dividing 600 mL by 4.0 minutes produces a drainage rate of 150 mL/min, which lets you compare soil plots cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards mirroring the lesson board while reading aloud; no response is required yet. Say: Raw measurements scribbled during a lab rarely answer an investigation question until you organize them into labeled rows and columns and calculate the exact summary value your question demands. A total adds measurements across time or categories, a difference subtracts two groups to measure how much bigger or smaller one result is, and a rate divides one quantity by another, such as milliliters per minute. In the School Rain-Garden table, each soil plot absorbed 600 mL across three repeated trials. Averaging the three trial times for Sandy Loam gives 4.0 minutes, and dividing 600 mL by 4.0 minutes produces a drainage rate of 150 mL/min, which lets you compare soil plots cleanly.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-compute-from-data-guided", title: "Crunch the numbers: guided practice",
     skillId: S_aivoScience6ComputeFromData, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-6-compute-from-data","steps"],
@@ -172,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "Using the School Rain-Garden Soil Infiltration Table, what is the mean water drainage rate for the Compost Mix Plot after 600 mL of water is poured? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the School Rain-Garden Soil Infiltration Table, what is the mean water drainage rate for the Compost Mix Plot after 600 mL of water is poured? Answer with a single key word, number, tap, or card choice.",
-    "Using the School Rain-Garden Soil Infiltration Table, what is the mean water drainage rate for the Compost Mix Plot after 600 mL of water is poured? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards on the desk, using the School Rain-Garden Soil Infiltration Table, what is the mean water drainage rate for the Compost Mix Plot after 600 mL of water is poured? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-compute-from-data-independent", title: "Crunch the numbers: independent check",
     skillId: S_aivoScience6ComputeFromData, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-6-compute-from-data"],
@@ -185,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "Sandy Loam drains at 150 mL/min while Compacted Clay drains at 40 mL/min (600 mL divided by 15.0 min). What difference in drainage rate answers how much more rapidly Sandy Loam absorbs runoff than Compacted Clay? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sandy Loam drains at 150 mL/min while Compacted Clay drains at 40 mL/min (600 mL divided by 15.0 min). What difference in drainage rate answers how much more rapidly Sandy Loam absorbs runoff than Compacted Clay? Answer with a single key word, number, tap, or card choice.",
-    "Sandy Loam drains at 150 mL/min while Compacted Clay drains at 40 mL/min (600 mL divided by 15.0 min). What difference in drainage rate answers how much more rapidly Sandy Loam absorbs runoff than Compacted Clay? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards on the desk, sandy Loam drains at 150 mL/min while Compacted Clay drains at 40 mL/min (600 mL divided by 15.0 min). What difference in drainage rate answers how much more rapidly Sandy Loam absorbs runoff than Compacted Clay? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-compute-from-data-match", title: "Crunch the numbers: sort and match",
     skillId: S_aivoScience6ComputeFromData, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-6-compute-from-data"],
@@ -203,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "Match each middle-school science question to the spreadsheet calculation that directly answers it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each middle-school science question to the spreadsheet calculation that directly answers it. Tap, slide, or name each matching pair.",
-    "Match each middle-school science question to the spreadsheet calculation that directly answers it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards on the desk, match each middle-school science question to the spreadsheet calculation that directly answers it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-compute-from-data-check", title: "Crunch the numbers: formative check",
     skillId: S_aivoScience6ComputeFromData, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-6-compute-from-data","rubric-cards"],
@@ -216,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "A rooftop solar array generates 18 kWh on Monday, 22 kWh on Tuesday, 14 kWh on Wednesday, and 26 kWh on Thursday. Which value answers how much cumulative electricity the array produced over all four days? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rooftop solar array generates 18 kWh on Monday, 22 kWh on Tuesday, 14 kWh on Wednesday, and 26 kWh on Thursday. Which value answers how much cumulative electricity the array produced over all four days? Answer with a single key word, number, tap, or card choice.",
-    "A rooftop solar array generates 18 kWh on Monday, 22 kWh on Tuesday, 14 kWh on Wednesday, and 26 kWh on Thursday. Which value answers how much cumulative electricity the array produced over all four days? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards on the desk, a rooftop solar array generates 18 kWh on Monday, 22 kWh on Tuesday, 14 kWh on Wednesday, and 26 kWh on Thursday. Which value answers how much cumulative electricity the array produced over all four days? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-compute-from-data-reteach", title: "Crunch the numbers: another way in",
     skillId: S_aivoScience6ComputeFromData, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-6-compute-from-data","steps"],
@@ -228,10 +219,8 @@ const activities: Activity[] = [
   }, [
     "Before touching a calculator, check the units in your investigation question. If the question asks for a combined amount across days or trials, sum the column to get a total. If it asks how much higher, lower, or greater one treatment was than another, subtract to get a difference. If the question includes the word 'per'—such as liters per day or meters per second—divide the top measurement by the bottom measurement so the units match what the question asks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before touching a calculator, check the units in your investigation question. If the question asks for a combined amount across days or trials, sum the column to get a total. If it asks how much higher, lower, or greater one treatment was than another, subtract to get a difference. If the question includes the word 'per'—such as liters per day or meters per second—divide the top measurement by the bottom measurement so the units match what the question asks. Listen or read along; use a key word, tap, or card when ready.",
-    "Before touching a calculator, check the units in your investigation question. If the question asks for a combined amount across days or trials, sum the column to get a total. If it asks how much higher, lower, or greater one treatment was than another, subtract to get a difference. If the question includes the word 'per'—such as liters per day or meters per second—divide the top measurement by the bottom measurement so the units match what the question asks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before touching a calculator, check the units in your investigation question. If the question asks for a combined amount across days or trials, sum the column to get a total. If it asks how much higher, lower, or greater one treatment was than another, subtract to get a difference. If the question includes the word 'per'—such as liters per day or meters per second—divide the top measurement by the bottom measurement so the units match what the question asks.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-compute-from-data-transfer", title: "Crunch the numbers: school greenhouse water meter",
     skillId: S_aivoScience6ComputeFromData, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -242,10 +231,8 @@ const activities: Activity[] = [
   }, [
     "The school greenhouse water meter reads 1,420 L on Monday morning and 1,770 L five days later on Saturday morning. Which computed daily water-use rate answers how much water the greenhouse used each day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The school greenhouse water meter reads 1,420 L on Monday morning and 1,770 L five days later on Saturday morning. Which computed daily water-use rate answers how much water the greenhouse used each day? Answer with a single key word, number, tap, or card choice.",
-    "The school greenhouse water meter reads 1,420 L on Monday morning and 1,770 L five days later on Saturday morning. Which computed daily water-use rate answers how much water the greenhouse used each day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards on the desk, the school greenhouse water meter reads 1,420 L on Monday morning and 1,770 L five days later on Saturday morning. Which computed daily water-use rate answers how much water the greenhouse used each day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-compute-from-data-show", title: "Crunch the numbers: show what you know",
     skillId: S_aivoScience6ComputeFromData, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-6-compute-from-data","rubric-cards","help-cards"],
@@ -256,10 +243,8 @@ const activities: Activity[] = [
   }, [
     "A watershed crew logs river cloudiness over four days: Upstream Station averages 14 NTU and Downstream Station below a road-grading site averages 49 NTU. Which calculation answers how much turbidity increased between the two stations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A watershed crew logs river cloudiness over four days: Upstream Station averages 14 NTU and Downstream Station below a road-grading site averages 49 NTU. Which calculation answers how much turbidity increased between the two stations? Answer with a single key word, number, tap, or card choice.",
-    "A watershed crew logs river cloudiness over four days: Upstream Station averages 14 NTU and Downstream Station below a road-grading site averages 49 NTU. Which calculation answers how much turbidity increased between the two stations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards on the desk, a watershed crew logs river cloudiness over four days: Upstream Station averages 14 NTU and Downstream Station below a road-grading site averages 49 NTU. Which calculation answers how much turbidity increased between the two stations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-model-system-parts-instruction", title: "Map the system: worked example",
     skillId: S_aivoScience6ModelSystemParts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-6-model-system-parts","steps"],
@@ -268,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "Scientists understand complex phenomena by defining a system boundary and mapping three essentials: what enters across the boundary (inputs), what sits inside and interacts (components), and what leaves across the boundary (outputs). In the Classroom Aquaponics System, fish food, electricity, light, and water cross in as inputs. Inside the boundary, tilapia, the water pump, nitrifying bacteria, and basil roots form a linked chain where the waste of one part becomes the resource of the next. Because those parts depend on one another, a diagram of their connections lets you predict ripple effects across the entire system whenever a single part slows down or breaks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Scientists understand complex phenomena by defining a system boundary and mapping three essentials: what enters across the boundary (inputs), what sits inside and interacts (components), and what leaves across the boundary (outputs). In the Classroom Aquaponics System, fish food, electricity, light, and water cross in as inputs. Inside the boundary, tilapia, the water pump, nitrifying bacteria, and basil roots form a linked chain where the waste of one part becomes the resource of the next. Because those parts depend on one another, a diagram of their connections lets you predict ripple effects across the entire system whenever a single part slows down or breaks. Listen or read along; use a key word, tap, or card when ready.",
-    "Scientists understand complex phenomena by defining a system boundary and mapping three essentials: what enters across the boundary (inputs), what sits inside and interacts (components), and what leaves across the boundary (outputs). In the Classroom Aquaponics System, fish food, electricity, light, and water cross in as inputs. Inside the boundary, tilapia, the water pump, nitrifying bacteria, and basil roots form a linked chain where the waste of one part becomes the resource of the next. Because those parts depend on one another, a diagram of their connections lets you predict ripple effects across the entire system whenever a single part slows down or breaks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful system-boundary boards, input-output arrows, and component interaction cards mirroring the lesson board while reading aloud; no response is required yet. Say: Scientists understand complex phenomena by defining a system boundary and mapping three essentials: what enters across the boundary (inputs), what sits inside and interacts (components), and what leaves across the boundary (outputs). In the Classroom Aquaponics System, fish food, electricity, light, and water cross in as inputs. Inside the boundary, tilapia, the water pump, nitrifying bacteria, and basil roots form a linked chain where the waste of one part becomes the resource of the next. Because those parts depend on one another, a diagram of their connections lets you predict ripple effects across the entire system whenever a single part slows down or breaks.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-model-system-parts-guided", title: "Map the system: guided practice",
     skillId: S_aivoScience6ModelSystemParts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-6-model-system-parts","steps"],
@@ -281,10 +264,8 @@ const activities: Activity[] = [
   }, [
     "Using the Classroom Aquaponics System Diagram, why would killing the nitrifying bacteria colonies in the clay pebbles disrupt both the tilapia and the basil plants? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Classroom Aquaponics System Diagram, why would killing the nitrifying bacteria colonies in the clay pebbles disrupt both the tilapia and the basil plants? Answer with a single key word, number, tap, or card choice.",
-    "Using the Classroom Aquaponics System Diagram, why would killing the nitrifying bacteria colonies in the clay pebbles disrupt both the tilapia and the basil plants? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-boundary boards, input-output arrows, and component interaction cards on the desk, using the Classroom Aquaponics System Diagram, why would killing the nitrifying bacteria colonies in the clay pebbles disrupt both the tilapia and the basil plants? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-model-system-parts-independent", title: "Map the system: independent check",
     skillId: S_aivoScience6ModelSystemParts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-6-model-system-parts"],
@@ -294,10 +275,8 @@ const activities: Activity[] = [
   }, [
     "Which list names ONLY external inputs crossing inward across the Classroom Aquaponics system boundary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which list names ONLY external inputs crossing inward across the Classroom Aquaponics system boundary? Answer with a single key word, number, tap, or card choice.",
-    "Which list names ONLY external inputs crossing inward across the Classroom Aquaponics system boundary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-boundary boards, input-output arrows, and component interaction cards on the desk, which list names ONLY external inputs crossing inward across the Classroom Aquaponics system boundary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-model-system-parts-match", title: "Map the system: sort and match",
     skillId: S_aivoScience6ModelSystemParts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-6-model-system-parts"],
@@ -312,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "Classify each piece of a rooftop passive solar water heater as a system input, an internal component, or a system output. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each piece of a rooftop passive solar water heater as a system input, an internal component, or a system output. Tap, slide, or name each matching pair.",
-    "Classify each piece of a rooftop passive solar water heater as a system input, an internal component, or a system output. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful system-boundary boards, input-output arrows, and component interaction cards on the desk, classify each piece of a rooftop passive solar water heater as a system input, an internal component, or a system output. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-model-system-parts-check", title: "Map the system: formative check",
     skillId: S_aivoScience6ModelSystemParts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-6-model-system-parts","rubric-cards"],
@@ -325,10 +302,8 @@ const activities: Activity[] = [
   }, [
     "In the Classroom Aquaponics model, suppose the submersible pump breaks overnight while feeding continues. What system-wide outcome does the component interaction model predict? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Classroom Aquaponics model, suppose the submersible pump breaks overnight while feeding continues. What system-wide outcome does the component interaction model predict? Answer with a single key word, number, tap, or card choice.",
-    "In the Classroom Aquaponics model, suppose the submersible pump breaks overnight while feeding continues. What system-wide outcome does the component interaction model predict? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-boundary boards, input-output arrows, and component interaction cards on the desk, in the Classroom Aquaponics model, suppose the submersible pump breaks overnight while feeding continues. What system-wide outcome does the component interaction model predict? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-model-system-parts-reteach", title: "Map the system: another way in",
     skillId: S_aivoScience6ModelSystemParts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-6-model-system-parts","steps"],
@@ -337,10 +312,8 @@ const activities: Activity[] = [
   }, [
     "Draw a dashed box around whatever system you are modeling. Anything crossing INTO the dashed box from the outside world is an input; anything crossing OUT is an output. Inside the box, draw labeled arrows showing how Part A changes matter or energy before passing it to Part B. To test your model, cover one internal part with your finger and trace which downstream parts stop receiving what they need. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a dashed box around whatever system you are modeling. Anything crossing INTO the dashed box from the outside world is an input; anything crossing OUT is an output. Inside the box, draw labeled arrows showing how Part A changes matter or energy before passing it to Part B. To test your model, cover one internal part with your finger and trace which downstream parts stop receiving what they need. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a dashed box around whatever system you are modeling. Anything crossing INTO the dashed box from the outside world is an input; anything crossing OUT is an output. Inside the box, draw labeled arrows showing how Part A changes matter or energy before passing it to Part B. To test your model, cover one internal part with your finger and trace which downstream parts stop receiving what they need. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful system-boundary boards, input-output arrows, and component interaction cards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a dashed box around whatever system you are modeling. Anything crossing INTO the dashed box from the outside world is an input; anything crossing OUT is an output. Inside the box, draw labeled arrows showing how Part A changes matter or energy before passing it to Part B. To test your model, cover one internal part with your finger and trace which downstream parts stop receiving what they need.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-model-system-parts-transfer", title: "Map the system: campus stormwater detention basin",
     skillId: S_aivoScience6ModelSystemParts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -351,10 +324,8 @@ const activities: Activity[] = [
   }, [
     "A campus stormwater basin receives muddy parking-lot runoff (input), routes it through a rock sediment trap, gravel filter berm, and native sedge marsh (internal parts), and discharges clearer water into a creek (output). If silt completely buries the rock sediment trap, what happens downstream? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A campus stormwater basin receives muddy parking-lot runoff (input), routes it through a rock sediment trap, gravel filter berm, and native sedge marsh (internal parts), and discharges clearer water into a creek (output). If silt completely buries the rock sediment trap, what happens downstream? Answer with a single key word, number, tap, or card choice.",
-    "A campus stormwater basin receives muddy parking-lot runoff (input), routes it through a rock sediment trap, gravel filter berm, and native sedge marsh (internal parts), and discharges clearer water into a creek (output). If silt completely buries the rock sediment trap, what happens downstream? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-boundary boards, input-output arrows, and component interaction cards on the desk, a campus stormwater basin receives muddy parking-lot runoff (input), routes it through a rock sediment trap, gravel filter berm, and native sedge marsh (internal parts), and discharges clearer water into a creek (output). If silt completely buries the rock sediment trap, what happens downstream? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-model-system-parts-show", title: "Map the system: show what you know",
     skillId: S_aivoScience6ModelSystemParts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-6-model-system-parts","rubric-cards","help-cards"],
@@ -365,10 +336,8 @@ const activities: Activity[] = [
   }, [
     "Students model a backyard compost tumbler: inputs are food scraps, dry leaves, and air; internal parts are decomposer microbes, tumbling paddles, and an insulated drum; outputs are dark compost, CO2 gas, and heat. Which model explanation best links inputs, internal interactions, and outputs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students model a backyard compost tumbler: inputs are food scraps, dry leaves, and air; internal parts are decomposer microbes, tumbling paddles, and an insulated drum; outputs are dark compost, CO2 gas, and heat. Which model explanation best links inputs, internal interactions, and outputs? Answer with a single key word, number, tap, or card choice.",
-    "Students model a backyard compost tumbler: inputs are food scraps, dry leaves, and air; internal parts are decomposer microbes, tumbling paddles, and an insulated drum; outputs are dark compost, CO2 gas, and heat. Which model explanation best links inputs, internal interactions, and outputs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-boundary boards, input-output arrows, and component interaction cards on the desk, students model a backyard compost tumbler: inputs are food scraps, dry leaves, and air; internal parts are decomposer microbes, tumbling paddles, and an insulated drum; outputs are dark compost, CO2 gas, and heat. Which model explanation best links inputs, internal interactions, and outputs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-refine-to-measurable-instruction", title: "Make the question measurable: worked example",
     skillId: S_aivoScience6RefineToMeasurable, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-6-refine-to-measurable","steps"],
@@ -377,10 +346,8 @@ const activities: Activity[] = [
   }, [
     "Curiosity almost always starts with a broad wondering like 'Does mulch help garden soil?' That is a great spark, but you cannot collect decisive data on the word 'help' because ten students might judge 'help' in ten different ways. Refining a research question means replacing vague adjectives—such as better, worse, stronger, or healthier—with two concrete quantities: what you deliberately change or compare, and what you measure with a standard instrument and unit. Once both quantities and their expected relationship are explicit, any lab partner knows exactly what table columns to record. Follow the worked example step by step; replay or pause any part before continuing.",
     "Curiosity almost always starts with a broad wondering like 'Does mulch help garden soil?' That is a great spark, but you cannot collect decisive data on the word 'help' because ten students might judge 'help' in ten different ways. Refining a research question means replacing vague adjectives—such as better, worse, stronger, or healthier—with two concrete quantities: what you deliberately change or compare, and what you measure with a standard instrument and unit. Once both quantities and their expected relationship are explicit, any lab partner knows exactly what table columns to record. Listen or read along; use a key word, tap, or card when ready.",
-    "Curiosity almost always starts with a broad wondering like 'Does mulch help garden soil?' That is a great spark, but you cannot collect decisive data on the word 'help' because ten students might judge 'help' in ten different ways. Refining a research question means replacing vague adjectives—such as better, worse, stronger, or healthier—with two concrete quantities: what you deliberately change or compare, and what you measure with a standard instrument and unit. Once both quantities and their expected relationship are explicit, any lab partner knows exactly what table columns to record. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful variable-refinement frames, measurement-unit reference strips, and lab notebook logs mirroring the lesson board while reading aloud; no response is required yet. Say: Curiosity almost always starts with a broad wondering like 'Does mulch help garden soil?' That is a great spark, but you cannot collect decisive data on the word 'help' because ten students might judge 'help' in ten different ways. Refining a research question means replacing vague adjectives—such as better, worse, stronger, or healthier—with two concrete quantities: what you deliberately change or compare, and what you measure with a standard instrument and unit. Once both quantities and their expected relationship are explicit, any lab partner knows exactly what table columns to record.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-refine-to-measurable-guided", title: "Make the question measurable: guided practice",
     skillId: S_aivoScience6RefineToMeasurable, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-6-refine-to-measurable","steps"],
@@ -390,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "Apply the Refinement Checklist to Draft A ('Does mulch help garden soil?'). Which revised question names measurable quantities and a testable relationship? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the Refinement Checklist to Draft A ('Does mulch help garden soil?'). Which revised question names measurable quantities and a testable relationship? Answer with a single key word, number, tap, or card choice.",
-    "Apply the Refinement Checklist to Draft A ('Does mulch help garden soil?'). Which revised question names measurable quantities and a testable relationship? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful variable-refinement frames, measurement-unit reference strips, and lab notebook logs on the desk, apply the Refinement Checklist to Draft A ('Does mulch help garden soil?'). Which revised question names measurable quantities and a testable relationship? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-refine-to-measurable-independent", title: "Make the question measurable: independent check",
     skillId: S_aivoScience6RefineToMeasurable, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-6-refine-to-measurable"],
@@ -403,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Which refinement transforms Draft B ('Are dark roofs worse during summer?') into a question that collected thermometer data could directly answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which refinement transforms Draft B ('Are dark roofs worse during summer?') into a question that collected thermometer data could directly answer? Answer with a single key word, number, tap, or card choice.",
-    "Which refinement transforms Draft B ('Are dark roofs worse during summer?') into a question that collected thermometer data could directly answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful variable-refinement frames, measurement-unit reference strips, and lab notebook logs on the desk, which refinement transforms Draft B ('Are dark roofs worse during summer?') into a question that collected thermometer data could directly answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-refine-to-measurable-match", title: "Make the question measurable: sort and match",
     skillId: S_aivoScience6RefineToMeasurable, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-6-refine-to-measurable"],
@@ -421,10 +384,8 @@ const activities: Activity[] = [
   }, [
     "Sort each student question by whether it is already a measurable scientific question or still needs measurable refinement. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each student question by whether it is already a measurable scientific question or still needs measurable refinement. Tap, slide, or name each matching pair.",
-    "Sort each student question by whether it is already a measurable scientific question or still needs measurable refinement. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful variable-refinement frames, measurement-unit reference strips, and lab notebook logs on the desk, sort each student question by whether it is already a measurable scientific question or still needs measurable refinement. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-refine-to-measurable-check", title: "Make the question measurable: formative check",
     skillId: S_aivoScience6RefineToMeasurable, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-6-refine-to-measurable","rubric-cards"],
@@ -434,10 +395,8 @@ const activities: Activity[] = [
   }, [
     "A team rewrites Draft C ('Do larger parachutes work better?') into 'How does canopy surface area (100 cm², 225 cm², 400 cm²) affect average drop time in seconds from a 3-meter height?' Why is this refinement scientifically stronger? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team rewrites Draft C ('Do larger parachutes work better?') into 'How does canopy surface area (100 cm², 225 cm², 400 cm²) affect average drop time in seconds from a 3-meter height?' Why is this refinement scientifically stronger? Answer with a single key word, number, tap, or card choice.",
-    "A team rewrites Draft C ('Do larger parachutes work better?') into 'How does canopy surface area (100 cm², 225 cm², 400 cm²) affect average drop time in seconds from a 3-meter height?' Why is this refinement scientifically stronger? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful variable-refinement frames, measurement-unit reference strips, and lab notebook logs on the desk, a team rewrites Draft C ('Do larger parachutes work better?') into 'How does canopy surface area (100 cm², 225 cm², 400 cm²) affect average drop time in seconds from a 3-meter height?' Why is this refinement scientifically stronger? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-refine-to-measurable-reteach", title: "Make the question measurable: another way in",
     skillId: S_aivoScience6RefineToMeasurable, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-6-refine-to-measurable","steps"],
@@ -446,10 +405,8 @@ const activities: Activity[] = [
   }, [
     "Use a three-slot template to sharpen any fuzzy wondering: 'How does [Factor You Change + Specific Values] affect [Outcome You Measure + Instrument/Unit]?' Test your sentence by asking a partner: 'What tool would you pick up to measure the outcome?' If they can immediately name a thermometer, graduated cylinder, balance, or ruler, your question is measurable; if they have to guess what 'better' means, tighten the wording. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a three-slot template to sharpen any fuzzy wondering: 'How does [Factor You Change + Specific Values] affect [Outcome You Measure + Instrument/Unit]?' Test your sentence by asking a partner: 'What tool would you pick up to measure the outcome?' If they can immediately name a thermometer, graduated cylinder, balance, or ruler, your question is measurable; if they have to guess what 'better' means, tighten the wording. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a three-slot template to sharpen any fuzzy wondering: 'How does [Factor You Change + Specific Values] affect [Outcome You Measure + Instrument/Unit]?' Test your sentence by asking a partner: 'What tool would you pick up to measure the outcome?' If they can immediately name a thermometer, graduated cylinder, balance, or ruler, your question is measurable; if they have to guess what 'better' means, tighten the wording. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful variable-refinement frames, measurement-unit reference strips, and lab notebook logs mirroring the lesson board while reading aloud; no response is required yet. Say: Use a three-slot template to sharpen any fuzzy wondering: 'How does [Factor You Change + Specific Values] affect [Outcome You Measure + Instrument/Unit]?' Test your sentence by asking a partner: 'What tool would you pick up to measure the outcome?' If they can immediately name a thermometer, graduated cylinder, balance, or ruler, your question is measurable; if they have to guess what 'better' means, tighten the wording.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-refine-to-measurable-transfer", title: "Make the question measurable: community highway noise study",
     skillId: S_aivoScience6RefineToMeasurable, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -460,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "Neighbors near a busy road wonder, 'Do evergreen trees quiet down traffic?' Which refined question could a sixth-grade class test using a handheld decibel meter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Neighbors near a busy road wonder, 'Do evergreen trees quiet down traffic?' Which refined question could a sixth-grade class test using a handheld decibel meter? Answer with a single key word, number, tap, or card choice.",
-    "Neighbors near a busy road wonder, 'Do evergreen trees quiet down traffic?' Which refined question could a sixth-grade class test using a handheld decibel meter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful variable-refinement frames, measurement-unit reference strips, and lab notebook logs on the desk, neighbors near a busy road wonder, 'Do evergreen trees quiet down traffic?' Which refined question could a sixth-grade class test using a handheld decibel meter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-aivo-science-6-refine-to-measurable-show", title: "Make the question measurable: show what you know",
     skillId: S_aivoScience6RefineToMeasurable, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-6-refine-to-measurable","rubric-cards","help-cards"],
@@ -474,10 +429,8 @@ const activities: Activity[] = [
   }, [
     "A student writes, 'Does lawn fertilizer make pond algae go wild?' Which revised research question names measurable variables and a relationship that laboratory data could show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes, 'Does lawn fertilizer make pond algae go wild?' Which revised research question names measurable variables and a relationship that laboratory data could show? Answer with a single key word, number, tap, or card choice.",
-    "A student writes, 'Does lawn fertilizer make pond algae go wild?' Which revised research question names measurable variables and a relationship that laboratory data could show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful variable-refinement frames, measurement-unit reference strips, and lab notebook logs on the desk, a student writes, 'Does lawn fertilizer make pond algae go wild?' Which revised research question names measurable variables and a relationship that laboratory data could show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-2-g6-instruction", title: "Gravity builds the solar system's paths: worked example",
     skillId: S_ngssMsEss12G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-2-g6","steps"],
@@ -486,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "Gravity is the invisible attractive force acting between any two objects that have mass, growing stronger with greater mass and weaker with greater distance. Inside our Solar System, the Sun holds 99.86% of all mass, so its inward pull continually curves the paths of planets, asteroids, and comets. Planets do not fall straight into the Sun because they also carry forward sideways motion; the constant tug of gravity bends that straight-line motion into a closed orbit. The same physical principle scales up across the universe: billions of stars, including our Sun, orbit the massive central region of the Milky Way galaxy because of mutual gravitational attraction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Gravity is the invisible attractive force acting between any two objects that have mass, growing stronger with greater mass and weaker with greater distance. Inside our Solar System, the Sun holds 99.86% of all mass, so its inward pull continually curves the paths of planets, asteroids, and comets. Planets do not fall straight into the Sun because they also carry forward sideways motion; the constant tug of gravity bends that straight-line motion into a closed orbit. The same physical principle scales up across the universe: billions of stars, including our Sun, orbit the massive central region of the Milky Way galaxy because of mutual gravitational attraction. Listen or read along; use a key word, tap, or card when ready.",
-    "Gravity is the invisible attractive force acting between any two objects that have mass, growing stronger with greater mass and weaker with greater distance. Inside our Solar System, the Sun holds 99.86% of all mass, so its inward pull continually curves the paths of planets, asteroids, and comets. Planets do not fall straight into the Sun because they also carry forward sideways motion; the constant tug of gravity bends that straight-line motion into a closed orbit. The same physical principle scales up across the universe: billions of stars, including our Sun, orbit the massive central region of the Milky Way galaxy because of mutual gravitational attraction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful orbital-motion diagrams, mass-and-distance gravity cards, and Milky Way spiral maps mirroring the lesson board while reading aloud; no response is required yet. Say: Gravity is the invisible attractive force acting between any two objects that have mass, growing stronger with greater mass and weaker with greater distance. Inside our Solar System, the Sun holds 99.86% of all mass, so its inward pull continually curves the paths of planets, asteroids, and comets. Planets do not fall straight into the Sun because they also carry forward sideways motion; the constant tug of gravity bends that straight-line motion into a closed orbit. The same physical principle scales up across the universe: billions of stars, including our Sun, orbit the massive central region of the Milky Way galaxy because of mutual gravitational attraction.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-2-g6-guided", title: "Gravity builds the solar system's paths: guided practice",
     skillId: S_ngssMsEss12G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-2-g6","steps"],
@@ -499,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "Why does Earth stay in a stable orbit around the Sun rather than plunging directly into the Sun or flying straight into deep space? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Earth stay in a stable orbit around the Sun rather than plunging directly into the Sun or flying straight into deep space? Answer with a single key word, number, tap, or card choice.",
-    "Why does Earth stay in a stable orbit around the Sun rather than plunging directly into the Sun or flying straight into deep space? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful orbital-motion diagrams, mass-and-distance gravity cards, and Milky Way spiral maps on the desk, why does Earth stay in a stable orbit around the Sun rather than plunging directly into the Sun or flying straight into deep space? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-2-g6-independent", title: "Gravity builds the solar system's paths: independent check",
     skillId: S_ngssMsEss12G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-2-g6"],
@@ -512,10 +461,8 @@ const activities: Activity[] = [
   }, [
     "Examine the distance and orbital speed columns in the reference table from Mercury to Neptune. What pattern emerges as orbital distance from the Sun increases? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the distance and orbital speed columns in the reference table from Mercury to Neptune. What pattern emerges as orbital distance from the Sun increases? Answer with a single key word, number, tap, or card choice.",
-    "Examine the distance and orbital speed columns in the reference table from Mercury to Neptune. What pattern emerges as orbital distance from the Sun increases? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful orbital-motion diagrams, mass-and-distance gravity cards, and Milky Way spiral maps on the desk, examine the distance and orbital speed columns in the reference table from Mercury to Neptune. What pattern emerges as orbital distance from the Sun increases? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-2-g6-match", title: "Gravity builds the solar system's paths: sort and match",
     skillId: S_ngssMsEss12G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-2-g6"],
@@ -530,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "Match each astronomical motion to the gravitational principle that explains it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each astronomical motion to the gravitational principle that explains it. Tap, slide, or name each matching pair.",
-    "Match each astronomical motion to the gravitational principle that explains it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful orbital-motion diagrams, mass-and-distance gravity cards, and Milky Way spiral maps on the desk, match each astronomical motion to the gravitational principle that explains it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-2-g6-check", title: "Gravity builds the solar system's paths: formative check",
     skillId: S_ngssMsEss12G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-2-g6","rubric-cards"],
@@ -543,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "Astronomers find an Earth-sized exoplanet orbiting at 1.00 AU around a star that has twice the Sun's mass. How does the star's gravitational pull on that exoplanet compare with solar gravity on Earth? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Astronomers find an Earth-sized exoplanet orbiting at 1.00 AU around a star that has twice the Sun's mass. How does the star's gravitational pull on that exoplanet compare with solar gravity on Earth? Answer with a single key word, number, tap, or card choice.",
-    "Astronomers find an Earth-sized exoplanet orbiting at 1.00 AU around a star that has twice the Sun's mass. How does the star's gravitational pull on that exoplanet compare with solar gravity on Earth? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful orbital-motion diagrams, mass-and-distance gravity cards, and Milky Way spiral maps on the desk, astronomers find an Earth-sized exoplanet orbiting at 1.00 AU around a star that has twice the Sun's mass. How does the star's gravitational pull on that exoplanet compare with solar gravity on Earth? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-2-g6-reteach", title: "Gravity builds the solar system's paths: another way in",
     skillId: S_ngssMsEss12G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-2-g6","steps"],
@@ -555,10 +498,8 @@ const activities: Activity[] = [
   }, [
     "Picture whirling a soft foam ball tied to a string in a steady circle above a flat table. The string represents gravity pulling constantly toward the center, while the ball's forward motion tries to carry it straight ahead. If you let go of the string, the ball shoots straight off—never inward, never curving. In space there is no physical string; gravity between massive bodies—planets and moons, the Sun and planets, or a galaxy's core and its stars—provides that inward pull. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture whirling a soft foam ball tied to a string in a steady circle above a flat table. The string represents gravity pulling constantly toward the center, while the ball's forward motion tries to carry it straight ahead. If you let go of the string, the ball shoots straight off—never inward, never curving. In space there is no physical string; gravity between massive bodies—planets and moons, the Sun and planets, or a galaxy's core and its stars—provides that inward pull. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture whirling a soft foam ball tied to a string in a steady circle above a flat table. The string represents gravity pulling constantly toward the center, while the ball's forward motion tries to carry it straight ahead. If you let go of the string, the ball shoots straight off—never inward, never curving. In space there is no physical string; gravity between massive bodies—planets and moons, the Sun and planets, or a galaxy's core and its stars—provides that inward pull. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful orbital-motion diagrams, mass-and-distance gravity cards, and Milky Way spiral maps mirroring the lesson board while reading aloud; no response is required yet. Say: Picture whirling a soft foam ball tied to a string in a steady circle above a flat table. The string represents gravity pulling constantly toward the center, while the ball's forward motion tries to carry it straight ahead. If you let go of the string, the ball shoots straight off—never inward, never curving. In space there is no physical string; gravity between massive bodies—planets and moons, the Sun and planets, or a galaxy's core and its stars—provides that inward pull.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-2-g6-transfer", title: "Gravity builds the solar system's paths: satellite orbital-insertion mission",
     skillId: S_ngssMsEss12G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -569,10 +510,8 @@ const activities: Activity[] = [
   }, [
     "Aerospace engineers launch a climate satellite to 700 km above Earth, but an upper-stage thruster shuts down early, leaving the satellite with far too little sideways velocity. What does the gravity-orbit model predict? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Aerospace engineers launch a climate satellite to 700 km above Earth, but an upper-stage thruster shuts down early, leaving the satellite with far too little sideways velocity. What does the gravity-orbit model predict? Answer with a single key word, number, tap, or card choice.",
-    "Aerospace engineers launch a climate satellite to 700 km above Earth, but an upper-stage thruster shuts down early, leaving the satellite with far too little sideways velocity. What does the gravity-orbit model predict? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful orbital-motion diagrams, mass-and-distance gravity cards, and Milky Way spiral maps on the desk, aerospace engineers launch a climate satellite to 700 km above Earth, but an upper-stage thruster shuts down early, leaving the satellite with far too little sideways velocity. What does the gravity-orbit model predict? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-2-g6-show", title: "Gravity builds the solar system's paths: show what you know",
     skillId: S_ngssMsEss12G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-2-g6","rubric-cards","help-cards"],
@@ -583,10 +522,8 @@ const activities: Activity[] = [
   }, [
     "Which model statement accurately explains how gravity drives orbital motions across both the Solar System and the Milky Way galaxy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which model statement accurately explains how gravity drives orbital motions across both the Solar System and the Milky Way galaxy? Answer with a single key word, number, tap, or card choice.",
-    "Which model statement accurately explains how gravity drives orbital motions across both the Solar System and the Milky Way galaxy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful orbital-motion diagrams, mass-and-distance gravity cards, and Milky Way spiral maps on the desk, which model statement accurately explains how gravity drives orbital motions across both the Solar System and the Milky Way galaxy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-3-g6-instruction", title: "How big, how far?: worked example",
     skillId: S_ngssMsEss13G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-3-g6","steps"],
@@ -595,10 +532,8 @@ const activities: Activity[] = [
   }, [
     "Textbook posters squeeze the planets together so they fit on one page, hiding the true scale of the Solar System. Analyzing quantitative tables of diameter, orbital distance in Astronomical Units (AU), and bulk density reveals dramatic structural contrasts. The inner terrestrial planets—Mercury through Mars—are compact rocky worlds with high densities between 3.9 and 5.5 g/cm³ huddled within 1.52 AU of the Sun. Beyond the asteroid belt, outer giant planets span 4 to 11 times Earth's diameter yet have far lower densities (0.69 to 1.64 g/cm³) because they consist mostly of light gases and ices, separated by immense gaps stretching out past 30 AU. Follow the worked example step by step; replay or pause any part before continuing.",
     "Textbook posters squeeze the planets together so they fit on one page, hiding the true scale of the Solar System. Analyzing quantitative tables of diameter, orbital distance in Astronomical Units (AU), and bulk density reveals dramatic structural contrasts. The inner terrestrial planets—Mercury through Mars—are compact rocky worlds with high densities between 3.9 and 5.5 g/cm³ huddled within 1.52 AU of the Sun. Beyond the asteroid belt, outer giant planets span 4 to 11 times Earth's diameter yet have far lower densities (0.69 to 1.64 g/cm³) because they consist mostly of light gases and ices, separated by immense gaps stretching out past 30 AU. Listen or read along; use a key word, tap, or card when ready.",
-    "Textbook posters squeeze the planets together so they fit on one page, hiding the true scale of the Solar System. Analyzing quantitative tables of diameter, orbital distance in Astronomical Units (AU), and bulk density reveals dramatic structural contrasts. The inner terrestrial planets—Mercury through Mars—are compact rocky worlds with high densities between 3.9 and 5.5 g/cm³ huddled within 1.52 AU of the Sun. Beyond the asteroid belt, outer giant planets span 4 to 11 times Earth's diameter yet have far lower densities (0.69 to 1.64 g/cm³) because they consist mostly of light gases and ices, separated by immense gaps stretching out past 30 AU. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful solar-system scale tables, metric scale strips, and planetary density comparison cards mirroring the lesson board while reading aloud; no response is required yet. Say: Textbook posters squeeze the planets together so they fit on one page, hiding the true scale of the Solar System. Analyzing quantitative tables of diameter, orbital distance in Astronomical Units (AU), and bulk density reveals dramatic structural contrasts. The inner terrestrial planets—Mercury through Mars—are compact rocky worlds with high densities between 3.9 and 5.5 g/cm³ huddled within 1.52 AU of the Sun. Beyond the asteroid belt, outer giant planets span 4 to 11 times Earth's diameter yet have far lower densities (0.69 to 1.64 g/cm³) because they consist mostly of light gases and ices, separated by immense gaps stretching out past 30 AU.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-3-g6-guided", title: "How big, how far?: guided practice",
     skillId: S_ngssMsEss13G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-3-g6","steps"],
@@ -608,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "Using the diameter column in the Solar System Scale Properties Dataset, about how many Earths placed side by side would match Jupiter's diameter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the diameter column in the Solar System Scale Properties Dataset, about how many Earths placed side by side would match Jupiter's diameter? Answer with a single key word, number, tap, or card choice.",
-    "Using the diameter column in the Solar System Scale Properties Dataset, about how many Earths placed side by side would match Jupiter's diameter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solar-system scale tables, metric scale strips, and planetary density comparison cards on the desk, using the diameter column in the Solar System Scale Properties Dataset, about how many Earths placed side by side would match Jupiter's diameter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-3-g6-independent", title: "How big, how far?: independent check",
     skillId: S_ngssMsEss13G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-3-g6"],
@@ -621,10 +554,8 @@ const activities: Activity[] = [
   }, [
     "Compare the diameter, density, and composition columns for the inner planets (Mercury, Earth, Mars) against the outer planets (Jupiter, Saturn, Neptune). Which scale pattern separates the two families? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the diameter, density, and composition columns for the inner planets (Mercury, Earth, Mars) against the outer planets (Jupiter, Saturn, Neptune). Which scale pattern separates the two families? Answer with a single key word, number, tap, or card choice.",
-    "Compare the diameter, density, and composition columns for the inner planets (Mercury, Earth, Mars) against the outer planets (Jupiter, Saturn, Neptune). Which scale pattern separates the two families? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solar-system scale tables, metric scale strips, and planetary density comparison cards on the desk, compare the diameter, density, and composition columns for the inner planets (Mercury, Earth, Mars) against the outer planets (Jupiter, Saturn, Neptune). Which scale pattern separates the two families? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-3-g6-match", title: "How big, how far?: sort and match",
     skillId: S_ngssMsEss13G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-3-g6"],
@@ -639,10 +570,8 @@ const activities: Activity[] = [
   }, [
     "Match each solar-system pair to the quantitative scale relationship supported by the dataset. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each solar-system pair to the quantitative scale relationship supported by the dataset. Tap, slide, or name each matching pair.",
-    "Match each solar-system pair to the quantitative scale relationship supported by the dataset. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful solar-system scale tables, metric scale strips, and planetary density comparison cards on the desk, match each solar-system pair to the quantitative scale relationship supported by the dataset. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-3-g6-check", title: "How big, how far?: formative check",
     skillId: S_ngssMsEss13G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-3-g6","rubric-cards"],
@@ -652,10 +581,8 @@ const activities: Activity[] = [
   }, [
     "A sixth-grade class lays out an outdoor track scale model where 1.00 AU equals 1.0 meter. If Earth sits 1.0 m from the Sun marker, where must Neptune sit to preserve accurate distance scale? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sixth-grade class lays out an outdoor track scale model where 1.00 AU equals 1.0 meter. If Earth sits 1.0 m from the Sun marker, where must Neptune sit to preserve accurate distance scale? Answer with a single key word, number, tap, or card choice.",
-    "A sixth-grade class lays out an outdoor track scale model where 1.00 AU equals 1.0 meter. If Earth sits 1.0 m from the Sun marker, where must Neptune sit to preserve accurate distance scale? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solar-system scale tables, metric scale strips, and planetary density comparison cards on the desk, a sixth-grade class lays out an outdoor track scale model where 1.00 AU equals 1.0 meter. If Earth sits 1.0 m from the Sun marker, where must Neptune sit to preserve accurate distance scale? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-3-g6-reteach", title: "How big, how far?: another way in",
     skillId: S_ngssMsEss13G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-3-g6","steps"],
@@ -664,10 +591,8 @@ const activities: Activity[] = [
   }, [
     "When reading planetary scale data, ask two separate questions: 'How big is the object itself?' (diameter and density) and 'How wide is the empty space between objects?' (distance in AU). Converting raw numbers into simple ratios—like Jupiter ≈ 11 Earths wide, or Neptune ≈ 30 times farther than Earth—turns huge numbers into mental pictures you can verify quickly. Follow the worked example step by step; replay or pause any part before continuing.",
     "When reading planetary scale data, ask two separate questions: 'How big is the object itself?' (diameter and density) and 'How wide is the empty space between objects?' (distance in AU). Converting raw numbers into simple ratios—like Jupiter ≈ 11 Earths wide, or Neptune ≈ 30 times farther than Earth—turns huge numbers into mental pictures you can verify quickly. Listen or read along; use a key word, tap, or card when ready.",
-    "When reading planetary scale data, ask two separate questions: 'How big is the object itself?' (diameter and density) and 'How wide is the empty space between objects?' (distance in AU). Converting raw numbers into simple ratios—like Jupiter ≈ 11 Earths wide, or Neptune ≈ 30 times farther than Earth—turns huge numbers into mental pictures you can verify quickly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful solar-system scale tables, metric scale strips, and planetary density comparison cards mirroring the lesson board while reading aloud; no response is required yet. Say: When reading planetary scale data, ask two separate questions: 'How big is the object itself?' (diameter and density) and 'How wide is the empty space between objects?' (distance in AU). Converting raw numbers into simple ratios—like Jupiter ≈ 11 Earths wide, or Neptune ≈ 30 times farther than Earth—turns huge numbers into mental pictures you can verify quickly.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-3-g6-transfer", title: "How big, how far?: science museum wall mural critique",
     skillId: S_ngssMsEss13G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -678,10 +603,8 @@ const activities: Activity[] = [
   }, [
     "A museum banner draws Earth half as wide as Jupiter and places all planets at equal 10 cm intervals from the Sun. Which critique accurately identifies the banner's two scale errors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum banner draws Earth half as wide as Jupiter and places all planets at equal 10 cm intervals from the Sun. Which critique accurately identifies the banner's two scale errors? Answer with a single key word, number, tap, or card choice.",
-    "A museum banner draws Earth half as wide as Jupiter and places all planets at equal 10 cm intervals from the Sun. Which critique accurately identifies the banner's two scale errors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solar-system scale tables, metric scale strips, and planetary density comparison cards on the desk, a museum banner draws Earth half as wide as Jupiter and places all planets at equal 10 cm intervals from the Sun. Which critique accurately identifies the banner's two scale errors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-3-g6-show", title: "How big, how far?: show what you know",
     skillId: S_ngssMsEss13G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-3-g6","rubric-cards","help-cards"],
@@ -692,10 +615,8 @@ const activities: Activity[] = [
   }, [
     "A student argues that Jupiter must be built mainly of solid iron because it is the widest planet in the table. Which scale-data comparison directly refutes that argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student argues that Jupiter must be built mainly of solid iron because it is the widest planet in the table. Which scale-data comparison directly refutes that argument? Answer with a single key word, number, tap, or card choice.",
-    "A student argues that Jupiter must be built mainly of solid iron because it is the widest planet in the table. Which scale-data comparison directly refutes that argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solar-system scale tables, metric scale strips, and planetary density comparison cards on the desk, a student argues that Jupiter must be built mainly of solid iron because it is the widest planet in the table. Which scale-data comparison directly refutes that argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-4-g6-instruction", title: "Deep time in the strata: worked example",
     skillId: S_ngssMsEss14G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-4-g6","steps"],
@@ -704,10 +625,8 @@ const activities: Activity[] = [
   }, [
     "Earth's 4.6-billion-year story is recorded like pages in a stacked stone library called rock strata. In undisturbed sedimentary layers, the law of superposition tells geologists that deeper beds formed earlier and upper beds formed later. Features that slice across existing beds—such as faults or magma dikes—must be younger than every layer they cut. Geologists combine this relative ordering with index fossils—distinctive organisms like trilobites or ammonites that lived widely for a limited span before disappearing—and global marker beds to divide deep time into the eras and periods of the geologic time scale. Follow the worked example step by step; replay or pause any part before continuing.",
     "Earth's 4.6-billion-year story is recorded like pages in a stacked stone library called rock strata. In undisturbed sedimentary layers, the law of superposition tells geologists that deeper beds formed earlier and upper beds formed later. Features that slice across existing beds—such as faults or magma dikes—must be younger than every layer they cut. Geologists combine this relative ordering with index fossils—distinctive organisms like trilobites or ammonites that lived widely for a limited span before disappearing—and global marker beds to divide deep time into the eras and periods of the geologic time scale. Listen or read along; use a key word, tap, or card when ready.",
-    "Earth's 4.6-billion-year story is recorded like pages in a stacked stone library called rock strata. In undisturbed sedimentary layers, the law of superposition tells geologists that deeper beds formed earlier and upper beds formed later. Features that slice across existing beds—such as faults or magma dikes—must be younger than every layer they cut. Geologists combine this relative ordering with index fossils—distinctive organisms like trilobites or ammonites that lived widely for a limited span before disappearing—and global marker beds to divide deep time into the eras and periods of the geologic time scale. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful stratigraphic column strips, index-fossil reference cards, and geologic era timelines mirroring the lesson board while reading aloud; no response is required yet. Say: Earth's 4.6-billion-year story is recorded like pages in a stacked stone library called rock strata. In undisturbed sedimentary layers, the law of superposition tells geologists that deeper beds formed earlier and upper beds formed later. Features that slice across existing beds—such as faults or magma dikes—must be younger than every layer they cut. Geologists combine this relative ordering with index fossils—distinctive organisms like trilobites or ammonites that lived widely for a limited span before disappearing—and global marker beds to divide deep time into the eras and periods of the geologic time scale.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-4-g6-guided", title: "Deep time in the strata: guided practice",
     skillId: S_ngssMsEss14G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-4-g6","steps"],
@@ -717,10 +636,8 @@ const activities: Activity[] = [
   }, [
     "Using superposition and cross-cutting evidence in the Red Mesa Canyon profile, when did Basalt Igneous Dike X form relative to the sedimentary strata? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using superposition and cross-cutting evidence in the Red Mesa Canyon profile, when did Basalt Igneous Dike X form relative to the sedimentary strata? Answer with a single key word, number, tap, or card choice.",
-    "Using superposition and cross-cutting evidence in the Red Mesa Canyon profile, when did Basalt Igneous Dike X form relative to the sedimentary strata? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic column strips, index-fossil reference cards, and geologic era timelines on the desk, using superposition and cross-cutting evidence in the Red Mesa Canyon profile, when did Basalt Igneous Dike X form relative to the sedimentary strata? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-4-g6-independent", title: "Deep time in the strata: independent check",
     skillId: S_ngssMsEss14G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-4-g6"],
@@ -730,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "Why are trilobites in Layer D and ammonites in Layer C especially valuable as index fossils for matching relative rock ages across distant continents? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why are trilobites in Layer D and ammonites in Layer C especially valuable as index fossils for matching relative rock ages across distant continents? Answer with a single key word, number, tap, or card choice.",
-    "Why are trilobites in Layer D and ammonites in Layer C especially valuable as index fossils for matching relative rock ages across distant continents? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic column strips, index-fossil reference cards, and geologic era timelines on the desk, why are trilobites in Layer D and ammonites in Layer C especially valuable as index fossils for matching relative rock ages across distant continents? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-4-g6-match", title: "Deep time in the strata: sort and match",
     skillId: S_ngssMsEss14G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-4-g6"],
@@ -748,10 +663,8 @@ const activities: Activity[] = [
   }, [
     "Match each stratigraphic clue from Red Mesa Canyon to the geologic time inference it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each stratigraphic clue from Red Mesa Canyon to the geologic time inference it supports. Tap, slide, or name each matching pair.",
-    "Match each stratigraphic clue from Red Mesa Canyon to the geologic time inference it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful stratigraphic column strips, index-fossil reference cards, and geologic era timelines on the desk, match each stratigraphic clue from Red Mesa Canyon to the geologic time inference it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-4-g6-check", title: "Deep time in the strata: formative check",
     skillId: S_ngssMsEss14G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-4-g6","rubric-cards"],
@@ -761,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "A second cliff 150 km east shows the same iridium clay band between ammonite shale and horse-tooth sandstone, but the lower trilobite limestone is missing due to ancient erosion. What does matching the upper fossil and clay sequence reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A second cliff 150 km east shows the same iridium clay band between ammonite shale and horse-tooth sandstone, but the lower trilobite limestone is missing due to ancient erosion. What does matching the upper fossil and clay sequence reveal? Answer with a single key word, number, tap, or card choice.",
-    "A second cliff 150 km east shows the same iridium clay band between ammonite shale and horse-tooth sandstone, but the lower trilobite limestone is missing due to ancient erosion. What does matching the upper fossil and clay sequence reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic column strips, index-fossil reference cards, and geologic era timelines on the desk, a second cliff 150 km east shows the same iridium clay band between ammonite shale and horse-tooth sandstone, but the lower trilobite limestone is missing due to ancient erosion. What does matching the upper fossil and clay sequence reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-4-g6-reteach", title: "Deep time in the strata: another way in",
     skillId: S_ngssMsEss14G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-4-g6","steps"],
@@ -773,10 +684,8 @@ const activities: Activity[] = [
   }, [
     "Read an undisturbed cliff diagram from the bottom floor upward like building a stack of pancakes: bottom first (oldest), top last (youngest). Next, trace any tilted crack or volcanic dike cutting across layers—it had to arrive AFTER the layers it slices through, yet BEFORE any smooth flat layer resting undisturbed over its top. Finally, check where index fossils suddenly change to spot major boundaries on the geologic time scale. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read an undisturbed cliff diagram from the bottom floor upward like building a stack of pancakes: bottom first (oldest), top last (youngest). Next, trace any tilted crack or volcanic dike cutting across layers—it had to arrive AFTER the layers it slices through, yet BEFORE any smooth flat layer resting undisturbed over its top. Finally, check where index fossils suddenly change to spot major boundaries on the geologic time scale. Listen or read along; use a key word, tap, or card when ready.",
-    "Read an undisturbed cliff diagram from the bottom floor upward like building a stack of pancakes: bottom first (oldest), top last (youngest). Next, trace any tilted crack or volcanic dike cutting across layers—it had to arrive AFTER the layers it slices through, yet BEFORE any smooth flat layer resting undisturbed over its top. Finally, check where index fossils suddenly change to spot major boundaries on the geologic time scale. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful stratigraphic column strips, index-fossil reference cards, and geologic era timelines mirroring the lesson board while reading aloud; no response is required yet. Say: Read an undisturbed cliff diagram from the bottom floor upward like building a stack of pancakes: bottom first (oldest), top last (youngest). Next, trace any tilted crack or volcanic dike cutting across layers—it had to arrive AFTER the layers it slices through, yet BEFORE any smooth flat layer resting undisturbed over its top. Finally, check where index fossils suddenly change to spot major boundaries on the geologic time scale.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-4-g6-transfer", title: "Deep time in the strata: national park canyon trail descent",
     skillId: S_ngssMsEss14G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -787,10 +696,8 @@ const activities: Activity[] = [
   }, [
     "Hikers walk down a 1,200-meter trail from the canyon rim to the river floor, passing sandstone with reptile tracks near the rim, marine limestone with ancient coral midway down, and 1.7-billion-year-old metamorphic rock at river level. What geologic time sequence are hikers traversing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Hikers walk down a 1,200-meter trail from the canyon rim to the river floor, passing sandstone with reptile tracks near the rim, marine limestone with ancient coral midway down, and 1.7-billion-year-old metamorphic rock at river level. What geologic time sequence are hikers traversing? Answer with a single key word, number, tap, or card choice.",
-    "Hikers walk down a 1,200-meter trail from the canyon rim to the river floor, passing sandstone with reptile tracks near the rim, marine limestone with ancient coral midway down, and 1.7-billion-year-old metamorphic rock at river level. What geologic time sequence are hikers traversing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic column strips, index-fossil reference cards, and geologic era timelines on the desk, hikers walk down a 1,200-meter trail from the canyon rim to the river floor, passing sandstone with reptile tracks near the rim, marine limestone with ancient coral midway down, and 1.7-billion-year-old metamorphic rock at river level. What geologic time sequence are hikers traversing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess1-4-g6-show", title: "Deep time in the strata: show what you know",
     skillId: S_ngssMsEss14G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-4-g6","rubric-cards","help-cards"],
@@ -801,10 +708,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-based explanation accurately describes how rock strata and fossils organize Earth's 4.6-billion-year history on the geologic time scale? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-based explanation accurately describes how rock strata and fossils organize Earth's 4.6-billion-year history on the geologic time scale? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-based explanation accurately describes how rock strata and fossils organize Earth's 4.6-billion-year history on the geologic time scale? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic column strips, index-fossil reference cards, and geologic era timelines on the desk, which evidence-based explanation accurately describes how rock strata and fossils organize Earth's 4.6-billion-year history on the geologic time scale? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-1-g6-instruction", title: "Earth's recycling machine: worked example",
     skillId: S_ngssMsEss21G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-1-g6","steps"],
@@ -813,10 +718,8 @@ const activities: Activity[] = [
   }, [
     "Rocks look permanent during a single afternoon hike, yet over geologic time Earth's crust acts like a giant recycling engine powered by two distinct energy flows. Deep underground, Earth's internal thermal energy melts rock into magma that cools into igneous rock, squeezes buried strata into metamorphic rock, and thrusts mountains upward. At Earth's surface, solar energy drives weather and flowing water while gravity pulls broken fragments downhill, turning exposed rock into layers of compacted sedimentary rock. Crucially, the rock cycle is not a single fixed circle: any rock type can transform into any other type whenever shifting energy conditions act on it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rocks look permanent during a single afternoon hike, yet over geologic time Earth's crust acts like a giant recycling engine powered by two distinct energy flows. Deep underground, Earth's internal thermal energy melts rock into magma that cools into igneous rock, squeezes buried strata into metamorphic rock, and thrusts mountains upward. At Earth's surface, solar energy drives weather and flowing water while gravity pulls broken fragments downhill, turning exposed rock into layers of compacted sedimentary rock. Crucially, the rock cycle is not a single fixed circle: any rock type can transform into any other type whenever shifting energy conditions act on it. Listen or read along; use a key word, tap, or card when ready.",
-    "Rocks look permanent during a single afternoon hike, yet over geologic time Earth's crust acts like a giant recycling engine powered by two distinct energy flows. Deep underground, Earth's internal thermal energy melts rock into magma that cools into igneous rock, squeezes buried strata into metamorphic rock, and thrusts mountains upward. At Earth's surface, solar energy drives weather and flowing water while gravity pulls broken fragments downhill, turning exposed rock into layers of compacted sedimentary rock. Crucially, the rock cycle is not a single fixed circle: any rock type can transform into any other type whenever shifting energy conditions act on it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rock-cycle transformation mats, energy-source tokens, and igneous-sedimentary-metamorphic hand samples mirroring the lesson board while reading aloud; no response is required yet. Say: Rocks look permanent during a single afternoon hike, yet over geologic time Earth's crust acts like a giant recycling engine powered by two distinct energy flows. Deep underground, Earth's internal thermal energy melts rock into magma that cools into igneous rock, squeezes buried strata into metamorphic rock, and thrusts mountains upward. At Earth's surface, solar energy drives weather and flowing water while gravity pulls broken fragments downhill, turning exposed rock into layers of compacted sedimentary rock. Crucially, the rock cycle is not a single fixed circle: any rock type can transform into any other type whenever shifting energy conditions act on it.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-1-g6-guided", title: "Earth's recycling machine: guided practice",
     skillId: S_ngssMsEss21G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-1-g6","steps"],
@@ -826,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "According to the Earth Material Cycling model, which combination of energy sources turns an uplifted granite mountain (igneous rock) into coastal sandstone (sedimentary rock)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Earth Material Cycling model, which combination of energy sources turns an uplifted granite mountain (igneous rock) into coastal sandstone (sedimentary rock)? Answer with a single key word, number, tap, or card choice.",
-    "According to the Earth Material Cycling model, which combination of energy sources turns an uplifted granite mountain (igneous rock) into coastal sandstone (sedimentary rock)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rock-cycle transformation mats, energy-source tokens, and igneous-sedimentary-metamorphic hand samples on the desk, according to the Earth Material Cycling model, which combination of energy sources turns an uplifted granite mountain (igneous rock) into coastal sandstone (sedimentary rock)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-1-g6-independent", title: "Earth's recycling machine: independent check",
     skillId: S_ngssMsEss21G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-1-g6"],
@@ -839,10 +740,8 @@ const activities: Activity[] = [
   }, [
     "Beneath a colliding continental mountain belt, buried shale (sedimentary rock) reaches 450°C under crushing pressure without melting into liquid magma. What transformation occurs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Beneath a colliding continental mountain belt, buried shale (sedimentary rock) reaches 450°C under crushing pressure without melting into liquid magma. What transformation occurs? Answer with a single key word, number, tap, or card choice.",
-    "Beneath a colliding continental mountain belt, buried shale (sedimentary rock) reaches 450°C under crushing pressure without melting into liquid magma. What transformation occurs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rock-cycle transformation mats, energy-source tokens, and igneous-sedimentary-metamorphic hand samples on the desk, beneath a colliding continental mountain belt, buried shale (sedimentary rock) reaches 450°C under crushing pressure without melting into liquid magma. What transformation occurs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-1-g6-match", title: "Earth's recycling machine: sort and match",
     skillId: S_ngssMsEss21G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-1-g6"],
@@ -857,10 +756,8 @@ const activities: Activity[] = [
   }, [
     "Sort each rock-cycle transformation by the primary energy source driving it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each rock-cycle transformation by the primary energy source driving it. Tap, slide, or name each matching pair.",
-    "Sort each rock-cycle transformation by the primary energy source driving it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful rock-cycle transformation mats, energy-source tokens, and igneous-sedimentary-metamorphic hand samples on the desk, sort each rock-cycle transformation by the primary energy source driving it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-1-g6-check", title: "Earth's recycling machine: formative check",
     skillId: S_ngssMsEss21G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-1-g6","rubric-cards"],
@@ -870,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "A classmate draws the rock cycle as a rigid one-way ring: Igneous -> Sedimentary -> Metamorphic -> Igneous. Which real geologic pathway shows that Earth's material cycle has branching shortcuts instead? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate draws the rock cycle as a rigid one-way ring: Igneous -> Sedimentary -> Metamorphic -> Igneous. Which real geologic pathway shows that Earth's material cycle has branching shortcuts instead? Answer with a single key word, number, tap, or card choice.",
-    "A classmate draws the rock cycle as a rigid one-way ring: Igneous -> Sedimentary -> Metamorphic -> Igneous. Which real geologic pathway shows that Earth's material cycle has branching shortcuts instead? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rock-cycle transformation mats, energy-source tokens, and igneous-sedimentary-metamorphic hand samples on the desk, a classmate draws the rock cycle as a rigid one-way ring: Igneous -> Sedimentary -> Metamorphic -> Igneous. Which real geologic pathway shows that Earth's material cycle has branching shortcuts instead? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-1-g6-reteach", title: "Earth's recycling machine: another way in",
     skillId: S_ngssMsEss21G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-1-g6","steps"],
@@ -882,10 +777,8 @@ const activities: Activity[] = [
   }, [
     "Sort every rock-forming process by asking 'Above ground or deep underground?' Above ground, sunlight powers water and wind while gravity pulls loosened pieces downward to make sediment and sedimentary rock. Deep underground, Earth's internal heat powers melting (making magma -> igneous rock) and baking/squeezing without melting (making metamorphic rock). Follow the arrows in either direction—matter stays conserved while rock forms change. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sort every rock-forming process by asking 'Above ground or deep underground?' Above ground, sunlight powers water and wind while gravity pulls loosened pieces downward to make sediment and sedimentary rock. Deep underground, Earth's internal heat powers melting (making magma -> igneous rock) and baking/squeezing without melting (making metamorphic rock). Follow the arrows in either direction—matter stays conserved while rock forms change. Listen or read along; use a key word, tap, or card when ready.",
-    "Sort every rock-forming process by asking 'Above ground or deep underground?' Above ground, sunlight powers water and wind while gravity pulls loosened pieces downward to make sediment and sedimentary rock. Deep underground, Earth's internal heat powers melting (making magma -> igneous rock) and baking/squeezing without melting (making metamorphic rock). Follow the arrows in either direction—matter stays conserved while rock forms change. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rock-cycle transformation mats, energy-source tokens, and igneous-sedimentary-metamorphic hand samples mirroring the lesson board while reading aloud; no response is required yet. Say: Sort every rock-forming process by asking 'Above ground or deep underground?' Above ground, sunlight powers water and wind while gravity pulls loosened pieces downward to make sediment and sedimentary rock. Deep underground, Earth's internal heat powers melting (making magma -> igneous rock) and baking/squeezing without melting (making metamorphic rock). Follow the arrows in either direction—matter stays conserved while rock forms change.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-1-g6-transfer", title: "Earth's recycling machine: coastal conglomerate cliff survey",
     skillId: S_ngssMsEss21G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -896,10 +789,8 @@ const activities: Activity[] = [
   }, [
     "Field geologists crack open a young sedimentary conglomerate cliff and discover rounded pebbles of ancient metamorphic gneiss cemented inside it. Which sequence of cycling processes explains gneiss pebbles inside sedimentary rock? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Field geologists crack open a young sedimentary conglomerate cliff and discover rounded pebbles of ancient metamorphic gneiss cemented inside it. Which sequence of cycling processes explains gneiss pebbles inside sedimentary rock? Answer with a single key word, number, tap, or card choice.",
-    "Field geologists crack open a young sedimentary conglomerate cliff and discover rounded pebbles of ancient metamorphic gneiss cemented inside it. Which sequence of cycling processes explains gneiss pebbles inside sedimentary rock? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rock-cycle transformation mats, energy-source tokens, and igneous-sedimentary-metamorphic hand samples on the desk, field geologists crack open a young sedimentary conglomerate cliff and discover rounded pebbles of ancient metamorphic gneiss cemented inside it. Which sequence of cycling processes explains gneiss pebbles inside sedimentary rock? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-1-g6-show", title: "Earth's recycling machine: show what you know",
     skillId: S_ngssMsEss21G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-1-g6","rubric-cards","help-cards"],
@@ -910,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "Which model summary accurately explains both matter cycling and energy flow in Earth's rock systems? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which model summary accurately explains both matter cycling and energy flow in Earth's rock systems? Answer with a single key word, number, tap, or card choice.",
-    "Which model summary accurately explains both matter cycling and energy flow in Earth's rock systems? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rock-cycle transformation mats, energy-source tokens, and igneous-sedimentary-metamorphic hand samples on the desk, which model summary accurately explains both matter cycling and energy flow in Earth's rock systems? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-2-g6-instruction", title: "Fast quakes, slow canyons: worked example",
     skillId: S_ngssMsEss22G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-2-g6","steps"],
@@ -922,10 +811,8 @@ const activities: Activity[] = [
   }, [
     "Earth's surface is sculpted simultaneously by rapid, dramatic events and by nearly invisible processes operating over millions of years. On the Geoscience Surface-Change Scale Matrix, a rain-soaked landslide can rearrange half a kilometer of hillside in two minutes, whereas a river cutting a deep canyon or two colliding continents raising a 2,400 km mountain range requires millions of years. Even microscopic processes—like rainwater dissolving calcite grains millimeter by millimeter—can hollow out vast cavern systems when repeated across huge areas for hundreds of thousands of years. Explaining any landform accurately means matching its physical clues to the right spatial and temporal scale. Follow the worked example step by step; replay or pause any part before continuing.",
     "Earth's surface is sculpted simultaneously by rapid, dramatic events and by nearly invisible processes operating over millions of years. On the Geoscience Surface-Change Scale Matrix, a rain-soaked landslide can rearrange half a kilometer of hillside in two minutes, whereas a river cutting a deep canyon or two colliding continents raising a 2,400 km mountain range requires millions of years. Even microscopic processes—like rainwater dissolving calcite grains millimeter by millimeter—can hollow out vast cavern systems when repeated across huge areas for hundreds of thousands of years. Explaining any landform accurately means matching its physical clues to the right spatial and temporal scale. Listen or read along; use a key word, tap, or card when ready.",
-    "Earth's surface is sculpted simultaneously by rapid, dramatic events and by nearly invisible processes operating over millions of years. On the Geoscience Surface-Change Scale Matrix, a rain-soaked landslide can rearrange half a kilometer of hillside in two minutes, whereas a river cutting a deep canyon or two colliding continents raising a 2,400 km mountain range requires millions of years. Even microscopic processes—like rainwater dissolving calcite grains millimeter by millimeter—can hollow out vast cavern systems when repeated across huge areas for hundreds of thousands of years. Explaining any landform accurately means matching its physical clues to the right spatial and temporal scale. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful spatial-and-temporal scale grids, landform case cards, and canyon-vs-landslide photo sets mirroring the lesson board while reading aloud; no response is required yet. Say: Earth's surface is sculpted simultaneously by rapid, dramatic events and by nearly invisible processes operating over millions of years. On the Geoscience Surface-Change Scale Matrix, a rain-soaked landslide can rearrange half a kilometer of hillside in two minutes, whereas a river cutting a deep canyon or two colliding continents raising a 2,400 km mountain range requires millions of years. Even microscopic processes—like rainwater dissolving calcite grains millimeter by millimeter—can hollow out vast cavern systems when repeated across huge areas for hundreds of thousands of years. Explaining any landform accurately means matching its physical clues to the right spatial and temporal scale.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-2-g6-guided", title: "Fast quakes, slow canyons: guided practice",
     skillId: S_ngssMsEss22G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-2-g6","steps"],
@@ -935,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Process 2 (hillside landslide) with Process 3 (river canyon incision) on the scale matrix, what major difference in time and space scale stands out? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing Process 2 (hillside landslide) with Process 3 (river canyon incision) on the scale matrix, what major difference in time and space scale stands out? Answer with a single key word, number, tap, or card choice.",
-    "Comparing Process 2 (hillside landslide) with Process 3 (river canyon incision) on the scale matrix, what major difference in time and space scale stands out? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spatial-and-temporal scale grids, landform case cards, and canyon-vs-landslide photo sets on the desk, comparing Process 2 (hillside landslide) with Process 3 (river canyon incision) on the scale matrix, what major difference in time and space scale stands out? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-2-g6-independent", title: "Fast quakes, slow canyons: independent check",
     skillId: S_ngssMsEss22G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-2-g6"],
@@ -948,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "How can a microscopic process like Process 1 (grain-scale chemical dissolution) eventually carve underground limestone caverns large enough to hold multi-story buildings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How can a microscopic process like Process 1 (grain-scale chemical dissolution) eventually carve underground limestone caverns large enough to hold multi-story buildings? Answer with a single key word, number, tap, or card choice.",
-    "How can a microscopic process like Process 1 (grain-scale chemical dissolution) eventually carve underground limestone caverns large enough to hold multi-story buildings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spatial-and-temporal scale grids, landform case cards, and canyon-vs-landslide photo sets on the desk, how can a microscopic process like Process 1 (grain-scale chemical dissolution) eventually carve underground limestone caverns large enough to hold multi-story buildings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-2-g6-match", title: "Fast quakes, slow canyons: sort and match",
     skillId: S_ngssMsEss22G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-2-g6"],
@@ -966,10 +849,8 @@ const activities: Activity[] = [
   }, [
     "Classify each surface-reshaping event by its characteristic spatial and temporal scale. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each surface-reshaping event by its characteristic spatial and temporal scale. Tap, slide, or name each matching pair.",
-    "Classify each surface-reshaping event by its characteristic spatial and temporal scale. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful spatial-and-temporal scale grids, landform case cards, and canyon-vs-landslide photo sets on the desk, classify each surface-reshaping event by its characteristic spatial and temporal scale. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-2-g6-check", title: "Fast quakes, slow canyons: formative check",
     skillId: S_ngssMsEss22G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-2-g6","rubric-cards"],
@@ -979,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "A visitor claims a 1-kilometer-deep desert gorge must have ripped open during a single afternoon earthquake because its cliffs are sheer. Which field evidence best challenges that sudden-split claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A visitor claims a 1-kilometer-deep desert gorge must have ripped open during a single afternoon earthquake because its cliffs are sheer. Which field evidence best challenges that sudden-split claim? Answer with a single key word, number, tap, or card choice.",
-    "A visitor claims a 1-kilometer-deep desert gorge must have ripped open during a single afternoon earthquake because its cliffs are sheer. Which field evidence best challenges that sudden-split claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spatial-and-temporal scale grids, landform case cards, and canyon-vs-landslide photo sets on the desk, a visitor claims a 1-kilometer-deep desert gorge must have ripped open during a single afternoon earthquake because its cliffs are sheer. Which field evidence best challenges that sudden-split claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-2-g6-reteach", title: "Fast quakes, slow canyons: another way in",
     skillId: S_ngssMsEss22G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-2-g6","steps"],
@@ -991,10 +870,8 @@ const activities: Activity[] = [
   }, [
     "Every landform tells a two-part story: HOW BIG an area changed (microscopic grain -> local hillslope -> regional valley -> whole continent) and HOW LONG the process took (minutes -> decades -> millions of years). Fast events like quakes, landslides, and eruptions leave sharp, jumbled local scars, while slow steady processes like river cutting, glacial carving, and plate uplift reshape vast regions through millions of tiny steps added together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every landform tells a two-part story: HOW BIG an area changed (microscopic grain -> local hillslope -> regional valley -> whole continent) and HOW LONG the process took (minutes -> decades -> millions of years). Fast events like quakes, landslides, and eruptions leave sharp, jumbled local scars, while slow steady processes like river cutting, glacial carving, and plate uplift reshape vast regions through millions of tiny steps added together. Listen or read along; use a key word, tap, or card when ready.",
-    "Every landform tells a two-part story: HOW BIG an area changed (microscopic grain -> local hillslope -> regional valley -> whole continent) and HOW LONG the process took (minutes -> decades -> millions of years). Fast events like quakes, landslides, and eruptions leave sharp, jumbled local scars, while slow steady processes like river cutting, glacial carving, and plate uplift reshape vast regions through millions of tiny steps added together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful spatial-and-temporal scale grids, landform case cards, and canyon-vs-landslide photo sets mirroring the lesson board while reading aloud; no response is required yet. Say: Every landform tells a two-part story: HOW BIG an area changed (microscopic grain -> local hillslope -> regional valley -> whole continent) and HOW LONG the process took (minutes -> decades -> millions of years). Fast events like quakes, landslides, and eruptions leave sharp, jumbled local scars, while slow steady processes like river cutting, glacial carving, and plate uplift reshape vast regions through millions of tiny steps added together.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-2-g6-transfer", title: "Fast quakes, slow canyons: barrier-island coastal planning",
     skillId: S_ngssMsEss22G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1005,10 +882,8 @@ const activities: Activity[] = [
   }, [
     "Coastal geologists review two datasets for a barrier island: one autumn hurricane sliced a 90-meter tidal inlet across the beach in six hours, while gradual sea-level rise and wave drift shifted the entire 20 km shoreline inland by 40 meters over 80 years. What principle do these paired records illustrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coastal geologists review two datasets for a barrier island: one autumn hurricane sliced a 90-meter tidal inlet across the beach in six hours, while gradual sea-level rise and wave drift shifted the entire 20 km shoreline inland by 40 meters over 80 years. What principle do these paired records illustrate? Answer with a single key word, number, tap, or card choice.",
-    "Coastal geologists review two datasets for a barrier island: one autumn hurricane sliced a 90-meter tidal inlet across the beach in six hours, while gradual sea-level rise and wave drift shifted the entire 20 km shoreline inland by 40 meters over 80 years. What principle do these paired records illustrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spatial-and-temporal scale grids, landform case cards, and canyon-vs-landslide photo sets on the desk, coastal geologists review two datasets for a barrier island: one autumn hurricane sliced a 90-meter tidal inlet across the beach in six hours, while gradual sea-level rise and wave drift shifted the entire 20 km shoreline inland by 40 meters over 80 years. What principle do these paired records illustrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-2-g6-show", title: "Fast quakes, slow canyons: show what you know",
     skillId: S_ngssMsEss22G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-2-g6","rubric-cards","help-cards"],
@@ -1019,10 +894,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-based generalization accurately explains how geoscience processes reshape Earth's surface across scales? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-based generalization accurately explains how geoscience processes reshape Earth's surface across scales? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-based generalization accurately explains how geoscience processes reshape Earth's surface across scales? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful spatial-and-temporal scale grids, landform case cards, and canyon-vs-landslide photo sets on the desk, which evidence-based generalization accurately explains how geoscience processes reshape Earth's surface across scales? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-3-g6-instruction", title: "The case for moving plates: worked example",
     skillId: S_ngssMsEss23G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-3-g6","steps"],
@@ -1031,10 +904,8 @@ const activities: Activity[] = [
   }, [
     "How do geoscientists know Earth's continents did not always sit where modern globes show them? No single clue settles the case alone—rather, four independent lines of land and seafloor evidence lock together. Identical fossils of freshwater *Mesosaurus* and heavy-seeded *Glossopteris* appear across wide oceans they could not cross, and 2-billion-year-old rock belts align neatly along continental shelves. Decades later, deep-ocean mapping added the physical mechanism: fresh basalt forms along the Mid-Atlantic Ridge, creating mirror-image magnetic stripes and seafloor that grows symmetrically older outward toward South America and Africa as tectonic plates pull apart. Follow the worked example step by step; replay or pause any part before continuing.",
     "How do geoscientists know Earth's continents did not always sit where modern globes show them? No single clue settles the case alone—rather, four independent lines of land and seafloor evidence lock together. Identical fossils of freshwater *Mesosaurus* and heavy-seeded *Glossopteris* appear across wide oceans they could not cross, and 2-billion-year-old rock belts align neatly along continental shelves. Decades later, deep-ocean mapping added the physical mechanism: fresh basalt forms along the Mid-Atlantic Ridge, creating mirror-image magnetic stripes and seafloor that grows symmetrically older outward toward South America and Africa as tectonic plates pull apart. Listen or read along; use a key word, tap, or card when ready.",
-    "How do geoscientists know Earth's continents did not always sit where modern globes show them? No single clue settles the case alone—rather, four independent lines of land and seafloor evidence lock together. Identical fossils of freshwater *Mesosaurus* and heavy-seeded *Glossopteris* appear across wide oceans they could not cross, and 2-billion-year-old rock belts align neatly along continental shelves. Decades later, deep-ocean mapping added the physical mechanism: fresh basalt forms along the Mid-Atlantic Ridge, creating mirror-image magnetic stripes and seafloor that grows symmetrically older outward toward South America and Africa as tectonic plates pull apart. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful continental-shelf puzzle maps, Gondwana fossil overlays, and seafloor magnetic-striping charts mirroring the lesson board while reading aloud; no response is required yet. Say: How do geoscientists know Earth's continents did not always sit where modern globes show them? No single clue settles the case alone—rather, four independent lines of land and seafloor evidence lock together. Identical fossils of freshwater *Mesosaurus* and heavy-seeded *Glossopteris* appear across wide oceans they could not cross, and 2-billion-year-old rock belts align neatly along continental shelves. Decades later, deep-ocean mapping added the physical mechanism: fresh basalt forms along the Mid-Atlantic Ridge, creating mirror-image magnetic stripes and seafloor that grows symmetrically older outward toward South America and Africa as tectonic plates pull apart.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-3-g6-guided", title: "The case for moving plates: guided practice",
     skillId: S_ngssMsEss23G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-3-g6","steps"],
@@ -1044,10 +915,8 @@ const activities: Activity[] = [
   }, [
     "Why does the distribution of *Mesosaurus* fossils on opposite shores of the South Atlantic provide strong evidence that South America and Africa were once joined? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the distribution of *Mesosaurus* fossils on opposite shores of the South Atlantic provide strong evidence that South America and Africa were once joined? Answer with a single key word, number, tap, or card choice.",
-    "Why does the distribution of *Mesosaurus* fossils on opposite shores of the South Atlantic provide strong evidence that South America and Africa were once joined? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful continental-shelf puzzle maps, Gondwana fossil overlays, and seafloor magnetic-striping charts on the desk, why does the distribution of *Mesosaurus* fossils on opposite shores of the South Atlantic provide strong evidence that South America and Africa were once joined? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-3-g6-independent", title: "The case for moving plates: independent check",
     skillId: S_ngssMsEss23G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-3-g6"],
@@ -1057,10 +926,8 @@ const activities: Activity[] = [
   }, [
     "Examine Evidence 4 in the dossier. Which tectonic process explains why Atlantic seafloor basalt is youngest directly at the Mid-Atlantic Ridge and grows symmetrically older toward both continents? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Evidence 4 in the dossier. Which tectonic process explains why Atlantic seafloor basalt is youngest directly at the Mid-Atlantic Ridge and grows symmetrically older toward both continents? Answer with a single key word, number, tap, or card choice.",
-    "Examine Evidence 4 in the dossier. Which tectonic process explains why Atlantic seafloor basalt is youngest directly at the Mid-Atlantic Ridge and grows symmetrically older toward both continents? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful continental-shelf puzzle maps, Gondwana fossil overlays, and seafloor magnetic-striping charts on the desk, examine Evidence 4 in the dossier. Which tectonic process explains why Atlantic seafloor basalt is youngest directly at the Mid-Atlantic Ridge and grows symmetrically older toward both continents? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-3-g6-match", title: "The case for moving plates: sort and match",
     skillId: S_ngssMsEss23G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-3-g6"],
@@ -1075,10 +942,8 @@ const activities: Activity[] = [
   }, [
     "Match each geologic observation to the claim about past plate movement it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each geologic observation to the claim about past plate movement it supports. Tap, slide, or name each matching pair.",
-    "Match each geologic observation to the claim about past plate movement it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful continental-shelf puzzle maps, Gondwana fossil overlays, and seafloor magnetic-striping charts on the desk, match each geologic observation to the claim about past plate movement it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-3-g6-check", title: "The case for moving plates: formative check",
     skillId: S_ngssMsEss23G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-3-g6","rubric-cards"],
@@ -1088,10 +953,8 @@ const activities: Activity[] = [
   }, [
     "Continental crust contains rocks nearly 4 billion years old, yet the oldest basalt on Earth's ocean floors is only about 180 to 200 million years old. What plate-tectonic process explains this stark age gap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Continental crust contains rocks nearly 4 billion years old, yet the oldest basalt on Earth's ocean floors is only about 180 to 200 million years old. What plate-tectonic process explains this stark age gap? Answer with a single key word, number, tap, or card choice.",
-    "Continental crust contains rocks nearly 4 billion years old, yet the oldest basalt on Earth's ocean floors is only about 180 to 200 million years old. What plate-tectonic process explains this stark age gap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful continental-shelf puzzle maps, Gondwana fossil overlays, and seafloor magnetic-striping charts on the desk, continental crust contains rocks nearly 4 billion years old, yet the oldest basalt on Earth's ocean floors is only about 180 to 200 million years old. What plate-tectonic process explains this stark age gap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-3-g6-reteach", title: "The case for moving plates: another way in",
     skillId: S_ngssMsEss23G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-3-g6","steps"],
@@ -1100,10 +963,8 @@ const activities: Activity[] = [
   }, [
     "Think of plate tectonics evidence like solving a ripped newspaper puzzle. First, the jagged torn edges match (continental shelf shapes). Second, printed lines of text continue smoothly across the tear (matching rock belts, glacial grooves, and freshwater fossil zones). Third, seafloor age maps and symmetric magnetic stripes show the exact conveyor belt that slowly slid the torn halves apart over tens of millions of years. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of plate tectonics evidence like solving a ripped newspaper puzzle. First, the jagged torn edges match (continental shelf shapes). Second, printed lines of text continue smoothly across the tear (matching rock belts, glacial grooves, and freshwater fossil zones). Third, seafloor age maps and symmetric magnetic stripes show the exact conveyor belt that slowly slid the torn halves apart over tens of millions of years. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of plate tectonics evidence like solving a ripped newspaper puzzle. First, the jagged torn edges match (continental shelf shapes). Second, printed lines of text continue smoothly across the tear (matching rock belts, glacial grooves, and freshwater fossil zones). Third, seafloor age maps and symmetric magnetic stripes show the exact conveyor belt that slowly slid the torn halves apart over tens of millions of years. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful continental-shelf puzzle maps, Gondwana fossil overlays, and seafloor magnetic-striping charts mirroring the lesson board while reading aloud; no response is required yet. Say: Think of plate tectonics evidence like solving a ripped newspaper puzzle. First, the jagged torn edges match (continental shelf shapes). Second, printed lines of text continue smoothly across the tear (matching rock belts, glacial grooves, and freshwater fossil zones). Third, seafloor age maps and symmetric magnetic stripes show the exact conveyor belt that slowly slid the torn halves apart over tens of millions of years.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-3-g6-transfer", title: "The case for moving plates: geology museum exhibit debate",
     skillId: S_ngssMsEss23G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1114,10 +975,8 @@ const activities: Activity[] = [
   }, [
     "A museum visitor suggests that the jigsaw fit between South America and Africa might simply be random coastal erosion. Which combined set of evidence from the dossier decisively rules out coincidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum visitor suggests that the jigsaw fit between South America and Africa might simply be random coastal erosion. Which combined set of evidence from the dossier decisively rules out coincidence? Answer with a single key word, number, tap, or card choice.",
-    "A museum visitor suggests that the jigsaw fit between South America and Africa might simply be random coastal erosion. Which combined set of evidence from the dossier decisively rules out coincidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful continental-shelf puzzle maps, Gondwana fossil overlays, and seafloor magnetic-striping charts on the desk, a museum visitor suggests that the jigsaw fit between South America and Africa might simply be random coastal erosion. Which combined set of evidence from the dossier decisively rules out coincidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-3-g6-show", title: "The case for moving plates: show what you know",
     skillId: S_ngssMsEss23G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-3-g6","rubric-cards","help-cards"],
@@ -1128,10 +987,8 @@ const activities: Activity[] = [
   }, [
     "Which synthesis best connects fossil, rock, continent-shape, and seafloor evidence into a complete case for past plate movement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which synthesis best connects fossil, rock, continent-shape, and seafloor evidence into a complete case for past plate movement? Answer with a single key word, number, tap, or card choice.",
-    "Which synthesis best connects fossil, rock, continent-shape, and seafloor evidence into a complete case for past plate movement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful continental-shelf puzzle maps, Gondwana fossil overlays, and seafloor magnetic-striping charts on the desk, which synthesis best connects fossil, rock, continent-shape, and seafloor evidence into a complete case for past plate movement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-4-g6-instruction", title: "Water's endless journey: worked example",
     skillId: S_ngssMsEss24G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-4-g6","steps"],
@@ -1140,10 +997,8 @@ const activities: Activity[] = [
   }, [
     "Water moves endlessly among oceans, atmosphere, glaciers, rivers, living organisms, and underground aquifers—never disappearing, only shifting location and state. Two engines keep that cycle running: solar energy and gravity. Sunlight supplies thermal energy that evaporates surface water and powers plant transpiration, lifting water vapor upward into the atmosphere. Once moist air cools high above the ground, water releases thermal energy and condenses into clouds. From there, gravity takes over—pulling rain and snow back down, steering streams downhill toward the ocean, creeping heavy glaciers down valleys, and drawing rainwater into porous underground aquifers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Water moves endlessly among oceans, atmosphere, glaciers, rivers, living organisms, and underground aquifers—never disappearing, only shifting location and state. Two engines keep that cycle running: solar energy and gravity. Sunlight supplies thermal energy that evaporates surface water and powers plant transpiration, lifting water vapor upward into the atmosphere. Once moist air cools high above the ground, water releases thermal energy and condenses into clouds. From there, gravity takes over—pulling rain and snow back down, steering streams downhill toward the ocean, creeping heavy glaciers down valleys, and drawing rainwater into porous underground aquifers. Listen or read along; use a key word, tap, or card when ready.",
-    "Water moves endlessly among oceans, atmosphere, glaciers, rivers, living organisms, and underground aquifers—never disappearing, only shifting location and state. Two engines keep that cycle running: solar energy and gravity. Sunlight supplies thermal energy that evaporates surface water and powers plant transpiration, lifting water vapor upward into the atmosphere. Once moist air cools high above the ground, water releases thermal energy and condenses into clouds. From there, gravity takes over—pulling rain and snow back down, steering streams downhill toward the ocean, creeping heavy glaciers down valleys, and drawing rainwater into porous underground aquifers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful watershed flux boards, phase-change energy cards, and sealed-terrarium condensation jars mirroring the lesson board while reading aloud; no response is required yet. Say: Water moves endlessly among oceans, atmosphere, glaciers, rivers, living organisms, and underground aquifers—never disappearing, only shifting location and state. Two engines keep that cycle running: solar energy and gravity. Sunlight supplies thermal energy that evaporates surface water and powers plant transpiration, lifting water vapor upward into the atmosphere. Once moist air cools high above the ground, water releases thermal energy and condenses into clouds. From there, gravity takes over—pulling rain and snow back down, steering streams downhill toward the ocean, creeping heavy glaciers down valleys, and drawing rainwater into porous underground aquifers.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-4-g6-guided", title: "Water's endless journey: guided practice",
     skillId: S_ngssMsEss24G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-4-g6","steps"],
@@ -1153,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "In the Cascade Mountain Watershed model, how do solar energy and gravity divide the work of moving water from the Pacific Ocean onto mountain peaks and back down to rivers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Cascade Mountain Watershed model, how do solar energy and gravity divide the work of moving water from the Pacific Ocean onto mountain peaks and back down to rivers? Answer with a single key word, number, tap, or card choice.",
-    "In the Cascade Mountain Watershed model, how do solar energy and gravity divide the work of moving water from the Pacific Ocean onto mountain peaks and back down to rivers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed flux boards, phase-change energy cards, and sealed-terrarium condensation jars on the desk, in the Cascade Mountain Watershed model, how do solar energy and gravity divide the work of moving water from the Pacific Ocean onto mountain peaks and back down to rivers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-4-g6-independent", title: "Water's endless journey: independent check",
     skillId: S_ngssMsEss24G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-4-g6"],
@@ -1166,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "What happens to thermal energy when rising water vapor cools above the mountain ridge and condenses into liquid cloud droplets? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What happens to thermal energy when rising water vapor cools above the mountain ridge and condenses into liquid cloud droplets? Answer with a single key word, number, tap, or card choice.",
-    "What happens to thermal energy when rising water vapor cools above the mountain ridge and condenses into liquid cloud droplets? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed flux boards, phase-change energy cards, and sealed-terrarium condensation jars on the desk, what happens to thermal energy when rising water vapor cools above the mountain ridge and condenses into liquid cloud droplets? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-4-g6-match", title: "Water's endless journey: sort and match",
     skillId: S_ngssMsEss24G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-4-g6"],
@@ -1184,10 +1035,8 @@ const activities: Activity[] = [
   }, [
     "Sort each water-cycle process by whether it is driven primarily by solar energy or by gravity. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each water-cycle process by whether it is driven primarily by solar energy or by gravity. Tap, slide, or name each matching pair.",
-    "Sort each water-cycle process by whether it is driven primarily by solar energy or by gravity. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful watershed flux boards, phase-change energy cards, and sealed-terrarium condensation jars on the desk, sort each water-cycle process by whether it is driven primarily by solar energy or by gravity. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-4-g6-check", title: "Water's endless journey: formative check",
     skillId: S_ngssMsEss24G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-4-g6","rubric-cards"],
@@ -1197,10 +1046,8 @@ const activities: Activity[] = [
   }, [
     "After three weeks with zero rainfall, a valley creek still carries clear flowing water past a footbridge. Which pathway in the water-cycle model best explains why the creek keeps flowing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After three weeks with zero rainfall, a valley creek still carries clear flowing water past a footbridge. Which pathway in the water-cycle model best explains why the creek keeps flowing? Answer with a single key word, number, tap, or card choice.",
-    "After three weeks with zero rainfall, a valley creek still carries clear flowing water past a footbridge. Which pathway in the water-cycle model best explains why the creek keeps flowing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed flux boards, phase-change energy cards, and sealed-terrarium condensation jars on the desk, after three weeks with zero rainfall, a valley creek still carries clear flowing water past a footbridge. Which pathway in the water-cycle model best explains why the creek keeps flowing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-4-g6-reteach", title: "Water's endless journey: another way in",
     skillId: S_ngssMsEss24G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-4-g6","steps"],
@@ -1209,10 +1056,8 @@ const activities: Activity[] = [
   }, [
     "Trace every water droplet with an Up-and-Down rule. Going UP against gravity requires an input of solar energy—evaporation from water bodies and transpiration from sunlit plant leaves. Coming DOWN requires cooling (condensation into droplets or crystals) followed by gravity—precipitation falling from clouds, runoff flowing down slopes, glaciers sliding, and water infiltrating downward into aquifers. Total water mass stays conserved across all reservoirs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Trace every water droplet with an Up-and-Down rule. Going UP against gravity requires an input of solar energy—evaporation from water bodies and transpiration from sunlit plant leaves. Coming DOWN requires cooling (condensation into droplets or crystals) followed by gravity—precipitation falling from clouds, runoff flowing down slopes, glaciers sliding, and water infiltrating downward into aquifers. Total water mass stays conserved across all reservoirs. Listen or read along; use a key word, tap, or card when ready.",
-    "Trace every water droplet with an Up-and-Down rule. Going UP against gravity requires an input of solar energy—evaporation from water bodies and transpiration from sunlit plant leaves. Coming DOWN requires cooling (condensation into droplets or crystals) followed by gravity—precipitation falling from clouds, runoff flowing down slopes, glaciers sliding, and water infiltrating downward into aquifers. Total water mass stays conserved across all reservoirs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful watershed flux boards, phase-change energy cards, and sealed-terrarium condensation jars mirroring the lesson board while reading aloud; no response is required yet. Say: Trace every water droplet with an Up-and-Down rule. Going UP against gravity requires an input of solar energy—evaporation from water bodies and transpiration from sunlit plant leaves. Coming DOWN requires cooling (condensation into droplets or crystals) followed by gravity—precipitation falling from clouds, runoff flowing down slopes, glaciers sliding, and water infiltrating downward into aquifers. Total water mass stays conserved across all reservoirs.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-4-g6-transfer", title: "Water's endless journey: sealed-jar cloud lab model",
     skillId: S_ngssMsEss24G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1223,10 +1068,8 @@ const activities: Activity[] = [
   }, [
     "Students seal 50 mL of warm water inside a clear glass jar, rest an ice pack on the metal lid, and aim a warm lamp at the water below. Soon tiny droplets coat the lid's underside and drip back down. Which Earth processes do the lamp and dripping drops represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students seal 50 mL of warm water inside a clear glass jar, rest an ice pack on the metal lid, and aim a warm lamp at the water below. Soon tiny droplets coat the lid's underside and drip back down. Which Earth processes do the lamp and dripping drops represent? Answer with a single key word, number, tap, or card choice.",
-    "Students seal 50 mL of warm water inside a clear glass jar, rest an ice pack on the metal lid, and aim a warm lamp at the water below. Soon tiny droplets coat the lid's underside and drip back down. Which Earth processes do the lamp and dripping drops represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed flux boards, phase-change energy cards, and sealed-terrarium condensation jars on the desk, students seal 50 mL of warm water inside a clear glass jar, rest an ice pack on the metal lid, and aim a warm lamp at the water below. Soon tiny droplets coat the lid's underside and drip back down. Which Earth processes do the lamp and dripping drops represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-4-g6-show", title: "Water's endless journey: show what you know",
     skillId: S_ngssMsEss24G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-4-g6","rubric-cards","help-cards"],
@@ -1237,10 +1080,8 @@ const activities: Activity[] = [
   }, [
     "A poster shows only ocean evaporation, one cloud, and rain falling straight back into the ocean. Which revision builds a scientifically complete middle-school water-cycle model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A poster shows only ocean evaporation, one cloud, and rain falling straight back into the ocean. Which revision builds a scientifically complete middle-school water-cycle model? Answer with a single key word, number, tap, or card choice.",
-    "A poster shows only ocean evaporation, one cloud, and rain falling straight back into the ocean. Which revision builds a scientifically complete middle-school water-cycle model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed flux boards, phase-change energy cards, and sealed-terrarium condensation jars on the desk, a poster shows only ocean evaporation, one cloud, and rain falling straight back into the ocean. Which revision builds a scientifically complete middle-school water-cycle model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-5-g6-instruction", title: "When air masses collide: worked example",
     skillId: S_ngssMsEss25G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-5-g6","steps"],
@@ -1249,10 +1090,8 @@ const activities: Activity[] = [
   }, [
     "Weather changes dramatically whenever huge bodies of air with different temperatures and humidity—called air masses—move from regions of higher air pressure toward regions of lower pressure and collide. Where two air masses meet, they form a weather front rather than mixing smoothly right away. In the Prairie Junction Weather Station log, warm, humid air from the south held temperatures near 26°C until Hour 12, when a dense, cold northwest air mass slid beneath it along a cold front. That sharp wedge forced warm moist air rapidly upward, dropping barometric pressure to 1003 mb, condensing towering thunderheads, shifting winds to the northwest, and leaving behind crisp 13°C air and rising pressure. Follow the worked example step by step; replay or pause any part before continuing.",
     "Weather changes dramatically whenever huge bodies of air with different temperatures and humidity—called air masses—move from regions of higher air pressure toward regions of lower pressure and collide. Where two air masses meet, they form a weather front rather than mixing smoothly right away. In the Prairie Junction Weather Station log, warm, humid air from the south held temperatures near 26°C until Hour 12, when a dense, cold northwest air mass slid beneath it along a cold front. That sharp wedge forced warm moist air rapidly upward, dropping barometric pressure to 1003 mb, condensing towering thunderheads, shifting winds to the northwest, and leaving behind crisp 13°C air and rising pressure. Listen or read along; use a key word, tap, or card when ready.",
-    "Weather changes dramatically whenever huge bodies of air with different temperatures and humidity—called air masses—move from regions of higher air pressure toward regions of lower pressure and collide. Where two air masses meet, they form a weather front rather than mixing smoothly right away. In the Prairie Junction Weather Station log, warm, humid air from the south held temperatures near 26°C until Hour 12, when a dense, cold northwest air mass slid beneath it along a cold front. That sharp wedge forced warm moist air rapidly upward, dropping barometric pressure to 1003 mb, condensing towering thunderheads, shifting winds to the northwest, and leaving behind crisp 13°C air and rising pressure. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful synoptic weather station logs, barometric pressure graphs, and air-mass boundary maps mirroring the lesson board while reading aloud; no response is required yet. Say: Weather changes dramatically whenever huge bodies of air with different temperatures and humidity—called air masses—move from regions of higher air pressure toward regions of lower pressure and collide. Where two air masses meet, they form a weather front rather than mixing smoothly right away. In the Prairie Junction Weather Station log, warm, humid air from the south held temperatures near 26°C until Hour 12, when a dense, cold northwest air mass slid beneath it along a cold front. That sharp wedge forced warm moist air rapidly upward, dropping barometric pressure to 1003 mb, condensing towering thunderheads, shifting winds to the northwest, and leaving behind crisp 13°C air and rising pressure.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-5-g6-guided", title: "When air masses collide: guided practice",
     skillId: S_ngssMsEss25G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-5-g6","steps"],
@@ -1262,10 +1101,8 @@ const activities: Activity[] = [
   }, [
     "Examine the shifts between Hour 12 and Hour 18 in the Prairie Junction log. Which air-mass interaction best accounts for the 12°C temperature drop, wind shift from SW to NW, and heavy thunderstorms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the shifts between Hour 12 and Hour 18 in the Prairie Junction log. Which air-mass interaction best accounts for the 12°C temperature drop, wind shift from SW to NW, and heavy thunderstorms? Answer with a single key word, number, tap, or card choice.",
-    "Examine the shifts between Hour 12 and Hour 18 in the Prairie Junction log. Which air-mass interaction best accounts for the 12°C temperature drop, wind shift from SW to NW, and heavy thunderstorms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synoptic weather station logs, barometric pressure graphs, and air-mass boundary maps on the desk, examine the shifts between Hour 12 and Hour 18 in the Prairie Junction log. Which air-mass interaction best accounts for the 12°C temperature drop, wind shift from SW to NW, and heavy thunderstorms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-5-g6-independent", title: "When air masses collide: independent check",
     skillId: S_ngssMsEss25G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-5-g6"],
@@ -1275,10 +1112,8 @@ const activities: Activity[] = [
   }, [
     "Why did barometric pressure climb steadily from 1003 mb at Hour 12 to 1024 mb by Hour 36 as skies cleared completely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did barometric pressure climb steadily from 1003 mb at Hour 12 to 1024 mb by Hour 36 as skies cleared completely? Answer with a single key word, number, tap, or card choice.",
-    "Why did barometric pressure climb steadily from 1003 mb at Hour 12 to 1024 mb by Hour 36 as skies cleared completely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synoptic weather station logs, barometric pressure graphs, and air-mass boundary maps on the desk, why did barometric pressure climb steadily from 1003 mb at Hour 12 to 1024 mb by Hour 36 as skies cleared completely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-5-g6-match", title: "When air masses collide: sort and match",
     skillId: S_ngssMsEss25G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-5-g6"],
@@ -1293,10 +1128,8 @@ const activities: Activity[] = [
   }, [
     "Match each meteorological description to the air-mass or pressure pattern responsible for it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each meteorological description to the air-mass or pressure pattern responsible for it. Tap, slide, or name each matching pair.",
-    "Match each meteorological description to the air-mass or pressure pattern responsible for it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful synoptic weather station logs, barometric pressure graphs, and air-mass boundary maps on the desk, match each meteorological description to the air-mass or pressure pattern responsible for it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-5-g6-check", title: "When air masses collide: formative check",
     skillId: S_ngssMsEss25G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-5-g6","rubric-cards"],
@@ -1306,10 +1139,8 @@ const activities: Activity[] = [
   }, [
     "A weather broadcast predicts a 70% probability of late-afternoon storms ahead of an incoming cold front instead of guaranteeing exact rainfall on one school block. Why are weather forecasts necessarily probabilistic? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A weather broadcast predicts a 70% probability of late-afternoon storms ahead of an incoming cold front instead of guaranteeing exact rainfall on one school block. Why are weather forecasts necessarily probabilistic? Answer with a single key word, number, tap, or card choice.",
-    "A weather broadcast predicts a 70% probability of late-afternoon storms ahead of an incoming cold front instead of guaranteeing exact rainfall on one school block. Why are weather forecasts necessarily probabilistic? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synoptic weather station logs, barometric pressure graphs, and air-mass boundary maps on the desk, a weather broadcast predicts a 70% probability of late-afternoon storms ahead of an incoming cold front instead of guaranteeing exact rainfall on one school block. Why are weather forecasts necessarily probabilistic? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-5-g6-reteach", title: "When air masses collide: another way in",
     skillId: S_ngssMsEss25G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-5-g6","steps"],
@@ -1318,10 +1149,8 @@ const activities: Activity[] = [
   }, [
     "Read a weather-station log by pairing three clues together: pressure, wind direction, and temperature/dew point. Falling pressure plus warm humid southerly air signals air rising and storms brewing along an approaching front. A sharp wind shift to the north or northwest paired with plunging temperature and dew point confirms a cold front just passed. Rising pressure and clear skies mean dense high-pressure air has settled in. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read a weather-station log by pairing three clues together: pressure, wind direction, and temperature/dew point. Falling pressure plus warm humid southerly air signals air rising and storms brewing along an approaching front. A sharp wind shift to the north or northwest paired with plunging temperature and dew point confirms a cold front just passed. Rising pressure and clear skies mean dense high-pressure air has settled in. Listen or read along; use a key word, tap, or card when ready.",
-    "Read a weather-station log by pairing three clues together: pressure, wind direction, and temperature/dew point. Falling pressure plus warm humid southerly air signals air rising and storms brewing along an approaching front. A sharp wind shift to the north or northwest paired with plunging temperature and dew point confirms a cold front just passed. Rising pressure and clear skies mean dense high-pressure air has settled in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful synoptic weather station logs, barometric pressure graphs, and air-mass boundary maps mirroring the lesson board while reading aloud; no response is required yet. Say: Read a weather-station log by pairing three clues together: pressure, wind direction, and temperature/dew point. Falling pressure plus warm humid southerly air signals air rising and storms brewing along an approaching front. A sharp wind shift to the north or northwest paired with plunging temperature and dew point confirms a cold front just passed. Rising pressure and clear skies mean dense high-pressure air has settled in.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-5-g6-transfer", title: "When air masses collide: harbor regional weather briefing",
     skillId: S_ngssMsEss25G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1332,10 +1161,8 @@ const activities: Activity[] = [
   }, [
     "Doppler maps show a warm, humid air mass advancing slowly up and over a retreating cool air mass ahead of Harbor City. Which sequence of weather conditions should coastal residents prepare for? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Doppler maps show a warm, humid air mass advancing slowly up and over a retreating cool air mass ahead of Harbor City. Which sequence of weather conditions should coastal residents prepare for? Answer with a single key word, number, tap, or card choice.",
-    "Doppler maps show a warm, humid air mass advancing slowly up and over a retreating cool air mass ahead of Harbor City. Which sequence of weather conditions should coastal residents prepare for? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synoptic weather station logs, barometric pressure graphs, and air-mass boundary maps on the desk, doppler maps show a warm, humid air mass advancing slowly up and over a retreating cool air mass ahead of Harbor City. Which sequence of weather conditions should coastal residents prepare for? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-5-g6-show", title: "When air masses collide: show what you know",
     skillId: S_ngssMsEss25G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-5-g6","rubric-cards","help-cards"],
@@ -1346,10 +1173,8 @@ const activities: Activity[] = [
   }, [
     "Using the Prairie Junction 36-hour dataset, which explanation links air-mass flow and interaction accurately to the observed weather changes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Prairie Junction 36-hour dataset, which explanation links air-mass flow and interaction accurately to the observed weather changes? Answer with a single key word, number, tap, or card choice.",
-    "Using the Prairie Junction 36-hour dataset, which explanation links air-mass flow and interaction accurately to the observed weather changes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synoptic weather station logs, barometric pressure graphs, and air-mass boundary maps on the desk, using the Prairie Junction 36-hour dataset, which explanation links air-mass flow and interaction accurately to the observed weather changes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-6-g6-instruction", title: "Why climates sit where they do: worked example",
     skillId: S_ngssMsEss26G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-6-g6","steps"],
@@ -1358,10 +1183,8 @@ const activities: Activity[] = [
   }, [
     "Regional climates depend on far more than distance from the equator alone. Because Earth is a sphere, sunlight strikes equatorial latitudes steeply and spreads over wider slanted areas near the poles, creating uneven heating that sets giant atmospheric convection belts and density-driven ocean currents in motion. Earth's spin deflects those moving winds and ocean waters into curved global pathways (the Coriolis effect). As shown in the climate comparison, Valentia Island in Ireland and Battle Harbour in Canada share nearly the same latitude (52°N), yet warm water carried northeast by the North Atlantic Drift keeps Irish winters 17.7°C milder than Labrador winters chilled by the Arctic Labrador Current. Follow the worked example step by step; replay or pause any part before continuing.",
     "Regional climates depend on far more than distance from the equator alone. Because Earth is a sphere, sunlight strikes equatorial latitudes steeply and spreads over wider slanted areas near the poles, creating uneven heating that sets giant atmospheric convection belts and density-driven ocean currents in motion. Earth's spin deflects those moving winds and ocean waters into curved global pathways (the Coriolis effect). As shown in the climate comparison, Valentia Island in Ireland and Battle Harbour in Canada share nearly the same latitude (52°N), yet warm water carried northeast by the North Atlantic Drift keeps Irish winters 17.7°C milder than Labrador winters chilled by the Arctic Labrador Current. Listen or read along; use a key word, tap, or card when ready.",
-    "Regional climates depend on far more than distance from the equator alone. Because Earth is a sphere, sunlight strikes equatorial latitudes steeply and spreads over wider slanted areas near the poles, creating uneven heating that sets giant atmospheric convection belts and density-driven ocean currents in motion. Earth's spin deflects those moving winds and ocean waters into curved global pathways (the Coriolis effect). As shown in the climate comparison, Valentia Island in Ireland and Battle Harbour in Canada share nearly the same latitude (52°N), yet warm water carried northeast by the North Atlantic Drift keeps Irish winters 17.7°C milder than Labrador winters chilled by the Arctic Labrador Current. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful global wind-and-ocean-current maps, latitude climate tables, and rotating turntable models mirroring the lesson board while reading aloud; no response is required yet. Say: Regional climates depend on far more than distance from the equator alone. Because Earth is a sphere, sunlight strikes equatorial latitudes steeply and spreads over wider slanted areas near the poles, creating uneven heating that sets giant atmospheric convection belts and density-driven ocean currents in motion. Earth's spin deflects those moving winds and ocean waters into curved global pathways (the Coriolis effect). As shown in the climate comparison, Valentia Island in Ireland and Battle Harbour in Canada share nearly the same latitude (52°N), yet warm water carried northeast by the North Atlantic Drift keeps Irish winters 17.7°C milder than Labrador winters chilled by the Arctic Labrador Current.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-6-g6-guided", title: "Why climates sit where they do: guided practice",
     skillId: S_ngssMsEss26G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-6-g6","steps"],
@@ -1371,10 +1194,8 @@ const activities: Activity[] = [
   }, [
     "Valentia Island and Battle Harbour sit at almost the same latitude (52°N), yet Valentia averages 7.3°C in January while Battle Harbour averages -10.4°C. What circulation pattern explains this 17.7°C winter gap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Valentia Island and Battle Harbour sit at almost the same latitude (52°N), yet Valentia averages 7.3°C in January while Battle Harbour averages -10.4°C. What circulation pattern explains this 17.7°C winter gap? Answer with a single key word, number, tap, or card choice.",
-    "Valentia Island and Battle Harbour sit at almost the same latitude (52°N), yet Valentia averages 7.3°C in January while Battle Harbour averages -10.4°C. What circulation pattern explains this 17.7°C winter gap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global wind-and-ocean-current maps, latitude climate tables, and rotating turntable models on the desk, valentia Island and Battle Harbour sit at almost the same latitude (52°N), yet Valentia averages 7.3°C in January while Battle Harbour averages -10.4°C. What circulation pattern explains this 17.7°C winter gap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-6-g6-independent", title: "Why climates sit where they do: independent check",
     skillId: S_ngssMsEss26G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-6-g6"],
@@ -1384,10 +1205,8 @@ const activities: Activity[] = [
   }, [
     "Why does unequal solar heating start global atmospheric circulation between equatorial and polar regions in the first place? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does unequal solar heating start global atmospheric circulation between equatorial and polar regions in the first place? Answer with a single key word, number, tap, or card choice.",
-    "Why does unequal solar heating start global atmospheric circulation between equatorial and polar regions in the first place? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global wind-and-ocean-current maps, latitude climate tables, and rotating turntable models on the desk, why does unequal solar heating start global atmospheric circulation between equatorial and polar regions in the first place? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-6-g6-match", title: "Why climates sit where they do: sort and match",
     skillId: S_ngssMsEss26G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-6-g6"],
@@ -1402,10 +1221,8 @@ const activities: Activity[] = [
   }, [
     "Match each regional climate observation to the physical Earth-system factor producing it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each regional climate observation to the physical Earth-system factor producing it. Tap, slide, or name each matching pair.",
-    "Match each regional climate observation to the physical Earth-system factor producing it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful global wind-and-ocean-current maps, latitude climate tables, and rotating turntable models on the desk, match each regional climate observation to the physical Earth-system factor producing it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-6-g6-check", title: "Why climates sit where they do: formative check",
     skillId: S_ngssMsEss26G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-6-g6","rubric-cards"],
@@ -1415,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "A student models global winds by drawing perfectly straight arrows running directly from the North Pole straight south to the equator. Which physical cause is missing from that model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student models global winds by drawing perfectly straight arrows running directly from the North Pole straight south to the equator. Which physical cause is missing from that model? Answer with a single key word, number, tap, or card choice.",
-    "A student models global winds by drawing perfectly straight arrows running directly from the North Pole straight south to the equator. Which physical cause is missing from that model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global wind-and-ocean-current maps, latitude climate tables, and rotating turntable models on the desk, a student models global winds by drawing perfectly straight arrows running directly from the North Pole straight south to the equator. Which physical cause is missing from that model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-6-g6-reteach", title: "Why climates sit where they do: another way in",
     skillId: S_ngssMsEss26G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess2-6-g6","steps"],
@@ -1427,10 +1242,8 @@ const activities: Activity[] = [
   }, [
     "Build any regional climate explanation in four quick checks: (1) Latitude—how direct is incoming sunlight? (2) Rotation & Winds—which direction do curved prevailing winds blow from, off an ocean or off dry land? (3) Ocean Currents—is a warm tropical current or cold polar current sliding past the coast? (4) Landforms & Elevation—do high mountains cool the air or cast a dry rain shadow downwind? Follow the worked example step by step; replay or pause any part before continuing.",
     "Build any regional climate explanation in four quick checks: (1) Latitude—how direct is incoming sunlight? (2) Rotation & Winds—which direction do curved prevailing winds blow from, off an ocean or off dry land? (3) Ocean Currents—is a warm tropical current or cold polar current sliding past the coast? (4) Landforms & Elevation—do high mountains cool the air or cast a dry rain shadow downwind? Listen or read along; use a key word, tap, or card when ready.",
-    "Build any regional climate explanation in four quick checks: (1) Latitude—how direct is incoming sunlight? (2) Rotation & Winds—which direction do curved prevailing winds blow from, off an ocean or off dry land? (3) Ocean Currents—is a warm tropical current or cold polar current sliding past the coast? (4) Landforms & Elevation—do high mountains cool the air or cast a dry rain shadow downwind? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful global wind-and-ocean-current maps, latitude climate tables, and rotating turntable models mirroring the lesson board while reading aloud; no response is required yet. Say: Build any regional climate explanation in four quick checks: (1) Latitude—how direct is incoming sunlight? (2) Rotation & Winds—which direction do curved prevailing winds blow from, off an ocean or off dry land? (3) Ocean Currents—is a warm tropical current or cold polar current sliding past the coast? (4) Landforms & Elevation—do high mountains cool the air or cast a dry rain shadow downwind?",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-6-g6-transfer", title: "Why climates sit where they do: peruvian coastal desert study",
     skillId: S_ngssMsEss26G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1441,10 +1254,8 @@ const activities: Activity[] = [
   }, [
     "Lima, Peru sits in the tropics at 12°S right beside the Pacific Ocean, yet the cold Humboldt Current streams northward from Antarctic waters past its shore. How does that current influence Lima's regional climate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lima, Peru sits in the tropics at 12°S right beside the Pacific Ocean, yet the cold Humboldt Current streams northward from Antarctic waters past its shore. How does that current influence Lima's regional climate? Answer with a single key word, number, tap, or card choice.",
-    "Lima, Peru sits in the tropics at 12°S right beside the Pacific Ocean, yet the cold Humboldt Current streams northward from Antarctic waters past its shore. How does that current influence Lima's regional climate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global wind-and-ocean-current maps, latitude climate tables, and rotating turntable models on the desk, lima, Peru sits in the tropics at 12°S right beside the Pacific Ocean, yet the cold Humboldt Current streams northward from Antarctic waters past its shore. How does that current influence Lima's regional climate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess2-6-g6-show", title: "Why climates sit where they do: show what you know",
     skillId: S_ngssMsEss26G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess2-6-g6","rubric-cards","help-cards"],
@@ -1455,10 +1266,8 @@ const activities: Activity[] = [
   }, [
     "Which complete climate model accounts for both the Ireland–Labrador contrast and the Quito–coastal Ecuador contrast in the stimulus table? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which complete climate model accounts for both the Ireland–Labrador contrast and the Quito–coastal Ecuador contrast in the stimulus table? Answer with a single key word, number, tap, or card choice.",
-    "Which complete climate model accounts for both the Ireland–Labrador contrast and the Quito–coastal Ecuador contrast in the stimulus table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global wind-and-ocean-current maps, latitude climate tables, and rotating turntable models on the desk, which complete climate model accounts for both the Ireland–Labrador contrast and the Quito–coastal Ecuador contrast in the stimulus table? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-1-g6-instruction", title: "Why resources are where they are: worked example",
     skillId: S_ngssMsEss31G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-1-g6","steps"],
@@ -1467,10 +1276,8 @@ const activities: Activity[] = [
   }, [
     "Mineral ores, fossil fuels, and underground freshwater are not sprinkled evenly like salt across Earth's continents. Each resource sits where specific past or present geoscience processes concentrated it. Hydrothermal veins of copper and gold form near magma chambers along tectonic plate boundaries; coal, oil, and natural gas accumulate only where ancient swamps or marine plankton were buried under thick sediment and transformed over tens of millions of years; high-yield aquifers form where permeable sandstone traps infiltrating rainwater above impermeable clay or shale. Because these formation timescales span millions of years—or because pumping outpaces annual snowmelt recharge—human extraction steadily depletes local supplies. Follow the worked example step by step; replay or pause any part before continuing.",
     "Mineral ores, fossil fuels, and underground freshwater are not sprinkled evenly like salt across Earth's continents. Each resource sits where specific past or present geoscience processes concentrated it. Hydrothermal veins of copper and gold form near magma chambers along tectonic plate boundaries; coal, oil, and natural gas accumulate only where ancient swamps or marine plankton were buried under thick sediment and transformed over tens of millions of years; high-yield aquifers form where permeable sandstone traps infiltrating rainwater above impermeable clay or shale. Because these formation timescales span millions of years—or because pumping outpaces annual snowmelt recharge—human extraction steadily depletes local supplies. Listen or read along; use a key word, tap, or card when ready.",
-    "Mineral ores, fossil fuels, and underground freshwater are not sprinkled evenly like salt across Earth's continents. Each resource sits where specific past or present geoscience processes concentrated it. Hydrothermal veins of copper and gold form near magma chambers along tectonic plate boundaries; coal, oil, and natural gas accumulate only where ancient swamps or marine plankton were buried under thick sediment and transformed over tens of millions of years; high-yield aquifers form where permeable sandstone traps infiltrating rainwater above impermeable clay or shale. Because these formation timescales span millions of years—or because pumping outpaces annual snowmelt recharge—human extraction steadily depletes local supplies. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful geologic resource overlay maps, aquifer cross-sections, and formation-timescale tables mirroring the lesson board while reading aloud; no response is required yet. Say: Mineral ores, fossil fuels, and underground freshwater are not sprinkled evenly like salt across Earth's continents. Each resource sits where specific past or present geoscience processes concentrated it. Hydrothermal veins of copper and gold form near magma chambers along tectonic plate boundaries; coal, oil, and natural gas accumulate only where ancient swamps or marine plankton were buried under thick sediment and transformed over tens of millions of years; high-yield aquifers form where permeable sandstone traps infiltrating rainwater above impermeable clay or shale. Because these formation timescales span millions of years—or because pumping outpaces annual snowmelt recharge—human extraction steadily depletes local supplies.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-1-g6-guided", title: "Why resources are where they are: guided practice",
     skillId: S_ngssMsEss31G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-1-g6","steps"],
@@ -1480,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "According to the Three-Basin Survey, why are concentrated copper and silver deposits found in Basin 1 rather than evenly distributed across Basin 2 and Basin 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Three-Basin Survey, why are concentrated copper and silver deposits found in Basin 1 rather than evenly distributed across Basin 2 and Basin 3? Answer with a single key word, number, tap, or card choice.",
-    "According to the Three-Basin Survey, why are concentrated copper and silver deposits found in Basin 1 rather than evenly distributed across Basin 2 and Basin 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful geologic resource overlay maps, aquifer cross-sections, and formation-timescale tables on the desk, according to the Three-Basin Survey, why are concentrated copper and silver deposits found in Basin 1 rather than evenly distributed across Basin 2 and Basin 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-1-g6-independent", title: "Why resources are where they are: independent check",
     skillId: S_ngssMsEss31G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-1-g6"],
@@ -1493,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "In Basin 3, snowmelt recharges the sandstone aquifer by 7 million m³ per year while pumping removes 12 million m³ per year. What trend does this budget predict for Basin 3's groundwater supply? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Basin 3, snowmelt recharges the sandstone aquifer by 7 million m³ per year while pumping removes 12 million m³ per year. What trend does this budget predict for Basin 3's groundwater supply? Answer with a single key word, number, tap, or card choice.",
-    "In Basin 3, snowmelt recharges the sandstone aquifer by 7 million m³ per year while pumping removes 12 million m³ per year. What trend does this budget predict for Basin 3's groundwater supply? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful geologic resource overlay maps, aquifer cross-sections, and formation-timescale tables on the desk, in Basin 3, snowmelt recharges the sandstone aquifer by 7 million m³ per year while pumping removes 12 million m³ per year. What trend does this budget predict for Basin 3's groundwater supply? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-1-g6-match", title: "Why resources are where they are: sort and match",
     skillId: S_ngssMsEss31G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-1-g6"],
@@ -1511,10 +1314,8 @@ const activities: Activity[] = [
   }, [
     "Match each natural resource to the specific geoscience process responsible for where it occurs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each natural resource to the specific geoscience process responsible for where it occurs. Tap, slide, or name each matching pair.",
-    "Match each natural resource to the specific geoscience process responsible for where it occurs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful geologic resource overlay maps, aquifer cross-sections, and formation-timescale tables on the desk, match each natural resource to the specific geoscience process responsible for where it occurs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-1-g6-check", title: "Why resources are where they are: formative check",
     skillId: S_ngssMsEss31G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-1-g6","rubric-cards"],
@@ -1524,10 +1325,8 @@ const activities: Activity[] = [
   }, [
     "Earth's rock cycle and sediment burial still operate today, yet scientists classify crude oil, coal, and copper ore as nonrenewable on human timescales. Why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Earth's rock cycle and sediment burial still operate today, yet scientists classify crude oil, coal, and copper ore as nonrenewable on human timescales. Why? Answer with a single key word, number, tap, or card choice.",
-    "Earth's rock cycle and sediment burial still operate today, yet scientists classify crude oil, coal, and copper ore as nonrenewable on human timescales. Why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful geologic resource overlay maps, aquifer cross-sections, and formation-timescale tables on the desk, earth's rock cycle and sediment burial still operate today, yet scientists classify crude oil, coal, and copper ore as nonrenewable on human timescales. Why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-1-g6-reteach", title: "Why resources are where they are: another way in",
     skillId: S_ngssMsEss31G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-1-g6","steps"],
@@ -1536,10 +1335,8 @@ const activities: Activity[] = [
   }, [
     "Connect every unevenly distributed Earth resource to its geologic recipe. Ask two questions: 'What past or present Earth process concentrated this resource here?' (volcanic fluids for metallic ores, buried organic basins for fossil fuels, porous rock over impermeable rock for aquifers, flood silt for rich soils) and 'How does its natural refill timescale compare with human extraction rate?' Whenever extraction beats refill, supplies decline. Follow the worked example step by step; replay or pause any part before continuing.",
     "Connect every unevenly distributed Earth resource to its geologic recipe. Ask two questions: 'What past or present Earth process concentrated this resource here?' (volcanic fluids for metallic ores, buried organic basins for fossil fuels, porous rock over impermeable rock for aquifers, flood silt for rich soils) and 'How does its natural refill timescale compare with human extraction rate?' Whenever extraction beats refill, supplies decline. Listen or read along; use a key word, tap, or card when ready.",
-    "Connect every unevenly distributed Earth resource to its geologic recipe. Ask two questions: 'What past or present Earth process concentrated this resource here?' (volcanic fluids for metallic ores, buried organic basins for fossil fuels, porous rock over impermeable rock for aquifers, flood silt for rich soils) and 'How does its natural refill timescale compare with human extraction rate?' Whenever extraction beats refill, supplies decline. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful geologic resource overlay maps, aquifer cross-sections, and formation-timescale tables mirroring the lesson board while reading aloud; no response is required yet. Say: Connect every unevenly distributed Earth resource to its geologic recipe. Ask two questions: 'What past or present Earth process concentrated this resource here?' (volcanic fluids for metallic ores, buried organic basins for fossil fuels, porous rock over impermeable rock for aquifers, flood silt for rich soils) and 'How does its natural refill timescale compare with human extraction rate?' Whenever extraction beats refill, supplies decline.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-1-g6-transfer", title: "Why resources are where they are: county municipal well siting",
     skillId: S_ngssMsEss31G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1550,10 +1347,8 @@ const activities: Activity[] = [
   }, [
     "Town hydrologists evaluate two test-drilling sites: Site Alpha rests above 45 meters of porous sandstone sitting on impermeable clay shale, whereas Site Beta sits directly on solid unfractured granite bedrock. Which site provides a far more reliable groundwater supply, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Town hydrologists evaluate two test-drilling sites: Site Alpha rests above 45 meters of porous sandstone sitting on impermeable clay shale, whereas Site Beta sits directly on solid unfractured granite bedrock. Which site provides a far more reliable groundwater supply, and why? Answer with a single key word, number, tap, or card choice.",
-    "Town hydrologists evaluate two test-drilling sites: Site Alpha rests above 45 meters of porous sandstone sitting on impermeable clay shale, whereas Site Beta sits directly on solid unfractured granite bedrock. Which site provides a far more reliable groundwater supply, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful geologic resource overlay maps, aquifer cross-sections, and formation-timescale tables on the desk, town hydrologists evaluate two test-drilling sites: Site Alpha rests above 45 meters of porous sandstone sitting on impermeable clay shale, whereas Site Beta sits directly on solid unfractured granite bedrock. Which site provides a far more reliable groundwater supply, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-1-g6-show", title: "Why resources are where they are: show what you know",
     skillId: S_ngssMsEss31G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-1-g6","rubric-cards","help-cards"],
@@ -1564,10 +1359,8 @@ const activities: Activity[] = [
   }, [
     "A peer claims every state could pump its own oil and mine its own copper simply by drilling deep enough holes. Which evidence-based explanation refutes that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A peer claims every state could pump its own oil and mine its own copper simply by drilling deep enough holes. Which evidence-based explanation refutes that claim? Answer with a single key word, number, tap, or card choice.",
-    "A peer claims every state could pump its own oil and mine its own copper simply by drilling deep enough holes. Which evidence-based explanation refutes that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful geologic resource overlay maps, aquifer cross-sections, and formation-timescale tables on the desk, a peer claims every state could pump its own oil and mine its own copper simply by drilling deep enough holes. Which evidence-based explanation refutes that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-2-g6-instruction", title: "Reading disaster's warning signs: worked example",
     skillId: S_ngssMsEss32G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-2-g6","steps"],
@@ -1576,10 +1369,8 @@ const activities: Activity[] = [
   }, [
     "Scientists study historical hazard maps and live sensor streams to answer two life-saving questions: where catastrophic events are likely to strike, and whether warning signs can forecast when one is imminent. Some hazards—like hurricanes tracked by satellite or volcanoes producing tremor swarms, ground swelling, and SO2 spikes—give days of advance warning for evacuations. Others—like earthquakes—cannot be forecast days ahead, yet decades of fault-zone records map exactly where severe shaking recurs. Engineers translate both kinds of data into protective technologies, from tsunami ocean buoys and automated P-wave gas shutoffs to base-isolated buildings and elevated coastal floodgates. Follow the worked example step by step; replay or pause any part before continuing.",
     "Scientists study historical hazard maps and live sensor streams to answer two life-saving questions: where catastrophic events are likely to strike, and whether warning signs can forecast when one is imminent. Some hazards—like hurricanes tracked by satellite or volcanoes producing tremor swarms, ground swelling, and SO2 spikes—give days of advance warning for evacuations. Others—like earthquakes—cannot be forecast days ahead, yet decades of fault-zone records map exactly where severe shaking recurs. Engineers translate both kinds of data into protective technologies, from tsunami ocean buoys and automated P-wave gas shutoffs to base-isolated buildings and elevated coastal floodgates. Listen or read along; use a key word, tap, or card when ready.",
-    "Scientists study historical hazard maps and live sensor streams to answer two life-saving questions: where catastrophic events are likely to strike, and whether warning signs can forecast when one is imminent. Some hazards—like hurricanes tracked by satellite or volcanoes producing tremor swarms, ground swelling, and SO2 spikes—give days of advance warning for evacuations. Others—like earthquakes—cannot be forecast days ahead, yet decades of fault-zone records map exactly where severe shaking recurs. Engineers translate both kinds of data into protective technologies, from tsunami ocean buoys and automated P-wave gas shutoffs to base-isolated buildings and elevated coastal floodgates. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful historical hazard frequency maps, precursor-signal charts, and mitigation engineering cards mirroring the lesson board while reading aloud; no response is required yet. Say: Scientists study historical hazard maps and live sensor streams to answer two life-saving questions: where catastrophic events are likely to strike, and whether warning signs can forecast when one is imminent. Some hazards—like hurricanes tracked by satellite or volcanoes producing tremor swarms, ground swelling, and SO2 spikes—give days of advance warning for evacuations. Others—like earthquakes—cannot be forecast days ahead, yet decades of fault-zone records map exactly where severe shaking recurs. Engineers translate both kinds of data into protective technologies, from tsunami ocean buoys and automated P-wave gas shutoffs to base-isolated buildings and elevated coastal floodgates.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-2-g6-guided", title: "Reading disaster's warning signs: guided practice",
     skillId: S_ngssMsEss32G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-2-g6","steps"],
@@ -1589,10 +1380,8 @@ const activities: Activity[] = [
   }, [
     "Compare Mount Cinder Volcano with Redline Fault in the monitoring log. How do hazard data guide preparedness differently for these two hazards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Mount Cinder Volcano with Redline Fault in the monitoring log. How do hazard data guide preparedness differently for these two hazards? Answer with a single key word, number, tap, or card choice.",
-    "Compare Mount Cinder Volcano with Redline Fault in the monitoring log. How do hazard data guide preparedness differently for these two hazards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical hazard frequency maps, precursor-signal charts, and mitigation engineering cards on the desk, compare Mount Cinder Volcano with Redline Fault in the monitoring log. How do hazard data guide preparedness differently for these two hazards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-2-g6-independent", title: "Reading disaster's warning signs: independent check",
     skillId: S_ngssMsEss32G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-2-g6"],
@@ -1602,10 +1391,8 @@ const activities: Activity[] = [
   }, [
     "Because Redline Fault ruptures occur without days of advance warning, which paired mitigation technology directly uses fault-hazard data and P-wave detection to limit injury and damage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Because Redline Fault ruptures occur without days of advance warning, which paired mitigation technology directly uses fault-hazard data and P-wave detection to limit injury and damage? Answer with a single key word, number, tap, or card choice.",
-    "Because Redline Fault ruptures occur without days of advance warning, which paired mitigation technology directly uses fault-hazard data and P-wave detection to limit injury and damage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical hazard frequency maps, precursor-signal charts, and mitigation engineering cards on the desk, because Redline Fault ruptures occur without days of advance warning, which paired mitigation technology directly uses fault-hazard data and P-wave detection to limit injury and damage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-2-g6-match", title: "Reading disaster's warning signs: sort and match",
     skillId: S_ngssMsEss32G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-2-g6"],
@@ -1620,10 +1407,8 @@ const activities: Activity[] = [
   }, [
     "Match each natural-hazard monitoring dataset to the forecasting or mitigation strategy it directly guides. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each natural-hazard monitoring dataset to the forecasting or mitigation strategy it directly guides. Tap, slide, or name each matching pair.",
-    "Match each natural-hazard monitoring dataset to the forecasting or mitigation strategy it directly guides. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful historical hazard frequency maps, precursor-signal charts, and mitigation engineering cards on the desk, match each natural-hazard monitoring dataset to the forecasting or mitigation strategy it directly guides. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-2-g6-check", title: "Reading disaster's warning signs: formative check",
     skillId: S_ngssMsEss32G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-2-g6","rubric-cards"],
@@ -1633,10 +1418,8 @@ const activities: Activity[] = [
   }, [
     "After reviewing 100 years of seismic and storm-surge records along an estuary, structural engineers add deep bedrock piers and flexible steel expansion joints to a new bridge. Why is that investment scientifically justified even without knowing the date of the next disaster? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After reviewing 100 years of seismic and storm-surge records along an estuary, structural engineers add deep bedrock piers and flexible steel expansion joints to a new bridge. Why is that investment scientifically justified even without knowing the date of the next disaster? Answer with a single key word, number, tap, or card choice.",
-    "After reviewing 100 years of seismic and storm-surge records along an estuary, structural engineers add deep bedrock piers and flexible steel expansion joints to a new bridge. Why is that investment scientifically justified even without knowing the date of the next disaster? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical hazard frequency maps, precursor-signal charts, and mitigation engineering cards on the desk, after reviewing 100 years of seismic and storm-surge records along an estuary, structural engineers add deep bedrock piers and flexible steel expansion joints to a new bridge. Why is that investment scientifically justified even without knowing the date of the next disaster? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-2-g6-reteach", title: "Reading disaster's warning signs: another way in",
     skillId: S_ngssMsEss32G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-2-g6","steps"],
@@ -1645,10 +1428,8 @@ const activities: Activity[] = [
   }, [
     "Divide natural hazard science into two complementary tools: FORECASTING (using historical tracks plus real-time sensors like satellites, buoys, tiltmeters, and radar to estimate likelihood, path, and timing) and MITIGATION TECHNOLOGY (using mapped hazard intensity to build safer structures, levees, warning networks, and shutoff valves). Even when exact timing cannot be predicted—as with earthquakes—mapping WHERE and HOW STRONGLY hazards strike still saves thousands of lives. Follow the worked example step by step; replay or pause any part before continuing.",
     "Divide natural hazard science into two complementary tools: FORECASTING (using historical tracks plus real-time sensors like satellites, buoys, tiltmeters, and radar to estimate likelihood, path, and timing) and MITIGATION TECHNOLOGY (using mapped hazard intensity to build safer structures, levees, warning networks, and shutoff valves). Even when exact timing cannot be predicted—as with earthquakes—mapping WHERE and HOW STRONGLY hazards strike still saves thousands of lives. Listen or read along; use a key word, tap, or card when ready.",
-    "Divide natural hazard science into two complementary tools: FORECASTING (using historical tracks plus real-time sensors like satellites, buoys, tiltmeters, and radar to estimate likelihood, path, and timing) and MITIGATION TECHNOLOGY (using mapped hazard intensity to build safer structures, levees, warning networks, and shutoff valves). Even when exact timing cannot be predicted—as with earthquakes—mapping WHERE and HOW STRONGLY hazards strike still saves thousands of lives. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful historical hazard frequency maps, precursor-signal charts, and mitigation engineering cards mirroring the lesson board while reading aloud; no response is required yet. Say: Divide natural hazard science into two complementary tools: FORECASTING (using historical tracks plus real-time sensors like satellites, buoys, tiltmeters, and radar to estimate likelihood, path, and timing) and MITIGATION TECHNOLOGY (using mapped hazard intensity to build safer structures, levees, warning networks, and shutoff valves). Even when exact timing cannot be predicted—as with earthquakes—mapping WHERE and HOW STRONGLY hazards strike still saves thousands of lives.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-2-g6-transfer", title: "Reading disaster's warning signs: burned-watershed debris-flow planning",
     skillId: S_ngssMsEss32G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1659,10 +1440,8 @@ const activities: Activity[] = [
   }, [
     "Following a severe summer wildfire that burned vegetation off steep slopes above Pine Ridge, scientists pair winter storm rainfall forecasts with hillslope soil-moisture gauges. What compound hazard does this monitoring forecast, and what mitigation follows? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Following a severe summer wildfire that burned vegetation off steep slopes above Pine Ridge, scientists pair winter storm rainfall forecasts with hillslope soil-moisture gauges. What compound hazard does this monitoring forecast, and what mitigation follows? Answer with a single key word, number, tap, or card choice.",
-    "Following a severe summer wildfire that burned vegetation off steep slopes above Pine Ridge, scientists pair winter storm rainfall forecasts with hillslope soil-moisture gauges. What compound hazard does this monitoring forecast, and what mitigation follows? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical hazard frequency maps, precursor-signal charts, and mitigation engineering cards on the desk, following a severe summer wildfire that burned vegetation off steep slopes above Pine Ridge, scientists pair winter storm rainfall forecasts with hillslope soil-moisture gauges. What compound hazard does this monitoring forecast, and what mitigation follows? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-2-g6-show", title: "Reading disaster's warning signs: show what you know",
     skillId: S_ngssMsEss32G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-2-g6","rubric-cards","help-cards"],
@@ -1673,10 +1452,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-based statement accurately summarizes how studying natural hazard data reduces catastrophic harm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-based statement accurately summarizes how studying natural hazard data reduces catastrophic harm? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-based statement accurately summarizes how studying natural hazard data reduces catastrophic harm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical hazard frequency maps, precursor-signal charts, and mitigation engineering cards on the desk, which evidence-based statement accurately summarizes how studying natural hazard data reduces catastrophic harm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-3-g6-instruction", title: "Design a lighter footprint: worked example",
     skillId: S_ngssMsEss33G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-3-g6","steps"],
@@ -1685,10 +1462,8 @@ const activities: Activity[] = [
   }, [
     "Reducing a human impact on the environment takes more than good intentions—it requires a repeatable scientific method that both monitors the problem and tests whether an intervention works. First, engineers and scientists measure baseline indicators before making any change, just as the Oak Creek team recorded storm turbidity (54 NTU), dissolved nitrate (9.6 mg/L), and aquatic insect diversity across three storms. Second, they apply a targeted design—permeable pavers and a native sedge rain garden—to slow runoff and filter pollutants into soil. Third, they repeat identical measurements under comparable storms afterward to verify measurable improvement and refine weak spots. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reducing a human impact on the environment takes more than good intentions—it requires a repeatable scientific method that both monitors the problem and tests whether an intervention works. First, engineers and scientists measure baseline indicators before making any change, just as the Oak Creek team recorded storm turbidity (54 NTU), dissolved nitrate (9.6 mg/L), and aquatic insect diversity across three storms. Second, they apply a targeted design—permeable pavers and a native sedge rain garden—to slow runoff and filter pollutants into soil. Third, they repeat identical measurements under comparable storms afterward to verify measurable improvement and refine weak spots. Listen or read along; use a key word, tap, or card when ready.",
-    "Reducing a human impact on the environment takes more than good intentions—it requires a repeatable scientific method that both monitors the problem and tests whether an intervention works. First, engineers and scientists measure baseline indicators before making any change, just as the Oak Creek team recorded storm turbidity (54 NTU), dissolved nitrate (9.6 mg/L), and aquatic insect diversity across three storms. Second, they apply a targeted design—permeable pavers and a native sedge rain garden—to slow runoff and filter pollutants into soil. Third, they repeat identical measurements under comparable storms afterward to verify measurable improvement and refine weak spots. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful watershed water-quality kits, stormwater-mitigation design sheets, and before-after sampling tables mirroring the lesson board while reading aloud; no response is required yet. Say: Reducing a human impact on the environment takes more than good intentions—it requires a repeatable scientific method that both monitors the problem and tests whether an intervention works. First, engineers and scientists measure baseline indicators before making any change, just as the Oak Creek team recorded storm turbidity (54 NTU), dissolved nitrate (9.6 mg/L), and aquatic insect diversity across three storms. Second, they apply a targeted design—permeable pavers and a native sedge rain garden—to slow runoff and filter pollutants into soil. Third, they repeat identical measurements under comparable storms afterward to verify measurable improvement and refine weak spots.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-3-g6-guided", title: "Design a lighter footprint: guided practice",
     skillId: S_ngssMsEss33G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-3-g6","steps"],
@@ -1698,10 +1473,8 @@ const activities: Activity[] = [
   }, [
     "Why did the Oak Creek study measure turbidity, nitrate, and aquatic insect diversity during three storms BEFORE constructing the rain garden? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did the Oak Creek study measure turbidity, nitrate, and aquatic insect diversity during three storms BEFORE constructing the rain garden? Answer with a single key word, number, tap, or card choice.",
-    "Why did the Oak Creek study measure turbidity, nitrate, and aquatic insect diversity during three storms BEFORE constructing the rain garden? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed water-quality kits, stormwater-mitigation design sheets, and before-after sampling tables on the desk, why did the Oak Creek study measure turbidity, nitrate, and aquatic insect diversity during three storms BEFORE constructing the rain garden? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-3-g6-independent", title: "Design a lighter footprint: independent check",
     skillId: S_ngssMsEss33G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-3-g6"],
@@ -1711,10 +1484,8 @@ const activities: Activity[] = [
   }, [
     "Compare the baseline and post-project data in the Oak Creek study. What quantitative change in dissolved nitrate confirms the rain garden and permeable pavers reduced nutrient runoff? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the baseline and post-project data in the Oak Creek study. What quantitative change in dissolved nitrate confirms the rain garden and permeable pavers reduced nutrient runoff? Answer with a single key word, number, tap, or card choice.",
-    "Compare the baseline and post-project data in the Oak Creek study. What quantitative change in dissolved nitrate confirms the rain garden and permeable pavers reduced nutrient runoff? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed water-quality kits, stormwater-mitigation design sheets, and before-after sampling tables on the desk, compare the baseline and post-project data in the Oak Creek study. What quantitative change in dissolved nitrate confirms the rain garden and permeable pavers reduced nutrient runoff? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-3-g6-match", title: "Design a lighter footprint: sort and match",
     skillId: S_ngssMsEss33G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-3-g6"],
@@ -1729,10 +1500,8 @@ const activities: Activity[] = [
   }, [
     "Match each action in a river-plastic mitigation plan to its stage in a science-based monitoring and reduction method. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each action in a river-plastic mitigation plan to its stage in a science-based monitoring and reduction method. Tap, slide, or name each matching pair.",
-    "Match each action in a river-plastic mitigation plan to its stage in a science-based monitoring and reduction method. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful watershed water-quality kits, stormwater-mitigation design sheets, and before-after sampling tables on the desk, match each action in a river-plastic mitigation plan to its stage in a science-based monitoring and reduction method. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-3-g6-check", title: "Design a lighter footprint: formative check",
     skillId: S_ngssMsEss33G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-3-g6","rubric-cards"],
@@ -1742,10 +1511,8 @@ const activities: Activity[] = [
   }, [
     "A city plants shade trees to cool an urban asphalt plaza, compares one sunny July baseline reading (46°C) against one cloudy December reading (12°C), and claims trees cooled the plaza by 34°C. What scientific flaw invalidates that monitoring plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city plants shade trees to cool an urban asphalt plaza, compares one sunny July baseline reading (46°C) against one cloudy December reading (12°C), and claims trees cooled the plaza by 34°C. What scientific flaw invalidates that monitoring plan? Answer with a single key word, number, tap, or card choice.",
-    "A city plants shade trees to cool an urban asphalt plaza, compares one sunny July baseline reading (46°C) against one cloudy December reading (12°C), and claims trees cooled the plaza by 34°C. What scientific flaw invalidates that monitoring plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed water-quality kits, stormwater-mitigation design sheets, and before-after sampling tables on the desk, a city plants shade trees to cool an urban asphalt plaza, compares one sunny July baseline reading (46°C) against one cloudy December reading (12°C), and claims trees cooled the plaza by 34°C. What scientific flaw invalidates that monitoring plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-3-g6-reteach", title: "Design a lighter footprint: another way in",
     skillId: S_ngssMsEss33G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-3-g6","steps"],
@@ -1754,10 +1521,8 @@ const activities: Activity[] = [
   }, [
     "A solid environmental-impact method follows four linked steps: (1) Pinpoint the measurable harm and collect baseline data; (2) Design a science-based reduction targeting the cause; (3) Collect post-change monitoring data under matching seasonal and weather conditions; (4) Inspect the trend and adjust the solution if gaps remain. Without comparable before-and-after measurements, nobody can tell whether a solution truly helped. Follow the worked example step by step; replay or pause any part before continuing.",
     "A solid environmental-impact method follows four linked steps: (1) Pinpoint the measurable harm and collect baseline data; (2) Design a science-based reduction targeting the cause; (3) Collect post-change monitoring data under matching seasonal and weather conditions; (4) Inspect the trend and adjust the solution if gaps remain. Without comparable before-and-after measurements, nobody can tell whether a solution truly helped. Listen or read along; use a key word, tap, or card when ready.",
-    "A solid environmental-impact method follows four linked steps: (1) Pinpoint the measurable harm and collect baseline data; (2) Design a science-based reduction targeting the cause; (3) Collect post-change monitoring data under matching seasonal and weather conditions; (4) Inspect the trend and adjust the solution if gaps remain. Without comparable before-and-after measurements, nobody can tell whether a solution truly helped. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful watershed water-quality kits, stormwater-mitigation design sheets, and before-after sampling tables mirroring the lesson board while reading aloud; no response is required yet. Say: A solid environmental-impact method follows four linked steps: (1) Pinpoint the measurable harm and collect baseline data; (2) Design a science-based reduction targeting the cause; (3) Collect post-change monitoring data under matching seasonal and weather conditions; (4) Inspect the trend and adjust the solution if gaps remain. Without comparable before-and-after measurements, nobody can tell whether a solution truly helped.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-3-g6-transfer", title: "Design a lighter footprint: cafeteria food-waste reduction audit",
     skillId: S_ngssMsEss33G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1768,10 +1533,8 @@ const activities: Activity[] = [
   }, [
     "Sixth graders aim to cut methane emissions from school cafeteria food scraps going to landfills. They weigh discarded lunch waste for ten school days (baseline: 42 kg/day), introduce right-sized scoops, a sealed share table, and compost bins, then weigh landfill scraps for ten matching days (16 kg/day). Why is this method scientifically valid? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sixth graders aim to cut methane emissions from school cafeteria food scraps going to landfills. They weigh discarded lunch waste for ten school days (baseline: 42 kg/day), introduce right-sized scoops, a sealed share table, and compost bins, then weigh landfill scraps for ten matching days (16 kg/day). Why is this method scientifically valid? Answer with a single key word, number, tap, or card choice.",
-    "Sixth graders aim to cut methane emissions from school cafeteria food scraps going to landfills. They weigh discarded lunch waste for ten school days (baseline: 42 kg/day), introduce right-sized scoops, a sealed share table, and compost bins, then weigh landfill scraps for ten matching days (16 kg/day). Why is this method scientifically valid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed water-quality kits, stormwater-mitigation design sheets, and before-after sampling tables on the desk, sixth graders aim to cut methane emissions from school cafeteria food scraps going to landfills. They weigh discarded lunch waste for ten school days (baseline: 42 kg/day), introduce right-sized scoops, a sealed share table, and compost bins, then weigh landfill scraps for ten matching days (16 kg/day). Why is this method scientifically valid? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-3-g6-show", title: "Design a lighter footprint: show what you know",
     skillId: S_ngssMsEss33G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-3-g6","rubric-cards","help-cards"],
@@ -1782,10 +1545,8 @@ const activities: Activity[] = [
   }, [
     "Lakefront homes with fertilized lawns extending right to the shore are experiencing worsening summer algae blooms. Which science-based method both monitors and minimizes this human impact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lakefront homes with fertilized lawns extending right to the shore are experiencing worsening summer algae blooms. Which science-based method both monitors and minimizes this human impact? Answer with a single key word, number, tap, or card choice.",
-    "Lakefront homes with fertilized lawns extending right to the shore are experiencing worsening summer algae blooms. Which science-based method both monitors and minimizes this human impact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed water-quality kits, stormwater-mitigation design sheets, and before-after sampling tables on the desk, lakefront homes with fertilized lawns extending right to the shore are experiencing worsening summer algae blooms. Which science-based method both monitors and minimizes this human impact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-4-g6-instruction", title: "More people, more pressure: worked example",
     skillId: S_ngssMsEss34G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-4-g6","steps"],
@@ -1794,10 +1555,8 @@ const activities: Activity[] = [
   }, [
     "Human demand on Earth's freshwater, forests, minerals, and atmosphere grows through two multiplying drivers: how many people live in a region (population size) and how much each person consumes (per-capita use). Together, `total demand = population × per-person consumption`. In the Twin-Valley Freshwater Demand Table, both valleys grew from 400,000 to 600,000 residents between 2000 and 2025. Valley A also increased per-person use to 350 L/day, pushing river withdrawal to 210 million L/day—87.5% of the sustainable limit. Valley B held total demand flat at 120 million L/day by adopting efficient fixtures and drip irrigation that lowered per-person use from 300 to 200 L/day. Follow the worked example step by step; replay or pause any part before continuing.",
     "Human demand on Earth's freshwater, forests, minerals, and atmosphere grows through two multiplying drivers: how many people live in a region (population size) and how much each person consumes (per-capita use). Together, `total demand = population × per-person consumption`. In the Twin-Valley Freshwater Demand Table, both valleys grew from 400,000 to 600,000 residents between 2000 and 2025. Valley A also increased per-person use to 350 L/day, pushing river withdrawal to 210 million L/day—87.5% of the sustainable limit. Valley B held total demand flat at 120 million L/day by adopting efficient fixtures and drip irrigation that lowered per-person use from 300 to 200 L/day. Listen or read along; use a key word, tap, or card when ready.",
-    "Human demand on Earth's freshwater, forests, minerals, and atmosphere grows through two multiplying drivers: how many people live in a region (population size) and how much each person consumes (per-capita use). Together, `total demand = population × per-person consumption`. In the Twin-Valley Freshwater Demand Table, both valleys grew from 400,000 to 600,000 residents between 2000 and 2025. Valley A also increased per-person use to 350 L/day, pushing river withdrawal to 210 million L/day—87.5% of the sustainable limit. Valley B held total demand flat at 120 million L/day by adopting efficient fixtures and drip irrigation that lowered per-person use from 300 to 200 L/day. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful population-by-consumption tables, watershed demand charts, and resource-footprint worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: Human demand on Earth's freshwater, forests, minerals, and atmosphere grows through two multiplying drivers: how many people live in a region (population size) and how much each person consumes (per-capita use). Together, `total demand = population × per-person consumption`. In the Twin-Valley Freshwater Demand Table, both valleys grew from 400,000 to 600,000 residents between 2000 and 2025. Valley A also increased per-person use to 350 L/day, pushing river withdrawal to 210 million L/day—87.5% of the sustainable limit. Valley B held total demand flat at 120 million L/day by adopting efficient fixtures and drip irrigation that lowered per-person use from 300 to 200 L/day.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-4-g6-guided", title: "More people, more pressure: guided practice",
     skillId: S_ngssMsEss34G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-4-g6","steps"],
@@ -1807,10 +1566,8 @@ const activities: Activity[] = [
   }, [
     "Compare Valley A and Valley B in Year 2025. Both valleys house 600,000 residents, yet Valley A withdraws 90 million L/day more river water than Valley B. Which evidence explains that gap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Valley A and Valley B in Year 2025. Both valleys house 600,000 residents, yet Valley A withdraws 90 million L/day more river water than Valley B. Which evidence explains that gap? Answer with a single key word, number, tap, or card choice.",
-    "Compare Valley A and Valley B in Year 2025. Both valleys house 600,000 residents, yet Valley A withdraws 90 million L/day more river water than Valley B. Which evidence explains that gap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-by-consumption tables, watershed demand charts, and resource-footprint worksheets on the desk, compare Valley A and Valley B in Year 2025. Both valleys house 600,000 residents, yet Valley A withdraws 90 million L/day more river water than Valley B. Which evidence explains that gap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-4-g6-independent", title: "More people, more pressure: independent check",
     skillId: S_ngssMsEss34G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-4-g6"],
@@ -1820,10 +1577,8 @@ const activities: Activity[] = [
   }, [
     "If Valley A keeps pumping 210 million L/day (87.5% of the river's sustainable flow limit), what ecological impact is most likely during a dry summer drought? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If Valley A keeps pumping 210 million L/day (87.5% of the river's sustainable flow limit), what ecological impact is most likely during a dry summer drought? Answer with a single key word, number, tap, or card choice.",
-    "If Valley A keeps pumping 210 million L/day (87.5% of the river's sustainable flow limit), what ecological impact is most likely during a dry summer drought? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-by-consumption tables, watershed demand charts, and resource-footprint worksheets on the desk, if Valley A keeps pumping 210 million L/day (87.5% of the river's sustainable flow limit), what ecological impact is most likely during a dry summer drought? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-4-g6-match", title: "More people, more pressure: sort and match",
     skillId: S_ngssMsEss34G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-4-g6"],
@@ -1838,10 +1593,8 @@ const activities: Activity[] = [
   }, [
     "Sort each regional change by whether it increases total human pressure on Earth's systems or reduces/offsets that pressure. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each regional change by whether it increases total human pressure on Earth's systems or reduces/offsets that pressure. Tap, slide, or name each matching pair.",
-    "Sort each regional change by whether it increases total human pressure on Earth's systems or reduces/offsets that pressure. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful population-by-consumption tables, watershed demand charts, and resource-footprint worksheets on the desk, sort each regional change by whether it increases total human pressure on Earth's systems or reduces/offsets that pressure. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-4-g6-check", title: "More people, more pressure: formative check",
     skillId: S_ngssMsEss34G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-4-g6","rubric-cards"],
@@ -1851,10 +1604,8 @@ const activities: Activity[] = [
   }, [
     "Region X has 30 million people emitting 8.0 metric tons of CO2 per person yearly (240 million tons total). Region Y has 120 million people emitting 1.5 metric tons per person yearly (180 million tons total). Which evidence-based argument is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Region X has 30 million people emitting 8.0 metric tons of CO2 per person yearly (240 million tons total). Region Y has 120 million people emitting 1.5 metric tons per person yearly (180 million tons total). Which evidence-based argument is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Region X has 30 million people emitting 8.0 metric tons of CO2 per person yearly (240 million tons total). Region Y has 120 million people emitting 1.5 metric tons per person yearly (180 million tons total). Which evidence-based argument is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-by-consumption tables, watershed demand charts, and resource-footprint worksheets on the desk, region X has 30 million people emitting 8.0 metric tons of CO2 per person yearly (240 million tons total). Region Y has 120 million people emitting 1.5 metric tons per person yearly (180 million tons total). Which evidence-based argument is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-4-g6-reteach", title: "More people, more pressure: another way in",
     skillId: S_ngssMsEss34G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-4-g6","steps"],
@@ -1863,10 +1614,8 @@ const activities: Activity[] = [
   }, [
     "Always check BOTH multipliers before arguing about human resource impacts: Population × Per-Person Use = Total System Demand. If population rises while per-person use stays the same or climbs, total pressure on land, water, and air rises sharply. Conversely, conservation habits and efficient technologies can shrink per-person use enough to stabilize or even lower total demand as communities grow. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always check BOTH multipliers before arguing about human resource impacts: Population × Per-Person Use = Total System Demand. If population rises while per-person use stays the same or climbs, total pressure on land, water, and air rises sharply. Conversely, conservation habits and efficient technologies can shrink per-person use enough to stabilize or even lower total demand as communities grow. Listen or read along; use a key word, tap, or card when ready.",
-    "Always check BOTH multipliers before arguing about human resource impacts: Population × Per-Person Use = Total System Demand. If population rises while per-person use stays the same or climbs, total pressure on land, water, and air rises sharply. Conversely, conservation habits and efficient technologies can shrink per-person use enough to stabilize or even lower total demand as communities grow. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful population-by-consumption tables, watershed demand charts, and resource-footprint worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: Always check BOTH multipliers before arguing about human resource impacts: Population × Per-Person Use = Total System Demand. If population rises while per-person use stays the same or climbs, total pressure on land, water, and air rises sharply. Conversely, conservation habits and efficient technologies can shrink per-person use enough to stabilize or even lower total demand as communities grow.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-4-g6-transfer", title: "More people, more pressure: metro landfill capacity audit",
     skillId: S_ngssMsEss34G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1877,10 +1626,8 @@ const activities: Activity[] = [
   }, [
     "A metro area grew from 100,000 to 120,000 residents over ten years, yet curbside composting and reusable packaging reduced per-person landfill trash from 2.5 kg/day to 1.8 kg/day. How did total daily landfill waste change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A metro area grew from 100,000 to 120,000 residents over ten years, yet curbside composting and reusable packaging reduced per-person landfill trash from 2.5 kg/day to 1.8 kg/day. How did total daily landfill waste change? Answer with a single key word, number, tap, or card choice.",
-    "A metro area grew from 100,000 to 120,000 residents over ten years, yet curbside composting and reusable packaging reduced per-person landfill trash from 2.5 kg/day to 1.8 kg/day. How did total daily landfill waste change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-by-consumption tables, watershed demand charts, and resource-footprint worksheets on the desk, a metro area grew from 100,000 to 120,000 residents over ten years, yet curbside composting and reusable packaging reduced per-person landfill trash from 2.5 kg/day to 1.8 kg/day. How did total daily landfill waste change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-4-g6-show", title: "More people, more pressure: show what you know",
     skillId: S_ngssMsEss34G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-4-g6","rubric-cards","help-cards"],
@@ -1891,10 +1638,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-backed argument best explains how human population growth and per-person resource consumption together affect Earth's systems? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-backed argument best explains how human population growth and per-person resource consumption together affect Earth's systems? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-backed argument best explains how human population growth and per-person resource consumption together affect Earth's systems? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-by-consumption tables, watershed demand charts, and resource-footprint worksheets on the desk, which evidence-backed argument best explains how human population growth and per-person resource consumption together affect Earth's systems? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-5-g6-instruction", title: "Question the warming data: worked example",
     skillId: S_ngssMsEss35G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-5-g6","steps"],
@@ -1903,10 +1648,8 @@ const activities: Activity[] = [
   }, [
     "Global average surface temperature climbed about +1.1°C between 1880 and 2020—with the steepest rise arriving after 1980. Strong scientific thinking does not stop at noticing a rising line; it poses sharp, evidence-seeking questions to test competing explanations. Could a brighter Sun explain post-1980 warming? The irradiance log shows solar output actually ticked slightly downward from 1361.4 to 1360.8 W/m² after 1980. Could volcanoes cause long-term warming? Large eruptions briefly cool Earth for one to two years. Asking targeted questions about carbon-isotope fingerprints, infrared heat trapping, and human fossil-fuel emissions clarifies why greenhouse gases stand out as the primary driver. Follow the worked example step by step; replay or pause any part before continuing.",
     "Global average surface temperature climbed about +1.1°C between 1880 and 2020—with the steepest rise arriving after 1980. Strong scientific thinking does not stop at noticing a rising line; it poses sharp, evidence-seeking questions to test competing explanations. Could a brighter Sun explain post-1980 warming? The irradiance log shows solar output actually ticked slightly downward from 1361.4 to 1360.8 W/m² after 1980. Could volcanoes cause long-term warming? Large eruptions briefly cool Earth for one to two years. Asking targeted questions about carbon-isotope fingerprints, infrared heat trapping, and human fossil-fuel emissions clarifies why greenhouse gases stand out as the primary driver. Listen or read along; use a key word, tap, or card when ready.",
-    "Global average surface temperature climbed about +1.1°C between 1880 and 2020—with the steepest rise arriving after 1980. Strong scientific thinking does not stop at noticing a rising line; it poses sharp, evidence-seeking questions to test competing explanations. Could a brighter Sun explain post-1980 warming? The irradiance log shows solar output actually ticked slightly downward from 1361.4 to 1360.8 W/m² after 1980. Could volcanoes cause long-term warming? Large eruptions briefly cool Earth for one to two years. Asking targeted questions about carbon-isotope fingerprints, infrared heat trapping, and human fossil-fuel emissions clarifies why greenhouse gases stand out as the primary driver. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 140-year global temperature anomaly graphs, atmospheric CO2 ice-core plots, and solar-output logs mirroring the lesson board while reading aloud; no response is required yet. Say: Global average surface temperature climbed about +1.1°C between 1880 and 2020—with the steepest rise arriving after 1980. Strong scientific thinking does not stop at noticing a rising line; it poses sharp, evidence-seeking questions to test competing explanations. Could a brighter Sun explain post-1980 warming? The irradiance log shows solar output actually ticked slightly downward from 1361.4 to 1360.8 W/m² after 1980. Could volcanoes cause long-term warming? Large eruptions briefly cool Earth for one to two years. Asking targeted questions about carbon-isotope fingerprints, infrared heat trapping, and human fossil-fuel emissions clarifies why greenhouse gases stand out as the primary driver.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-5-g6-guided", title: "Question the warming data: guided practice",
     skillId: S_ngssMsEss35G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-5-g6","steps"],
@@ -1916,10 +1659,8 @@ const activities: Activity[] = [
   }, [
     "Looking at the 1980–2020 columns—where global temperature jumped +0.7°C while solar output edged down from 1361.4 to 1360.8 W/m²—which question best tests natural solar variation against rising CO2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at the 1980–2020 columns—where global temperature jumped +0.7°C while solar output edged down from 1361.4 to 1360.8 W/m²—which question best tests natural solar variation against rising CO2? Answer with a single key word, number, tap, or card choice.",
-    "Looking at the 1980–2020 columns—where global temperature jumped +0.7°C while solar output edged down from 1361.4 to 1360.8 W/m²—which question best tests natural solar variation against rising CO2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 140-year global temperature anomaly graphs, atmospheric CO2 ice-core plots, and solar-output logs on the desk, looking at the 1980–2020 columns—where global temperature jumped +0.7°C while solar output edged down from 1361.4 to 1360.8 W/m²—which question best tests natural solar variation against rising CO2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-5-g6-independent", title: "Question the warming data: independent check",
     skillId: S_ngssMsEss35G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-5-g6"],
@@ -1929,10 +1670,8 @@ const activities: Activity[] = [
   }, [
     "Which clarifying question best helps scientists verify that human fossil-fuel combustion—rather than natural volcanic vents—caused atmospheric CO2 to climb from 290 ppm to 414 ppm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which clarifying question best helps scientists verify that human fossil-fuel combustion—rather than natural volcanic vents—caused atmospheric CO2 to climb from 290 ppm to 414 ppm? Answer with a single key word, number, tap, or card choice.",
-    "Which clarifying question best helps scientists verify that human fossil-fuel combustion—rather than natural volcanic vents—caused atmospheric CO2 to climb from 290 ppm to 414 ppm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 140-year global temperature anomaly graphs, atmospheric CO2 ice-core plots, and solar-output logs on the desk, which clarifying question best helps scientists verify that human fossil-fuel combustion—rather than natural volcanic vents—caused atmospheric CO2 to climb from 290 ppm to 414 ppm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-5-g6-match", title: "Question the warming data: sort and match",
     skillId: S_ngssMsEss35G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-5-g6"],
@@ -1947,10 +1686,8 @@ const activities: Activity[] = [
   }, [
     "Sort each student question by whether it sharpens scientific evidence on century-scale global warming or does not clarify climate-trend evidence. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each student question by whether it sharpens scientific evidence on century-scale global warming or does not clarify climate-trend evidence. Tap, slide, or name each matching pair.",
-    "Sort each student question by whether it sharpens scientific evidence on century-scale global warming or does not clarify climate-trend evidence. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 140-year global temperature anomaly graphs, atmospheric CO2 ice-core plots, and solar-output logs on the desk, sort each student question by whether it sharpens scientific evidence on century-scale global warming or does not clarify climate-trend evidence. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-5-g6-check", title: "Question the warming data: formative check",
     skillId: S_ngssMsEss35G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-5-g6","rubric-cards"],
@@ -1960,10 +1697,8 @@ const activities: Activity[] = [
   }, [
     "A blog post points to the 0.3°C cooling dip after Mount Pinatubo erupted in 1991 and claims Earth is not warming. Which evidence-focused question best challenges that cherry-picked reasoning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A blog post points to the 0.3°C cooling dip after Mount Pinatubo erupted in 1991 and claims Earth is not warming. Which evidence-focused question best challenges that cherry-picked reasoning? Answer with a single key word, number, tap, or card choice.",
-    "A blog post points to the 0.3°C cooling dip after Mount Pinatubo erupted in 1991 and claims Earth is not warming. Which evidence-focused question best challenges that cherry-picked reasoning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 140-year global temperature anomaly graphs, atmospheric CO2 ice-core plots, and solar-output logs on the desk, a blog post points to the 0.3°C cooling dip after Mount Pinatubo erupted in 1991 and claims Earth is not warming. Which evidence-focused question best challenges that cherry-picked reasoning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-5-g6-reteach", title: "Question the warming data: another way in",
     skillId: S_ngssMsEss35G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess3-5-g6","steps"],
@@ -1972,10 +1707,8 @@ const activities: Activity[] = [
   }, [
     "A sharp climate-evidence question follows three criteria: (1) It looks at long-term global patterns (decades to centuries), not one local storm; (2) It compares specific measurable factors—solar output, volcanic aerosols, CO2, methane, land-use change—against the temperature record; and (3) It asks what additional physical measurements (such as satellite infrared spectra, ice cores, ocean heat, or isotope ratios) confirm cause and effect. Follow the worked example step by step; replay or pause any part before continuing.",
     "A sharp climate-evidence question follows three criteria: (1) It looks at long-term global patterns (decades to centuries), not one local storm; (2) It compares specific measurable factors—solar output, volcanic aerosols, CO2, methane, land-use change—against the temperature record; and (3) It asks what additional physical measurements (such as satellite infrared spectra, ice cores, ocean heat, or isotope ratios) confirm cause and effect. Listen or read along; use a key word, tap, or card when ready.",
-    "A sharp climate-evidence question follows three criteria: (1) It looks at long-term global patterns (decades to centuries), not one local storm; (2) It compares specific measurable factors—solar output, volcanic aerosols, CO2, methane, land-use change—against the temperature record; and (3) It asks what additional physical measurements (such as satellite infrared spectra, ice cores, ocean heat, or isotope ratios) confirm cause and effect. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 140-year global temperature anomaly graphs, atmospheric CO2 ice-core plots, and solar-output logs mirroring the lesson board while reading aloud; no response is required yet. Say: A sharp climate-evidence question follows three criteria: (1) It looks at long-term global patterns (decades to centuries), not one local storm; (2) It compares specific measurable factors—solar output, volcanic aerosols, CO2, methane, land-use change—against the temperature record; and (3) It asks what additional physical measurements (such as satellite infrared spectra, ice cores, ocean heat, or isotope ratios) confirm cause and effect.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-5-g6-transfer", title: "Question the warming data: school climate-scientist Q&A panel",
     skillId: S_ngssMsEss35G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -1986,10 +1719,8 @@ const activities: Activity[] = [
   }, [
     "A visiting atmospheric scientist displays century-long graphs of Arctic sea-ice loss, fossil-fuel combustion, tropical deforestation, and methane levels. Which audience question best sharpens the evidence on human warming drivers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A visiting atmospheric scientist displays century-long graphs of Arctic sea-ice loss, fossil-fuel combustion, tropical deforestation, and methane levels. Which audience question best sharpens the evidence on human warming drivers? Answer with a single key word, number, tap, or card choice.",
-    "A visiting atmospheric scientist displays century-long graphs of Arctic sea-ice loss, fossil-fuel combustion, tropical deforestation, and methane levels. Which audience question best sharpens the evidence on human warming drivers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 140-year global temperature anomaly graphs, atmospheric CO2 ice-core plots, and solar-output logs on the desk, a visiting atmospheric scientist displays century-long graphs of Arctic sea-ice loss, fossil-fuel combustion, tropical deforestation, and methane levels. Which audience question best sharpens the evidence on human warming drivers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ess3-5-g6-show", title: "Question the warming data: show what you know",
     skillId: S_ngssMsEss35G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess3-5-g6","rubric-cards","help-cards"],
@@ -2000,10 +1731,8 @@ const activities: Activity[] = [
   }, [
     "Reviewing the 1880–2020 record (+1.1°C warming, CO2 up 124 ppm, flat solar output, brief volcanic dips), which question best guides a rigorous investigation into what drove the past century's global temperature rise? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reviewing the 1880–2020 record (+1.1°C warming, CO2 up 124 ppm, flat solar output, brief volcanic dips), which question best guides a rigorous investigation into what drove the past century's global temperature rise? Answer with a single key word, number, tap, or card choice.",
-    "Reviewing the 1880–2020 record (+1.1°C warming, CO2 up 124 ppm, flat solar output, brief volcanic dips), which question best guides a rigorous investigation into what drove the past century's global temperature rise? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 140-year global temperature anomaly graphs, atmospheric CO2 ice-core plots, and solar-output logs on the desk, reviewing the 1880–2020 record (+1.1°C warming, CO2 up 124 ppm, flat solar output, brief volcanic dips), which question best guides a rigorous investigation into what drove the past century's global temperature rise? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-1-g6-instruction", title: "Define a problem worth engineering: worked example",
     skillId: S_ngssMsEts11G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-1-g6","steps"],
@@ -2012,10 +1741,8 @@ const activities: Activity[] = [
   }, [
     "Successful engineering starts long before anyone picks up glue or tools—it starts by defining the problem with sharp precision. Two terms anchor every strong design brief: criteria describe the measurable performance features a solution must achieve to succeed (such as holding vaccines between 2°C and 8°C for 24 hours), while constraints set strict boundaries on resources, safety, physics, and impacts (such as mass under 3.5 kg, cost under $20, and non-toxic recyclable materials). Grounding the brief in relevant science principles—here, conduction, convection, and radiation—and weighing effects on people and ecosystems prevents clever prototypes from causing hidden harm. Follow the worked example step by step; replay or pause any part before continuing.",
     "Successful engineering starts long before anyone picks up glue or tools—it starts by defining the problem with sharp precision. Two terms anchor every strong design brief: criteria describe the measurable performance features a solution must achieve to succeed (such as holding vaccines between 2°C and 8°C for 24 hours), while constraints set strict boundaries on resources, safety, physics, and impacts (such as mass under 3.5 kg, cost under $20, and non-toxic recyclable materials). Grounding the brief in relevant science principles—here, conduction, convection, and radiation—and weighing effects on people and ecosystems prevents clever prototypes from causing hidden harm. Listen or read along; use a key word, tap, or card when ready.",
-    "Successful engineering starts long before anyone picks up glue or tools—it starts by defining the problem with sharp precision. Two terms anchor every strong design brief: criteria describe the measurable performance features a solution must achieve to succeed (such as holding vaccines between 2°C and 8°C for 24 hours), while constraints set strict boundaries on resources, safety, physics, and impacts (such as mass under 3.5 kg, cost under $20, and non-toxic recyclable materials). Grounding the brief in relevant science principles—here, conduction, convection, and radiation—and weighing effects on people and ecosystems prevents clever prototypes from causing hidden harm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful engineering design briefs, criteria-vs-constraints sorting boards, and impact checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Successful engineering starts long before anyone picks up glue or tools—it starts by defining the problem with sharp precision. Two terms anchor every strong design brief: criteria describe the measurable performance features a solution must achieve to succeed (such as holding vaccines between 2°C and 8°C for 24 hours), while constraints set strict boundaries on resources, safety, physics, and impacts (such as mass under 3.5 kg, cost under $20, and non-toxic recyclable materials). Grounding the brief in relevant science principles—here, conduction, convection, and radiation—and weighing effects on people and ecosystems prevents clever prototypes from causing hidden harm.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-1-g6-guided", title: "Define a problem worth engineering: guided practice",
     skillId: S_ngssMsEts11G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-1-g6","steps"],
@@ -2025,10 +1752,8 @@ const activities: Activity[] = [
   }, [
     "Using the Rural Clinic Vaccine Carrier Design Brief, which pairing accurately distinguishes a measurable performance criterion from a design constraint? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Rural Clinic Vaccine Carrier Design Brief, which pairing accurately distinguishes a measurable performance criterion from a design constraint? Answer with a single key word, number, tap, or card choice.",
-    "Using the Rural Clinic Vaccine Carrier Design Brief, which pairing accurately distinguishes a measurable performance criterion from a design constraint? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design briefs, criteria-vs-constraints sorting boards, and impact checklists on the desk, using the Rural Clinic Vaccine Carrier Design Brief, which pairing accurately distinguishes a measurable performance criterion from a design constraint? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-1-g6-independent", title: "Define a problem worth engineering: independent check",
     skillId: S_ngssMsEts11G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-1-g6"],
@@ -2038,10 +1763,8 @@ const activities: Activity[] = [
   }, [
     "Why does the vaccine carrier brief explicitly require non-toxic, recyclable insulation with zero ozone-depleting foam propellants in addition to temperature and weight limits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the vaccine carrier brief explicitly require non-toxic, recyclable insulation with zero ozone-depleting foam propellants in addition to temperature and weight limits? Answer with a single key word, number, tap, or card choice.",
-    "Why does the vaccine carrier brief explicitly require non-toxic, recyclable insulation with zero ozone-depleting foam propellants in addition to temperature and weight limits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design briefs, criteria-vs-constraints sorting boards, and impact checklists on the desk, why does the vaccine carrier brief explicitly require non-toxic, recyclable insulation with zero ozone-depleting foam propellants in addition to temperature and weight limits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-1-g6-match", title: "Define a problem worth engineering: sort and match",
     skillId: S_ngssMsEts11G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-1-g6"],
@@ -2056,10 +1779,8 @@ const activities: Activity[] = [
   }, [
     "Classify each specification for a flooded-creek pedestrian footbridge as a performance criterion, a resource/environmental constraint, or a relevant science principle. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each specification for a flooded-creek pedestrian footbridge as a performance criterion, a resource/environmental constraint, or a relevant science principle. Tap, slide, or name each matching pair.",
-    "Classify each specification for a flooded-creek pedestrian footbridge as a performance criterion, a resource/environmental constraint, or a relevant science principle. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful engineering design briefs, criteria-vs-constraints sorting boards, and impact checklists on the desk, classify each specification for a flooded-creek pedestrian footbridge as a performance criterion, a resource/environmental constraint, or a relevant science principle. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-1-g6-check", title: "Define a problem worth engineering: formative check",
     skillId: S_ngssMsEts11G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-1-g6","rubric-cards"],
@@ -2069,10 +1790,8 @@ const activities: Activity[] = [
   }, [
     "A team writes an initial problem statement: 'Design a really nice cooler that keeps medicine chilly.' What critical elements must be added before prototyping begins? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team writes an initial problem statement: 'Design a really nice cooler that keeps medicine chilly.' What critical elements must be added before prototyping begins? Answer with a single key word, number, tap, or card choice.",
-    "A team writes an initial problem statement: 'Design a really nice cooler that keeps medicine chilly.' What critical elements must be added before prototyping begins? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design briefs, criteria-vs-constraints sorting boards, and impact checklists on the desk, a team writes an initial problem statement: 'Design a really nice cooler that keeps medicine chilly.' What critical elements must be added before prototyping begins? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-1-g6-reteach", title: "Define a problem worth engineering: another way in",
     skillId: S_ngssMsEts11G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-1-g6","steps"],
@@ -2081,10 +1800,8 @@ const activities: Activity[] = [
   }, [
     "Audit any engineering problem statement with four quick labels: (1) CRITERIA—what measurable job must the solution perform, with exact numbers? (2) CONSTRAINTS—what limits on cost, size, mass, time, or materials cannot be crossed? (3) SCIENCE PRINCIPLES—what physical or biological laws govern how it works? (4) HUMAN & NATURE IMPACTS—how do we keep users safe and prevent environmental harm? Follow the worked example step by step; replay or pause any part before continuing.",
     "Audit any engineering problem statement with four quick labels: (1) CRITERIA—what measurable job must the solution perform, with exact numbers? (2) CONSTRAINTS—what limits on cost, size, mass, time, or materials cannot be crossed? (3) SCIENCE PRINCIPLES—what physical or biological laws govern how it works? (4) HUMAN & NATURE IMPACTS—how do we keep users safe and prevent environmental harm? Listen or read along; use a key word, tap, or card when ready.",
-    "Audit any engineering problem statement with four quick labels: (1) CRITERIA—what measurable job must the solution perform, with exact numbers? (2) CONSTRAINTS—what limits on cost, size, mass, time, or materials cannot be crossed? (3) SCIENCE PRINCIPLES—what physical or biological laws govern how it works? (4) HUMAN & NATURE IMPACTS—how do we keep users safe and prevent environmental harm? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful engineering design briefs, criteria-vs-constraints sorting boards, and impact checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Audit any engineering problem statement with four quick labels: (1) CRITERIA—what measurable job must the solution perform, with exact numbers? (2) CONSTRAINTS—what limits on cost, size, mass, time, or materials cannot be crossed? (3) SCIENCE PRINCIPLES—what physical or biological laws govern how it works? (4) HUMAN & NATURE IMPACTS—how do we keep users safe and prevent environmental harm?",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-1-g6-transfer", title: "Define a problem worth engineering: schoolyard wind-resistant shade canopy",
     skillId: S_ngssMsEts11G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -2095,10 +1812,8 @@ const activities: Activity[] = [
   }, [
     "Students define a problem to build a shade shelter beside a sunny middle-school court where autumn gusts reach 65 km/h. Which specification combines a physical science principle with precise user and budget constraints? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students define a problem to build a shade shelter beside a sunny middle-school court where autumn gusts reach 65 km/h. Which specification combines a physical science principle with precise user and budget constraints? Answer with a single key word, number, tap, or card choice.",
-    "Students define a problem to build a shade shelter beside a sunny middle-school court where autumn gusts reach 65 km/h. Which specification combines a physical science principle with precise user and budget constraints? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design briefs, criteria-vs-constraints sorting boards, and impact checklists on the desk, students define a problem to build a shade shelter beside a sunny middle-school court where autumn gusts reach 65 km/h. Which specification combines a physical science principle with precise user and budget constraints? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-1-g6-show", title: "Define a problem worth engineering: show what you know",
     skillId: S_ngssMsEts11G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-1-g6","rubric-cards","help-cards"],
@@ -2109,10 +1824,8 @@ const activities: Activity[] = [
   }, [
     "An engineering club defines a portable solar water-pasteurization pouch for trail hikers. Which problem definition spells out criteria, constraints, science principles, and environmental impacts precisely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineering club defines a portable solar water-pasteurization pouch for trail hikers. Which problem definition spells out criteria, constraints, science principles, and environmental impacts precisely? Answer with a single key word, number, tap, or card choice.",
-    "An engineering club defines a portable solar water-pasteurization pouch for trail hikers. Which problem definition spells out criteria, constraints, science principles, and environmental impacts precisely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design briefs, criteria-vs-constraints sorting boards, and impact checklists on the desk, an engineering club defines a portable solar water-pasteurization pouch for trail hikers. Which problem definition spells out criteria, constraints, science principles, and environmental impacts precisely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-2-g6-instruction", title: "Judge designs with a process: worked example",
     skillId: S_ngssMsEts12G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-2-g6","steps"],
@@ -2121,10 +1834,8 @@ const activities: Activity[] = [
   }, [
     "When multiple competing designs claim to solve the same problem, engineers do not pick the prettiest prototype or vote by gut feeling—they run a systematic evaluation process. Step one is constraint screening: any design that breaks a hard constraint (budget cap, safety limit, or required performance threshold) is disqualified unless redesigned. Step two is testing every eligible candidate under identical fair conditions and scoring each criterion inside a weighted decision matrix so the highest-priority needs carry greater mathematical weight. On the water-filter matrix, Prototype C posts 25 points yet breaks the $15 cost constraint ($28), leaving eligible Prototype B (19 points) clearly ahead of Prototype A (12 points). Follow the worked example step by step; replay or pause any part before continuing.",
     "When multiple competing designs claim to solve the same problem, engineers do not pick the prettiest prototype or vote by gut feeling—they run a systematic evaluation process. Step one is constraint screening: any design that breaks a hard constraint (budget cap, safety limit, or required performance threshold) is disqualified unless redesigned. Step two is testing every eligible candidate under identical fair conditions and scoring each criterion inside a weighted decision matrix so the highest-priority needs carry greater mathematical weight. On the water-filter matrix, Prototype C posts 25 points yet breaks the $15 cost constraint ($28), leaving eligible Prototype B (19 points) clearly ahead of Prototype A (12 points). Listen or read along; use a key word, tap, or card when ready.",
-    "When multiple competing designs claim to solve the same problem, engineers do not pick the prettiest prototype or vote by gut feeling—they run a systematic evaluation process. Step one is constraint screening: any design that breaks a hard constraint (budget cap, safety limit, or required performance threshold) is disqualified unless redesigned. Step two is testing every eligible candidate under identical fair conditions and scoring each criterion inside a weighted decision matrix so the highest-priority needs carry greater mathematical weight. On the water-filter matrix, Prototype C posts 25 points yet breaks the $15 cost constraint ($28), leaving eligible Prototype B (19 points) clearly ahead of Prototype A (12 points). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weighted decision matrices, prototype test logs, and constraint-screening checklists mirroring the lesson board while reading aloud; no response is required yet. Say: When multiple competing designs claim to solve the same problem, engineers do not pick the prettiest prototype or vote by gut feeling—they run a systematic evaluation process. Step one is constraint screening: any design that breaks a hard constraint (budget cap, safety limit, or required performance threshold) is disqualified unless redesigned. Step two is testing every eligible candidate under identical fair conditions and scoring each criterion inside a weighted decision matrix so the highest-priority needs carry greater mathematical weight. On the water-filter matrix, Prototype C posts 25 points yet breaks the $15 cost constraint ($28), leaving eligible Prototype B (19 points) clearly ahead of Prototype A (12 points).",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-2-g6-guided", title: "Judge designs with a process: guided practice",
     skillId: S_ngssMsEts12G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-2-g6","steps"],
@@ -2134,10 +1845,8 @@ const activities: Activity[] = [
   }, [
     "Applying a systematic evaluation process to the Emergency Water-Filter Matrix, which prototype should the engineering team select—and why is Prototype C rejected despite scoring 25 points? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Applying a systematic evaluation process to the Emergency Water-Filter Matrix, which prototype should the engineering team select—and why is Prototype C rejected despite scoring 25 points? Answer with a single key word, number, tap, or card choice.",
-    "Applying a systematic evaluation process to the Emergency Water-Filter Matrix, which prototype should the engineering team select—and why is Prototype C rejected despite scoring 25 points? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted decision matrices, prototype test logs, and constraint-screening checklists on the desk, applying a systematic evaluation process to the Emergency Water-Filter Matrix, which prototype should the engineering team select—and why is Prototype C rejected despite scoring 25 points? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-2-g6-independent", title: "Judge designs with a process: independent check",
     skillId: S_ngssMsEts12G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-2-g6"],
@@ -2147,10 +1856,8 @@ const activities: Activity[] = [
   }, [
     "Between the two constraint-passing filters (Prototypes A and B), which specific weighted criteria earned Prototype B its 7-point lead over Prototype A? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Between the two constraint-passing filters (Prototypes A and B), which specific weighted criteria earned Prototype B its 7-point lead over Prototype A? Answer with a single key word, number, tap, or card choice.",
-    "Between the two constraint-passing filters (Prototypes A and B), which specific weighted criteria earned Prototype B its 7-point lead over Prototype A? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted decision matrices, prototype test logs, and constraint-screening checklists on the desk, between the two constraint-passing filters (Prototypes A and B), which specific weighted criteria earned Prototype B its 7-point lead over Prototype A? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-2-g6-match", title: "Judge designs with a process: sort and match",
     skillId: S_ngssMsEts12G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-2-g6"],
@@ -2165,10 +1872,8 @@ const activities: Activity[] = [
   }, [
     "Match each step of a systematic design evaluation to the quality safeguard it ensures. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step of a systematic design evaluation to the quality safeguard it ensures. Tap, slide, or name each matching pair.",
-    "Match each step of a systematic design evaluation to the quality safeguard it ensures. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful weighted decision matrices, prototype test logs, and constraint-screening checklists on the desk, match each step of a systematic design evaluation to the quality safeguard it ensures. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-2-g6-check", title: "Judge designs with a process: formative check",
     skillId: S_ngssMsEts12G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-2-g6","rubric-cards"],
@@ -2178,10 +1883,8 @@ const activities: Activity[] = [
   }, [
     "Why must engineering teams agree on criterion weights BEFORE running prototype tests rather than after seeing the scores? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must engineering teams agree on criterion weights BEFORE running prototype tests rather than after seeing the scores? Answer with a single key word, number, tap, or card choice.",
-    "Why must engineering teams agree on criterion weights BEFORE running prototype tests rather than after seeing the scores? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted decision matrices, prototype test logs, and constraint-screening checklists on the desk, why must engineering teams agree on criterion weights BEFORE running prototype tests rather than after seeing the scores? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-2-g6-reteach", title: "Judge designs with a process: another way in",
     skillId: S_ngssMsEts12G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-2-g6","steps"],
@@ -2190,10 +1893,8 @@ const activities: Activity[] = [
   }, [
     "Treat a systematic design evaluation like a two-gate tournament. Gate 1 is Pass/Fail Constraints: did the design obey every cost, mass, safety, and minimum performance rule? Any violation stops at Gate 1. Gate 2 is the Weighted Matrix: score all Gate 1 survivors fairly on identical tests, multiply each score by its pre-agreed priority weight, and sum the totals to uncover the strongest evidence-backed trade-off. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a systematic design evaluation like a two-gate tournament. Gate 1 is Pass/Fail Constraints: did the design obey every cost, mass, safety, and minimum performance rule? Any violation stops at Gate 1. Gate 2 is the Weighted Matrix: score all Gate 1 survivors fairly on identical tests, multiply each score by its pre-agreed priority weight, and sum the totals to uncover the strongest evidence-backed trade-off. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a systematic design evaluation like a two-gate tournament. Gate 1 is Pass/Fail Constraints: did the design obey every cost, mass, safety, and minimum performance rule? Any violation stops at Gate 1. Gate 2 is the Weighted Matrix: score all Gate 1 survivors fairly on identical tests, multiply each score by its pre-agreed priority weight, and sum the totals to uncover the strongest evidence-backed trade-off. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weighted decision matrices, prototype test logs, and constraint-screening checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a systematic design evaluation like a two-gate tournament. Gate 1 is Pass/Fail Constraints: did the design obey every cost, mass, safety, and minimum performance rule? Any violation stops at Gate 1. Gate 2 is the Weighted Matrix: score all Gate 1 survivors fairly on identical tests, multiply each score by its pre-agreed priority weight, and sum the totals to uncover the strongest evidence-backed trade-off.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-2-g6-transfer", title: "Judge designs with a process: park trail erosion-barrier selection",
     skillId: S_ngssMsEts12G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -2204,10 +1905,8 @@ const activities: Activity[] = [
   }, [
     "Park rangers judge three hillside runoff barriers under a strict $400 budget: Dry-Stone Wall ($650, stops 95% silt, lasts 15 yr), Coir-Log & Native Grass ($310, stops 90% silt, lasts 6 yr), and Plastic Silt Fence ($140, stops 55% silt, tears in 1 yr). Which selection fits a systematic evaluation prioritizing reliable multi-year silt capture within budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Park rangers judge three hillside runoff barriers under a strict $400 budget: Dry-Stone Wall ($650, stops 95% silt, lasts 15 yr), Coir-Log & Native Grass ($310, stops 90% silt, lasts 6 yr), and Plastic Silt Fence ($140, stops 55% silt, tears in 1 yr). Which selection fits a systematic evaluation prioritizing reliable multi-year silt capture within budget? Answer with a single key word, number, tap, or card choice.",
-    "Park rangers judge three hillside runoff barriers under a strict $400 budget: Dry-Stone Wall ($650, stops 95% silt, lasts 15 yr), Coir-Log & Native Grass ($310, stops 90% silt, lasts 6 yr), and Plastic Silt Fence ($140, stops 55% silt, tears in 1 yr). Which selection fits a systematic evaluation prioritizing reliable multi-year silt capture within budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted decision matrices, prototype test logs, and constraint-screening checklists on the desk, park rangers judge three hillside runoff barriers under a strict $400 budget: Dry-Stone Wall ($650, stops 95% silt, lasts 15 yr), Coir-Log & Native Grass ($310, stops 90% silt, lasts 6 yr), and Plastic Silt Fence ($140, stops 55% silt, tears in 1 yr). Which selection fits a systematic evaluation prioritizing reliable multi-year silt capture within budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-2-g6-show", title: "Judge designs with a process: show what you know",
     skillId: S_ngssMsEts12G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-2-g6","rubric-cards","help-cards"],
@@ -2218,10 +1917,8 @@ const activities: Activity[] = [
   }, [
     "A team member argues Prototype A should win the water-filter contract simply because clay pots feel traditional. Which systematic evaluation response best resolves the disagreement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team member argues Prototype A should win the water-filter contract simply because clay pots feel traditional. Which systematic evaluation response best resolves the disagreement? Answer with a single key word, number, tap, or card choice.",
-    "A team member argues Prototype A should win the water-filter contract simply because clay pots feel traditional. Which systematic evaluation response best resolves the disagreement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted decision matrices, prototype test logs, and constraint-screening checklists on the desk, a team member argues Prototype A should win the water-filter contract simply because clay pots feel traditional. Which systematic evaluation response best resolves the disagreement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-3-g6-instruction", title: "Combine the best features: worked example",
     skillId: S_ngssMsEts13G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-3-g6","steps"],
@@ -2230,10 +1927,8 @@ const activities: Activity[] = [
   }, [
     "Rarely does a single first-round prototype beat every success criterion at once. Instead, engineers compare test data across several rival designs to diagnose WHICH exact structural feature created each strength and weakness. In the Solar Cooker Test Comparison, no single cooker reached the 80°C target: Cooker 2 captured the most sunlight with its curved parabolic reflector (76°C) yet tipped over on its narrow tripod, whereas Cooker 3 trapped thermal energy well inside its matte-black insulated box with a double-pane lid and wide wind-stable base (71°C). Combining proven high-performing features from separate designs builds a hybrid stronger than any original entry. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rarely does a single first-round prototype beat every success criterion at once. Instead, engineers compare test data across several rival designs to diagnose WHICH exact structural feature created each strength and weakness. In the Solar Cooker Test Comparison, no single cooker reached the 80°C target: Cooker 2 captured the most sunlight with its curved parabolic reflector (76°C) yet tipped over on its narrow tripod, whereas Cooker 3 trapped thermal energy well inside its matte-black insulated box with a double-pane lid and wide wind-stable base (71°C). Combining proven high-performing features from separate designs builds a hybrid stronger than any original entry. Listen or read along; use a key word, tap, or card when ready.",
-    "Rarely does a single first-round prototype beat every success criterion at once. Instead, engineers compare test data across several rival designs to diagnose WHICH exact structural feature created each strength and weakness. In the Solar Cooker Test Comparison, no single cooker reached the 80°C target: Cooker 2 captured the most sunlight with its curved parabolic reflector (76°C) yet tipped over on its narrow tripod, whereas Cooker 3 trapped thermal energy well inside its matte-black insulated box with a double-pane lid and wide wind-stable base (71°C). Combining proven high-performing features from separate designs builds a hybrid stronger than any original entry. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-prototype test comparison tables, component-attribution sheets, and hybrid sketch boards mirroring the lesson board while reading aloud; no response is required yet. Say: Rarely does a single first-round prototype beat every success criterion at once. Instead, engineers compare test data across several rival designs to diagnose WHICH exact structural feature created each strength and weakness. In the Solar Cooker Test Comparison, no single cooker reached the 80°C target: Cooker 2 captured the most sunlight with its curved parabolic reflector (76°C) yet tipped over on its narrow tripod, whereas Cooker 3 trapped thermal energy well inside its matte-black insulated box with a double-pane lid and wide wind-stable base (71°C). Combining proven high-performing features from separate designs builds a hybrid stronger than any original entry.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-3-g6-guided", title: "Combine the best features: guided practice",
     skillId: S_ngssMsEts13G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-3-g6","steps"],
@@ -2243,10 +1938,8 @@ const activities: Activity[] = [
   }, [
     "Using the Solar Cooker Test Comparison, which hybrid redesign combines the highest-performing features from separate prototypes to target >= 80°C while staying wind-stable and quick to assemble? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Solar Cooker Test Comparison, which hybrid redesign combines the highest-performing features from separate prototypes to target >= 80°C while staying wind-stable and quick to assemble? Answer with a single key word, number, tap, or card choice.",
-    "Using the Solar Cooker Test Comparison, which hybrid redesign combines the highest-performing features from separate prototypes to target >= 80°C while staying wind-stable and quick to assemble? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test comparison tables, component-attribution sheets, and hybrid sketch boards on the desk, using the Solar Cooker Test Comparison, which hybrid redesign combines the highest-performing features from separate prototypes to target >= 80°C while staying wind-stable and quick to assemble? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-3-g6-independent", title: "Combine the best features: independent check",
     skillId: S_ngssMsEts13G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-3-g6"],
@@ -2256,10 +1949,8 @@ const activities: Activity[] = [
   }, [
     "Why did Cooker 1 reach only 58°C despite having a wide stable base and 2-minute setup time? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Cooker 1 reach only 58°C despite having a wide stable base and 2-minute setup time? Answer with a single key word, number, tap, or card choice.",
-    "Why did Cooker 1 reach only 58°C despite having a wide stable base and 2-minute setup time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test comparison tables, component-attribution sheets, and hybrid sketch boards on the desk, why did Cooker 1 reach only 58°C despite having a wide stable base and 2-minute setup time? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-3-g6-match", title: "Combine the best features: sort and match",
     skillId: S_ngssMsEts13G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-3-g6"],
@@ -2274,10 +1965,8 @@ const activities: Activity[] = [
   }, [
     "Match each specific design feature from the solar cooker trials to the performance effect revealed by the test data. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each specific design feature from the solar cooker trials to the performance effect revealed by the test data. Tap, slide, or name each matching pair.",
-    "Match each specific design feature from the solar cooker trials to the performance effect revealed by the test data. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-prototype test comparison tables, component-attribution sheets, and hybrid sketch boards on the desk, match each specific design feature from the solar cooker trials to the performance effect revealed by the test data. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-3-g6-check", title: "Combine the best features: formative check",
     skillId: S_ngssMsEts13G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-3-g6","rubric-cards"],
@@ -2287,10 +1976,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a team builds Hybrid Z by combining Cooker 2's narrow tripod (9 min setup, low wind stability) with Cooker 1's white interior and single plastic lid. What will test data show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a team builds Hybrid Z by combining Cooker 2's narrow tripod (9 min setup, low wind stability) with Cooker 1's white interior and single plastic lid. What will test data show? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a team builds Hybrid Z by combining Cooker 2's narrow tripod (9 min setup, low wind stability) with Cooker 1's white interior and single plastic lid. What will test data show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test comparison tables, component-attribution sheets, and hybrid sketch boards on the desk, suppose a team builds Hybrid Z by combining Cooker 2's narrow tripod (9 min setup, low wind stability) with Cooker 1's white interior and single plastic lid. What will test data show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-3-g6-reteach", title: "Combine the best features: another way in",
     skillId: S_ngssMsEts13G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-3-g6","steps"],
@@ -2299,10 +1986,8 @@ const activities: Activity[] = [
   }, [
     "Before sketching a hybrid design, build a quick Feature-to-Metric table. Circle the highest score in each column (temperature, setup time, stability). Ask: 'Which exact physical part caused that top score?' Pull ONLY those evidence-backed winning features into your new blueprint, and double-check that the combined features physically fit together without creating a new flaw. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before sketching a hybrid design, build a quick Feature-to-Metric table. Circle the highest score in each column (temperature, setup time, stability). Ask: 'Which exact physical part caused that top score?' Pull ONLY those evidence-backed winning features into your new blueprint, and double-check that the combined features physically fit together without creating a new flaw. Listen or read along; use a key word, tap, or card when ready.",
-    "Before sketching a hybrid design, build a quick Feature-to-Metric table. Circle the highest score in each column (temperature, setup time, stability). Ask: 'Which exact physical part caused that top score?' Pull ONLY those evidence-backed winning features into your new blueprint, and double-check that the combined features physically fit together without creating a new flaw. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-prototype test comparison tables, component-attribution sheets, and hybrid sketch boards mirroring the lesson board while reading aloud; no response is required yet. Say: Before sketching a hybrid design, build a quick Feature-to-Metric table. Circle the highest score in each column (temperature, setup time, stability). Ask: 'Which exact physical part caused that top score?' Pull ONLY those evidence-backed winning features into your new blueprint, and double-check that the combined features physically fit together without creating a new flaw.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-3-g6-transfer", title: "Combine the best features: classroom acoustic-panel redesign",
     skillId: S_ngssMsEts13G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -2313,10 +1998,8 @@ const activities: Activity[] = [
   }, [
     "Students test three wall panels to quiet cafeteria echo: Panel X (perforated hardwood over foam) cuts echo 65% but weighs 14 kg; Panel Y (recycled felt honeycomb) cuts echo 45%, weighs 3 kg, and snaps onto wall rails; Panel Z (dense cork sheet) cuts echo 35% and resists backpack scuffs. Which hybrid best cuts echo while remaining lightweight and scuff-resistant? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students test three wall panels to quiet cafeteria echo: Panel X (perforated hardwood over foam) cuts echo 65% but weighs 14 kg; Panel Y (recycled felt honeycomb) cuts echo 45%, weighs 3 kg, and snaps onto wall rails; Panel Z (dense cork sheet) cuts echo 35% and resists backpack scuffs. Which hybrid best cuts echo while remaining lightweight and scuff-resistant? Answer with a single key word, number, tap, or card choice.",
-    "Students test three wall panels to quiet cafeteria echo: Panel X (perforated hardwood over foam) cuts echo 65% but weighs 14 kg; Panel Y (recycled felt honeycomb) cuts echo 45%, weighs 3 kg, and snaps onto wall rails; Panel Z (dense cork sheet) cuts echo 35% and resists backpack scuffs. Which hybrid best cuts echo while remaining lightweight and scuff-resistant? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test comparison tables, component-attribution sheets, and hybrid sketch boards on the desk, students test three wall panels to quiet cafeteria echo: Panel X (perforated hardwood over foam) cuts echo 65% but weighs 14 kg; Panel Y (recycled felt honeycomb) cuts echo 45%, weighs 3 kg, and snaps onto wall rails; Panel Z (dense cork sheet) cuts echo 35% and resists backpack scuffs. Which hybrid best cuts echo while remaining lightweight and scuff-resistant? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-3-g6-show", title: "Combine the best features: show what you know",
     skillId: S_ngssMsEts13G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-3-g6","rubric-cards","help-cards"],
@@ -2327,10 +2010,8 @@ const activities: Activity[] = [
   }, [
     "Why is analyzing side-by-side test data from multiple competing prototypes a powerful way to generate a superior next-generation solution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is analyzing side-by-side test data from multiple competing prototypes a powerful way to generate a superior next-generation solution? Answer with a single key word, number, tap, or card choice.",
-    "Why is analyzing side-by-side test data from multiple competing prototypes a powerful way to generate a superior next-generation solution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test comparison tables, component-attribution sheets, and hybrid sketch boards on the desk, why is analyzing side-by-side test data from multiple competing prototypes a powerful way to generate a superior next-generation solution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-4-g6-instruction", title: "Model, test, tweak, repeat: worked example",
     skillId: S_ngssMsEts14G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-4-g6","steps"],
@@ -2339,10 +2020,8 @@ const activities: Activity[] = [
   }, [
     "Engineers rarely guess an optimal design on their first attempt; instead, they build a working scale model or digital simulation that generates quantitative test data across repeated tweaks. In the Model Wind-Turbine Iteration Log, holding fan wind speed steady at 5.0 m/s turns the tabletop rotor into a reliable data generator. Notice the disciplined strategy: Trials 1 to 3 vary ONLY pitch angle (10°, 25°, 45°) while keeping blade count and length fixed, isolating 25° as the peak pitch. Locking 25° and testing blade length next lifts output to 4.2 V, while Trial 5 proves that adding a fourth blade introduces drag and lowers output to 3.6 V. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers rarely guess an optimal design on their first attempt; instead, they build a working scale model or digital simulation that generates quantitative test data across repeated tweaks. In the Model Wind-Turbine Iteration Log, holding fan wind speed steady at 5.0 m/s turns the tabletop rotor into a reliable data generator. Notice the disciplined strategy: Trials 1 to 3 vary ONLY pitch angle (10°, 25°, 45°) while keeping blade count and length fixed, isolating 25° as the peak pitch. Locking 25° and testing blade length next lifts output to 4.2 V, while Trial 5 proves that adding a fourth blade introduces drag and lowers output to 3.6 V. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers rarely guess an optimal design on their first attempt; instead, they build a working scale model or digital simulation that generates quantitative test data across repeated tweaks. In the Model Wind-Turbine Iteration Log, holding fan wind speed steady at 5.0 m/s turns the tabletop rotor into a reliable data generator. Notice the disciplined strategy: Trials 1 to 3 vary ONLY pitch angle (10°, 25°, 45°) while keeping blade count and length fixed, isolating 25° as the peak pitch. Locking 25° and testing blade length next lifts output to 4.2 V, while Trial 5 proves that adding a fourth blade introduces drag and lowers output to 3.6 V. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tabletop testing rigs, single-variable iteration logs, and quantitative performance trackers mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers rarely guess an optimal design on their first attempt; instead, they build a working scale model or digital simulation that generates quantitative test data across repeated tweaks. In the Model Wind-Turbine Iteration Log, holding fan wind speed steady at 5.0 m/s turns the tabletop rotor into a reliable data generator. Notice the disciplined strategy: Trials 1 to 3 vary ONLY pitch angle (10°, 25°, 45°) while keeping blade count and length fixed, isolating 25° as the peak pitch. Locking 25° and testing blade length next lifts output to 4.2 V, while Trial 5 proves that adding a fourth blade introduces drag and lowers output to 3.6 V.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-4-g6-guided", title: "Model, test, tweak, repeat: guided practice",
     skillId: S_ngssMsEts14G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-4-g6","steps"],
@@ -2352,10 +2031,8 @@ const activities: Activity[] = [
   }, [
     "In Trials 1 through 3 of the Wind-Turbine Iteration Log, why did the engineers keep blade count at 3 and blade length at 12 cm while testing 10°, 25°, and 45° pitch angles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Trials 1 through 3 of the Wind-Turbine Iteration Log, why did the engineers keep blade count at 3 and blade length at 12 cm while testing 10°, 25°, and 45° pitch angles? Answer with a single key word, number, tap, or card choice.",
-    "In Trials 1 through 3 of the Wind-Turbine Iteration Log, why did the engineers keep blade count at 3 and blade length at 12 cm while testing 10°, 25°, and 45° pitch angles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tabletop testing rigs, single-variable iteration logs, and quantitative performance trackers on the desk, in Trials 1 through 3 of the Wind-Turbine Iteration Log, why did the engineers keep blade count at 3 and blade length at 12 cm while testing 10°, 25°, and 45° pitch angles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-4-g6-independent", title: "Model, test, tweak, repeat: independent check",
     skillId: S_ngssMsEts14G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-4-g6"],
@@ -2365,10 +2042,8 @@ const activities: Activity[] = [
   }, [
     "Based on Trials 1 through 5 in the iteration log, which blade setup achieved the highest voltage, and what did Trial 5 demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on Trials 1 through 5 in the iteration log, which blade setup achieved the highest voltage, and what did Trial 5 demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "Based on Trials 1 through 5 in the iteration log, which blade setup achieved the highest voltage, and what did Trial 5 demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tabletop testing rigs, single-variable iteration logs, and quantitative performance trackers on the desk, based on Trials 1 through 5 in the iteration log, which blade setup achieved the highest voltage, and what did Trial 5 demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-4-g6-match", title: "Model, test, tweak, repeat: sort and match",
     skillId: S_ngssMsEts14G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-4-g6"],
@@ -2383,10 +2058,8 @@ const activities: Activity[] = [
   }, [
     "Match each step in the wind-turbine optimization cycle to its role in iterative model-based engineering. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step in the wind-turbine optimization cycle to its role in iterative model-based engineering. Tap, slide, or name each matching pair.",
-    "Match each step in the wind-turbine optimization cycle to its role in iterative model-based engineering. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tabletop testing rigs, single-variable iteration logs, and quantitative performance trackers on the desk, match each step in the wind-turbine optimization cycle to its role in iterative model-based engineering. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-4-g6-check", title: "Model, test, tweak, repeat: formative check",
     skillId: S_ngssMsEts14G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-4-g6","rubric-cards"],
@@ -2396,10 +2069,8 @@ const activities: Activity[] = [
   }, [
     "A rival team jumps straight from Trial 1 (3 blades, 10°, 12 cm -> 1.4 V) to a second test with 5 curved foam blades at 30° and 18 cm length (yielding 3.0 V). Why is their iteration log weaker for further optimization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rival team jumps straight from Trial 1 (3 blades, 10°, 12 cm -> 1.4 V) to a second test with 5 curved foam blades at 30° and 18 cm length (yielding 3.0 V). Why is their iteration log weaker for further optimization? Answer with a single key word, number, tap, or card choice.",
-    "A rival team jumps straight from Trial 1 (3 blades, 10°, 12 cm -> 1.4 V) to a second test with 5 curved foam blades at 30° and 18 cm length (yielding 3.0 V). Why is their iteration log weaker for further optimization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tabletop testing rigs, single-variable iteration logs, and quantitative performance trackers on the desk, a rival team jumps straight from Trial 1 (3 blades, 10°, 12 cm -> 1.4 V) to a second test with 5 curved foam blades at 30° and 18 cm length (yielding 3.0 V). Why is their iteration log weaker for further optimization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-4-g6-reteach", title: "Model, test, tweak, repeat: another way in",
     skillId: S_ngssMsEts14G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-4-g6","steps"],
@@ -2408,10 +2079,8 @@ const activities: Activity[] = [
   }, [
     "Think of iterative engineering modeling as climbing a foggy hill one controlled step at a time. First build a repeatable model that outputs a clear number (voltage, mass held, temperature, or erosion depth). Second, change ONE design feature per round and log the new number. Keep changes that raise performance, roll back changes that hurt performance, and repeat until further tweaks yield smaller gains around an optimal peak. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of iterative engineering modeling as climbing a foggy hill one controlled step at a time. First build a repeatable model that outputs a clear number (voltage, mass held, temperature, or erosion depth). Second, change ONE design feature per round and log the new number. Keep changes that raise performance, roll back changes that hurt performance, and repeat until further tweaks yield smaller gains around an optimal peak. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of iterative engineering modeling as climbing a foggy hill one controlled step at a time. First build a repeatable model that outputs a clear number (voltage, mass held, temperature, or erosion depth). Second, change ONE design feature per round and log the new number. Keep changes that raise performance, roll back changes that hurt performance, and repeat until further tweaks yield smaller gains around an optimal peak. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tabletop testing rigs, single-variable iteration logs, and quantitative performance trackers mirroring the lesson board while reading aloud; no response is required yet. Say: Think of iterative engineering modeling as climbing a foggy hill one controlled step at a time. First build a repeatable model that outputs a clear number (voltage, mass held, temperature, or erosion depth). Second, change ONE design feature per round and log the new number. Keep changes that raise performance, roll back changes that hurt performance, and repeat until further tweaks yield smaller gains around an optimal peak.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-4-g6-transfer", title: "Model, test, tweak, repeat: scale-model flood culvert flume",
     skillId: S_ngssMsEts14G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -2422,10 +2091,8 @@ const activities: Activity[] = [
   }, [
     "Civil engineers construct a 1:20 acrylic stream-table model of a highway culvert to measure downstream gravel scour. Across five rounds of shifting rock-baffle spacing by 2 cm per test, gravel erosion drops 78%. Why iterate on a scale model before pouring full-size concrete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Civil engineers construct a 1:20 acrylic stream-table model of a highway culvert to measure downstream gravel scour. Across five rounds of shifting rock-baffle spacing by 2 cm per test, gravel erosion drops 78%. Why iterate on a scale model before pouring full-size concrete? Answer with a single key word, number, tap, or card choice.",
-    "Civil engineers construct a 1:20 acrylic stream-table model of a highway culvert to measure downstream gravel scour. Across five rounds of shifting rock-baffle spacing by 2 cm per test, gravel erosion drops 78%. Why iterate on a scale model before pouring full-size concrete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tabletop testing rigs, single-variable iteration logs, and quantitative performance trackers on the desk, civil engineers construct a 1:20 acrylic stream-table model of a highway culvert to measure downstream gravel scour. Across five rounds of shifting rock-baffle spacing by 2 cm per test, gravel erosion drops 78%. Why iterate on a scale model before pouring full-size concrete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ets1-4-g6-show", title: "Model, test, tweak, repeat: show what you know",
     skillId: S_ngssMsEts14G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-4-g6","rubric-cards","help-cards"],
@@ -2436,10 +2103,8 @@ const activities: Activity[] = [
   }, [
     "Reviewing Trials 1 through 5 of the wind-turbine log (peak 4.2 V at 3 blades, 16 cm, 25°), what is the strongest Trial 6 iteration to narrow in on an optimal blade pitch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reviewing Trials 1 through 5 of the wind-turbine log (peak 4.2 V at 3 blades, 16 cm, 25°), what is the strongest Trial 6 iteration to narrow in on an optimal blade pitch? Answer with a single key word, number, tap, or card choice.",
-    "Reviewing Trials 1 through 5 of the wind-turbine log (peak 4.2 V at 3 blades, 16 cm, 25°), what is the strongest Trial 6 iteration to narrow in on an optimal blade pitch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tabletop testing rigs, single-variable iteration logs, and quantitative performance trackers on the desk, reviewing Trials 1 through 5 of the wind-turbine log (peak 4.2 V at 3 blades, 16 cm, 25°), what is the strongest Trial 6 iteration to narrow in on an optimal blade pitch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-1-g6-instruction", title: "Cells are the building blocks of life: worked example",
     skillId: S_ngssMsLs11G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-1-g6","steps"],
@@ -2448,10 +2113,8 @@ const activities: Activity[] = [
   }, [
     "Before compound microscopes were invented, people could not see what united a swimming pond speck, an onion bulb, and a human being. Magnifying specimens 400 times reveals a foundational rule of biology: every living thing is made of cells—the smallest unit capable of carrying out life—whereas nonliving materials like salt crystals and quartz sand contain none. Some organisms, like *Paramecium* in pond water, are unicellular, performing feeding, movement, and waste removal inside a single cell. Larger organisms, like onions and humans, are multicellular, built from vast numbers of differently shaped cells specialized for distinct jobs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before compound microscopes were invented, people could not see what united a swimming pond speck, an onion bulb, and a human being. Magnifying specimens 400 times reveals a foundational rule of biology: every living thing is made of cells—the smallest unit capable of carrying out life—whereas nonliving materials like salt crystals and quartz sand contain none. Some organisms, like *Paramecium* in pond water, are unicellular, performing feeding, movement, and waste removal inside a single cell. Larger organisms, like onions and humans, are multicellular, built from vast numbers of differently shaped cells specialized for distinct jobs. Listen or read along; use a key word, tap, or card when ready.",
-    "Before compound microscopes were invented, people could not see what united a swimming pond speck, an onion bulb, and a human being. Magnifying specimens 400 times reveals a foundational rule of biology: every living thing is made of cells—the smallest unit capable of carrying out life—whereas nonliving materials like salt crystals and quartz sand contain none. Some organisms, like *Paramecium* in pond water, are unicellular, performing feeding, movement, and waste removal inside a single cell. Larger organisms, like onions and humans, are multicellular, built from vast numbers of differently shaped cells specialized for distinct jobs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful compound light microscopes, prepared living and mineral slides, and cell-observation sketches mirroring the lesson board while reading aloud; no response is required yet. Say: Before compound microscopes were invented, people could not see what united a swimming pond speck, an onion bulb, and a human being. Magnifying specimens 400 times reveals a foundational rule of biology: every living thing is made of cells—the smallest unit capable of carrying out life—whereas nonliving materials like salt crystals and quartz sand contain none. Some organisms, like *Paramecium* in pond water, are unicellular, performing feeding, movement, and waste removal inside a single cell. Larger organisms, like onions and humans, are multicellular, built from vast numbers of differently shaped cells specialized for distinct jobs.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-1-g6-guided", title: "Cells are the building blocks of life: guided practice",
     skillId: S_ngssMsLs11G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-1-g6","steps"],
@@ -2461,10 +2124,8 @@ const activities: Activity[] = [
   }, [
     "What direct microscope evidence in the Grade 6 log supports the claim that living things—unlike nonliving matter—are composed of cells? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What direct microscope evidence in the Grade 6 log supports the claim that living things—unlike nonliving matter—are composed of cells? Answer with a single key word, number, tap, or card choice.",
-    "What direct microscope evidence in the Grade 6 log supports the claim that living things—unlike nonliving matter—are composed of cells? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound light microscopes, prepared living and mineral slides, and cell-observation sketches on the desk, what direct microscope evidence in the Grade 6 log supports the claim that living things—unlike nonliving matter—are composed of cells? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-1-g6-independent", title: "Cells are the building blocks of life: independent check",
     skillId: S_ngssMsLs11G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-1-g6"],
@@ -2474,10 +2135,8 @@ const activities: Activity[] = [
   }, [
     "Compare Specimen 1 (*Paramecium*) with Specimens 2 and 3 (onion skin and human cheek cells). What key diversity among living organisms does this comparison reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Specimen 1 (*Paramecium*) with Specimens 2 and 3 (onion skin and human cheek cells). What key diversity among living organisms does this comparison reveal? Answer with a single key word, number, tap, or card choice.",
-    "Compare Specimen 1 (*Paramecium*) with Specimens 2 and 3 (onion skin and human cheek cells). What key diversity among living organisms does this comparison reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound light microscopes, prepared living and mineral slides, and cell-observation sketches on the desk, compare Specimen 1 (*Paramecium*) with Specimens 2 and 3 (onion skin and human cheek cells). What key diversity among living organisms does this comparison reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-1-g6-match", title: "Cells are the building blocks of life: sort and match",
     skillId: S_ngssMsLs11G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-1-g6"],
@@ -2492,10 +2151,8 @@ const activities: Activity[] = [
   }, [
     "Classify each 400× microscope specimen as a unicellular living organism, multicellular living tissue, or nonliving material. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each 400× microscope specimen as a unicellular living organism, multicellular living tissue, or nonliving material. Tap, slide, or name each matching pair.",
-    "Classify each 400× microscope specimen as a unicellular living organism, multicellular living tissue, or nonliving material. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful compound light microscopes, prepared living and mineral slides, and cell-observation sketches on the desk, classify each 400× microscope specimen as a unicellular living organism, multicellular living tissue, or nonliving material. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-1-g6-check", title: "Cells are the building blocks of life: formative check",
     skillId: S_ngssMsLs11G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-1-g6","rubric-cards"],
@@ -2505,10 +2162,8 @@ const activities: Activity[] = [
   }, [
     "A student spots a single green *Euglena* swimming through a drop of ditch water and argues it cannot be alive because it lacks a stomach, brain, or multi-cell tissues. Which evidence-based biological principle answers that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student spots a single green *Euglena* swimming through a drop of ditch water and argues it cannot be alive because it lacks a stomach, brain, or multi-cell tissues. Which evidence-based biological principle answers that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student spots a single green *Euglena* swimming through a drop of ditch water and argues it cannot be alive because it lacks a stomach, brain, or multi-cell tissues. Which evidence-based biological principle answers that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound light microscopes, prepared living and mineral slides, and cell-observation sketches on the desk, a student spots a single green *Euglena* swimming through a drop of ditch water and argues it cannot be alive because it lacks a stomach, brain, or multi-cell tissues. Which evidence-based biological principle answers that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-1-g6-reteach", title: "Cells are the building blocks of life: another way in",
     skillId: S_ngssMsLs11G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-1-g6","steps"],
@@ -2517,10 +2172,8 @@ const activities: Activity[] = [
   }, [
     "Check three visual hallmarks whenever you inspect an unknown microscope sample for life: (1) Repeating membrane-enclosed compartments (cells); (2) Organized internal structures such as nuclei, vacuoles, or green chloroplasts; and (3) Evidence of living shapes—whether one lone self-sufficient cell in water or many specialized cells linked into tissues. Sharp, uniform mineral crystals or featureless plastic fibers lack cellular organization. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check three visual hallmarks whenever you inspect an unknown microscope sample for life: (1) Repeating membrane-enclosed compartments (cells); (2) Organized internal structures such as nuclei, vacuoles, or green chloroplasts; and (3) Evidence of living shapes—whether one lone self-sufficient cell in water or many specialized cells linked into tissues. Sharp, uniform mineral crystals or featureless plastic fibers lack cellular organization. Listen or read along; use a key word, tap, or card when ready.",
-    "Check three visual hallmarks whenever you inspect an unknown microscope sample for life: (1) Repeating membrane-enclosed compartments (cells); (2) Organized internal structures such as nuclei, vacuoles, or green chloroplasts; and (3) Evidence of living shapes—whether one lone self-sufficient cell in water or many specialized cells linked into tissues. Sharp, uniform mineral crystals or featureless plastic fibers lack cellular organization. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful compound light microscopes, prepared living and mineral slides, and cell-observation sketches mirroring the lesson board while reading aloud; no response is required yet. Say: Check three visual hallmarks whenever you inspect an unknown microscope sample for life: (1) Repeating membrane-enclosed compartments (cells); (2) Organized internal structures such as nuclei, vacuoles, or green chloroplasts; and (3) Evidence of living shapes—whether one lone self-sufficient cell in water or many specialized cells linked into tissues. Sharp, uniform mineral crystals or featureless plastic fibers lack cellular organization.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-1-g6-transfer", title: "Cells are the building blocks of life: astrobiology desert-crust inspection",
     skillId: S_ngssMsLs11G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -2531,10 +2184,8 @@ const activities: Activity[] = [
   }, [
     "Researchers examining an extreme desert salt crust under a high-power microscope observe microscopic repeating membrane-enclosed spheres actively pinching into pairs beside jagged iron-oxide dust specks. Which observation provides evidence of living cells? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Researchers examining an extreme desert salt crust under a high-power microscope observe microscopic repeating membrane-enclosed spheres actively pinching into pairs beside jagged iron-oxide dust specks. Which observation provides evidence of living cells? Answer with a single key word, number, tap, or card choice.",
-    "Researchers examining an extreme desert salt crust under a high-power microscope observe microscopic repeating membrane-enclosed spheres actively pinching into pairs beside jagged iron-oxide dust specks. Which observation provides evidence of living cells? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound light microscopes, prepared living and mineral slides, and cell-observation sketches on the desk, researchers examining an extreme desert salt crust under a high-power microscope observe microscopic repeating membrane-enclosed spheres actively pinching into pairs beside jagged iron-oxide dust specks. Which observation provides evidence of living cells? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-1-g6-show", title: "Cells are the building blocks of life: show what you know",
     skillId: S_ngssMsLs11G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-1-g6","rubric-cards","help-cards"],
@@ -2545,10 +2196,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-based conclusion accurately summarizes the Grade 6 Compound Microscope Investigation Log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-based conclusion accurately summarizes the Grade 6 Compound Microscope Investigation Log? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-based conclusion accurately summarizes the Grade 6 Compound Microscope Investigation Log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound light microscopes, prepared living and mineral slides, and cell-observation sketches on the desk, which evidence-based conclusion accurately summarizes the Grade 6 Compound Microscope Investigation Log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-2-g6-instruction", title: "Cell parts, cell jobs: worked example",
     skillId: S_ngssMsLs12G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-2-g6","steps"],
@@ -2557,10 +2206,8 @@ const activities: Activity[] = [
   }, [
     "A cell is not an empty bubble filled with random dots—it operates as an integrated microscopic system whose specialized parts work together to keep the whole cell alive. Both plant and animal cells rely on a selective cell membrane to control what crosses in and out, a nucleus holding genetic instructions, and mitochondria that release usable energy from food molecules. Plant cells add two extra structures suited to life anchored in sunlight: chloroplasts that capture solar energy to manufacture sugars, and a rigid outer cell wall that supports stems and leaves against gravity. Follow the worked example step by step; replay or pause any part before continuing.",
     "A cell is not an empty bubble filled with random dots—it operates as an integrated microscopic system whose specialized parts work together to keep the whole cell alive. Both plant and animal cells rely on a selective cell membrane to control what crosses in and out, a nucleus holding genetic instructions, and mitochondria that release usable energy from food molecules. Plant cells add two extra structures suited to life anchored in sunlight: chloroplasts that capture solar energy to manufacture sugars, and a rigid outer cell wall that supports stems and leaves against gravity. Listen or read along; use a key word, tap, or card when ready.",
-    "A cell is not an empty bubble filled with random dots—it operates as an integrated microscopic system whose specialized parts work together to keep the whole cell alive. Both plant and animal cells rely on a selective cell membrane to control what crosses in and out, a nucleus holding genetic instructions, and mitochondria that release usable energy from food molecules. Plant cells add two extra structures suited to life anchored in sunlight: chloroplasts that capture solar energy to manufacture sugars, and a rigid outer cell wall that supports stems and leaves against gravity. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plant-and-animal cell model boards, organelle function cards, and selective-membrane demos mirroring the lesson board while reading aloud; no response is required yet. Say: A cell is not an empty bubble filled with random dots—it operates as an integrated microscopic system whose specialized parts work together to keep the whole cell alive. Both plant and animal cells rely on a selective cell membrane to control what crosses in and out, a nucleus holding genetic instructions, and mitochondria that release usable energy from food molecules. Plant cells add two extra structures suited to life anchored in sunlight: chloroplasts that capture solar energy to manufacture sugars, and a rigid outer cell wall that supports stems and leaves against gravity.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-2-g6-guided", title: "Cell parts, cell jobs: guided practice",
     skillId: S_ngssMsLs12G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-2-g6","steps"],
@@ -2570,10 +2217,8 @@ const activities: Activity[] = [
   }, [
     "Using the Functional Cell System Model, why do plant leaf cells require BOTH chloroplasts and mitochondria, whereas animal muscle cells have mitochondria without chloroplasts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Functional Cell System Model, why do plant leaf cells require BOTH chloroplasts and mitochondria, whereas animal muscle cells have mitochondria without chloroplasts? Answer with a single key word, number, tap, or card choice.",
-    "Using the Functional Cell System Model, why do plant leaf cells require BOTH chloroplasts and mitochondria, whereas animal muscle cells have mitochondria without chloroplasts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant-and-animal cell model boards, organelle function cards, and selective-membrane demos on the desk, using the Functional Cell System Model, why do plant leaf cells require BOTH chloroplasts and mitochondria, whereas animal muscle cells have mitochondria without chloroplasts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-2-g6-independent", title: "Cell parts, cell jobs: independent check",
     skillId: S_ngssMsLs12G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-2-g6"],
@@ -2583,10 +2228,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a chemical toxin suddenly seals a cell's membrane so that NOTHING can pass inward or outward across it. How would that single organelle breakdown impact the cell as a whole? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a chemical toxin suddenly seals a cell's membrane so that NOTHING can pass inward or outward across it. How would that single organelle breakdown impact the cell as a whole? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a chemical toxin suddenly seals a cell's membrane so that NOTHING can pass inward or outward across it. How would that single organelle breakdown impact the cell as a whole? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant-and-animal cell model boards, organelle function cards, and selective-membrane demos on the desk, suppose a chemical toxin suddenly seals a cell's membrane so that NOTHING can pass inward or outward across it. How would that single organelle breakdown impact the cell as a whole? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-2-g6-match", title: "Cell parts, cell jobs: sort and match",
     skillId: S_ngssMsLs12G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-2-g6"],
@@ -2601,10 +2244,8 @@ const activities: Activity[] = [
   }, [
     "Match each core cell structure to the specific role it contributes to whole-cell function. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each core cell structure to the specific role it contributes to whole-cell function. Tap, slide, or name each matching pair.",
-    "Match each core cell structure to the specific role it contributes to whole-cell function. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful plant-and-animal cell model boards, organelle function cards, and selective-membrane demos on the desk, match each core cell structure to the specific role it contributes to whole-cell function. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-2-g6-check", title: "Cell parts, cell jobs: formative check",
     skillId: S_ngssMsLs12G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-2-g6","rubric-cards"],
@@ -2614,10 +2255,8 @@ const activities: Activity[] = [
   }, [
     "When biologists compare an active heart muscle cell (which contracts nonstop day and night) with a quiet outer skin cell, they count far more mitochondria inside the heart cell. What cell-model principle does this illustrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When biologists compare an active heart muscle cell (which contracts nonstop day and night) with a quiet outer skin cell, they count far more mitochondria inside the heart cell. What cell-model principle does this illustrate? Answer with a single key word, number, tap, or card choice.",
-    "When biologists compare an active heart muscle cell (which contracts nonstop day and night) with a quiet outer skin cell, they count far more mitochondria inside the heart cell. What cell-model principle does this illustrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant-and-animal cell model boards, organelle function cards, and selective-membrane demos on the desk, when biologists compare an active heart muscle cell (which contracts nonstop day and night) with a quiet outer skin cell, they count far more mitochondria inside the heart cell. What cell-model principle does this illustrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-2-g6-reteach", title: "Cell parts, cell jobs: another way in",
     skillId: S_ngssMsLs12G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-2-g6","steps"],
@@ -2626,10 +2265,8 @@ const activities: Activity[] = [
   }, [
     "Picture a living cell as a self-contained workshop. The cell membrane is the security gate checking deliveries in and trash out. The nucleus is the blueprint office storing operating instructions. Mitochondria are the power generators turning fuel into usable energy. In plant workshops, chloroplasts act as rooftop solar panels making the fuel from sunlight, while the cell wall acts as sturdy brick framing around the outside gate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a living cell as a self-contained workshop. The cell membrane is the security gate checking deliveries in and trash out. The nucleus is the blueprint office storing operating instructions. Mitochondria are the power generators turning fuel into usable energy. In plant workshops, chloroplasts act as rooftop solar panels making the fuel from sunlight, while the cell wall acts as sturdy brick framing around the outside gate. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a living cell as a self-contained workshop. The cell membrane is the security gate checking deliveries in and trash out. The nucleus is the blueprint office storing operating instructions. Mitochondria are the power generators turning fuel into usable energy. In plant workshops, chloroplasts act as rooftop solar panels making the fuel from sunlight, while the cell wall acts as sturdy brick framing around the outside gate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plant-and-animal cell model boards, organelle function cards, and selective-membrane demos mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a living cell as a self-contained workshop. The cell membrane is the security gate checking deliveries in and trash out. The nucleus is the blueprint office storing operating instructions. Mitochondria are the power generators turning fuel into usable energy. In plant workshops, chloroplasts act as rooftop solar panels making the fuel from sunlight, while the cell wall acts as sturdy brick framing around the outside gate.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-2-g6-transfer", title: "Cell parts, cell jobs: salted celery-stalk lab demo",
     skillId: S_ngssMsLs12G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -2640,10 +2277,8 @@ const activities: Activity[] = [
   }, [
     "When sixth graders soak a crisp celery stalk in concentrated salt water for an hour, water moves out of the cells and the stalk turns limp—yet under a microscope the individual plant cells keep their outer rectangular outlines instead of vanishing. Which two cell structures explain this result? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When sixth graders soak a crisp celery stalk in concentrated salt water for an hour, water moves out of the cells and the stalk turns limp—yet under a microscope the individual plant cells keep their outer rectangular outlines instead of vanishing. Which two cell structures explain this result? Answer with a single key word, number, tap, or card choice.",
-    "When sixth graders soak a crisp celery stalk in concentrated salt water for an hour, water moves out of the cells and the stalk turns limp—yet under a microscope the individual plant cells keep their outer rectangular outlines instead of vanishing. Which two cell structures explain this result? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant-and-animal cell model boards, organelle function cards, and selective-membrane demos on the desk, when sixth graders soak a crisp celery stalk in concentrated salt water for an hour, water moves out of the cells and the stalk turns limp—yet under a microscope the individual plant cells keep their outer rectangular outlines instead of vanishing. Which two cell structures explain this result? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-2-g6-show", title: "Cell parts, cell jobs: show what you know",
     skillId: S_ngssMsLs12G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-2-g6","rubric-cards","help-cards"],
@@ -2654,10 +2289,8 @@ const activities: Activity[] = [
   }, [
     "A student says cell parts work completely independently like loose marbles inside a jar. Which system-model explanation corrects that view by linking parts to whole-cell function? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student says cell parts work completely independently like loose marbles inside a jar. Which system-model explanation corrects that view by linking parts to whole-cell function? Answer with a single key word, number, tap, or card choice.",
-    "A student says cell parts work completely independently like loose marbles inside a jar. Which system-model explanation corrects that view by linking parts to whole-cell function? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant-and-animal cell model boards, organelle function cards, and selective-membrane demos on the desk, a student says cell parts work completely independently like loose marbles inside a jar. Which system-model explanation corrects that view by linking parts to whole-cell function? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-3-g6-instruction", title: "A body of systems: worked example",
     skillId: S_ngssMsLs13G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-3-g6","steps"],
@@ -2666,10 +2299,8 @@ const activities: Activity[] = [
   }, [
     "A multicellular body is not a single giant sack of cells—it is a nested hierarchy of interacting subsystems built from specialized groups of cells. Similar specialized cells organize into tissues, distinct tissues combine into organs like the heart or lungs, and linked organs form organ systems. During the Exercise Physiology stair climb, leg muscle cells demanded extra oxygen and glucose while releasing extra carbon dioxide. Because body subsystems interact constantly, the nervous system signaled the respiratory system to jump from 14 to 34 breaths per minute and the circulatory system to double heart rate from 72 to 136 beats per minute so blood could deliver fuel and sweep wastes away. Follow the worked example step by step; replay or pause any part before continuing.",
     "A multicellular body is not a single giant sack of cells—it is a nested hierarchy of interacting subsystems built from specialized groups of cells. Similar specialized cells organize into tissues, distinct tissues combine into organs like the heart or lungs, and linked organs form organ systems. During the Exercise Physiology stair climb, leg muscle cells demanded extra oxygen and glucose while releasing extra carbon dioxide. Because body subsystems interact constantly, the nervous system signaled the respiratory system to jump from 14 to 34 breaths per minute and the circulatory system to double heart rate from 72 to 136 beats per minute so blood could deliver fuel and sweep wastes away. Listen or read along; use a key word, tap, or card when ready.",
-    "A multicellular body is not a single giant sack of cells—it is a nested hierarchy of interacting subsystems built from specialized groups of cells. Similar specialized cells organize into tissues, distinct tissues combine into organs like the heart or lungs, and linked organs form organ systems. During the Exercise Physiology stair climb, leg muscle cells demanded extra oxygen and glucose while releasing extra carbon dioxide. Because body subsystems interact constantly, the nervous system signaled the respiratory system to jump from 14 to 34 breaths per minute and the circulatory system to double heart rate from 72 to 136 beats per minute so blood could deliver fuel and sweep wastes away. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful body-hierarchy cards (cell-tissue-organ-system), exercise physiology logs, and system-interaction webs mirroring the lesson board while reading aloud; no response is required yet. Say: A multicellular body is not a single giant sack of cells—it is a nested hierarchy of interacting subsystems built from specialized groups of cells. Similar specialized cells organize into tissues, distinct tissues combine into organs like the heart or lungs, and linked organs form organ systems. During the Exercise Physiology stair climb, leg muscle cells demanded extra oxygen and glucose while releasing extra carbon dioxide. Because body subsystems interact constantly, the nervous system signaled the respiratory system to jump from 14 to 34 breaths per minute and the circulatory system to double heart rate from 72 to 136 beats per minute so blood could deliver fuel and sweep wastes away.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-3-g6-guided", title: "A body of systems: guided practice",
     skillId: S_ngssMsLs13G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-3-g6","steps"],
@@ -2679,10 +2310,8 @@ const activities: Activity[] = [
   }, [
     "Using the Exercise Physiology Lab Log, why did BOTH breathing rate (14 to 34 breaths/min) and heart rate (72 to 136 beats/min) surge together while the student's leg muscles climbed stairs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Exercise Physiology Lab Log, why did BOTH breathing rate (14 to 34 breaths/min) and heart rate (72 to 136 beats/min) surge together while the student's leg muscles climbed stairs? Answer with a single key word, number, tap, or card choice.",
-    "Using the Exercise Physiology Lab Log, why did BOTH breathing rate (14 to 34 breaths/min) and heart rate (72 to 136 beats/min) surge together while the student's leg muscles climbed stairs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-hierarchy cards (cell-tissue-organ-system), exercise physiology logs, and system-interaction webs on the desk, using the Exercise Physiology Lab Log, why did BOTH breathing rate (14 to 34 breaths/min) and heart rate (72 to 136 beats/min) surge together while the student's leg muscles climbed stairs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-3-g6-independent", title: "A body of systems: independent check",
     skillId: S_ngssMsLs13G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-3-g6"],
@@ -2692,10 +2321,8 @@ const activities: Activity[] = [
   }, [
     "Which structural sequence accurately traces how microscopic cells assemble into a working body subsystem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which structural sequence accurately traces how microscopic cells assemble into a working body subsystem? Answer with a single key word, number, tap, or card choice.",
-    "Which structural sequence accurately traces how microscopic cells assemble into a working body subsystem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-hierarchy cards (cell-tissue-organ-system), exercise physiology logs, and system-interaction webs on the desk, which structural sequence accurately traces how microscopic cells assemble into a working body subsystem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-3-g6-match", title: "A body of systems: sort and match",
     skillId: S_ngssMsLs13G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-3-g6"],
@@ -2710,10 +2337,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of interacting body subsystems to the coordinated physiological job they carry out together. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of interacting body subsystems to the coordinated physiological job they carry out together. Tap, slide, or name each matching pair.",
-    "Match each pair of interacting body subsystems to the coordinated physiological job they carry out together. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful body-hierarchy cards (cell-tissue-organ-system), exercise physiology logs, and system-interaction webs on the desk, match each pair of interacting body subsystems to the coordinated physiological job they carry out together. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-3-g6-check", title: "A body of systems: formative check",
     skillId: S_ngssMsLs13G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-3-g6","rubric-cards"],
@@ -2723,10 +2348,8 @@ const activities: Activity[] = [
   }, [
     "When asthma narrows a student's lung airways (respiratory subsystem) during a brisk walk, their leg muscles quickly feel weak and fatigued even though the leg muscles themselves are completely healthy. What does this demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When asthma narrows a student's lung airways (respiratory subsystem) during a brisk walk, their leg muscles quickly feel weak and fatigued even though the leg muscles themselves are completely healthy. What does this demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "When asthma narrows a student's lung airways (respiratory subsystem) during a brisk walk, their leg muscles quickly feel weak and fatigued even though the leg muscles themselves are completely healthy. What does this demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-hierarchy cards (cell-tissue-organ-system), exercise physiology logs, and system-interaction webs on the desk, when asthma narrows a student's lung airways (respiratory subsystem) during a brisk walk, their leg muscles quickly feel weak and fatigued even though the leg muscles themselves are completely healthy. What does this demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-3-g6-reteach", title: "A body of systems: another way in",
     skillId: S_ngssMsLs13G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-3-g6","steps"],
@@ -2735,10 +2358,8 @@ const activities: Activity[] = [
   }, [
     "Remember two linked ideas for body systems. First, zoom out step by step: Specialized Cells -> Tissues -> Organs -> Organ Systems -> Whole Organism. Second, trace the handoffs between systems during any real action—breathing, eating, or sprinting. Ask: 'What resource did System A gather or process, and which System B carries or uses it next?' If one handoff slows, downstream systems feel the impact immediately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember two linked ideas for body systems. First, zoom out step by step: Specialized Cells -> Tissues -> Organs -> Organ Systems -> Whole Organism. Second, trace the handoffs between systems during any real action—breathing, eating, or sprinting. Ask: 'What resource did System A gather or process, and which System B carries or uses it next?' If one handoff slows, downstream systems feel the impact immediately. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember two linked ideas for body systems. First, zoom out step by step: Specialized Cells -> Tissues -> Organs -> Organ Systems -> Whole Organism. Second, trace the handoffs between systems during any real action—breathing, eating, or sprinting. Ask: 'What resource did System A gather or process, and which System B carries or uses it next?' If one handoff slows, downstream systems feel the impact immediately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful body-hierarchy cards (cell-tissue-organ-system), exercise physiology logs, and system-interaction webs mirroring the lesson board while reading aloud; no response is required yet. Say: Remember two linked ideas for body systems. First, zoom out step by step: Specialized Cells -> Tissues -> Organs -> Organ Systems -> Whole Organism. Second, trace the handoffs between systems during any real action—breathing, eating, or sprinting. Ask: 'What resource did System A gather or process, and which System B carries or uses it next?' If one handoff slows, downstream systems feel the impact immediately.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-3-g6-transfer", title: "A body of systems: post-lunch glucose absorption trace",
     skillId: S_ngssMsLs13G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -2749,10 +2370,8 @@ const activities: Activity[] = [
   }, [
     "Twenty minutes after a student eats whole-grain pasta, broken-down glucose molecules cross microscopic absorptive cells lining the small intestine straight into tiny surrounding blood capillaries. Which two interacting body subsystems cooperate at that boundary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Twenty minutes after a student eats whole-grain pasta, broken-down glucose molecules cross microscopic absorptive cells lining the small intestine straight into tiny surrounding blood capillaries. Which two interacting body subsystems cooperate at that boundary? Answer with a single key word, number, tap, or card choice.",
-    "Twenty minutes after a student eats whole-grain pasta, broken-down glucose molecules cross microscopic absorptive cells lining the small intestine straight into tiny surrounding blood capillaries. Which two interacting body subsystems cooperate at that boundary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-hierarchy cards (cell-tissue-organ-system), exercise physiology logs, and system-interaction webs on the desk, twenty minutes after a student eats whole-grain pasta, broken-down glucose molecules cross microscopic absorptive cells lining the small intestine straight into tiny surrounding blood capillaries. Which two interacting body subsystems cooperate at that boundary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-3-g6-show", title: "A body of systems: show what you know",
     skillId: S_ngssMsLs13G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-3-g6","rubric-cards","help-cards"],
@@ -2763,10 +2382,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-based argument best supports the claim that the human body operates as a system of interacting subsystems made from groups of cells? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-based argument best supports the claim that the human body operates as a system of interacting subsystems made from groups of cells? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-based argument best supports the claim that the human body operates as a system of interacting subsystems made from groups of cells? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-hierarchy cards (cell-tissue-organ-system), exercise physiology logs, and system-interaction webs on the desk, which evidence-based argument best supports the claim that the human body operates as a system of interacting subsystems made from groups of cells? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-4-g6-instruction", title: "Built and behaving to reproduce: worked example",
     skillId: S_ngssMsLs14G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-4-g6","steps"],
@@ -2775,10 +2392,8 @@ const activities: Activity[] = [
   }, [
     "Passing genes to the next generation is challenging in wild habitats, so animals evolve specialized behaviors and plants evolve specialized structures that tilt the odds of reproductive success upward. Courtship displays—like satin bowerbirds arranging blue ornaments—attract mates, while parental care—like emperor penguins huddling tightly against Antarctic blizzards—more than triples egg hatching survival from 24% to 78%. Plants cannot walk or guard offspring, so they rely on specialized physical structures: vivid nectar-rich petals recruit bees to transfer pollen (lifting seed-pod formation from 19% to 88%), and winged maple samaras ride breezes 28 meters away into sunlit ground free from parent-tree competition. Follow the worked example step by step; replay or pause any part before continuing.",
     "Passing genes to the next generation is challenging in wild habitats, so animals evolve specialized behaviors and plants evolve specialized structures that tilt the odds of reproductive success upward. Courtship displays—like satin bowerbirds arranging blue ornaments—attract mates, while parental care—like emperor penguins huddling tightly against Antarctic blizzards—more than triples egg hatching survival from 24% to 78%. Plants cannot walk or guard offspring, so they rely on specialized physical structures: vivid nectar-rich petals recruit bees to transfer pollen (lifting seed-pod formation from 19% to 88%), and winged maple samaras ride breezes 28 meters away into sunlit ground free from parent-tree competition. Listen or read along; use a key word, tap, or card when ready.",
-    "Passing genes to the next generation is challenging in wild habitats, so animals evolve specialized behaviors and plants evolve specialized structures that tilt the odds of reproductive success upward. Courtship displays—like satin bowerbirds arranging blue ornaments—attract mates, while parental care—like emperor penguins huddling tightly against Antarctic blizzards—more than triples egg hatching survival from 24% to 78%. Plants cannot walk or guard offspring, so they rely on specialized physical structures: vivid nectar-rich petals recruit bees to transfer pollen (lifting seed-pod formation from 19% to 88%), and winged maple samaras ride breezes 28 meters away into sunlit ground free from parent-tree competition. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pollination and seed-dispersal specimen cards, field survival tables, and reasoning frames mirroring the lesson board while reading aloud; no response is required yet. Say: Passing genes to the next generation is challenging in wild habitats, so animals evolve specialized behaviors and plants evolve specialized structures that tilt the odds of reproductive success upward. Courtship displays—like satin bowerbirds arranging blue ornaments—attract mates, while parental care—like emperor penguins huddling tightly against Antarctic blizzards—more than triples egg hatching survival from 24% to 78%. Plants cannot walk or guard offspring, so they rely on specialized physical structures: vivid nectar-rich petals recruit bees to transfer pollen (lifting seed-pod formation from 19% to 88%), and winged maple samaras ride breezes 28 meters away into sunlit ground free from parent-tree competition.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-4-g6-guided", title: "Built and behaving to reproduce: guided practice",
     skillId: S_ngssMsLs14G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-4-g6","steps"],
@@ -2788,10 +2403,8 @@ const activities: Activity[] = [
   }, [
     "Using Study 3 in the Meadow & Polar Dataset, how do the bright lavender petals and nectar tubes of wild bergamot improve the plant's reproductive success? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using Study 3 in the Meadow & Polar Dataset, how do the bright lavender petals and nectar tubes of wild bergamot improve the plant's reproductive success? Answer with a single key word, number, tap, or card choice.",
-    "Using Study 3 in the Meadow & Polar Dataset, how do the bright lavender petals and nectar tubes of wild bergamot improve the plant's reproductive success? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pollination and seed-dispersal specimen cards, field survival tables, and reasoning frames on the desk, using Study 3 in the Meadow & Polar Dataset, how do the bright lavender petals and nectar tubes of wild bergamot improve the plant's reproductive success? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-4-g6-independent", title: "Built and behaving to reproduce: independent check",
     skillId: S_ngssMsLs14G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-4-g6"],
@@ -2801,10 +2414,8 @@ const activities: Activity[] = [
   }, [
     "In Study 4, how do winged maple samaras drifting 28 m from the parent tree increase reproductive odds compared with wingless seeds dropping 1.5 m beneath the trunk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Study 4, how do winged maple samaras drifting 28 m from the parent tree increase reproductive odds compared with wingless seeds dropping 1.5 m beneath the trunk? Answer with a single key word, number, tap, or card choice.",
-    "In Study 4, how do winged maple samaras drifting 28 m from the parent tree increase reproductive odds compared with wingless seeds dropping 1.5 m beneath the trunk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pollination and seed-dispersal specimen cards, field survival tables, and reasoning frames on the desk, in Study 4, how do winged maple samaras drifting 28 m from the parent tree increase reproductive odds compared with wingless seeds dropping 1.5 m beneath the trunk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-4-g6-match", title: "Built and behaving to reproduce: sort and match",
     skillId: S_ngssMsLs14G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-4-g6"],
@@ -2819,10 +2430,8 @@ const activities: Activity[] = [
   }, [
     "Match each biological trait to the way it raises the probability of successful reproduction. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each biological trait to the way it raises the probability of successful reproduction. Tap, slide, or name each matching pair.",
-    "Match each biological trait to the way it raises the probability of successful reproduction. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pollination and seed-dispersal specimen cards, field survival tables, and reasoning frames on the desk, match each biological trait to the way it raises the probability of successful reproduction. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-4-g6-check", title: "Built and behaving to reproduce: formative check",
     skillId: S_ngssMsLs14G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-4-g6","rubric-cards"],
@@ -2832,10 +2441,8 @@ const activities: Activity[] = [
   }, [
     "A student concludes from Study 1 that emperor penguin huddling guarantees 100% of eggs will hatch every winter. How does the empirical evidence refine that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student concludes from Study 1 that emperor penguin huddling guarantees 100% of eggs will hatch every winter. How does the empirical evidence refine that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student concludes from Study 1 that emperor penguin huddling guarantees 100% of eggs will hatch every winter. How does the empirical evidence refine that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pollination and seed-dispersal specimen cards, field survival tables, and reasoning frames on the desk, a student concludes from Study 1 that emperor penguin huddling guarantees 100% of eggs will hatch every winter. How does the empirical evidence refine that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-4-g6-reteach", title: "Built and behaving to reproduce: another way in",
     skillId: S_ngssMsLs14G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-4-g6","steps"],
@@ -2844,10 +2451,8 @@ const activities: Activity[] = [
   }, [
     "Connect every reproductive adaptation to a clear cause-and-effect chain backed by numbers. For ANIMALS, ask whether a behavior helps find a mate (courtship songs, displays, nests) or helps young survive to adulthood (huddling, feeding, guarding). For PLANTS, ask whether a structure helps get pollen transferred (vivid petals, fragrance, nectar) or helps scatter seeds to open ground (wings, floating husks, hooks, fleshy fruit). Always speak in terms of higher probability, not 100% guarantees. Follow the worked example step by step; replay or pause any part before continuing.",
     "Connect every reproductive adaptation to a clear cause-and-effect chain backed by numbers. For ANIMALS, ask whether a behavior helps find a mate (courtship songs, displays, nests) or helps young survive to adulthood (huddling, feeding, guarding). For PLANTS, ask whether a structure helps get pollen transferred (vivid petals, fragrance, nectar) or helps scatter seeds to open ground (wings, floating husks, hooks, fleshy fruit). Always speak in terms of higher probability, not 100% guarantees. Listen or read along; use a key word, tap, or card when ready.",
-    "Connect every reproductive adaptation to a clear cause-and-effect chain backed by numbers. For ANIMALS, ask whether a behavior helps find a mate (courtship songs, displays, nests) or helps young survive to adulthood (huddling, feeding, guarding). For PLANTS, ask whether a structure helps get pollen transferred (vivid petals, fragrance, nectar) or helps scatter seeds to open ground (wings, floating husks, hooks, fleshy fruit). Always speak in terms of higher probability, not 100% guarantees. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pollination and seed-dispersal specimen cards, field survival tables, and reasoning frames mirroring the lesson board while reading aloud; no response is required yet. Say: Connect every reproductive adaptation to a clear cause-and-effect chain backed by numbers. For ANIMALS, ask whether a behavior helps find a mate (courtship songs, displays, nests) or helps young survive to adulthood (huddling, feeding, guarding). For PLANTS, ask whether a structure helps get pollen transferred (vivid petals, fragrance, nectar) or helps scatter seeds to open ground (wings, floating husks, hooks, fleshy fruit). Always speak in terms of higher probability, not 100% guarantees.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-4-g6-transfer", title: "Built and behaving to reproduce: prairie meadowlark nest-defense study",
     skillId: S_ngssMsLs14G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -2858,10 +2463,8 @@ const activities: Activity[] = [
   }, [
     "When a red fox nears a ground nest, a parent meadowlark flutters noisily away mimicking an injured wing to draw the fox 40 m from the chicks. Field surveys show 72% chick fledging at distracted nests versus 31% when parents flee silently. What claim does this dataset support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When a red fox nears a ground nest, a parent meadowlark flutters noisily away mimicking an injured wing to draw the fox 40 m from the chicks. Field surveys show 72% chick fledging at distracted nests versus 31% when parents flee silently. What claim does this dataset support? Answer with a single key word, number, tap, or card choice.",
-    "When a red fox nears a ground nest, a parent meadowlark flutters noisily away mimicking an injured wing to draw the fox 40 m from the chicks. Field surveys show 72% chick fledging at distracted nests versus 31% when parents flee silently. What claim does this dataset support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pollination and seed-dispersal specimen cards, field survival tables, and reasoning frames on the desk, when a red fox nears a ground nest, a parent meadowlark flutters noisily away mimicking an injured wing to draw the fox 40 m from the chicks. Field surveys show 72% chick fledging at distracted nests versus 31% when parents flee silently. What claim does this dataset support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-4-g6-show", title: "Built and behaving to reproduce: show what you know",
     skillId: S_ngssMsLs14G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-4-g6","rubric-cards","help-cards"],
@@ -2872,10 +2475,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-and-reasoning explanation accurately links BOTH animal behaviors and specialized plant structures to reproductive success? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-and-reasoning explanation accurately links BOTH animal behaviors and specialized plant structures to reproductive success? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-and-reasoning explanation accurately links BOTH animal behaviors and specialized plant structures to reproductive success? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pollination and seed-dispersal specimen cards, field survival tables, and reasoning frames on the desk, which evidence-and-reasoning explanation accurately links BOTH animal behaviors and specialized plant structures to reproductive success? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-5-g6-instruction", title: "Genes and environment grow the organism: worked example",
     skillId: S_ngssMsLs15G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-5-g6","steps"],
@@ -2884,10 +2485,8 @@ const activities: Activity[] = [
   }, [
     "How tall an organism grows—or how large its fruits, stems, or body mass become—is never decided by genes alone or by living conditions alone. Both inherited genetic factors and local environmental resources shape growth simultaneously. Controlled two-by-two experiments like the Greenhouse Sweet-Corn Investigation separate those two effects cleanly. Holding water and nitrogen optimal while comparing Dwarf (98 cm) against Tall (196 cm) isolates genetics: inherited alleles doubled stem height. Holding genetics constant inside the Tall cultivar while comparing low resources (118 cm) against optimal resources (196 cm) isolates environment: scarce water and nitrogen cut stem height by 78 cm and sliced ear mass by more than half. Follow the worked example step by step; replay or pause any part before continuing.",
     "How tall an organism grows—or how large its fruits, stems, or body mass become—is never decided by genes alone or by living conditions alone. Both inherited genetic factors and local environmental resources shape growth simultaneously. Controlled two-by-two experiments like the Greenhouse Sweet-Corn Investigation separate those two effects cleanly. Holding water and nitrogen optimal while comparing Dwarf (98 cm) against Tall (196 cm) isolates genetics: inherited alleles doubled stem height. Holding genetics constant inside the Tall cultivar while comparing low resources (118 cm) against optimal resources (196 cm) isolates environment: scarce water and nitrogen cut stem height by 78 cm and sliced ear mass by more than half. Listen or read along; use a key word, tap, or card when ready.",
-    "How tall an organism grows—or how large its fruits, stems, or body mass become—is never decided by genes alone or by living conditions alone. Both inherited genetic factors and local environmental resources shape growth simultaneously. Controlled two-by-two experiments like the Greenhouse Sweet-Corn Investigation separate those two effects cleanly. Holding water and nitrogen optimal while comparing Dwarf (98 cm) against Tall (196 cm) isolates genetics: inherited alleles doubled stem height. Holding genetics constant inside the Tall cultivar while comparing low resources (118 cm) against optimal resources (196 cm) isolates environment: scarce water and nitrogen cut stem height by 78 cm and sliced ear mass by more than half. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful controlled greenhouse growth tables, cultivar comparison bar charts, and factor-isolation mats mirroring the lesson board while reading aloud; no response is required yet. Say: How tall an organism grows—or how large its fruits, stems, or body mass become—is never decided by genes alone or by living conditions alone. Both inherited genetic factors and local environmental resources shape growth simultaneously. Controlled two-by-two experiments like the Greenhouse Sweet-Corn Investigation separate those two effects cleanly. Holding water and nitrogen optimal while comparing Dwarf (98 cm) against Tall (196 cm) isolates genetics: inherited alleles doubled stem height. Holding genetics constant inside the Tall cultivar while comparing low resources (118 cm) against optimal resources (196 cm) isolates environment: scarce water and nitrogen cut stem height by 78 cm and sliced ear mass by more than half.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-5-g6-guided", title: "Genes and environment grow the organism: guided practice",
     skillId: S_ngssMsLs15G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-5-g6","steps"],
@@ -2897,10 +2496,8 @@ const activities: Activity[] = [
   }, [
     "Compare Group 2 (Dwarf + Optimal water & nitrogen: 98 cm) with Group 4 (Tall + Optimal water & nitrogen: 196 cm). What explains why Group 4 grew twice as tall under identical greenhouse conditions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Group 2 (Dwarf + Optimal water & nitrogen: 98 cm) with Group 4 (Tall + Optimal water & nitrogen: 196 cm). What explains why Group 4 grew twice as tall under identical greenhouse conditions? Answer with a single key word, number, tap, or card choice.",
-    "Compare Group 2 (Dwarf + Optimal water & nitrogen: 98 cm) with Group 4 (Tall + Optimal water & nitrogen: 196 cm). What explains why Group 4 grew twice as tall under identical greenhouse conditions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled greenhouse growth tables, cultivar comparison bar charts, and factor-isolation mats on the desk, compare Group 2 (Dwarf + Optimal water & nitrogen: 98 cm) with Group 4 (Tall + Optimal water & nitrogen: 196 cm). What explains why Group 4 grew twice as tall under identical greenhouse conditions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-5-g6-independent", title: "Genes and environment grow the organism: independent check",
     skillId: S_ngssMsLs15G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-5-g6"],
@@ -2910,10 +2507,8 @@ const activities: Activity[] = [
   }, [
     "Now hold genetics constant by comparing Group 3 (Tall + Low resources: 118 cm, 140 g ears) with Group 4 (Tall + Optimal resources: 196 cm, 310 g ears). What does this pair prove? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now hold genetics constant by comparing Group 3 (Tall + Low resources: 118 cm, 140 g ears) with Group 4 (Tall + Optimal resources: 196 cm, 310 g ears). What does this pair prove? Answer with a single key word, number, tap, or card choice.",
-    "Now hold genetics constant by comparing Group 3 (Tall + Low resources: 118 cm, 140 g ears) with Group 4 (Tall + Optimal resources: 196 cm, 310 g ears). What does this pair prove? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled greenhouse growth tables, cultivar comparison bar charts, and factor-isolation mats on the desk, now hold genetics constant by comparing Group 3 (Tall + Low resources: 118 cm, 140 g ears) with Group 4 (Tall + Optimal resources: 196 cm, 310 g ears). What does this pair prove? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-5-g6-match", title: "Genes and environment grow the organism: sort and match",
     skillId: S_ngssMsLs15G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-5-g6"],
@@ -2928,10 +2523,8 @@ const activities: Activity[] = [
   }, [
     "Classify each organism-growth finding as demonstrating primarily a genetic factor, an environmental factor, or both acting together. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each organism-growth finding as demonstrating primarily a genetic factor, an environmental factor, or both acting together. Tap, slide, or name each matching pair.",
-    "Classify each organism-growth finding as demonstrating primarily a genetic factor, an environmental factor, or both acting together. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful controlled greenhouse growth tables, cultivar comparison bar charts, and factor-isolation mats on the desk, classify each organism-growth finding as demonstrating primarily a genetic factor, an environmental factor, or both acting together. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-5-g6-check", title: "Genes and environment grow the organism: formative check",
     skillId: S_ngssMsLs15G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-5-g6","rubric-cards"],
@@ -2941,10 +2534,8 @@ const activities: Activity[] = [
   }, [
     "A student compares ONLY Group 2 (Dwarf + Optimal: 98 cm) against Group 3 (Tall + Low: 118 cm) and claims soil nitrogen and water barely affect corn growth. What experimental-reasoning flaw undermines that conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student compares ONLY Group 2 (Dwarf + Optimal: 98 cm) against Group 3 (Tall + Low: 118 cm) and claims soil nitrogen and water barely affect corn growth. What experimental-reasoning flaw undermines that conclusion? Answer with a single key word, number, tap, or card choice.",
-    "A student compares ONLY Group 2 (Dwarf + Optimal: 98 cm) against Group 3 (Tall + Low: 118 cm) and claims soil nitrogen and water barely affect corn growth. What experimental-reasoning flaw undermines that conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled greenhouse growth tables, cultivar comparison bar charts, and factor-isolation mats on the desk, a student compares ONLY Group 2 (Dwarf + Optimal: 98 cm) against Group 3 (Tall + Low: 118 cm) and claims soil nitrogen and water barely affect corn growth. What experimental-reasoning flaw undermines that conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-5-g6-reteach", title: "Genes and environment grow the organism: another way in",
     skillId: S_ngssMsLs15G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-5-g6","steps"],
@@ -2953,10 +2544,8 @@ const activities: Activity[] = [
   }, [
     "Read a four-group growth table in pairs so only ONE factor changes at a time. To test GENETICS, match two groups sharing the exact same water, food, and temperature (Group 1 vs. 3, or Group 2 vs. 4). To test ENVIRONMENT, match two groups sharing the exact same cultivar or clone (Group 1 vs. 2, or Group 3 vs. 4). Seeing sizable shifts in BOTH comparisons confirms that inherited genes and environmental resources act together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read a four-group growth table in pairs so only ONE factor changes at a time. To test GENETICS, match two groups sharing the exact same water, food, and temperature (Group 1 vs. 3, or Group 2 vs. 4). To test ENVIRONMENT, match two groups sharing the exact same cultivar or clone (Group 1 vs. 2, or Group 3 vs. 4). Seeing sizable shifts in BOTH comparisons confirms that inherited genes and environmental resources act together. Listen or read along; use a key word, tap, or card when ready.",
-    "Read a four-group growth table in pairs so only ONE factor changes at a time. To test GENETICS, match two groups sharing the exact same water, food, and temperature (Group 1 vs. 3, or Group 2 vs. 4). To test ENVIRONMENT, match two groups sharing the exact same cultivar or clone (Group 1 vs. 2, or Group 3 vs. 4). Seeing sizable shifts in BOTH comparisons confirms that inherited genes and environmental resources act together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful controlled greenhouse growth tables, cultivar comparison bar charts, and factor-isolation mats mirroring the lesson board while reading aloud; no response is required yet. Say: Read a four-group growth table in pairs so only ONE factor changes at a time. To test GENETICS, match two groups sharing the exact same water, food, and temperature (Group 1 vs. 3, or Group 2 vs. 4). To test ENVIRONMENT, match two groups sharing the exact same cultivar or clone (Group 1 vs. 2, or Group 3 vs. 4). Seeing sizable shifts in BOTH comparisons confirms that inherited genes and environmental resources act together.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-5-g6-transfer", title: "Genes and environment grow the organism: rainbow-trout hatchery growth study",
     skillId: S_ngssMsLs15G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -2967,10 +2556,8 @@ const activities: Activity[] = [
   }, [
     "Biologists raise two inherited strains of rainbow trout (Fast-Growth Strain A and Wild Strain B) in both cool 12°C tanks and overly warm 21°C tanks. Strain A outgrew Strain B at both temperatures, while BOTH strains weighed 40% more at 12°C than at 21°C. What conclusion matches this study? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Biologists raise two inherited strains of rainbow trout (Fast-Growth Strain A and Wild Strain B) in both cool 12°C tanks and overly warm 21°C tanks. Strain A outgrew Strain B at both temperatures, while BOTH strains weighed 40% more at 12°C than at 21°C. What conclusion matches this study? Answer with a single key word, number, tap, or card choice.",
-    "Biologists raise two inherited strains of rainbow trout (Fast-Growth Strain A and Wild Strain B) in both cool 12°C tanks and overly warm 21°C tanks. Strain A outgrew Strain B at both temperatures, while BOTH strains weighed 40% more at 12°C than at 21°C. What conclusion matches this study? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled greenhouse growth tables, cultivar comparison bar charts, and factor-isolation mats on the desk, biologists raise two inherited strains of rainbow trout (Fast-Growth Strain A and Wild Strain B) in both cool 12°C tanks and overly warm 21°C tanks. Strain A outgrew Strain B at both temperatures, while BOTH strains weighed 40% more at 12°C than at 21°C. What conclusion matches this study? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-5-g6-show", title: "Genes and environment grow the organism: show what you know",
     skillId: S_ngssMsLs15G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-5-g6","rubric-cards","help-cards"],
@@ -2981,10 +2568,8 @@ const activities: Activity[] = [
   }, [
     "Using all four corn groups (62 cm, 98 cm, 118 cm, and 196 cm), which evidence-based explanation accurately accounts for how organisms grow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using all four corn groups (62 cm, 98 cm, 118 cm, and 196 cm), which evidence-based explanation accurately accounts for how organisms grow? Answer with a single key word, number, tap, or card choice.",
-    "Using all four corn groups (62 cm, 98 cm, 118 cm, and 196 cm), which evidence-based explanation accurately accounts for how organisms grow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled greenhouse growth tables, cultivar comparison bar charts, and factor-isolation mats on the desk, using all four corn groups (62 cm, 98 cm, 118 cm, and 196 cm), which evidence-based explanation accurately accounts for how organisms grow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-6-g6-instruction", title: "Photosynthesis feeds the world: worked example",
     skillId: S_ngssMsLs16G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-6-g6","steps"],
@@ -2993,10 +2578,8 @@ const activities: Activity[] = [
   }, [
     "Photosynthesis is the biochemical bridge that brings solar energy and nonliving atmospheric carbon into Earth's living food webs. Inside green chloroplasts of plants, algae, and photosynthetic microorganisms, chlorophyll absorbs light energy and uses it to drive a chemical reaction that rearranges carbon dioxide (CO2) and water (H2O) into energy-rich glucose sugars and oxygen gas (O2). In the *Elodea* investigation, bright light in Tube 1 drove 64 oxygen bubbles, drew dissolved CO2 out of the water (turning yellow indicator deep blue), and built stored starch inside the leaves—whereas wrapping Tube 3 in darkness halted all three outcomes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Photosynthesis is the biochemical bridge that brings solar energy and nonliving atmospheric carbon into Earth's living food webs. Inside green chloroplasts of plants, algae, and photosynthetic microorganisms, chlorophyll absorbs light energy and uses it to drive a chemical reaction that rearranges carbon dioxide (CO2) and water (H2O) into energy-rich glucose sugars and oxygen gas (O2). In the *Elodea* investigation, bright light in Tube 1 drove 64 oxygen bubbles, drew dissolved CO2 out of the water (turning yellow indicator deep blue), and built stored starch inside the leaves—whereas wrapping Tube 3 in darkness halted all three outcomes. Listen or read along; use a key word, tap, or card when ready.",
-    "Photosynthesis is the biochemical bridge that brings solar energy and nonliving atmospheric carbon into Earth's living food webs. Inside green chloroplasts of plants, algae, and photosynthetic microorganisms, chlorophyll absorbs light energy and uses it to drive a chemical reaction that rearranges carbon dioxide (CO2) and water (H2O) into energy-rich glucose sugars and oxygen gas (O2). In the *Elodea* investigation, bright light in Tube 1 drove 64 oxygen bubbles, drew dissolved CO2 out of the water (turning yellow indicator deep blue), and built stored starch inside the leaves—whereas wrapping Tube 3 in darkness halted all three outcomes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful aquatic Elodea bubble tubes, bromothymol-blue CO2 indicator charts, and photosynthesis mats mirroring the lesson board while reading aloud; no response is required yet. Say: Photosynthesis is the biochemical bridge that brings solar energy and nonliving atmospheric carbon into Earth's living food webs. Inside green chloroplasts of plants, algae, and photosynthetic microorganisms, chlorophyll absorbs light energy and uses it to drive a chemical reaction that rearranges carbon dioxide (CO2) and water (H2O) into energy-rich glucose sugars and oxygen gas (O2). In the *Elodea* investigation, bright light in Tube 1 drove 64 oxygen bubbles, drew dissolved CO2 out of the water (turning yellow indicator deep blue), and built stored starch inside the leaves—whereas wrapping Tube 3 in darkness halted all three outcomes.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-6-g6-guided", title: "Photosynthesis feeds the world: guided practice",
     skillId: S_ngssMsLs16G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-6-g6","steps"],
@@ -3006,10 +2589,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Tubes 1, 3, and 4 in the *Elodea* investigation. What do the 64 oxygen bubbles, blue CO2-indicator shift, and positive starch test in Tube 1 demonstrate together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Tubes 1, 3, and 4 in the *Elodea* investigation. What do the 64 oxygen bubbles, blue CO2-indicator shift, and positive starch test in Tube 1 demonstrate together? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Tubes 1, 3, and 4 in the *Elodea* investigation. What do the 64 oxygen bubbles, blue CO2-indicator shift, and positive starch test in Tube 1 demonstrate together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aquatic Elodea bubble tubes, bromothymol-blue CO2 indicator charts, and photosynthesis mats on the desk, inspect Tubes 1, 3, and 4 in the *Elodea* investigation. What do the 64 oxygen bubbles, blue CO2-indicator shift, and positive starch test in Tube 1 demonstrate together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-6-g6-independent", title: "Photosynthesis feeds the world: independent check",
     skillId: S_ngssMsLs16G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-6-g6"],
@@ -3019,10 +2600,8 @@ const activities: Activity[] = [
   }, [
     "Why did the lab design include Tube 4 (Bright LED Light with NO plant) alongside the three *Elodea* tubes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did the lab design include Tube 4 (Bright LED Light with NO plant) alongside the three *Elodea* tubes? Answer with a single key word, number, tap, or card choice.",
-    "Why did the lab design include Tube 4 (Bright LED Light with NO plant) alongside the three *Elodea* tubes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aquatic Elodea bubble tubes, bromothymol-blue CO2 indicator charts, and photosynthesis mats on the desk, why did the lab design include Tube 4 (Bright LED Light with NO plant) alongside the three *Elodea* tubes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-6-g6-match", title: "Photosynthesis feeds the world: sort and match",
     skillId: S_ngssMsLs16G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-6-g6"],
@@ -3037,10 +2616,8 @@ const activities: Activity[] = [
   }, [
     "Match each component of photosynthesis to its exact role in cycling matter or transferring energy. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each component of photosynthesis to its exact role in cycling matter or transferring energy. Tap, slide, or name each matching pair.",
-    "Match each component of photosynthesis to its exact role in cycling matter or transferring energy. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful aquatic Elodea bubble tubes, bromothymol-blue CO2 indicator charts, and photosynthesis mats on the desk, match each component of photosynthesis to its exact role in cycling matter or transferring energy. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-6-g6-check", title: "Photosynthesis feeds the world: formative check",
     skillId: S_ngssMsLs16G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-6-g6","rubric-cards"],
@@ -3050,10 +2627,8 @@ const activities: Activity[] = [
   }, [
     "In a famous five-year experiment, a scientist grew a willow sapling in a weighed pot of dry soil: the tree gained 74 kg of wood mass while the dry soil lost only 0.06 kg. Where did nearly all of the tree's added dry wood mass come from? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a famous five-year experiment, a scientist grew a willow sapling in a weighed pot of dry soil: the tree gained 74 kg of wood mass while the dry soil lost only 0.06 kg. Where did nearly all of the tree's added dry wood mass come from? Answer with a single key word, number, tap, or card choice.",
-    "In a famous five-year experiment, a scientist grew a willow sapling in a weighed pot of dry soil: the tree gained 74 kg of wood mass while the dry soil lost only 0.06 kg. Where did nearly all of the tree's added dry wood mass come from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aquatic Elodea bubble tubes, bromothymol-blue CO2 indicator charts, and photosynthesis mats on the desk, in a famous five-year experiment, a scientist grew a willow sapling in a weighed pot of dry soil: the tree gained 74 kg of wood mass while the dry soil lost only 0.06 kg. Where did nearly all of the tree's added dry wood mass come from? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-6-g6-reteach", title: "Photosynthesis feeds the world: another way in",
     skillId: S_ngssMsLs16G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-6-g6","steps"],
@@ -3062,10 +2637,8 @@ const activities: Activity[] = [
   }, [
     "Track matter and energy in two separate lanes for photosynthesis. ENERGY LANE: Light energy from the Sun -> Chemical energy stored inside glucose bonds. MATTER LANE: Carbon dioxide (from air or water) + Water (from roots or surroundings) -> Glucose sugars (building plant biomass and starch) + Oxygen gas (released outward). Without light (Tube 3) or without living photosynthetic cells (Tube 4), the reaction stops. Follow the worked example step by step; replay or pause any part before continuing.",
     "Track matter and energy in two separate lanes for photosynthesis. ENERGY LANE: Light energy from the Sun -> Chemical energy stored inside glucose bonds. MATTER LANE: Carbon dioxide (from air or water) + Water (from roots or surroundings) -> Glucose sugars (building plant biomass and starch) + Oxygen gas (released outward). Without light (Tube 3) or without living photosynthetic cells (Tube 4), the reaction stops. Listen or read along; use a key word, tap, or card when ready.",
-    "Track matter and energy in two separate lanes for photosynthesis. ENERGY LANE: Light energy from the Sun -> Chemical energy stored inside glucose bonds. MATTER LANE: Carbon dioxide (from air or water) + Water (from roots or surroundings) -> Glucose sugars (building plant biomass and starch) + Oxygen gas (released outward). Without light (Tube 3) or without living photosynthetic cells (Tube 4), the reaction stops. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful aquatic Elodea bubble tubes, bromothymol-blue CO2 indicator charts, and photosynthesis mats mirroring the lesson board while reading aloud; no response is required yet. Say: Track matter and energy in two separate lanes for photosynthesis. ENERGY LANE: Light energy from the Sun -> Chemical energy stored inside glucose bonds. MATTER LANE: Carbon dioxide (from air or water) + Water (from roots or surroundings) -> Glucose sugars (building plant biomass and starch) + Oxygen gas (released outward). Without light (Tube 3) or without living photosynthetic cells (Tube 4), the reaction stops.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-6-g6-transfer", title: "Photosynthesis feeds the world: greenhouse microalgae photobioreactor",
     skillId: S_ngssMsLs16G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -3076,10 +2649,8 @@ const activities: Activity[] = [
   }, [
     "Environmental engineers bubble filtered power-plant CO2 exhaust through sunlit glass tubes filled with green microalgae to produce plant-based biofuels. How does photosynthesis cycle matter and move energy inside this system? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Environmental engineers bubble filtered power-plant CO2 exhaust through sunlit glass tubes filled with green microalgae to produce plant-based biofuels. How does photosynthesis cycle matter and move energy inside this system? Answer with a single key word, number, tap, or card choice.",
-    "Environmental engineers bubble filtered power-plant CO2 exhaust through sunlit glass tubes filled with green microalgae to produce plant-based biofuels. How does photosynthesis cycle matter and move energy inside this system? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aquatic Elodea bubble tubes, bromothymol-blue CO2 indicator charts, and photosynthesis mats on the desk, environmental engineers bubble filtered power-plant CO2 exhaust through sunlit glass tubes filled with green microalgae to produce plant-based biofuels. How does photosynthesis cycle matter and move energy inside this system? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-6-g6-show", title: "Photosynthesis feeds the world: show what you know",
     skillId: S_ngssMsLs16G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-6-g6","rubric-cards","help-cards"],
@@ -3090,10 +2661,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Tube 1 (bright light: 64 bubbles, blue BTB, strong starch), Tube 2 (dim light: 19 bubbles, green BTB), and Tube 3 (dark: 0 bubbles, yellow BTB, no starch), which explanation best describes photosynthesis's role in living systems? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing Tube 1 (bright light: 64 bubbles, blue BTB, strong starch), Tube 2 (dim light: 19 bubbles, green BTB), and Tube 3 (dark: 0 bubbles, yellow BTB, no starch), which explanation best describes photosynthesis's role in living systems? Answer with a single key word, number, tap, or card choice.",
-    "Comparing Tube 1 (bright light: 64 bubbles, blue BTB, strong starch), Tube 2 (dim light: 19 bubbles, green BTB), and Tube 3 (dark: 0 bubbles, yellow BTB, no starch), which explanation best describes photosynthesis's role in living systems? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aquatic Elodea bubble tubes, bromothymol-blue CO2 indicator charts, and photosynthesis mats on the desk, comparing Tube 1 (bright light: 64 bubbles, blue BTB, strong starch), Tube 2 (dim light: 19 bubbles, green BTB), and Tube 3 (dark: 0 bubbles, yellow BTB, no starch), which explanation best describes photosynthesis's role in living systems? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-7-g6-instruction", title: "Food becomes you: worked example",
     skillId: S_ngssMsLs17G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-7-g6","steps"],
@@ -3102,10 +2671,8 @@ const activities: Activity[] = [
   }, [
     "Eating an apple or a bowl of lentils does not magically make food vanish into thin air—every carbon, hydrogen, and oxygen atom obeys conservation of matter as it moves through your body. Inside living cells, chemical reactions route digested food down two major paths. In Pathway A (cellular respiration), glucose reacts with oxygen to release usable energy for muscle contraction, warmth, and nerve signals while rearranging the exact same 6 carbons, 12 hydrogens, and 18 oxygens into exhaled carbon dioxide and water. In Pathway B (biosynthesis), cells chemically snap food subunits into brand-new proteins, cell membranes, or energy-storage molecules that build and repair growing tissues. Follow the worked example step by step; replay or pause any part before continuing.",
     "Eating an apple or a bowl of lentils does not magically make food vanish into thin air—every carbon, hydrogen, and oxygen atom obeys conservation of matter as it moves through your body. Inside living cells, chemical reactions route digested food down two major paths. In Pathway A (cellular respiration), glucose reacts with oxygen to release usable energy for muscle contraction, warmth, and nerve signals while rearranging the exact same 6 carbons, 12 hydrogens, and 18 oxygens into exhaled carbon dioxide and water. In Pathway B (biosynthesis), cells chemically snap food subunits into brand-new proteins, cell membranes, or energy-storage molecules that build and repair growing tissues. Listen or read along; use a key word, tap, or card when ready.",
-    "Eating an apple or a bowl of lentils does not magically make food vanish into thin air—every carbon, hydrogen, and oxygen atom obeys conservation of matter as it moves through your body. Inside living cells, chemical reactions route digested food down two major paths. In Pathway A (cellular respiration), glucose reacts with oxygen to release usable energy for muscle contraction, warmth, and nerve signals while rearranging the exact same 6 carbons, 12 hydrogens, and 18 oxygens into exhaled carbon dioxide and water. In Pathway B (biosynthesis), cells chemically snap food subunits into brand-new proteins, cell membranes, or energy-storage molecules that build and repair growing tissues. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful carbon-hydrogen-oxygen atom kits, cellular respiration balance charts, and biosynthesis mats mirroring the lesson board while reading aloud; no response is required yet. Say: Eating an apple or a bowl of lentils does not magically make food vanish into thin air—every carbon, hydrogen, and oxygen atom obeys conservation of matter as it moves through your body. Inside living cells, chemical reactions route digested food down two major paths. In Pathway A (cellular respiration), glucose reacts with oxygen to release usable energy for muscle contraction, warmth, and nerve signals while rearranging the exact same 6 carbons, 12 hydrogens, and 18 oxygens into exhaled carbon dioxide and water. In Pathway B (biosynthesis), cells chemically snap food subunits into brand-new proteins, cell membranes, or energy-storage molecules that build and repair growing tissues.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-7-g6-guided", title: "Food becomes you: guided practice",
     skillId: S_ngssMsLs17G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-7-g6","steps"],
@@ -3115,10 +2682,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the atom tally in Pathway A (C6H12O6 + 6 O2 -> 6 CO2 + 6 H2O). After your leg muscle cells break down one glucose molecule for hiking energy, what happens to its 6 carbon atoms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the atom tally in Pathway A (C6H12O6 + 6 O2 -> 6 CO2 + 6 H2O). After your leg muscle cells break down one glucose molecule for hiking energy, what happens to its 6 carbon atoms? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the atom tally in Pathway A (C6H12O6 + 6 O2 -> 6 CO2 + 6 H2O). After your leg muscle cells break down one glucose molecule for hiking energy, what happens to its 6 carbon atoms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-hydrogen-oxygen atom kits, cellular respiration balance charts, and biosynthesis mats on the desk, inspect the atom tally in Pathway A (C6H12O6 + 6 O2 -> 6 CO2 + 6 H2O). After your leg muscle cells break down one glucose molecule for hiking energy, what happens to its 6 carbon atoms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-7-g6-independent", title: "Food becomes you: independent check",
     skillId: S_ngssMsLs17G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-7-g6"],
@@ -3128,10 +2693,8 @@ const activities: Activity[] = [
   }, [
     "How does Pathway B (biosynthesis) process digested nutrients from beans, rice, and olive oil differently from Pathway A (cellular respiration)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does Pathway B (biosynthesis) process digested nutrients from beans, rice, and olive oil differently from Pathway A (cellular respiration)? Answer with a single key word, number, tap, or card choice.",
-    "How does Pathway B (biosynthesis) process digested nutrients from beans, rice, and olive oil differently from Pathway A (cellular respiration)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-hydrogen-oxygen atom kits, cellular respiration balance charts, and biosynthesis mats on the desk, how does Pathway B (biosynthesis) process digested nutrients from beans, rice, and olive oil differently from Pathway A (cellular respiration)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-7-g6-match", title: "Food becomes you: sort and match",
     skillId: S_ngssMsLs17G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-7-g6"],
@@ -3146,10 +2709,8 @@ const activities: Activity[] = [
   }, [
     "Sort each cellular activity by whether it models cellular respiration (releasing usable energy) or biosynthesis (rearranging food into new structural or storage molecules). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each cellular activity by whether it models cellular respiration (releasing usable energy) or biosynthesis (rearranging food into new structural or storage molecules). Tap, slide, or name each matching pair.",
-    "Sort each cellular activity by whether it models cellular respiration (releasing usable energy) or biosynthesis (rearranging food into new structural or storage molecules). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful carbon-hydrogen-oxygen atom kits, cellular respiration balance charts, and biosynthesis mats on the desk, sort each cellular activity by whether it models cellular respiration (releasing usable energy) or biosynthesis (rearranging food into new structural or storage molecules). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-7-g6-check", title: "Food becomes you: formative check",
     skillId: S_ngssMsLs17G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-7-g6","rubric-cards"],
@@ -3159,10 +2720,8 @@ const activities: Activity[] = [
   }, [
     "During a month of steady training, an adult loses 2 kg of stored body fat and wonders where the actual physical mass of those fat atoms went. Based on Pathway A's atom-conservation model, how did most of that mass leave the body? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a month of steady training, an adult loses 2 kg of stored body fat and wonders where the actual physical mass of those fat atoms went. Based on Pathway A's atom-conservation model, how did most of that mass leave the body? Answer with a single key word, number, tap, or card choice.",
-    "During a month of steady training, an adult loses 2 kg of stored body fat and wonders where the actual physical mass of those fat atoms went. Based on Pathway A's atom-conservation model, how did most of that mass leave the body? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-hydrogen-oxygen atom kits, cellular respiration balance charts, and biosynthesis mats on the desk, during a month of steady training, an adult loses 2 kg of stored body fat and wonders where the actual physical mass of those fat atoms went. Based on Pathway A's atom-conservation model, how did most of that mass leave the body? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-7-g6-reteach", title: "Food becomes you: another way in",
     skillId: S_ngssMsLs17G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-7-g6","steps"],
@@ -3171,10 +2730,8 @@ const activities: Activity[] = [
   }, [
     "Picture food molecules like snapped-together plastic building bricks. Your body never melts bricks into nothingness! Digestion unsnaps large food chains into small individual bricks (simple sugars, amino acids, fatty acids). Then cells either (1) rearrange glucose bricks with oxygen bricks into CO2 and H2O bricks to unlock stored energy, OR (2) snap those exact same bricks into fresh muscle, skin, membrane, or storage structures. Every single atom stays accounted for. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture food molecules like snapped-together plastic building bricks. Your body never melts bricks into nothingness! Digestion unsnaps large food chains into small individual bricks (simple sugars, amino acids, fatty acids). Then cells either (1) rearrange glucose bricks with oxygen bricks into CO2 and H2O bricks to unlock stored energy, OR (2) snap those exact same bricks into fresh muscle, skin, membrane, or storage structures. Every single atom stays accounted for. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture food molecules like snapped-together plastic building bricks. Your body never melts bricks into nothingness! Digestion unsnaps large food chains into small individual bricks (simple sugars, amino acids, fatty acids). Then cells either (1) rearrange glucose bricks with oxygen bricks into CO2 and H2O bricks to unlock stored energy, OR (2) snap those exact same bricks into fresh muscle, skin, membrane, or storage structures. Every single atom stays accounted for. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful carbon-hydrogen-oxygen atom kits, cellular respiration balance charts, and biosynthesis mats mirroring the lesson board while reading aloud; no response is required yet. Say: Picture food molecules like snapped-together plastic building bricks. Your body never melts bricks into nothingness! Digestion unsnaps large food chains into small individual bricks (simple sugars, amino acids, fatty acids). Then cells either (1) rearrange glucose bricks with oxygen bricks into CO2 and H2O bricks to unlock stored energy, OR (2) snap those exact same bricks into fresh muscle, skin, membrane, or storage structures. Every single atom stays accounted for.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-7-g6-transfer", title: "Food becomes you: dark sprouting-seed sensor chamber",
     skillId: S_ngssMsLs17G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -3185,10 +2742,8 @@ const activities: Activity[] = [
   }, [
     "Sixth graders place damp bean seeds inside a dark sealed jar fitted with O2, CO2, and temperature probes. After three days, O2 drops, CO2 rises, jar air warms slightly, and stored seed cotyledons shrink as tiny white roots grow. Which paired cellular processes account for all four measurements? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sixth graders place damp bean seeds inside a dark sealed jar fitted with O2, CO2, and temperature probes. After three days, O2 drops, CO2 rises, jar air warms slightly, and stored seed cotyledons shrink as tiny white roots grow. Which paired cellular processes account for all four measurements? Answer with a single key word, number, tap, or card choice.",
-    "Sixth graders place damp bean seeds inside a dark sealed jar fitted with O2, CO2, and temperature probes. After three days, O2 drops, CO2 rises, jar air warms slightly, and stored seed cotyledons shrink as tiny white roots grow. Which paired cellular processes account for all four measurements? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-hydrogen-oxygen atom kits, cellular respiration balance charts, and biosynthesis mats on the desk, sixth graders place damp bean seeds inside a dark sealed jar fitted with O2, CO2, and temperature probes. After three days, O2 drops, CO2 rises, jar air warms slightly, and stored seed cotyledons shrink as tiny white roots grow. Which paired cellular processes account for all four measurements? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-7-g6-show", title: "Food becomes you: show what you know",
     skillId: S_ngssMsLs17G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-7-g6","rubric-cards","help-cards"],
@@ -3199,10 +2754,8 @@ const activities: Activity[] = [
   }, [
     "Which molecular-model summary accurately explains how chemical reactions handle food inside both plants and animals? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which molecular-model summary accurately explains how chemical reactions handle food inside both plants and animals? Answer with a single key word, number, tap, or card choice.",
-    "Which molecular-model summary accurately explains how chemical reactions handle food inside both plants and animals? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-hydrogen-oxygen atom kits, cellular respiration balance charts, and biosynthesis mats on the desk, which molecular-model summary accurately explains how chemical reactions handle food inside both plants and animals? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-8-g6-instruction", title: "From senses to memories: worked example",
     skillId: S_ngssMsLs18G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-8-g6","steps"],
@@ -3211,10 +2764,8 @@ const activities: Activity[] = [
   }, [
     "Every sight, sound, scent, flavor, and touch begins with specialized sensory receptors tuned to one specific kind of physical stimulus: electromagnetic receptors in your eyes detect light waves, mechanical receptors in your ears and skin detect vibrations and pressure, and chemical receptors in your nose and tongue detect specific dissolved or airborne molecules. When stimulated, receptors convert that environmental input into electrical nerve impulses traveling along sensory neurons to the brain. Once the brain integrates those incoming signals, it puts them to work in two vital ways: triggering an immediate behavioral action—like braking at a red light—or encoding the experience as stored memories to guide future decisions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every sight, sound, scent, flavor, and touch begins with specialized sensory receptors tuned to one specific kind of physical stimulus: electromagnetic receptors in your eyes detect light waves, mechanical receptors in your ears and skin detect vibrations and pressure, and chemical receptors in your nose and tongue detect specific dissolved or airborne molecules. When stimulated, receptors convert that environmental input into electrical nerve impulses traveling along sensory neurons to the brain. Once the brain integrates those incoming signals, it puts them to work in two vital ways: triggering an immediate behavioral action—like braking at a red light—or encoding the experience as stored memories to guide future decisions. Listen or read along; use a key word, tap, or card when ready.",
-    "Every sight, sound, scent, flavor, and touch begins with specialized sensory receptors tuned to one specific kind of physical stimulus: electromagnetic receptors in your eyes detect light waves, mechanical receptors in your ears and skin detect vibrations and pressure, and chemical receptors in your nose and tongue detect specific dissolved or airborne molecules. When stimulated, receptors convert that environmental input into electrical nerve impulses traveling along sensory neurons to the brain. Once the brain integrates those incoming signals, it puts them to work in two vital ways: triggering an immediate behavioral action—like braking at a red light—or encoding the experience as stored memories to guide future decisions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sensory-pathway flow strips, receptor-type cards, and stimulus-to-memory case files mirroring the lesson board while reading aloud; no response is required yet. Say: Every sight, sound, scent, flavor, and touch begins with specialized sensory receptors tuned to one specific kind of physical stimulus: electromagnetic receptors in your eyes detect light waves, mechanical receptors in your ears and skin detect vibrations and pressure, and chemical receptors in your nose and tongue detect specific dissolved or airborne molecules. When stimulated, receptors convert that environmental input into electrical nerve impulses traveling along sensory neurons to the brain. Once the brain integrates those incoming signals, it puts them to work in two vital ways: triggering an immediate behavioral action—like braking at a red light—or encoding the experience as stored memories to guide future decisions.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-8-g6-guided", title: "From senses to memories: guided practice",
     skillId: S_ngssMsLs18G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-8-g6","steps"],
@@ -3224,10 +2775,8 @@ const activities: Activity[] = [
   }, [
     "Trace Case 1 in the Sensory-to-Brain Processing table. Which pathway accurately links the glowing red traffic light to the cyclist squeezing the brake levers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace Case 1 in the Sensory-to-Brain Processing table. Which pathway accurately links the glowing red traffic light to the cyclist squeezing the brake levers? Answer with a single key word, number, tap, or card choice.",
-    "Trace Case 1 in the Sensory-to-Brain Processing table. Which pathway accurately links the glowing red traffic light to the cyclist squeezing the brake levers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sensory-pathway flow strips, receptor-type cards, and stimulus-to-memory case files on the desk, trace Case 1 in the Sensory-to-Brain Processing table. Which pathway accurately links the glowing red traffic light to the cyclist squeezing the brake levers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-8-g6-independent", title: "From senses to memories: independent check",
     skillId: S_ngssMsLs18G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-8-g6"],
@@ -3237,10 +2786,8 @@ const activities: Activity[] = [
   }, [
     "Contrast the physical stimuli detected by sensory receptors in Case 2 (fire-alarm sound waves / mug pressure) versus Case 3 (airborne pine-smoke scent). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Contrast the physical stimuli detected by sensory receptors in Case 2 (fire-alarm sound waves / mug pressure) versus Case 3 (airborne pine-smoke scent). Answer with a single key word, number, tap, or card choice.",
-    "Contrast the physical stimuli detected by sensory receptors in Case 2 (fire-alarm sound waves / mug pressure) versus Case 3 (airborne pine-smoke scent). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sensory-pathway flow strips, receptor-type cards, and stimulus-to-memory case files on the desk, contrast the physical stimuli detected by sensory receptors in Case 2 (fire-alarm sound waves / mug pressure) versus Case 3 (airborne pine-smoke scent). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-8-g6-match", title: "From senses to memories: sort and match",
     skillId: S_ngssMsLs18G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-8-g6"],
@@ -3255,10 +2802,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday sensory experience to its receptor stimulus category and brain processing pathway. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday sensory experience to its receptor stimulus category and brain processing pathway. Tap, slide, or name each matching pair.",
-    "Match each everyday sensory experience to its receptor stimulus category and brain processing pathway. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sensory-pathway flow strips, receptor-type cards, and stimulus-to-memory case files on the desk, match each everyday sensory experience to its receptor stimulus category and brain processing pathway. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-8-g6-check", title: "From senses to memories: formative check",
     skillId: S_ngssMsLs18G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-8-g6","rubric-cards"],
@@ -3268,10 +2813,8 @@ const activities: Activity[] = [
   }, [
     "Why can a sudden whiff of roasted cinnamon trigger a vivid memory of a family gathering from three years ago even when no physical action is required right now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why can a sudden whiff of roasted cinnamon trigger a vivid memory of a family gathering from three years ago even when no physical action is required right now? Answer with a single key word, number, tap, or card choice.",
-    "Why can a sudden whiff of roasted cinnamon trigger a vivid memory of a family gathering from three years ago even when no physical action is required right now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sensory-pathway flow strips, receptor-type cards, and stimulus-to-memory case files on the desk, why can a sudden whiff of roasted cinnamon trigger a vivid memory of a family gathering from three years ago even when no physical action is required right now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-8-g6-reteach", title: "From senses to memories: another way in",
     skillId: S_ngssMsLs18G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls1-8-g6","steps"],
@@ -3280,10 +2823,8 @@ const activities: Activity[] = [
   }, [
     "Follow any sensory story using a four-box chain: [1. External Stimulus: light, sound/touch, or chemical molecule] -> [2. Matching Sensory Receptor converts stimulus into nerve signals] -> [3. Brain integrates and interprets the incoming signals] -> [4. Two Possible Outputs: immediate behavioral response OR storage as memory to guide future actions]. Match the receptor type carefully: eyes = electromagnetic, ears/skin = mechanical, nose/tongue = chemical. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow any sensory story using a four-box chain: [1. External Stimulus: light, sound/touch, or chemical molecule] -> [2. Matching Sensory Receptor converts stimulus into nerve signals] -> [3. Brain integrates and interprets the incoming signals] -> [4. Two Possible Outputs: immediate behavioral response OR storage as memory to guide future actions]. Match the receptor type carefully: eyes = electromagnetic, ears/skin = mechanical, nose/tongue = chemical. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow any sensory story using a four-box chain: [1. External Stimulus: light, sound/touch, or chemical molecule] -> [2. Matching Sensory Receptor converts stimulus into nerve signals] -> [3. Brain integrates and interprets the incoming signals] -> [4. Two Possible Outputs: immediate behavioral response OR storage as memory to guide future actions]. Match the receptor type carefully: eyes = electromagnetic, ears/skin = mechanical, nose/tongue = chemical. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sensory-pathway flow strips, receptor-type cards, and stimulus-to-memory case files mirroring the lesson board while reading aloud; no response is required yet. Say: Follow any sensory story using a four-box chain: [1. External Stimulus: light, sound/touch, or chemical molecule] -> [2. Matching Sensory Receptor converts stimulus into nerve signals] -> [3. Brain integrates and interprets the incoming signals] -> [4. Two Possible Outputs: immediate behavioral response OR storage as memory to guide future actions]. Match the receptor type carefully: eyes = electromagnetic, ears/skin = mechanical, nose/tongue = chemical.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-8-g6-transfer", title: "From senses to memories: nocturnal barn-owl hunting pathway",
     skillId: S_ngssMsLs18G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -3294,10 +2835,8 @@ const activities: Activity[] = [
   }, [
     "In a dark winter meadow, a barn owl's sensitive ear receptors detect tiny rustling vibrations from a vole tunneling under snow; neural signals map the sound's exact direction inside the owl's brain, guiding a silent swoop. What sensory pathway is operating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a dark winter meadow, a barn owl's sensitive ear receptors detect tiny rustling vibrations from a vole tunneling under snow; neural signals map the sound's exact direction inside the owl's brain, guiding a silent swoop. What sensory pathway is operating? Answer with a single key word, number, tap, or card choice.",
-    "In a dark winter meadow, a barn owl's sensitive ear receptors detect tiny rustling vibrations from a vole tunneling under snow; neural signals map the sound's exact direction inside the owl's brain, guiding a silent swoop. What sensory pathway is operating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sensory-pathway flow strips, receptor-type cards, and stimulus-to-memory case files on the desk, in a dark winter meadow, a barn owl's sensitive ear receptors detect tiny rustling vibrations from a vole tunneling under snow; neural signals map the sound's exact direction inside the owl's brain, guiding a silent swoop. What sensory pathway is operating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls1-8-g6-show", title: "From senses to memories: show what you know",
     skillId: S_ngssMsLs18G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls1-8-g6","rubric-cards","help-cards"],
@@ -3308,10 +2847,8 @@ const activities: Activity[] = [
   }, [
     "Which synthesis best explains how sensory receptors and the brain work together across sight, sound, touch, smell, and taste? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which synthesis best explains how sensory receptors and the brain work together across sight, sound, touch, smell, and taste? Answer with a single key word, number, tap, or card choice.",
-    "Which synthesis best explains how sensory receptors and the brain work together across sight, sound, touch, smell, and taste? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sensory-pathway flow strips, receptor-type cards, and stimulus-to-memory case files on the desk, which synthesis best explains how sensory receptors and the brain work together across sight, sound, touch, smell, and taste? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-1-g6-instruction", title: "Resources rule populations: worked example",
     skillId: S_ngssMsLs21G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-1-g6","steps"],
@@ -3320,10 +2857,8 @@ const activities: Activity[] = [
   }, [
     "Every organism in an ecosystem depends on limited abiotic resources, such as water, sunlight, and shelter, as well as biotic resources like food plants or prey. When a key resource expands, individuals grow better and leave more surviving offspring, so the population rises. When that resource shrinks, growth slows, competition intensifies, and population size drops. In the Cedar Basin survey, rainfall fell from 71 cm in Year 2 to 29 cm in Year 4, which cut clover biomass by more than half. Because voles rely on clover and hawks hunt voles, both animal counts dropped right behind the plant decline, then rebounded once rain returned in Year 5. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every organism in an ecosystem depends on limited abiotic resources, such as water, sunlight, and shelter, as well as biotic resources like food plants or prey. When a key resource expands, individuals grow better and leave more surviving offspring, so the population rises. When that resource shrinks, growth slows, competition intensifies, and population size drops. In the Cedar Basin survey, rainfall fell from 71 cm in Year 2 to 29 cm in Year 4, which cut clover biomass by more than half. Because voles rely on clover and hawks hunt voles, both animal counts dropped right behind the plant decline, then rebounded once rain returned in Year 5. Listen or read along; use a key word, tap, or card when ready.",
-    "Every organism in an ecosystem depends on limited abiotic resources, such as water, sunlight, and shelter, as well as biotic resources like food plants or prey. When a key resource expands, individuals grow better and leave more surviving offspring, so the population rises. When that resource shrinks, growth slows, competition intensifies, and population size drops. In the Cedar Basin survey, rainfall fell from 71 cm in Year 2 to 29 cm in Year 4, which cut clover biomass by more than half. Because voles rely on clover and hawks hunt voles, both animal counts dropped right behind the plant decline, then rebounded once rain returned in Year 5. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful population trend graphs, rainfall-to-biomass tables, and limiting-factor highlighter strips mirroring the lesson board while reading aloud; no response is required yet. Say: Every organism in an ecosystem depends on limited abiotic resources, such as water, sunlight, and shelter, as well as biotic resources like food plants or prey. When a key resource expands, individuals grow better and leave more surviving offspring, so the population rises. When that resource shrinks, growth slows, competition intensifies, and population size drops. In the Cedar Basin survey, rainfall fell from 71 cm in Year 2 to 29 cm in Year 4, which cut clover biomass by more than half. Because voles rely on clover and hawks hunt voles, both animal counts dropped right behind the plant decline, then rebounded once rain returned in Year 5.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-1-g6-guided", title: "Resources rule populations: guided practice",
     skillId: S_ngssMsLs21G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-1-g6","steps"],
@@ -3333,10 +2868,8 @@ const activities: Activity[] = [
   }, [
     "Using the Cedar Basin Meadow Field Survey, which claim best explains why the field vole count fell from 340 in Year 2 to 115 in Year 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Cedar Basin Meadow Field Survey, which claim best explains why the field vole count fell from 340 in Year 2 to 115 in Year 4? Answer with a single key word, number, tap, or card choice.",
-    "Using the Cedar Basin Meadow Field Survey, which claim best explains why the field vole count fell from 340 in Year 2 to 115 in Year 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population trend graphs, rainfall-to-biomass tables, and limiting-factor highlighter strips on the desk, using the Cedar Basin Meadow Field Survey, which claim best explains why the field vole count fell from 340 in Year 2 to 115 in Year 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-1-g6-independent", title: "Resources rule populations: independent check",
     skillId: S_ngssMsLs21G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-1-g6"],
@@ -3346,10 +2879,8 @@ const activities: Activity[] = [
   }, [
     "During Year 5 of the Cedar Basin survey, rainfall returned to 66 cm and clover recovered to 395 g/m2. What pattern does the table show for red-tailed hawks that year? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During Year 5 of the Cedar Basin survey, rainfall returned to 66 cm and clover recovered to 395 g/m2. What pattern does the table show for red-tailed hawks that year? Answer with a single key word, number, tap, or card choice.",
-    "During Year 5 of the Cedar Basin survey, rainfall returned to 66 cm and clover recovered to 395 g/m2. What pattern does the table show for red-tailed hawks that year? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population trend graphs, rainfall-to-biomass tables, and limiting-factor highlighter strips on the desk, during Year 5 of the Cedar Basin survey, rainfall returned to 66 cm and clover recovered to 395 g/m2. What pattern does the table show for red-tailed hawks that year? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-1-g6-match", title: "Resources rule populations: sort and match",
     skillId: S_ngssMsLs21G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-1-g6"],
@@ -3364,10 +2895,8 @@ const activities: Activity[] = [
   }, [
     "Sort each field observation by whether it reflects resource abundance supporting growth or resource scarcity limiting a population. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each field observation by whether it reflects resource abundance supporting growth or resource scarcity limiting a population. Tap, slide, or name each matching pair.",
-    "Sort each field observation by whether it reflects resource abundance supporting growth or resource scarcity limiting a population. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful population trend graphs, rainfall-to-biomass tables, and limiting-factor highlighter strips on the desk, sort each field observation by whether it reflects resource abundance supporting growth or resource scarcity limiting a population. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-1-g6-check", title: "Resources rule populations: formative check",
     skillId: S_ngssMsLs21G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-1-g6","rubric-cards"],
@@ -3377,10 +2906,8 @@ const activities: Activity[] = [
   }, [
     "A biologist measures young trout length in two streams with equal water temperature. Stream A holds 9.2 mg/L dissolved oxygen and trout average 14.5 cm; Stream B holds 4.1 mg/L dissolved oxygen and trout average 8.8 cm. What does this evidence show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A biologist measures young trout length in two streams with equal water temperature. Stream A holds 9.2 mg/L dissolved oxygen and trout average 14.5 cm; Stream B holds 4.1 mg/L dissolved oxygen and trout average 8.8 cm. What does this evidence show? Answer with a single key word, number, tap, or card choice.",
-    "A biologist measures young trout length in two streams with equal water temperature. Stream A holds 9.2 mg/L dissolved oxygen and trout average 14.5 cm; Stream B holds 4.1 mg/L dissolved oxygen and trout average 8.8 cm. What does this evidence show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population trend graphs, rainfall-to-biomass tables, and limiting-factor highlighter strips on the desk, a biologist measures young trout length in two streams with equal water temperature. Stream A holds 9.2 mg/L dissolved oxygen and trout average 14.5 cm; Stream B holds 4.1 mg/L dissolved oxygen and trout average 8.8 cm. What does this evidence show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-1-g6-reteach", title: "Resources rule populations: another way in",
     skillId: S_ngssMsLs21G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-1-g6","steps"],
@@ -3389,10 +2916,8 @@ const activities: Activity[] = [
   }, [
     "Read ecosystem resource tables from the bottom of the resource chain upward. First check the abiotic input, such as rainfall, light, dissolved oxygen, or soil nitrogen. Second check the producers that depend directly on that abiotic factor. Third trace how herbivores and predators respond to changes in their food or habitat. Remember that scarcity affects both individual organisms—smaller size, fewer eggs—and total population counts across the habitat. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read ecosystem resource tables from the bottom of the resource chain upward. First check the abiotic input, such as rainfall, light, dissolved oxygen, or soil nitrogen. Second check the producers that depend directly on that abiotic factor. Third trace how herbivores and predators respond to changes in their food or habitat. Remember that scarcity affects both individual organisms—smaller size, fewer eggs—and total population counts across the habitat. Listen or read along; use a key word, tap, or card when ready.",
-    "Read ecosystem resource tables from the bottom of the resource chain upward. First check the abiotic input, such as rainfall, light, dissolved oxygen, or soil nitrogen. Second check the producers that depend directly on that abiotic factor. Third trace how herbivores and predators respond to changes in their food or habitat. Remember that scarcity affects both individual organisms—smaller size, fewer eggs—and total population counts across the habitat. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful population trend graphs, rainfall-to-biomass tables, and limiting-factor highlighter strips mirroring the lesson board while reading aloud; no response is required yet. Say: Read ecosystem resource tables from the bottom of the resource chain upward. First check the abiotic input, such as rainfall, light, dissolved oxygen, or soil nitrogen. Second check the producers that depend directly on that abiotic factor. Third trace how herbivores and predators respond to changes in their food or habitat. Remember that scarcity affects both individual organisms—smaller size, fewer eggs—and total population counts across the habitat.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-1-g6-transfer", title: "Resources rule populations: coastal kelp forest monitoring",
     skillId: S_ngssMsLs21G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -3403,10 +2928,8 @@ const activities: Activity[] = [
   }, [
     "Marine logs from Monterey Cove show that when cold, nutrient-rich upwelling slowed during an El Nino year, kelp frond growth fell 60% and juvenile sea otter survival dropped 35%. Which conclusion matches these data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marine logs from Monterey Cove show that when cold, nutrient-rich upwelling slowed during an El Nino year, kelp frond growth fell 60% and juvenile sea otter survival dropped 35%. Which conclusion matches these data? Answer with a single key word, number, tap, or card choice.",
-    "Marine logs from Monterey Cove show that when cold, nutrient-rich upwelling slowed during an El Nino year, kelp frond growth fell 60% and juvenile sea otter survival dropped 35%. Which conclusion matches these data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population trend graphs, rainfall-to-biomass tables, and limiting-factor highlighter strips on the desk, marine logs from Monterey Cove show that when cold, nutrient-rich upwelling slowed during an El Nino year, kelp frond growth fell 60% and juvenile sea otter survival dropped 35%. Which conclusion matches these data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-1-g6-show", title: "Resources rule populations: show what you know",
     skillId: S_ngssMsLs21G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-1-g6","rubric-cards","help-cards"],
@@ -3417,10 +2940,8 @@ const activities: Activity[] = [
   }, [
     "A prairie reserve tracks wildflower nectar volume and bumblebee colonies for four summers: Summer 1 (high nectar: 48 colonies), Summer 2 (high nectar: 52 colonies), Summer 3 (drought, low nectar: 21 colonies), Summer 4 (moderate nectar: 34 colonies). Which explanation is best backed by this dataset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A prairie reserve tracks wildflower nectar volume and bumblebee colonies for four summers: Summer 1 (high nectar: 48 colonies), Summer 2 (high nectar: 52 colonies), Summer 3 (drought, low nectar: 21 colonies), Summer 4 (moderate nectar: 34 colonies). Which explanation is best backed by this dataset? Answer with a single key word, number, tap, or card choice.",
-    "A prairie reserve tracks wildflower nectar volume and bumblebee colonies for four summers: Summer 1 (high nectar: 48 colonies), Summer 2 (high nectar: 52 colonies), Summer 3 (drought, low nectar: 21 colonies), Summer 4 (moderate nectar: 34 colonies). Which explanation is best backed by this dataset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population trend graphs, rainfall-to-biomass tables, and limiting-factor highlighter strips on the desk, a prairie reserve tracks wildflower nectar volume and bumblebee colonies for four summers: Summer 1 (high nectar: 48 colonies), Summer 2 (high nectar: 52 colonies), Summer 3 (drought, low nectar: 21 colonies), Summer 4 (moderate nectar: 34 colonies). Which explanation is best backed by this dataset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-2-g6-instruction", title: "Predators, partners, and competitors: worked example",
     skillId: S_ngssMsLs22G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-2-g6","steps"],
@@ -3429,10 +2950,8 @@ const activities: Activity[] = [
   }, [
     "Even though a desert and a coral reef look completely different, the same core patterns of organism interaction repeat in both places. In predation, one organism captures and eats another for food, like a kit fox hunting a kangaroo rat or a barracuda ambushing a parrotfish. In competition, organisms draw from the same scarce resource, such as soil water for desert shrubs or sunlit attachment space for reef corals. In mutualism, both partners gain a benefit—as when a cleaner wrasse gets a meal while removing harmful parasites from a grouper. Spotting these repeating patterns lets ecologists predict how species will interact in unfamiliar biomes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Even though a desert and a coral reef look completely different, the same core patterns of organism interaction repeat in both places. In predation, one organism captures and eats another for food, like a kit fox hunting a kangaroo rat or a barracuda ambushing a parrotfish. In competition, organisms draw from the same scarce resource, such as soil water for desert shrubs or sunlit attachment space for reef corals. In mutualism, both partners gain a benefit—as when a cleaner wrasse gets a meal while removing harmful parasites from a grouper. Spotting these repeating patterns lets ecologists predict how species will interact in unfamiliar biomes. Listen or read along; use a key word, tap, or card when ready.",
-    "Even though a desert and a coral reef look completely different, the same core patterns of organism interaction repeat in both places. In predation, one organism captures and eats another for food, like a kit fox hunting a kangaroo rat or a barracuda ambushing a parrotfish. In competition, organisms draw from the same scarce resource, such as soil water for desert shrubs or sunlit attachment space for reef corals. In mutualism, both partners gain a benefit—as when a cleaner wrasse gets a meal while removing harmful parasites from a grouper. Spotting these repeating patterns lets ecologists predict how species will interact in unfamiliar biomes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful biome interaction cards, ecological relationship matrices, and dual-ecosystem comparison mats mirroring the lesson board while reading aloud; no response is required yet. Say: Even though a desert and a coral reef look completely different, the same core patterns of organism interaction repeat in both places. In predation, one organism captures and eats another for food, like a kit fox hunting a kangaroo rat or a barracuda ambushing a parrotfish. In competition, organisms draw from the same scarce resource, such as soil water for desert shrubs or sunlit attachment space for reef corals. In mutualism, both partners gain a benefit—as when a cleaner wrasse gets a meal while removing harmful parasites from a grouper. Spotting these repeating patterns lets ecologists predict how species will interact in unfamiliar biomes.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-2-g6-guided", title: "Predators, partners, and competitors: guided practice",
     skillId: S_ngssMsLs22G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-2-g6","steps"],
@@ -3442,10 +2961,8 @@ const activities: Activity[] = [
   }, [
     "According to the Cross-Ecosystem Interaction Log, which pair of interactions shows the same ecological pattern across two different biomes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Cross-Ecosystem Interaction Log, which pair of interactions shows the same ecological pattern across two different biomes? Answer with a single key word, number, tap, or card choice.",
-    "According to the Cross-Ecosystem Interaction Log, which pair of interactions shows the same ecological pattern across two different biomes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome interaction cards, ecological relationship matrices, and dual-ecosystem comparison mats on the desk, according to the Cross-Ecosystem Interaction Log, which pair of interactions shows the same ecological pattern across two different biomes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-2-g6-independent", title: "Predators, partners, and competitors: independent check",
     skillId: S_ngssMsLs22G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-2-g6"],
@@ -3455,10 +2972,8 @@ const activities: Activity[] = [
   }, [
     "In a deciduous forest, ticks feed on white-tailed deer blood, weakening the deer while nourishing the ticks. On an African savanna, oxpecker birds eat ticks off buffalo backs. How do these two interactions differ? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a deciduous forest, ticks feed on white-tailed deer blood, weakening the deer while nourishing the ticks. On an African savanna, oxpecker birds eat ticks off buffalo backs. How do these two interactions differ? Answer with a single key word, number, tap, or card choice.",
-    "In a deciduous forest, ticks feed on white-tailed deer blood, weakening the deer while nourishing the ticks. On an African savanna, oxpecker birds eat ticks off buffalo backs. How do these two interactions differ? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome interaction cards, ecological relationship matrices, and dual-ecosystem comparison mats on the desk, in a deciduous forest, ticks feed on white-tailed deer blood, weakening the deer while nourishing the ticks. On an African savanna, oxpecker birds eat ticks off buffalo backs. How do these two interactions differ? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-2-g6-match", title: "Predators, partners, and competitors: sort and match",
     skillId: S_ngssMsLs22G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-2-g6"],
@@ -3473,10 +2988,8 @@ const activities: Activity[] = [
   }, [
     "Match each cross-ecosystem example to the repeating biological interaction pattern it represents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cross-ecosystem example to the repeating biological interaction pattern it represents. Tap, slide, or name each matching pair.",
-    "Match each cross-ecosystem example to the repeating biological interaction pattern it represents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful biome interaction cards, ecological relationship matrices, and dual-ecosystem comparison mats on the desk, match each cross-ecosystem example to the repeating biological interaction pattern it represents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-2-g6-check", title: "Predators, partners, and competitors: formative check",
     skillId: S_ngssMsLs22G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-2-g6","rubric-cards"],
@@ -3486,10 +2999,8 @@ const activities: Activity[] = [
   }, [
     "Ecologists discover a new deep-sea vent crab that scrapes toxic sulfur bacteria off tubeworm plumes for food, letting the tubeworms absorb oxygen more easily. What interaction pattern should they predict if the crab population vanishes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ecologists discover a new deep-sea vent crab that scrapes toxic sulfur bacteria off tubeworm plumes for food, letting the tubeworms absorb oxygen more easily. What interaction pattern should they predict if the crab population vanishes? Answer with a single key word, number, tap, or card choice.",
-    "Ecologists discover a new deep-sea vent crab that scrapes toxic sulfur bacteria off tubeworm plumes for food, letting the tubeworms absorb oxygen more easily. What interaction pattern should they predict if the crab population vanishes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome interaction cards, ecological relationship matrices, and dual-ecosystem comparison mats on the desk, ecologists discover a new deep-sea vent crab that scrapes toxic sulfur bacteria off tubeworm plumes for food, letting the tubeworms absorb oxygen more easily. What interaction pattern should they predict if the crab population vanishes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-2-g6-reteach", title: "Predators, partners, and competitors: another way in",
     skillId: S_ngssMsLs22G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-2-g6","steps"],
@@ -3498,10 +3009,8 @@ const activities: Activity[] = [
   }, [
     "Use a quick plus-minus-zero scorecard for both species in any interaction. Predation and parasitism score (+, -) because one organism gains nutrition while the other is eaten or harmed. Competition scores (-, -) because sharing a scarce resource reduces what each competitor can get. Mutualism scores (+, +) because both partners gain a survival or reproduction boost, and commensalism scores (+, 0) because one gains while the other is essentially unaffected. The biome changes, yet the scorecard stays identical everywhere on Earth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a quick plus-minus-zero scorecard for both species in any interaction. Predation and parasitism score (+, -) because one organism gains nutrition while the other is eaten or harmed. Competition scores (-, -) because sharing a scarce resource reduces what each competitor can get. Mutualism scores (+, +) because both partners gain a survival or reproduction boost, and commensalism scores (+, 0) because one gains while the other is essentially unaffected. The biome changes, yet the scorecard stays identical everywhere on Earth. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a quick plus-minus-zero scorecard for both species in any interaction. Predation and parasitism score (+, -) because one organism gains nutrition while the other is eaten or harmed. Competition scores (-, -) because sharing a scarce resource reduces what each competitor can get. Mutualism scores (+, +) because both partners gain a survival or reproduction boost, and commensalism scores (+, 0) because one gains while the other is essentially unaffected. The biome changes, yet the scorecard stays identical everywhere on Earth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful biome interaction cards, ecological relationship matrices, and dual-ecosystem comparison mats mirroring the lesson board while reading aloud; no response is required yet. Say: Use a quick plus-minus-zero scorecard for both species in any interaction. Predation and parasitism score (+, -) because one organism gains nutrition while the other is eaten or harmed. Competition scores (-, -) because sharing a scarce resource reduces what each competitor can get. Mutualism scores (+, +) because both partners gain a survival or reproduction boost, and commensalism scores (+, 0) because one gains while the other is essentially unaffected. The biome changes, yet the scorecard stays identical everywhere on Earth.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-2-g6-transfer", title: "Predators, partners, and competitors: urban rooftop pollinator garden",
     skillId: S_ngssMsLs22G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -3512,10 +3021,8 @@ const activities: Activity[] = [
   }, [
     "On a city school roof, native mason bees collect pollen from purple coneflowers while transferring pollen grains between blossoms, and praying mantises ambush visiting flies. Which pair of patterns operates on this rooftop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a city school roof, native mason bees collect pollen from purple coneflowers while transferring pollen grains between blossoms, and praying mantises ambush visiting flies. Which pair of patterns operates on this rooftop? Answer with a single key word, number, tap, or card choice.",
-    "On a city school roof, native mason bees collect pollen from purple coneflowers while transferring pollen grains between blossoms, and praying mantises ambush visiting flies. Which pair of patterns operates on this rooftop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome interaction cards, ecological relationship matrices, and dual-ecosystem comparison mats on the desk, on a city school roof, native mason bees collect pollen from purple coneflowers while transferring pollen grains between blossoms, and praying mantises ambush visiting flies. Which pair of patterns operates on this rooftop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-2-g6-show", title: "Predators, partners, and competitors: show what you know",
     skillId: S_ngssMsLs22G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-2-g6","rubric-cards","help-cards"],
@@ -3526,10 +3033,8 @@ const activities: Activity[] = [
   }, [
     "A prairie dog colony shares grassland with black-footed ferrets that hunt them and with bison that graze the same short grasses during dry months. Which prediction uses repeating ecological patterns accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A prairie dog colony shares grassland with black-footed ferrets that hunt them and with bison that graze the same short grasses during dry months. Which prediction uses repeating ecological patterns accurately? Answer with a single key word, number, tap, or card choice.",
-    "A prairie dog colony shares grassland with black-footed ferrets that hunt them and with bison that graze the same short grasses during dry months. Which prediction uses repeating ecological patterns accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome interaction cards, ecological relationship matrices, and dual-ecosystem comparison mats on the desk, a prairie dog colony shares grassland with black-footed ferrets that hunt them and with bison that graze the same short grasses during dry months. Which prediction uses repeating ecological patterns accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-3-g6-instruction", title: "Ecosystem matter and energy loops: worked example",
     skillId: S_ngssMsLs23G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-3-g6","steps"],
@@ -3538,10 +3043,8 @@ const activities: Activity[] = [
   }, [
     "Matter and energy behave in fundamentally different ways inside an ecosystem. Matter—carbon, nitrogen, hydrogen, and oxygen atoms—cycles endlessly between nonliving reservoirs and living organisms. Producers take in carbon dioxide and water to build sugars, consumers eat those carbon-rich molecules, and decomposers break down dead organisms and waste to return mineral nutrients and gases to soil, water, and air. Energy, by contrast, flows in one direction: sunlight enters through producers, moves along food chains, and dissipates into the surroundings as thermal energy at every step, so an ecosystem needs continuous new sunlight rather than recycling old heat. Follow the worked example step by step; replay or pause any part before continuing.",
     "Matter and energy behave in fundamentally different ways inside an ecosystem. Matter—carbon, nitrogen, hydrogen, and oxygen atoms—cycles endlessly between nonliving reservoirs and living organisms. Producers take in carbon dioxide and water to build sugars, consumers eat those carbon-rich molecules, and decomposers break down dead organisms and waste to return mineral nutrients and gases to soil, water, and air. Energy, by contrast, flows in one direction: sunlight enters through producers, moves along food chains, and dissipates into the surroundings as thermal energy at every step, so an ecosystem needs continuous new sunlight rather than recycling old heat. Listen or read along; use a key word, tap, or card when ready.",
-    "Matter and energy behave in fundamentally different ways inside an ecosystem. Matter—carbon, nitrogen, hydrogen, and oxygen atoms—cycles endlessly between nonliving reservoirs and living organisms. Producers take in carbon dioxide and water to build sugars, consumers eat those carbon-rich molecules, and decomposers break down dead organisms and waste to return mineral nutrients and gases to soil, water, and air. Energy, by contrast, flows in one direction: sunlight enters through producers, moves along food chains, and dissipates into the surroundings as thermal energy at every step, so an ecosystem needs continuous new sunlight rather than recycling old heat. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful carbon-atom token bowls, one-way energy arrows, and freshwater food-web boards mirroring the lesson board while reading aloud; no response is required yet. Say: Matter and energy behave in fundamentally different ways inside an ecosystem. Matter—carbon, nitrogen, hydrogen, and oxygen atoms—cycles endlessly between nonliving reservoirs and living organisms. Producers take in carbon dioxide and water to build sugars, consumers eat those carbon-rich molecules, and decomposers break down dead organisms and waste to return mineral nutrients and gases to soil, water, and air. Energy, by contrast, flows in one direction: sunlight enters through producers, moves along food chains, and dissipates into the surroundings as thermal energy at every step, so an ecosystem needs continuous new sunlight rather than recycling old heat.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-3-g6-guided", title: "Ecosystem matter and energy loops: guided practice",
     skillId: S_ngssMsLs23G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-3-g6","steps"],
@@ -3551,10 +3054,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Willow Pond Matter & Energy Budget. Why can carbon atoms from a fallen bass eventually become part of new pondweed leaves, while the heat released by minnows cannot power pondweed photosynthesis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Willow Pond Matter & Energy Budget. Why can carbon atoms from a fallen bass eventually become part of new pondweed leaves, while the heat released by minnows cannot power pondweed photosynthesis? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Willow Pond Matter & Energy Budget. Why can carbon atoms from a fallen bass eventually become part of new pondweed leaves, while the heat released by minnows cannot power pondweed photosynthesis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-atom token bowls, one-way energy arrows, and freshwater food-web boards on the desk, look at the Willow Pond Matter & Energy Budget. Why can carbon atoms from a fallen bass eventually become part of new pondweed leaves, while the heat released by minnows cannot power pondweed photosynthesis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-3-g6-independent", title: "Ecosystem matter and energy loops: independent check",
     skillId: S_ngssMsLs23G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-3-g6"],
@@ -3564,10 +3065,8 @@ const activities: Activity[] = [
   }, [
     "In a sealed glass terrarium placed beside a sunny window, moss, springtails, and soil bacteria survive for over a year without anyone opening the lid. Which process keeps the sealed system running? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a sealed glass terrarium placed beside a sunny window, moss, springtails, and soil bacteria survive for over a year without anyone opening the lid. Which process keeps the sealed system running? Answer with a single key word, number, tap, or card choice.",
-    "In a sealed glass terrarium placed beside a sunny window, moss, springtails, and soil bacteria survive for over a year without anyone opening the lid. Which process keeps the sealed system running? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-atom token bowls, one-way energy arrows, and freshwater food-web boards on the desk, in a sealed glass terrarium placed beside a sunny window, moss, springtails, and soil bacteria survive for over a year without anyone opening the lid. Which process keeps the sealed system running? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-3-g6-match", title: "Ecosystem matter and energy loops: sort and match",
     skillId: S_ngssMsLs23G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-3-g6"],
@@ -3582,10 +3081,8 @@ const activities: Activity[] = [
   }, [
     "Sort each ecosystem pathway by whether it represents matter cycling or one-way energy flow. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each ecosystem pathway by whether it represents matter cycling or one-way energy flow. Tap, slide, or name each matching pair.",
-    "Sort each ecosystem pathway by whether it represents matter cycling or one-way energy flow. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful carbon-atom token bowls, one-way energy arrows, and freshwater food-web boards on the desk, sort each ecosystem pathway by whether it represents matter cycling or one-way energy flow. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-3-g6-check", title: "Ecosystem matter and energy loops: formative check",
     skillId: S_ngssMsLs23G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-3-g6","rubric-cards"],
@@ -3595,10 +3092,8 @@ const activities: Activity[] = [
   }, [
     "A student draws a closed circle of arrows labeled 'Energy' going from decomposers straight back into the Sun and plants. Which revision fixes the scientific flaw in that model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student draws a closed circle of arrows labeled 'Energy' going from decomposers straight back into the Sun and plants. Which revision fixes the scientific flaw in that model? Answer with a single key word, number, tap, or card choice.",
-    "A student draws a closed circle of arrows labeled 'Energy' going from decomposers straight back into the Sun and plants. Which revision fixes the scientific flaw in that model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-atom token bowls, one-way energy arrows, and freshwater food-web boards on the desk, a student draws a closed circle of arrows labeled 'Energy' going from decomposers straight back into the Sun and plants. Which revision fixes the scientific flaw in that model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-3-g6-reteach", title: "Ecosystem matter and energy loops: another way in",
     skillId: S_ngssMsLs23G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-3-g6","steps"],
@@ -3607,10 +3102,8 @@ const activities: Activity[] = [
   }, [
     "Picture an ecosystem using two colored markers. Use a blue marker to draw a closed loop for matter: air and soil -> producers -> consumers -> decomposers -> back to air and soil, because atoms are rearranged and conserved, never used up. Use an orange marker to draw a one-way path for energy: Sun -> producers -> consumers -> heat leaving the system. If you ever see an arrow returning heat from decomposers to power plant photosynthesis, pause and fix it—only matter makes the full loop. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture an ecosystem using two colored markers. Use a blue marker to draw a closed loop for matter: air and soil -> producers -> consumers -> decomposers -> back to air and soil, because atoms are rearranged and conserved, never used up. Use an orange marker to draw a one-way path for energy: Sun -> producers -> consumers -> heat leaving the system. If you ever see an arrow returning heat from decomposers to power plant photosynthesis, pause and fix it—only matter makes the full loop. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture an ecosystem using two colored markers. Use a blue marker to draw a closed loop for matter: air and soil -> producers -> consumers -> decomposers -> back to air and soil, because atoms are rearranged and conserved, never used up. Use an orange marker to draw a one-way path for energy: Sun -> producers -> consumers -> heat leaving the system. If you ever see an arrow returning heat from decomposers to power plant photosynthesis, pause and fix it—only matter makes the full loop. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful carbon-atom token bowls, one-way energy arrows, and freshwater food-web boards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture an ecosystem using two colored markers. Use a blue marker to draw a closed loop for matter: air and soil -> producers -> consumers -> decomposers -> back to air and soil, because atoms are rearranged and conserved, never used up. Use an orange marker to draw a one-way path for energy: Sun -> producers -> consumers -> heat leaving the system. If you ever see an arrow returning heat from decomposers to power plant photosynthesis, pause and fix it—only matter makes the full loop.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-3-g6-transfer", title: "Ecosystem matter and energy loops: school garden compost bin",
     skillId: S_ngssMsLs23G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -3621,10 +3114,8 @@ const activities: Activity[] = [
   }, [
     "After vegetable scraps decompose inside a warm garden compost pile, students mix the finished dark compost into tomato beds. Which statement accurately describes the matter and energy in that compost? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After vegetable scraps decompose inside a warm garden compost pile, students mix the finished dark compost into tomato beds. Which statement accurately describes the matter and energy in that compost? Answer with a single key word, number, tap, or card choice.",
-    "After vegetable scraps decompose inside a warm garden compost pile, students mix the finished dark compost into tomato beds. Which statement accurately describes the matter and energy in that compost? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-atom token bowls, one-way energy arrows, and freshwater food-web boards on the desk, after vegetable scraps decompose inside a warm garden compost pile, students mix the finished dark compost into tomato beds. Which statement accurately describes the matter and energy in that compost? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-3-g6-show", title: "Ecosystem matter and energy loops: show what you know",
     skillId: S_ngssMsLs23G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-3-g6","rubric-cards","help-cards"],
@@ -3635,10 +3126,8 @@ const activities: Activity[] = [
   }, [
     "In the Willow Pond budget, 1,000 kJ stored in pondweed yields only 10 kJ stored in bass, yet total carbon mass across water, air, mud, and organisms remains conserved. Which model summary is scientifically accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Willow Pond budget, 1,000 kJ stored in pondweed yields only 10 kJ stored in bass, yet total carbon mass across water, air, mud, and organisms remains conserved. Which model summary is scientifically accurate? Answer with a single key word, number, tap, or card choice.",
-    "In the Willow Pond budget, 1,000 kJ stored in pondweed yields only 10 kJ stored in bass, yet total carbon mass across water, air, mud, and organisms remains conserved. Which model summary is scientifically accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful carbon-atom token bowls, one-way energy arrows, and freshwater food-web boards on the desk, in the Willow Pond budget, 1,000 kJ stored in pondweed yields only 10 kJ stored in bass, yet total carbon mass across water, air, mud, and organisms remains conserved. Which model summary is scientifically accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-5-g6-instruction", title: "Keep ecosystems serving: worked example",
     skillId: S_ngssMsLs25G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-5-g6","steps"],
@@ -3647,10 +3136,8 @@ const activities: Activity[] = [
   }, [
     "Ecosystems deliver vital services that human communities depend on, including flood buffering, water purification, soil stabilization, and crop pollination. When engineers and ecologists evaluate competing plans to protect biodiversity and ecosystem services, they weigh measurable criteria—such as pollutant filtering, species richness, and storm control—against real-world constraints like budget, land area, and long-term maintenance. In the Mill Creek table, Plan A cuts floods slightly more than Plan B, yet its concrete lining destroys habitat and barely filters nitrates. Plan B stays under the $180,000 cap while protecting 54 native species and filtering 68% of nitrates. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ecosystems deliver vital services that human communities depend on, including flood buffering, water purification, soil stabilization, and crop pollination. When engineers and ecologists evaluate competing plans to protect biodiversity and ecosystem services, they weigh measurable criteria—such as pollutant filtering, species richness, and storm control—against real-world constraints like budget, land area, and long-term maintenance. In the Mill Creek table, Plan A cuts floods slightly more than Plan B, yet its concrete lining destroys habitat and barely filters nitrates. Plan B stays under the $180,000 cap while protecting 54 native species and filtering 68% of nitrates. Listen or read along; use a key word, tap, or card when ready.",
-    "Ecosystems deliver vital services that human communities depend on, including flood buffering, water purification, soil stabilization, and crop pollination. When engineers and ecologists evaluate competing plans to protect biodiversity and ecosystem services, they weigh measurable criteria—such as pollutant filtering, species richness, and storm control—against real-world constraints like budget, land area, and long-term maintenance. In the Mill Creek table, Plan A cuts floods slightly more than Plan B, yet its concrete lining destroys habitat and barely filters nitrates. Plan B stays under the $180,000 cap while protecting 54 native species and filtering 68% of nitrates. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful watershed design matrices, cost-benefit rubrics, and wetland restoration case cards mirroring the lesson board while reading aloud; no response is required yet. Say: Ecosystems deliver vital services that human communities depend on, including flood buffering, water purification, soil stabilization, and crop pollination. When engineers and ecologists evaluate competing plans to protect biodiversity and ecosystem services, they weigh measurable criteria—such as pollutant filtering, species richness, and storm control—against real-world constraints like budget, land area, and long-term maintenance. In the Mill Creek table, Plan A cuts floods slightly more than Plan B, yet its concrete lining destroys habitat and barely filters nitrates. Plan B stays under the $180,000 cap while protecting 54 native species and filtering 68% of nitrates.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-5-g6-guided", title: "Keep ecosystems serving: guided practice",
     skillId: S_ngssMsLs25G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-5-g6","steps"],
@@ -3660,10 +3147,8 @@ const activities: Activity[] = [
   }, [
     "Using the Mill Creek Proposals table, which argument best justifies choosing Plan B over Plan A and Plan C? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Mill Creek Proposals table, which argument best justifies choosing Plan B over Plan A and Plan C? Answer with a single key word, number, tap, or card choice.",
-    "Using the Mill Creek Proposals table, which argument best justifies choosing Plan B over Plan A and Plan C? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed design matrices, cost-benefit rubrics, and wetland restoration case cards on the desk, using the Mill Creek Proposals table, which argument best justifies choosing Plan B over Plan A and Plan C? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-5-g6-independent", title: "Keep ecosystems serving: independent check",
     skillId: S_ngssMsLs25G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-5-g6"],
@@ -3673,10 +3158,8 @@ const activities: Activity[] = [
   }, [
     "A coastal town must reduce beach erosion while keeping sea-turtle nesting beaches intact. Plan X builds a tall steel seawall that blocks storms ($200k, 0% nesting habitat kept). Plan Y restores native dune grasses and oyster reefs ($190k, reduces wave energy 60%, keeps 90% nesting habitat). Which evaluation applies criteria and trade-offs accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A coastal town must reduce beach erosion while keeping sea-turtle nesting beaches intact. Plan X builds a tall steel seawall that blocks storms ($200k, 0% nesting habitat kept). Plan Y restores native dune grasses and oyster reefs ($190k, reduces wave energy 60%, keeps 90% nesting habitat). Which evaluation applies criteria and trade-offs accurately? Answer with a single key word, number, tap, or card choice.",
-    "A coastal town must reduce beach erosion while keeping sea-turtle nesting beaches intact. Plan X builds a tall steel seawall that blocks storms ($200k, 0% nesting habitat kept). Plan Y restores native dune grasses and oyster reefs ($190k, reduces wave energy 60%, keeps 90% nesting habitat). Which evaluation applies criteria and trade-offs accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed design matrices, cost-benefit rubrics, and wetland restoration case cards on the desk, a coastal town must reduce beach erosion while keeping sea-turtle nesting beaches intact. Plan X builds a tall steel seawall that blocks storms ($200k, 0% nesting habitat kept). Plan Y restores native dune grasses and oyster reefs ($190k, reduces wave energy 60%, keeps 90% nesting habitat). Which evaluation applies criteria and trade-offs accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-5-g6-match", title: "Keep ecosystems serving: sort and match",
     skillId: S_ngssMsLs25G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-5-g6"],
@@ -3691,10 +3174,8 @@ const activities: Activity[] = [
   }, [
     "Match each conservation design feature to the primary ecosystem service it maintains. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each conservation design feature to the primary ecosystem service it maintains. Tap, slide, or name each matching pair.",
-    "Match each conservation design feature to the primary ecosystem service it maintains. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful watershed design matrices, cost-benefit rubrics, and wetland restoration case cards on the desk, match each conservation design feature to the primary ecosystem service it maintains. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-5-g6-check", title: "Keep ecosystems serving: formative check",
     skillId: S_ngssMsLs25G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-5-g6","rubric-cards"],
@@ -3704,10 +3185,8 @@ const activities: Activity[] = [
   }, [
     "A city council rejects Plan C from the Mill Creek table even though it costs only $40,000. Which evidence-based critique explains why Plan C falls short of the engineering goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city council rejects Plan C from the Mill Creek table even though it costs only $40,000. Which evidence-based critique explains why Plan C falls short of the engineering goal? Answer with a single key word, number, tap, or card choice.",
-    "A city council rejects Plan C from the Mill Creek table even though it costs only $40,000. Which evidence-based critique explains why Plan C falls short of the engineering goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed design matrices, cost-benefit rubrics, and wetland restoration case cards on the desk, a city council rejects Plan C from the Mill Creek table even though it costs only $40,000. Which evidence-based critique explains why Plan C falls short of the engineering goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-5-g6-reteach", title: "Keep ecosystems serving: another way in",
     skillId: S_ngssMsLs25G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-5-g6","steps"],
@@ -3716,10 +3195,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating rival conservation plans works like scoring a multi-column report card. First write down every non-negotiable constraint, such as budget limit or space. Second list the ecosystem services the site needs—water filtration, pollination, flood absorption, or species diversity. Third compare the data in each row instead of picking only the cheapest option or the one with a single top score. Strong engineering choices explain both why the winning design meets key criteria and what trade-offs remain. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating rival conservation plans works like scoring a multi-column report card. First write down every non-negotiable constraint, such as budget limit or space. Second list the ecosystem services the site needs—water filtration, pollination, flood absorption, or species diversity. Third compare the data in each row instead of picking only the cheapest option or the one with a single top score. Strong engineering choices explain both why the winning design meets key criteria and what trade-offs remain. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating rival conservation plans works like scoring a multi-column report card. First write down every non-negotiable constraint, such as budget limit or space. Second list the ecosystem services the site needs—water filtration, pollination, flood absorption, or species diversity. Third compare the data in each row instead of picking only the cheapest option or the one with a single top score. Strong engineering choices explain both why the winning design meets key criteria and what trade-offs remain. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful watershed design matrices, cost-benefit rubrics, and wetland restoration case cards mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating rival conservation plans works like scoring a multi-column report card. First write down every non-negotiable constraint, such as budget limit or space. Second list the ecosystem services the site needs—water filtration, pollination, flood absorption, or species diversity. Third compare the data in each row instead of picking only the cheapest option or the one with a single top score. Strong engineering choices explain both why the winning design meets key criteria and what trade-offs remain.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-5-g6-transfer", title: "Keep ecosystems serving: suburban watershed advisory board",
     skillId: S_ngssMsLs25G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -3730,10 +3207,8 @@ const activities: Activity[] = [
   }, [
     "A watershed board compares two park designs: Lawn Turf ($60k, absorbs 20% storm rain, supports 4 pollinator species) versus Native Prairie Meadow ($75k, absorbs 78% storm rain, supports 42 pollinator species, needs two annual mowing trims). Budget is $90k. Which recommendation is best supported? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A watershed board compares two park designs: Lawn Turf ($60k, absorbs 20% storm rain, supports 4 pollinator species) versus Native Prairie Meadow ($75k, absorbs 78% storm rain, supports 42 pollinator species, needs two annual mowing trims). Budget is $90k. Which recommendation is best supported? Answer with a single key word, number, tap, or card choice.",
-    "A watershed board compares two park designs: Lawn Turf ($60k, absorbs 20% storm rain, supports 4 pollinator species) versus Native Prairie Meadow ($75k, absorbs 78% storm rain, supports 42 pollinator species, needs two annual mowing trims). Budget is $90k. Which recommendation is best supported? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed design matrices, cost-benefit rubrics, and wetland restoration case cards on the desk, a watershed board compares two park designs: Lawn Turf ($60k, absorbs 20% storm rain, supports 4 pollinator species) versus Native Prairie Meadow ($75k, absorbs 78% storm rain, supports 42 pollinator species, needs two annual mowing trims). Budget is $90k. Which recommendation is best supported? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls2-5-g6-show", title: "Keep ecosystems serving: show what you know",
     skillId: S_ngssMsLs25G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-5-g6","rubric-cards","help-cards"],
@@ -3744,10 +3219,8 @@ const activities: Activity[] = [
   }, [
     "An orchard faces declining apple yields after spraying killed wild bees. Option 1 rents honeybee hives yearly ($9,000/yr; pollinates apples only; no runoff control). Option 2 plants flowering native border strips ($11,000 once, $800/yr upkeep; boosts 18 wild bee species and cuts pesticide runoff 45%). Which evaluation best weighs long-term biodiversity and services? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An orchard faces declining apple yields after spraying killed wild bees. Option 1 rents honeybee hives yearly ($9,000/yr; pollinates apples only; no runoff control). Option 2 plants flowering native border strips ($11,000 once, $800/yr upkeep; boosts 18 wild bee species and cuts pesticide runoff 45%). Which evaluation best weighs long-term biodiversity and services? Answer with a single key word, number, tap, or card choice.",
-    "An orchard faces declining apple yields after spraying killed wild bees. Option 1 rents honeybee hives yearly ($9,000/yr; pollinates apples only; no runoff control). Option 2 plants flowering native border strips ($11,000 once, $800/yr upkeep; boosts 18 wild bee species and cuts pesticide runoff 45%). Which evaluation best weighs long-term biodiversity and services? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful watershed design matrices, cost-benefit rubrics, and wetland restoration case cards on the desk, an orchard faces declining apple yields after spraying killed wild bees. Option 1 rents honeybee hives yearly ($9,000/yr; pollinates apples only; no runoff control). Option 2 plants flowering native border strips ($11,000 once, $800/yr upkeep; boosts 18 wild bee species and cuts pesticide runoff 45%). Which evaluation best weighs long-term biodiversity and services? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-1-g6-instruction", title: "When genes change: worked example",
     skillId: S_ngssMsLs31G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls3-1-g6","steps"],
@@ -3756,10 +3229,8 @@ const activities: Activity[] = [
   }, [
     "Genes are segments of DNA arranged on chromosomes that hold instructions for assembling specific proteins. Those proteins fold into precise three-dimensional shapes that perform cell jobs, from carrying oxygen to producing coat pigment. A mutation is a structural change in a gene's DNA sequence. If the altered gene produces a differently shaped protein, the organism's traits can change in three possible ways: harmful if the protein loses vital function, beneficial if the altered trait improves survival in that environment, or neutral if the protein shape stays unchanged or does not alter fitness. Follow the worked example step by step; replay or pause any part before continuing.",
     "Genes are segments of DNA arranged on chromosomes that hold instructions for assembling specific proteins. Those proteins fold into precise three-dimensional shapes that perform cell jobs, from carrying oxygen to producing coat pigment. A mutation is a structural change in a gene's DNA sequence. If the altered gene produces a differently shaped protein, the organism's traits can change in three possible ways: harmful if the protein loses vital function, beneficial if the altered trait improves survival in that environment, or neutral if the protein shape stays unchanged or does not alter fitness. Listen or read along; use a key word, tap, or card when ready.",
-    "Genes are segments of DNA arranged on chromosomes that hold instructions for assembling specific proteins. Those proteins fold into precise three-dimensional shapes that perform cell jobs, from carrying oxygen to producing coat pigment. A mutation is a structural change in a gene's DNA sequence. If the altered gene produces a differently shaped protein, the organism's traits can change in three possible ways: harmful if the protein loses vital function, beneficial if the altered trait improves survival in that environment, or neutral if the protein shape stays unchanged or does not alter fitness. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful chromosome-to-protein model strips, amino-acid bead chains, and mutation outcome cards mirroring the lesson board while reading aloud; no response is required yet. Say: Genes are segments of DNA arranged on chromosomes that hold instructions for assembling specific proteins. Those proteins fold into precise three-dimensional shapes that perform cell jobs, from carrying oxygen to producing coat pigment. A mutation is a structural change in a gene's DNA sequence. If the altered gene produces a differently shaped protein, the organism's traits can change in three possible ways: harmful if the protein loses vital function, beneficial if the altered trait improves survival in that environment, or neutral if the protein shape stays unchanged or does not alter fitness.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-1-g6-guided", title: "When genes change: guided practice",
     skillId: S_ngssMsLs31G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls3-1-g6","steps"],
@@ -3769,10 +3240,8 @@ const activities: Activity[] = [
   }, [
     "Look at Case 1 and Case 2 in the Gene-to-Protein Mutation Model. Why did the MC1R mutation change pocket mouse fur color while the silent codon change left enzyme function untouched? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Case 1 and Case 2 in the Gene-to-Protein Mutation Model. Why did the MC1R mutation change pocket mouse fur color while the silent codon change left enzyme function untouched? Answer with a single key word, number, tap, or card choice.",
-    "Look at Case 1 and Case 2 in the Gene-to-Protein Mutation Model. Why did the MC1R mutation change pocket mouse fur color while the silent codon change left enzyme function untouched? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chromosome-to-protein model strips, amino-acid bead chains, and mutation outcome cards on the desk, look at Case 1 and Case 2 in the Gene-to-Protein Mutation Model. Why did the MC1R mutation change pocket mouse fur color while the silent codon change left enzyme function untouched? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-1-g6-independent", title: "When genes change: independent check",
     skillId: S_ngssMsLs31G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls3-1-g6"],
@@ -3782,10 +3251,8 @@ const activities: Activity[] = [
   }, [
     "In a population of cavefish living in total darkness, a mutation disables a retinal protein needed for sharp eyesight. Why is this mutation roughly neutral in the pitch-black cave even though it would be harmful in a sunlit river? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a population of cavefish living in total darkness, a mutation disables a retinal protein needed for sharp eyesight. Why is this mutation roughly neutral in the pitch-black cave even though it would be harmful in a sunlit river? Answer with a single key word, number, tap, or card choice.",
-    "In a population of cavefish living in total darkness, a mutation disables a retinal protein needed for sharp eyesight. Why is this mutation roughly neutral in the pitch-black cave even though it would be harmful in a sunlit river? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chromosome-to-protein model strips, amino-acid bead chains, and mutation outcome cards on the desk, in a population of cavefish living in total darkness, a mutation disables a retinal protein needed for sharp eyesight. Why is this mutation roughly neutral in the pitch-black cave even though it would be harmful in a sunlit river? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-1-g6-match", title: "When genes change: sort and match",
     skillId: S_ngssMsLs31G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls3-1-g6"],
@@ -3800,10 +3267,8 @@ const activities: Activity[] = [
   }, [
     "Sort each genetic change scenario into Beneficial mutation, Harmful mutation, or Neutral mutation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each genetic change scenario into Beneficial mutation, Harmful mutation, or Neutral mutation. Tap, slide, or name each matching pair.",
-    "Sort each genetic change scenario into Beneficial mutation, Harmful mutation, or Neutral mutation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful chromosome-to-protein model strips, amino-acid bead chains, and mutation outcome cards on the desk, sort each genetic change scenario into Beneficial mutation, Harmful mutation, or Neutral mutation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-1-g6-check", title: "When genes change: formative check",
     skillId: S_ngssMsLs31G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls3-1-g6","rubric-cards"],
@@ -3813,10 +3278,8 @@ const activities: Activity[] = [
   }, [
     "A classmate argues that every mutation in a chromosome must make an organism sick. Which evidence from the model directly refutes that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate argues that every mutation in a chromosome must make an organism sick. Which evidence from the model directly refutes that claim? Answer with a single key word, number, tap, or card choice.",
-    "A classmate argues that every mutation in a chromosome must make an organism sick. Which evidence from the model directly refutes that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chromosome-to-protein model strips, amino-acid bead chains, and mutation outcome cards on the desk, a classmate argues that every mutation in a chromosome must make an organism sick. Which evidence from the model directly refutes that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-1-g6-reteach", title: "When genes change: another way in",
     skillId: S_ngssMsLs31G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls3-1-g6","steps"],
@@ -3825,10 +3288,8 @@ const activities: Activity[] = [
   }, [
     "Follow a four-box domino chain whenever you model a mutation: Gene (DNA on chromosome) -> Protein sequence -> Protein shape -> Organism trait. If a DNA edit changes the protein's shape, the trait shifts. Next ask a second question: does that shifted trait help, hurt, or make no difference in this habitat? A dark coat protein helps a mouse on black lava rock, hurts it on pale sand, and a DNA change that builds the exact same amino acid causes no trait change at all. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow a four-box domino chain whenever you model a mutation: Gene (DNA on chromosome) -> Protein sequence -> Protein shape -> Organism trait. If a DNA edit changes the protein's shape, the trait shifts. Next ask a second question: does that shifted trait help, hurt, or make no difference in this habitat? A dark coat protein helps a mouse on black lava rock, hurts it on pale sand, and a DNA change that builds the exact same amino acid causes no trait change at all. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow a four-box domino chain whenever you model a mutation: Gene (DNA on chromosome) -> Protein sequence -> Protein shape -> Organism trait. If a DNA edit changes the protein's shape, the trait shifts. Next ask a second question: does that shifted trait help, hurt, or make no difference in this habitat? A dark coat protein helps a mouse on black lava rock, hurts it on pale sand, and a DNA change that builds the exact same amino acid causes no trait change at all. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful chromosome-to-protein model strips, amino-acid bead chains, and mutation outcome cards mirroring the lesson board while reading aloud; no response is required yet. Say: Follow a four-box domino chain whenever you model a mutation: Gene (DNA on chromosome) -> Protein sequence -> Protein shape -> Organism trait. If a DNA edit changes the protein's shape, the trait shifts. Next ask a second question: does that shifted trait help, hurt, or make no difference in this habitat? A dark coat protein helps a mouse on black lava rock, hurts it on pale sand, and a DNA change that builds the exact same amino acid causes no trait change at all.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-1-g6-transfer", title: "When genes change: dairy-lactase genetics seminar",
     skillId: S_ngssMsLs31G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -3839,10 +3300,8 @@ const activities: Activity[] = [
   }, [
     "Some humans carry a DNA variant near the lactase gene that keeps the lactase enzyme switched on into adulthood, allowing them to digest milk sugar without cramps. How does the gene-to-protein model explain this trait? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Some humans carry a DNA variant near the lactase gene that keeps the lactase enzyme switched on into adulthood, allowing them to digest milk sugar without cramps. How does the gene-to-protein model explain this trait? Answer with a single key word, number, tap, or card choice.",
-    "Some humans carry a DNA variant near the lactase gene that keeps the lactase enzyme switched on into adulthood, allowing them to digest milk sugar without cramps. How does the gene-to-protein model explain this trait? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chromosome-to-protein model strips, amino-acid bead chains, and mutation outcome cards on the desk, some humans carry a DNA variant near the lactase gene that keeps the lactase enzyme switched on into adulthood, allowing them to digest milk sugar without cramps. How does the gene-to-protein model explain this trait? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-1-g6-show", title: "When genes change: show what you know",
     skillId: S_ngssMsLs31G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls3-1-g6","rubric-cards","help-cards"],
@@ -3853,10 +3312,8 @@ const activities: Activity[] = [
   }, [
     "A mutation in a sea-snail gene swaps two amino acids in a shell-building protein, creating a thicker spiral ridge that crabs cannot crack easily. Which model explanation is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mutation in a sea-snail gene swaps two amino acids in a shell-building protein, creating a thicker spiral ridge that crabs cannot crack easily. Which model explanation is accurate? Answer with a single key word, number, tap, or card choice.",
-    "A mutation in a sea-snail gene swaps two amino acids in a shell-building protein, creating a thicker spiral ridge that crabs cannot crack easily. Which model explanation is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chromosome-to-protein model strips, amino-acid bead chains, and mutation outcome cards on the desk, a mutation in a sea-snail gene swaps two amino acids in a shell-building protein, creating a thicker spiral ridge that crabs cannot crack easily. Which model explanation is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-2-g6-instruction", title: "Why offspring differ — or don't: worked example",
     skillId: S_ngssMsLs32G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls3-2-g6","steps"],
@@ -3865,10 +3322,8 @@ const activities: Activity[] = [
   }, [
     "Organisms pass genetic information to offspring in two distinct ways. In asexual reproduction—such as strawberry runners, budding hydra, or splitting bacteria—a single parent copies its chromosomes and passes the full set to its offspring, producing clones with identical genetic information (aside from rare mutations). In sexual reproduction, each of two parents contributes half of the genetic information through specialized sex cells. Because each parent randomly passes one allele of every gene pair, offspring inherit new allele combinations and vary genetically from their parents and siblings. Follow the worked example step by step; replay or pause any part before continuing.",
     "Organisms pass genetic information to offspring in two distinct ways. In asexual reproduction—such as strawberry runners, budding hydra, or splitting bacteria—a single parent copies its chromosomes and passes the full set to its offspring, producing clones with identical genetic information (aside from rare mutations). In sexual reproduction, each of two parents contributes half of the genetic information through specialized sex cells. Because each parent randomly passes one allele of every gene pair, offspring inherit new allele combinations and vary genetically from their parents and siblings. Listen or read along; use a key word, tap, or card when ready.",
-    "Organisms pass genetic information to offspring in two distinct ways. In asexual reproduction—such as strawberry runners, budding hydra, or splitting bacteria—a single parent copies its chromosomes and passes the full set to its offspring, producing clones with identical genetic information (aside from rare mutations). In sexual reproduction, each of two parents contributes half of the genetic information through specialized sex cells. Because each parent randomly passes one allele of every gene pair, offspring inherit new allele combinations and vary genetically from their parents and siblings. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-parent allele cards, Punnett square dry-erase grids, and vegetative-runner diagram cards mirroring the lesson board while reading aloud; no response is required yet. Say: Organisms pass genetic information to offspring in two distinct ways. In asexual reproduction—such as strawberry runners, budding hydra, or splitting bacteria—a single parent copies its chromosomes and passes the full set to its offspring, producing clones with identical genetic information (aside from rare mutations). In sexual reproduction, each of two parents contributes half of the genetic information through specialized sex cells. Because each parent randomly passes one allele of every gene pair, offspring inherit new allele combinations and vary genetically from their parents and siblings.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-2-g6-guided", title: "Why offspring differ — or don't: guided practice",
     skillId: S_ngssMsLs32G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls3-2-g6","steps"],
@@ -3878,10 +3333,8 @@ const activities: Activity[] = [
   }, [
     "Look at Method A and Method B in the Greenhouse Reproduction Comparison. Why can two Rr strawberry parents produce an rr offspring through sexual reproduction, whereas a single Rr parent reproducing by runners never produces an rr plant? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Method A and Method B in the Greenhouse Reproduction Comparison. Why can two Rr strawberry parents produce an rr offspring through sexual reproduction, whereas a single Rr parent reproducing by runners never produces an rr plant? Answer with a single key word, number, tap, or card choice.",
-    "Look at Method A and Method B in the Greenhouse Reproduction Comparison. Why can two Rr strawberry parents produce an rr offspring through sexual reproduction, whereas a single Rr parent reproducing by runners never produces an rr plant? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-parent allele cards, Punnett square dry-erase grids, and vegetative-runner diagram cards on the desk, look at Method A and Method B in the Greenhouse Reproduction Comparison. Why can two Rr strawberry parents produce an rr offspring through sexual reproduction, whereas a single Rr parent reproducing by runners never produces an rr plant? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-2-g6-independent", title: "Why offspring differ — or don't: independent check",
     skillId: S_ngssMsLs32G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls3-2-g6"],
@@ -3891,10 +3344,8 @@ const activities: Activity[] = [
   }, [
     "A grower plants 400 potato eyes cut from a single Russet parent tuber, and a blight fungus wipes out the entire field. In a neighboring plot grown from sexually cross-pollinated potato seeds, 35% of plants survive the blight. What genetic mechanism explains this difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A grower plants 400 potato eyes cut from a single Russet parent tuber, and a blight fungus wipes out the entire field. In a neighboring plot grown from sexually cross-pollinated potato seeds, 35% of plants survive the blight. What genetic mechanism explains this difference? Answer with a single key word, number, tap, or card choice.",
-    "A grower plants 400 potato eyes cut from a single Russet parent tuber, and a blight fungus wipes out the entire field. In a neighboring plot grown from sexually cross-pollinated potato seeds, 35% of plants survive the blight. What genetic mechanism explains this difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-parent allele cards, Punnett square dry-erase grids, and vegetative-runner diagram cards on the desk, a grower plants 400 potato eyes cut from a single Russet parent tuber, and a blight fungus wipes out the entire field. In a neighboring plot grown from sexually cross-pollinated potato seeds, 35% of plants survive the blight. What genetic mechanism explains this difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-2-g6-match", title: "Why offspring differ — or don't: sort and match",
     skillId: S_ngssMsLs32G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls3-2-g6"],
@@ -3909,10 +3360,8 @@ const activities: Activity[] = [
   }, [
     "Classify each reproductive event by whether it yields genetically identical offspring or genetically varied offspring. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each reproductive event by whether it yields genetically identical offspring or genetically varied offspring. Tap, slide, or name each matching pair.",
-    "Classify each reproductive event by whether it yields genetically identical offspring or genetically varied offspring. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-parent allele cards, Punnett square dry-erase grids, and vegetative-runner diagram cards on the desk, classify each reproductive event by whether it yields genetically identical offspring or genetically varied offspring. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-2-g6-check", title: "Why offspring differ — or don't: formative check",
     skillId: S_ngssMsLs32G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls3-2-g6","rubric-cards"],
@@ -3922,10 +3371,8 @@ const activities: Activity[] = [
   }, [
     "In pea plants, purple flowers (P) are dominant over white flowers (p). Two heterozygous purple plants (Pp x Pp) are crossed sexually. What fraction of offspring are predicted by a Punnett square to have white flowers (pp)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In pea plants, purple flowers (P) are dominant over white flowers (p). Two heterozygous purple plants (Pp x Pp) are crossed sexually. What fraction of offspring are predicted by a Punnett square to have white flowers (pp)? Answer with a single key word, number, tap, or card choice.",
-    "In pea plants, purple flowers (P) are dominant over white flowers (p). Two heterozygous purple plants (Pp x Pp) are crossed sexually. What fraction of offspring are predicted by a Punnett square to have white flowers (pp)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-parent allele cards, Punnett square dry-erase grids, and vegetative-runner diagram cards on the desk, in pea plants, purple flowers (P) are dominant over white flowers (p). Two heterozygous purple plants (Pp x Pp) are crossed sexually. What fraction of offspring are predicted by a Punnett square to have white flowers (pp)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-2-g6-reteach", title: "Why offspring differ — or don't: another way in",
     skillId: S_ngssMsLs32G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls3-2-g6","steps"],
@@ -3934,10 +3381,8 @@ const activities: Activity[] = [
   }, [
     "Compare asexual and sexual reproduction using a deck-of-cards analogy. Asexual reproduction is like photocopying one player's entire hand—the offspring holds the exact same cards as the single parent. Sexual reproduction is like two players each randomly dealing half a hand into a new pile—every sibling ends up with a fresh mix of cards, and even hidden recessive alleles (like r from each Rr parent) can pair up to form a brand-new trait combination. Follow the worked example step by step; replay or pause any part before continuing.",
     "Compare asexual and sexual reproduction using a deck-of-cards analogy. Asexual reproduction is like photocopying one player's entire hand—the offspring holds the exact same cards as the single parent. Sexual reproduction is like two players each randomly dealing half a hand into a new pile—every sibling ends up with a fresh mix of cards, and even hidden recessive alleles (like r from each Rr parent) can pair up to form a brand-new trait combination. Listen or read along; use a key word, tap, or card when ready.",
-    "Compare asexual and sexual reproduction using a deck-of-cards analogy. Asexual reproduction is like photocopying one player's entire hand—the offspring holds the exact same cards as the single parent. Sexual reproduction is like two players each randomly dealing half a hand into a new pile—every sibling ends up with a fresh mix of cards, and even hidden recessive alleles (like r from each Rr parent) can pair up to form a brand-new trait combination. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-parent allele cards, Punnett square dry-erase grids, and vegetative-runner diagram cards mirroring the lesson board while reading aloud; no response is required yet. Say: Compare asexual and sexual reproduction using a deck-of-cards analogy. Asexual reproduction is like photocopying one player's entire hand—the offspring holds the exact same cards as the single parent. Sexual reproduction is like two players each randomly dealing half a hand into a new pile—every sibling ends up with a fresh mix of cards, and even hidden recessive alleles (like r from each Rr parent) can pair up to form a brand-new trait combination.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-2-g6-transfer", title: "Why offspring differ — or don't: commercial banana plantation brief",
     skillId: S_ngssMsLs32G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -3948,10 +3393,8 @@ const activities: Activity[] = [
   }, [
     "Grocery Cavendish bananas are propagated exclusively from underground shoots rather than seeds. Why do plant breeders worry that a single new fungal strain could threaten plantations worldwide? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Grocery Cavendish bananas are propagated exclusively from underground shoots rather than seeds. Why do plant breeders worry that a single new fungal strain could threaten plantations worldwide? Answer with a single key word, number, tap, or card choice.",
-    "Grocery Cavendish bananas are propagated exclusively from underground shoots rather than seeds. Why do plant breeders worry that a single new fungal strain could threaten plantations worldwide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-parent allele cards, Punnett square dry-erase grids, and vegetative-runner diagram cards on the desk, grocery Cavendish bananas are propagated exclusively from underground shoots rather than seeds. Why do plant breeders worry that a single new fungal strain could threaten plantations worldwide? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls3-2-g6-show", title: "Why offspring differ — or don't: show what you know",
     skillId: S_ngssMsLs32G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls3-2-g6","rubric-cards","help-cards"],
@@ -3962,10 +3405,8 @@ const activities: Activity[] = [
   }, [
     "A gardener crosses a spotted-leaf coleus (Ss) with a solid-leaf coleus (ss) using pollen and also roots stem cuttings from the Ss parent. Which outcome matches a middle-school genetic model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A gardener crosses a spotted-leaf coleus (Ss) with a solid-leaf coleus (ss) using pollen and also roots stem cuttings from the Ss parent. Which outcome matches a middle-school genetic model? Answer with a single key word, number, tap, or card choice.",
-    "A gardener crosses a spotted-leaf coleus (Ss) with a solid-leaf coleus (ss) using pollen and also roots stem cuttings from the Ss parent. Which outcome matches a middle-school genetic model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-parent allele cards, Punnett square dry-erase grids, and vegetative-runner diagram cards on the desk, a gardener crosses a spotted-leaf coleus (Ss) with a solid-leaf coleus (ss) using pollen and also roots stem cuttings from the Ss parent. Which outcome matches a middle-school genetic model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-1-g6-instruction", title: "Life's story in the fossil record: worked example",
     skillId: S_ngssMsLs41G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-1-g6","steps"],
@@ -3974,10 +3415,8 @@ const activities: Activity[] = [
   }, [
     "Undisturbed sedimentary rock layers stack with the oldest sediments at the bottom and progressively younger layers near the top. Assuming physical and biological laws have operated consistently through Earth's history, paleontologists read fossils across strata like chapters in a chronological archive. In the Red Canyon column, Layer 5 holds only marine invertebrates and jawless fish; land vertebrates and conifers appear in Layer 4; flowering plants enter by Layer 3; then ammonites and large dinosaurs disappear abruptly at the Layer 2 boundary while mammals and grasses diversify in Layer 1. Together, these patterns document origin, diversification, extinction, and gradual anatomical change over deep time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Undisturbed sedimentary rock layers stack with the oldest sediments at the bottom and progressively younger layers near the top. Assuming physical and biological laws have operated consistently through Earth's history, paleontologists read fossils across strata like chapters in a chronological archive. In the Red Canyon column, Layer 5 holds only marine invertebrates and jawless fish; land vertebrates and conifers appear in Layer 4; flowering plants enter by Layer 3; then ammonites and large dinosaurs disappear abruptly at the Layer 2 boundary while mammals and grasses diversify in Layer 1. Together, these patterns document origin, diversification, extinction, and gradual anatomical change over deep time. Listen or read along; use a key word, tap, or card when ready.",
-    "Undisturbed sedimentary rock layers stack with the oldest sediments at the bottom and progressively younger layers near the top. Assuming physical and biological laws have operated consistently through Earth's history, paleontologists read fossils across strata like chapters in a chronological archive. In the Red Canyon column, Layer 5 holds only marine invertebrates and jawless fish; land vertebrates and conifers appear in Layer 4; flowering plants enter by Layer 3; then ammonites and large dinosaurs disappear abruptly at the Layer 2 boundary while mammals and grasses diversify in Layer 1. Together, these patterns document origin, diversification, extinction, and gradual anatomical change over deep time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful stratigraphic fossil-column strips, index-fossil keys, and geological timeline bands mirroring the lesson board while reading aloud; no response is required yet. Say: Undisturbed sedimentary rock layers stack with the oldest sediments at the bottom and progressively younger layers near the top. Assuming physical and biological laws have operated consistently through Earth's history, paleontologists read fossils across strata like chapters in a chronological archive. In the Red Canyon column, Layer 5 holds only marine invertebrates and jawless fish; land vertebrates and conifers appear in Layer 4; flowering plants enter by Layer 3; then ammonites and large dinosaurs disappear abruptly at the Layer 2 boundary while mammals and grasses diversify in Layer 1. Together, these patterns document origin, diversification, extinction, and gradual anatomical change over deep time.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-1-g6-guided", title: "Life's story in the fossil record: guided practice",
     skillId: S_ngssMsLs41G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-1-g6","steps"],
@@ -3987,10 +3426,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Red Canyon Sedimentary Rock Column. What pattern across Layers 3, 2, and 1 gives the strongest evidence of a major extinction event around 65 million years ago? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Red Canyon Sedimentary Rock Column. What pattern across Layers 3, 2, and 1 gives the strongest evidence of a major extinction event around 65 million years ago? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Red Canyon Sedimentary Rock Column. What pattern across Layers 3, 2, and 1 gives the strongest evidence of a major extinction event around 65 million years ago? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic fossil-column strips, index-fossil keys, and geological timeline bands on the desk, examine the Red Canyon Sedimentary Rock Column. What pattern across Layers 3, 2, and 1 gives the strongest evidence of a major extinction event around 65 million years ago? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-1-g6-independent", title: "Life's story in the fossil record: independent check",
     skillId: S_ngssMsLs41G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-1-g6"],
@@ -4000,10 +3437,8 @@ const activities: Activity[] = [
   }, [
     "A geologist finds marine brachiopod shells in Layer 5 (450 Ma) and terrestrial conifer needles plus early dinosaur tracks in Layer 4 (220 Ma) at the same inland canyon wall. What does this fossil sequence indicate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A geologist finds marine brachiopod shells in Layer 5 (450 Ma) and terrestrial conifer needles plus early dinosaur tracks in Layer 4 (220 Ma) at the same inland canyon wall. What does this fossil sequence indicate? Answer with a single key word, number, tap, or card choice.",
-    "A geologist finds marine brachiopod shells in Layer 5 (450 Ma) and terrestrial conifer needles plus early dinosaur tracks in Layer 4 (220 Ma) at the same inland canyon wall. What does this fossil sequence indicate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic fossil-column strips, index-fossil keys, and geological timeline bands on the desk, a geologist finds marine brachiopod shells in Layer 5 (450 Ma) and terrestrial conifer needles plus early dinosaur tracks in Layer 4 (220 Ma) at the same inland canyon wall. What does this fossil sequence indicate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-1-g6-match", title: "Life's story in the fossil record: sort and match",
     skillId: S_ngssMsLs41G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-1-g6"],
@@ -4018,10 +3453,8 @@ const activities: Activity[] = [
   }, [
     "Match each fossil-record pattern to the evolutionary or historical inference it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fossil-record pattern to the evolutionary or historical inference it supports. Tap, slide, or name each matching pair.",
-    "Match each fossil-record pattern to the evolutionary or historical inference it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful stratigraphic fossil-column strips, index-fossil keys, and geological timeline bands on the desk, match each fossil-record pattern to the evolutionary or historical inference it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-1-g6-check", title: "Life's story in the fossil record: formative check",
     skillId: S_ngssMsLs41G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-1-g6","rubric-cards"],
@@ -4031,10 +3464,8 @@ const activities: Activity[] = [
   }, [
     "Why do paleontologists rarely find fossils of soft-bodied jellyfish even though jellyfish have lived in Earth's oceans for over 500 million years? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do paleontologists rarely find fossils of soft-bodied jellyfish even though jellyfish have lived in Earth's oceans for over 500 million years? Answer with a single key word, number, tap, or card choice.",
-    "Why do paleontologists rarely find fossils of soft-bodied jellyfish even though jellyfish have lived in Earth's oceans for over 500 million years? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic fossil-column strips, index-fossil keys, and geological timeline bands on the desk, why do paleontologists rarely find fossils of soft-bodied jellyfish even though jellyfish have lived in Earth's oceans for over 500 million years? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-1-g6-reteach", title: "Life's story in the fossil record: another way in",
     skillId: S_ngssMsLs41G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-1-g6","steps"],
@@ -4043,10 +3474,8 @@ const activities: Activity[] = [
   }, [
     "Read a rock column from the bottom up, because older sediment settles first unless tectonic folding flips the strata. As you climb upward, watch for four big signals: first appearances of new body plans, widening diversity of species, gradual shifts in bone shapes across neighboring layers, and sudden disappearances across many groups that mark mass extinctions. Always keep in mind that fossilization is rare, so missing soft-bodied species reflect preservation limits rather than proof they never existed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read a rock column from the bottom up, because older sediment settles first unless tectonic folding flips the strata. As you climb upward, watch for four big signals: first appearances of new body plans, widening diversity of species, gradual shifts in bone shapes across neighboring layers, and sudden disappearances across many groups that mark mass extinctions. Always keep in mind that fossilization is rare, so missing soft-bodied species reflect preservation limits rather than proof they never existed. Listen or read along; use a key word, tap, or card when ready.",
-    "Read a rock column from the bottom up, because older sediment settles first unless tectonic folding flips the strata. As you climb upward, watch for four big signals: first appearances of new body plans, widening diversity of species, gradual shifts in bone shapes across neighboring layers, and sudden disappearances across many groups that mark mass extinctions. Always keep in mind that fossilization is rare, so missing soft-bodied species reflect preservation limits rather than proof they never existed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful stratigraphic fossil-column strips, index-fossil keys, and geological timeline bands mirroring the lesson board while reading aloud; no response is required yet. Say: Read a rock column from the bottom up, because older sediment settles first unless tectonic folding flips the strata. As you climb upward, watch for four big signals: first appearances of new body plans, widening diversity of species, gradual shifts in bone shapes across neighboring layers, and sudden disappearances across many groups that mark mass extinctions. Always keep in mind that fossilization is rare, so missing soft-bodied species reflect preservation limits rather than proof they never existed.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-1-g6-transfer", title: "Life's story in the fossil record: natural history museum quarry exhibit",
     skillId: S_ngssMsLs41G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -4057,10 +3486,8 @@ const activities: Activity[] = [
   }, [
     "At an exhibit, four stacked shale beds show horse ankle and tooth fossils shifting from four-toed browsing teeth in the deepest bed (50 Ma) to single-hoofed grazing teeth in the top bed (5 Ma), matching increasing grass pollen upward. What story does this sequence document? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At an exhibit, four stacked shale beds show horse ankle and tooth fossils shifting from four-toed browsing teeth in the deepest bed (50 Ma) to single-hoofed grazing teeth in the top bed (5 Ma), matching increasing grass pollen upward. What story does this sequence document? Answer with a single key word, number, tap, or card choice.",
-    "At an exhibit, four stacked shale beds show horse ankle and tooth fossils shifting from four-toed browsing teeth in the deepest bed (50 Ma) to single-hoofed grazing teeth in the top bed (5 Ma), matching increasing grass pollen upward. What story does this sequence document? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic fossil-column strips, index-fossil keys, and geological timeline bands on the desk, at an exhibit, four stacked shale beds show horse ankle and tooth fossils shifting from four-toed browsing teeth in the deepest bed (50 Ma) to single-hoofed grazing teeth in the top bed (5 Ma), matching increasing grass pollen upward. What story does this sequence document? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-1-g6-show", title: "Life's story in the fossil record: show what you know",
     skillId: S_ngssMsLs41G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-1-g6","rubric-cards","help-cards"],
@@ -4071,10 +3498,8 @@ const activities: Activity[] = [
   }, [
     "In an undisturbed cliff, Bed D (bottom, 380 Ma) holds lobe-finned fish; Bed C (375 Ma) holds fish-like fossils with sturdy wrist-bone fins; Bed B (365 Ma) holds four-limbed early amphibians; Bed A (top, 310 Ma) holds early reptiles. Which claim is best supported by this stratigraphic pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In an undisturbed cliff, Bed D (bottom, 380 Ma) holds lobe-finned fish; Bed C (375 Ma) holds fish-like fossils with sturdy wrist-bone fins; Bed B (365 Ma) holds four-limbed early amphibians; Bed A (top, 310 Ma) holds early reptiles. Which claim is best supported by this stratigraphic pattern? Answer with a single key word, number, tap, or card choice.",
-    "In an undisturbed cliff, Bed D (bottom, 380 Ma) holds lobe-finned fish; Bed C (375 Ma) holds fish-like fossils with sturdy wrist-bone fins; Bed B (365 Ma) holds four-limbed early amphibians; Bed A (top, 310 Ma) holds early reptiles. Which claim is best supported by this stratigraphic pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stratigraphic fossil-column strips, index-fossil keys, and geological timeline bands on the desk, in an undisturbed cliff, Bed D (bottom, 380 Ma) holds lobe-finned fish; Bed C (375 Ma) holds fish-like fossils with sturdy wrist-bone fins; Bed B (365 Ma) holds four-limbed early amphibians; Bed A (top, 310 Ma) holds early reptiles. Which claim is best supported by this stratigraphic pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-2-g6-instruction", title: "Family resemblances across species: worked example",
     skillId: S_ngssMsLs42G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-2-g6","steps"],
@@ -4083,10 +3508,8 @@ const activities: Activity[] = [
   }, [
     "Comparing bone arrangements across living species and fossils reveals evolutionary history that surface shape can disguise. Even though a human arm, a whale flipper, and a bat wing perform wildly different tasks—grasping, swimming, and flying—all three share the exact same underlying bone blueprint: one upper arm bone, two forearm bones, wrist bones, and five-digit hand bones. Scientists call these homologous structures because they were inherited from a common four-limbed ancestor and modified over generations. By contrast, a bat wing and a dragonfly wing share a similar function (flight) yet have completely different internal anatomy, making them analogous structures rather than proof of recent common ancestry. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing bone arrangements across living species and fossils reveals evolutionary history that surface shape can disguise. Even though a human arm, a whale flipper, and a bat wing perform wildly different tasks—grasping, swimming, and flying—all three share the exact same underlying bone blueprint: one upper arm bone, two forearm bones, wrist bones, and five-digit hand bones. Scientists call these homologous structures because they were inherited from a common four-limbed ancestor and modified over generations. By contrast, a bat wing and a dragonfly wing share a similar function (flight) yet have completely different internal anatomy, making them analogous structures rather than proof of recent common ancestry. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing bone arrangements across living species and fossils reveals evolutionary history that surface shape can disguise. Even though a human arm, a whale flipper, and a bat wing perform wildly different tasks—grasping, swimming, and flying—all three share the exact same underlying bone blueprint: one upper arm bone, two forearm bones, wrist bones, and five-digit hand bones. Scientists call these homologous structures because they were inherited from a common four-limbed ancestor and modified over generations. By contrast, a bat wing and a dragonfly wing share a similar function (flight) yet have completely different internal anatomy, making them analogous structures rather than proof of recent common ancestry. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful vertebrate forelimb bone overlays, fossil skeletal plates, and homology-vs-analogy T-charts mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing bone arrangements across living species and fossils reveals evolutionary history that surface shape can disguise. Even though a human arm, a whale flipper, and a bat wing perform wildly different tasks—grasping, swimming, and flying—all three share the exact same underlying bone blueprint: one upper arm bone, two forearm bones, wrist bones, and five-digit hand bones. Scientists call these homologous structures because they were inherited from a common four-limbed ancestor and modified over generations. By contrast, a bat wing and a dragonfly wing share a similar function (flight) yet have completely different internal anatomy, making them analogous structures rather than proof of recent common ancestry.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-2-g6-guided", title: "Family resemblances across species: guided practice",
     skillId: S_ngssMsLs42G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-2-g6","steps"],
@@ -4096,10 +3519,8 @@ const activities: Activity[] = [
   }, [
     "Use the Vertebrate Forelimb & Wing Anatomy Table to decide which pair of organisms shares the closest evolutionary ancestry based on internal anatomy. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Vertebrate Forelimb & Wing Anatomy Table to decide which pair of organisms shares the closest evolutionary ancestry based on internal anatomy. Answer with a single key word, number, tap, or card choice.",
-    "Use the Vertebrate Forelimb & Wing Anatomy Table to decide which pair of organisms shares the closest evolutionary ancestry based on internal anatomy. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate forelimb bone overlays, fossil skeletal plates, and homology-vs-analogy T-charts on the desk, use the Vertebrate Forelimb & Wing Anatomy Table to decide which pair of organisms shares the closest evolutionary ancestry based on internal anatomy. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-2-g6-independent", title: "Family resemblances across species: independent check",
     skillId: S_ngssMsLs42G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-2-g6"],
@@ -4109,10 +3530,8 @@ const activities: Activity[] = [
   }, [
     "Paleontologists uncover a 40-million-year-old fossil whale (Dorudon) with tiny hind-leg bones embedded near its pelvis, and modern baleen whales still carry small internal pelvic bones unconnected to their spine. What evolutionary inference do these vestigial structures support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Paleontologists uncover a 40-million-year-old fossil whale (Dorudon) with tiny hind-leg bones embedded near its pelvis, and modern baleen whales still carry small internal pelvic bones unconnected to their spine. What evolutionary inference do these vestigial structures support? Answer with a single key word, number, tap, or card choice.",
-    "Paleontologists uncover a 40-million-year-old fossil whale (Dorudon) with tiny hind-leg bones embedded near its pelvis, and modern baleen whales still carry small internal pelvic bones unconnected to their spine. What evolutionary inference do these vestigial structures support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate forelimb bone overlays, fossil skeletal plates, and homology-vs-analogy T-charts on the desk, paleontologists uncover a 40-million-year-old fossil whale (Dorudon) with tiny hind-leg bones embedded near its pelvis, and modern baleen whales still carry small internal pelvic bones unconnected to their spine. What evolutionary inference do these vestigial structures support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-2-g6-match", title: "Family resemblances across species: sort and match",
     skillId: S_ngssMsLs42G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-2-g6"],
@@ -4127,10 +3546,8 @@ const activities: Activity[] = [
   }, [
     "Sort each anatomical comparison into Homologous structures (shared ancestry) or Analogous structures (similar function, separate origins). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each anatomical comparison into Homologous structures (shared ancestry) or Analogous structures (similar function, separate origins). Tap, slide, or name each matching pair.",
-    "Sort each anatomical comparison into Homologous structures (shared ancestry) or Analogous structures (similar function, separate origins). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful vertebrate forelimb bone overlays, fossil skeletal plates, and homology-vs-analogy T-charts on the desk, sort each anatomical comparison into Homologous structures (shared ancestry) or Analogous structures (similar function, separate origins). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-2-g6-check", title: "Family resemblances across species: formative check",
     skillId: S_ngssMsLs42G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-2-g6","rubric-cards"],
@@ -4140,10 +3557,8 @@ const activities: Activity[] = [
   }, [
     "A fossil bird-like dinosaur (Archaeopteryx) has feathered wings like modern birds, yet it also has teeth in its jaw, clawed fingers on its wings, and a long bony tail like small theropod dinosaurs. What does this mosaic anatomy demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fossil bird-like dinosaur (Archaeopteryx) has feathered wings like modern birds, yet it also has teeth in its jaw, clawed fingers on its wings, and a long bony tail like small theropod dinosaurs. What does this mosaic anatomy demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "A fossil bird-like dinosaur (Archaeopteryx) has feathered wings like modern birds, yet it also has teeth in its jaw, clawed fingers on its wings, and a long bony tail like small theropod dinosaurs. What does this mosaic anatomy demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate forelimb bone overlays, fossil skeletal plates, and homology-vs-analogy T-charts on the desk, a fossil bird-like dinosaur (Archaeopteryx) has feathered wings like modern birds, yet it also has teeth in its jaw, clawed fingers on its wings, and a long bony tail like small theropod dinosaurs. What does this mosaic anatomy demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-2-g6-reteach", title: "Family resemblances across species: another way in",
     skillId: S_ngssMsLs42G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-2-g6","steps"],
@@ -4152,10 +3567,8 @@ const activities: Activity[] = [
   }, [
     "When comparing anatomy, follow the rule: 'Blueprint beats outer job.' Two animals solving the same engineering problem—like a shark and a dolphin swimming, or a bat and a dragonfly flying—often evolve similar outer shapes (analogous structures) from totally different body parts. To trace family history, look inside for shared structural blueprints (homologous structures), like the 1-2-many-5 limb bone pattern shared by humans, cats, whales, and bats, or shrunken leftover bones (vestigial structures) left behind by ancestors. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing anatomy, follow the rule: 'Blueprint beats outer job.' Two animals solving the same engineering problem—like a shark and a dolphin swimming, or a bat and a dragonfly flying—often evolve similar outer shapes (analogous structures) from totally different body parts. To trace family history, look inside for shared structural blueprints (homologous structures), like the 1-2-many-5 limb bone pattern shared by humans, cats, whales, and bats, or shrunken leftover bones (vestigial structures) left behind by ancestors. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing anatomy, follow the rule: 'Blueprint beats outer job.' Two animals solving the same engineering problem—like a shark and a dolphin swimming, or a bat and a dragonfly flying—often evolve similar outer shapes (analogous structures) from totally different body parts. To trace family history, look inside for shared structural blueprints (homologous structures), like the 1-2-many-5 limb bone pattern shared by humans, cats, whales, and bats, or shrunken leftover bones (vestigial structures) left behind by ancestors. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful vertebrate forelimb bone overlays, fossil skeletal plates, and homology-vs-analogy T-charts mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing anatomy, follow the rule: 'Blueprint beats outer job.' Two animals solving the same engineering problem—like a shark and a dolphin swimming, or a bat and a dragonfly flying—often evolve similar outer shapes (analogous structures) from totally different body parts. To trace family history, look inside for shared structural blueprints (homologous structures), like the 1-2-many-5 limb bone pattern shared by humans, cats, whales, and bats, or shrunken leftover bones (vestigial structures) left behind by ancestors.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-2-g6-transfer", title: "Family resemblances across species: marine mammal osteology lab",
     skillId: S_ngssMsLs42G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -4166,10 +3579,8 @@ const activities: Activity[] = [
   }, [
     "A student examines skeletons of a penguin flipper, a sea-turtle flipper, and a giant-squid fin. Both the penguin and sea-turtle flippers contain upper-arm, forearm, and digit bones, while the squid fin is purely soft muscle with no skeleton. Which conclusion fits the anatomical evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student examines skeletons of a penguin flipper, a sea-turtle flipper, and a giant-squid fin. Both the penguin and sea-turtle flippers contain upper-arm, forearm, and digit bones, while the squid fin is purely soft muscle with no skeleton. Which conclusion fits the anatomical evidence? Answer with a single key word, number, tap, or card choice.",
-    "A student examines skeletons of a penguin flipper, a sea-turtle flipper, and a giant-squid fin. Both the penguin and sea-turtle flippers contain upper-arm, forearm, and digit bones, while the squid fin is purely soft muscle with no skeleton. Which conclusion fits the anatomical evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate forelimb bone overlays, fossil skeletal plates, and homology-vs-analogy T-charts on the desk, a student examines skeletons of a penguin flipper, a sea-turtle flipper, and a giant-squid fin. Both the penguin and sea-turtle flippers contain upper-arm, forearm, and digit bones, while the squid fin is purely soft muscle with no skeleton. Which conclusion fits the anatomical evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-2-g6-show", title: "Family resemblances across species: show what you know",
     skillId: S_ngssMsLs42G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-2-g6","rubric-cards","help-cards"],
@@ -4180,10 +3591,8 @@ const activities: Activity[] = [
   }, [
     "Cactus spines and sweet-pea tendrils look totally different and do opposite jobs—defense versus climbing—yet microscopic anatomy proves both grow from modified leaf buds on the stem. Meanwhile, rose prickles grow only from outer stem bark. Which inference is supported? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Cactus spines and sweet-pea tendrils look totally different and do opposite jobs—defense versus climbing—yet microscopic anatomy proves both grow from modified leaf buds on the stem. Meanwhile, rose prickles grow only from outer stem bark. Which inference is supported? Answer with a single key word, number, tap, or card choice.",
-    "Cactus spines and sweet-pea tendrils look totally different and do opposite jobs—defense versus climbing—yet microscopic anatomy proves both grow from modified leaf buds on the stem. Meanwhile, rose prickles grow only from outer stem bark. Which inference is supported? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate forelimb bone overlays, fossil skeletal plates, and homology-vs-analogy T-charts on the desk, cactus spines and sweet-pea tendrils look totally different and do opposite jobs—defense versus climbing—yet microscopic anatomy proves both grow from modified leaf buds on the stem. Meanwhile, rose prickles grow only from outer stem bark. Which inference is supported? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-3-g6-instruction", title: "Embryos tell a hidden story: worked example",
     skillId: S_ngssMsLs43G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-3-g6","steps"],
@@ -4192,10 +3601,8 @@ const activities: Activity[] = [
   }, [
     "Adult vertebrates—such as a trout, a box turtle, a robin, and a human—look strikingly different once fully grown. Yet when biologists photograph their early embryos side by side, hidden similarities jump out immediately. At early developmental stages, all five vertebrates in the chart share a dorsal supporting rod, paired pharyngeal pouches near the neck, and a post-anal tail. Later in development, those shared embryonic structures branch onto different paths: fish pouches become gills, while mammal pouches reshape into middle-ear bones and throat glands. Because closely related lineages inherit shared early developmental genes from a common ancestor, embryology uncovers family links that adult anatomy masks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adult vertebrates—such as a trout, a box turtle, a robin, and a human—look strikingly different once fully grown. Yet when biologists photograph their early embryos side by side, hidden similarities jump out immediately. At early developmental stages, all five vertebrates in the chart share a dorsal supporting rod, paired pharyngeal pouches near the neck, and a post-anal tail. Later in development, those shared embryonic structures branch onto different paths: fish pouches become gills, while mammal pouches reshape into middle-ear bones and throat glands. Because closely related lineages inherit shared early developmental genes from a common ancestor, embryology uncovers family links that adult anatomy masks. Listen or read along; use a key word, tap, or card when ready.",
-    "Adult vertebrates—such as a trout, a box turtle, a robin, and a human—look strikingly different once fully grown. Yet when biologists photograph their early embryos side by side, hidden similarities jump out immediately. At early developmental stages, all five vertebrates in the chart share a dorsal supporting rod, paired pharyngeal pouches near the neck, and a post-anal tail. Later in development, those shared embryonic structures branch onto different paths: fish pouches become gills, while mammal pouches reshape into middle-ear bones and throat glands. Because closely related lineages inherit shared early developmental genes from a common ancestor, embryology uncovers family links that adult anatomy masks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful vertebrate embryo stage-comparison plates, anatomical marker tags, and transparency overlays mirroring the lesson board while reading aloud; no response is required yet. Say: Adult vertebrates—such as a trout, a box turtle, a robin, and a human—look strikingly different once fully grown. Yet when biologists photograph their early embryos side by side, hidden similarities jump out immediately. At early developmental stages, all five vertebrates in the chart share a dorsal supporting rod, paired pharyngeal pouches near the neck, and a post-anal tail. Later in development, those shared embryonic structures branch onto different paths: fish pouches become gills, while mammal pouches reshape into middle-ear bones and throat glands. Because closely related lineages inherit shared early developmental genes from a common ancestor, embryology uncovers family links that adult anatomy masks.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-3-g6-guided", title: "Embryos tell a hidden story: guided practice",
     skillId: S_ngssMsLs43G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-3-g6","steps"],
@@ -4205,10 +3612,8 @@ const activities: Activity[] = [
   }, [
     "Study the Early-to-Late Embryo Comparison Chart. Which observation reveals an evolutionary connection among fish, turtles, chicks, and humans that is hidden when comparing adults? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Study the Early-to-Late Embryo Comparison Chart. Which observation reveals an evolutionary connection among fish, turtles, chicks, and humans that is hidden when comparing adults? Answer with a single key word, number, tap, or card choice.",
-    "Study the Early-to-Late Embryo Comparison Chart. Which observation reveals an evolutionary connection among fish, turtles, chicks, and humans that is hidden when comparing adults? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate embryo stage-comparison plates, anatomical marker tags, and transparency overlays on the desk, study the Early-to-Late Embryo Comparison Chart. Which observation reveals an evolutionary connection among fish, turtles, chicks, and humans that is hidden when comparing adults? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-3-g6-independent", title: "Embryos tell a hidden story: independent check",
     skillId: S_ngssMsLs43G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-3-g6"],
@@ -4218,10 +3623,8 @@ const activities: Activity[] = [
   }, [
     "Adult baleen whales have zero teeth and zero hind legs, yet whale embryos briefly develop tiny tooth buds and small hind-limb buds that are later reabsorbed before birth. How does this embryological evidence inform whale ancestry? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Adult baleen whales have zero teeth and zero hind legs, yet whale embryos briefly develop tiny tooth buds and small hind-limb buds that are later reabsorbed before birth. How does this embryological evidence inform whale ancestry? Answer with a single key word, number, tap, or card choice.",
-    "Adult baleen whales have zero teeth and zero hind legs, yet whale embryos briefly develop tiny tooth buds and small hind-limb buds that are later reabsorbed before birth. How does this embryological evidence inform whale ancestry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate embryo stage-comparison plates, anatomical marker tags, and transparency overlays on the desk, adult baleen whales have zero teeth and zero hind legs, yet whale embryos briefly develop tiny tooth buds and small hind-limb buds that are later reabsorbed before birth. How does this embryological evidence inform whale ancestry? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-3-g6-match", title: "Embryos tell a hidden story: sort and match",
     skillId: S_ngssMsLs43G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-3-g6"],
@@ -4236,10 +3639,8 @@ const activities: Activity[] = [
   }, [
     "Match each embryological observation to the scientific conclusion it best supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each embryological observation to the scientific conclusion it best supports. Tap, slide, or name each matching pair.",
-    "Match each embryological observation to the scientific conclusion it best supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful vertebrate embryo stage-comparison plates, anatomical marker tags, and transparency overlays on the desk, match each embryological observation to the scientific conclusion it best supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-3-g6-check", title: "Embryos tell a hidden story: formative check",
     skillId: S_ngssMsLs43G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-3-g6","rubric-cards"],
@@ -4249,10 +3650,8 @@ const activities: Activity[] = [
   }, [
     "A student looks at an early human embryo diagram and says, 'Humans briefly grow functioning fish gills before birth.' Which correction makes the embryology accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student looks at an early human embryo diagram and says, 'Humans briefly grow functioning fish gills before birth.' Which correction makes the embryology accurate? Answer with a single key word, number, tap, or card choice.",
-    "A student looks at an early human embryo diagram and says, 'Humans briefly grow functioning fish gills before birth.' Which correction makes the embryology accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate embryo stage-comparison plates, anatomical marker tags, and transparency overlays on the desk, a student looks at an early human embryo diagram and says, 'Humans briefly grow functioning fish gills before birth.' Which correction makes the embryology accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-3-g6-reteach", title: "Embryos tell a hidden story: another way in",
     skillId: S_ngssMsLs43G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-3-g6","steps"],
@@ -4261,10 +3660,8 @@ const activities: Activity[] = [
   }, [
     "Think of embryo development like trees branching from shared roots. At the earliest stage, vertebrates start along a closely shared genetic trunk—notochord, pharyngeal pouches, and a tail behind the gut. The longer two species stay nearly identical as their embryos grow, the more recently their lineages split from a common ancestor. When an adult animal like a snake or whale lacks a limb or tooth, checking the embryo can still reveal brief ancestral buds before later genes turn them off. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of embryo development like trees branching from shared roots. At the earliest stage, vertebrates start along a closely shared genetic trunk—notochord, pharyngeal pouches, and a tail behind the gut. The longer two species stay nearly identical as their embryos grow, the more recently their lineages split from a common ancestor. When an adult animal like a snake or whale lacks a limb or tooth, checking the embryo can still reveal brief ancestral buds before later genes turn them off. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of embryo development like trees branching from shared roots. At the earliest stage, vertebrates start along a closely shared genetic trunk—notochord, pharyngeal pouches, and a tail behind the gut. The longer two species stay nearly identical as their embryos grow, the more recently their lineages split from a common ancestor. When an adult animal like a snake or whale lacks a limb or tooth, checking the embryo can still reveal brief ancestral buds before later genes turn them off. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful vertebrate embryo stage-comparison plates, anatomical marker tags, and transparency overlays mirroring the lesson board while reading aloud; no response is required yet. Say: Think of embryo development like trees branching from shared roots. At the earliest stage, vertebrates start along a closely shared genetic trunk—notochord, pharyngeal pouches, and a tail behind the gut. The longer two species stay nearly identical as their embryos grow, the more recently their lineages split from a common ancestor. When an adult animal like a snake or whale lacks a limb or tooth, checking the embryo can still reveal brief ancestral buds before later genes turn them off.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-3-g6-transfer", title: "Embryos tell a hidden story: marine biology museum panel",
     skillId: S_ngssMsLs43G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -4275,10 +3672,8 @@ const activities: Activity[] = [
   }, [
     "An adult barnacle cemented inside a crusty shell looks like a clam, whereas an adult crab scuttles on jointed legs. However, microscope photos show barnacles and crabs both hatch as nearly identical jointed nauplius larvae, totally unlike clam larvae. What relationship do the larval images uncover? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An adult barnacle cemented inside a crusty shell looks like a clam, whereas an adult crab scuttles on jointed legs. However, microscope photos show barnacles and crabs both hatch as nearly identical jointed nauplius larvae, totally unlike clam larvae. What relationship do the larval images uncover? Answer with a single key word, number, tap, or card choice.",
-    "An adult barnacle cemented inside a crusty shell looks like a clam, whereas an adult crab scuttles on jointed legs. However, microscope photos show barnacles and crabs both hatch as nearly identical jointed nauplius larvae, totally unlike clam larvae. What relationship do the larval images uncover? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate embryo stage-comparison plates, anatomical marker tags, and transparency overlays on the desk, an adult barnacle cemented inside a crusty shell looks like a clam, whereas an adult crab scuttles on jointed legs. However, microscope photos show barnacles and crabs both hatch as nearly identical jointed nauplius larvae, totally unlike clam larvae. What relationship do the larval images uncover? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-3-g6-show", title: "Embryos tell a hidden story: show what you know",
     skillId: S_ngssMsLs43G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-3-g6","rubric-cards","help-cards"],
@@ -4289,10 +3684,8 @@ const activities: Activity[] = [
   }, [
     "Three unnamed vertebrate embryo sets (X, Y, Z) are photographed at Early, Middle, and Late stages. All three share pharyngeal pouches and tails at Early stage. At Middle stage, X and Y both form four limb buds and scaly skin folds, while Z forms fin rays. At Late stage, X grows feathers and Y grows lizard scales. Which relationship do the images best support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three unnamed vertebrate embryo sets (X, Y, Z) are photographed at Early, Middle, and Late stages. All three share pharyngeal pouches and tails at Early stage. At Middle stage, X and Y both form four limb buds and scaly skin folds, while Z forms fin rays. At Late stage, X grows feathers and Y grows lizard scales. Which relationship do the images best support? Answer with a single key word, number, tap, or card choice.",
-    "Three unnamed vertebrate embryo sets (X, Y, Z) are photographed at Early, Middle, and Late stages. All three share pharyngeal pouches and tails at Early stage. At Middle stage, X and Y both form four limb buds and scaly skin folds, while Z forms fin rays. At Late stage, X grows feathers and Y grows lizard scales. Which relationship do the images best support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful vertebrate embryo stage-comparison plates, anatomical marker tags, and transparency overlays on the desk, three unnamed vertebrate embryo sets (X, Y, Z) are photographed at Early, Middle, and Late stages. All three share pharyngeal pouches and tails at Early stage. At Middle stage, X and Y both form four limb buds and scaly skin folds, while Z forms fin rays. At Late stage, X grows feathers and Y grows lizard scales. Which relationship do the images best support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-4-g6-instruction", title: "Variation tips the odds: worked example",
     skillId: S_ngssMsLs44G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-4-g6","steps"],
@@ -4301,10 +3694,8 @@ const activities: Activity[] = [
   }, [
     "Within any natural population, individuals carry slightly different inherited versions of traits, such as beak depth, shell thickness, or enzyme efficiency. That genetic variation already exists before an environment shifts. When environmental conditions favor certain traits, individuals possessing those advantageous traits survive at higher rates and leave more offspring carrying the same genes. On Daphne Major, the drought did not make individual finches stretch their beaks thicker; instead, birds that already had deeper inherited beaks could crack tough Tribulus seeds, surviving at 28% compared with 6% for narrow-beaked birds. Follow the worked example step by step; replay or pause any part before continuing.",
     "Within any natural population, individuals carry slightly different inherited versions of traits, such as beak depth, shell thickness, or enzyme efficiency. That genetic variation already exists before an environment shifts. When environmental conditions favor certain traits, individuals possessing those advantageous traits survive at higher rates and leave more offspring carrying the same genes. On Daphne Major, the drought did not make individual finches stretch their beaks thicker; instead, birds that already had deeper inherited beaks could crack tough Tribulus seeds, surviving at 28% compared with 6% for narrow-beaked birds. Listen or read along; use a key word, tap, or card when ready.",
-    "Within any natural population, individuals carry slightly different inherited versions of traits, such as beak depth, shell thickness, or enzyme efficiency. That genetic variation already exists before an environment shifts. When environmental conditions favor certain traits, individuals possessing those advantageous traits survive at higher rates and leave more offspring carrying the same genes. On Daphne Major, the drought did not make individual finches stretch their beaks thicker; instead, birds that already had deeper inherited beaks could crack tough Tribulus seeds, surviving at 28% compared with 6% for narrow-beaked birds. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful trait-survival data cards, predator-prey simulation counters, and environmental shift mats mirroring the lesson board while reading aloud; no response is required yet. Say: Within any natural population, individuals carry slightly different inherited versions of traits, such as beak depth, shell thickness, or enzyme efficiency. That genetic variation already exists before an environment shifts. When environmental conditions favor certain traits, individuals possessing those advantageous traits survive at higher rates and leave more offspring carrying the same genes. On Daphne Major, the drought did not make individual finches stretch their beaks thicker; instead, birds that already had deeper inherited beaks could crack tough Tribulus seeds, surviving at 28% compared with 6% for narrow-beaked birds.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-4-g6-guided", title: "Variation tips the odds: guided practice",
     skillId: S_ngssMsLs44G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-4-g6","steps"],
@@ -4314,10 +3705,8 @@ const activities: Activity[] = [
   }, [
     "Using the Galapagos Medium Ground Finch Drought Study, why did average beak depth rise from 9.4 mm to 10.1 mm among drought survivors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Galapagos Medium Ground Finch Drought Study, why did average beak depth rise from 9.4 mm to 10.1 mm among drought survivors? Answer with a single key word, number, tap, or card choice.",
-    "Using the Galapagos Medium Ground Finch Drought Study, why did average beak depth rise from 9.4 mm to 10.1 mm among drought survivors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful trait-survival data cards, predator-prey simulation counters, and environmental shift mats on the desk, using the Galapagos Medium Ground Finch Drought Study, why did average beak depth rise from 9.4 mm to 10.1 mm among drought survivors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-4-g6-independent", title: "Variation tips the odds: independent check",
     skillId: S_ngssMsLs44G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-4-g6"],
@@ -4327,10 +3716,8 @@ const activities: Activity[] = [
   }, [
     "A mountain meadow hosts green and brown grasshoppers. After a wildfire turns the meadow floor dark charcoal and brown for three summers, hawks eat 72% of green grasshoppers before mating but only 18% of brown ones. What explains the increased survival of brown grasshoppers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mountain meadow hosts green and brown grasshoppers. After a wildfire turns the meadow floor dark charcoal and brown for three summers, hawks eat 72% of green grasshoppers before mating but only 18% of brown ones. What explains the increased survival of brown grasshoppers? Answer with a single key word, number, tap, or card choice.",
-    "A mountain meadow hosts green and brown grasshoppers. After a wildfire turns the meadow floor dark charcoal and brown for three summers, hawks eat 72% of green grasshoppers before mating but only 18% of brown ones. What explains the increased survival of brown grasshoppers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful trait-survival data cards, predator-prey simulation counters, and environmental shift mats on the desk, a mountain meadow hosts green and brown grasshoppers. After a wildfire turns the meadow floor dark charcoal and brown for three summers, hawks eat 72% of green grasshoppers before mating but only 18% of brown ones. What explains the increased survival of brown grasshoppers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-4-g6-match", title: "Variation tips the odds: sort and match",
     skillId: S_ngssMsLs44G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-4-g6"],
@@ -4345,10 +3732,8 @@ const activities: Activity[] = [
   }, [
     "Sort each statement by whether it accurately explains genetic variation and survival odds or expresses an unsupported evolutionary claim. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each statement by whether it accurately explains genetic variation and survival odds or expresses an unsupported evolutionary claim. Tap, slide, or name each matching pair.",
-    "Sort each statement by whether it accurately explains genetic variation and survival odds or expresses an unsupported evolutionary claim. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful trait-survival data cards, predator-prey simulation counters, and environmental shift mats on the desk, sort each statement by whether it accurately explains genetic variation and survival odds or expresses an unsupported evolutionary claim. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-4-g6-check", title: "Variation tips the odds: formative check",
     skillId: S_ngssMsLs44G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-4-g6","rubric-cards"],
@@ -4358,10 +3743,8 @@ const activities: Activity[] = [
   }, [
     "Five years after the Daphne Major drought, heavy rains brought back abundant tiny soft seeds that small-beaked finches handled easily. What should a biologist predict if shallow-beaked birds now gather seeds with less wasted effort? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Five years after the Daphne Major drought, heavy rains brought back abundant tiny soft seeds that small-beaked finches handled easily. What should a biologist predict if shallow-beaked birds now gather seeds with less wasted effort? Answer with a single key word, number, tap, or card choice.",
-    "Five years after the Daphne Major drought, heavy rains brought back abundant tiny soft seeds that small-beaked finches handled easily. What should a biologist predict if shallow-beaked birds now gather seeds with less wasted effort? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful trait-survival data cards, predator-prey simulation counters, and environmental shift mats on the desk, five years after the Daphne Major drought, heavy rains brought back abundant tiny soft seeds that small-beaked finches handled easily. What should a biologist predict if shallow-beaked birds now gather seeds with less wasted effort? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-4-g6-reteach", title: "Variation tips the odds: another way in",
     skillId: S_ngssMsLs44G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-4-g6","steps"],
@@ -4370,10 +3753,8 @@ const activities: Activity[] = [
   }, [
     "Check any natural-selection explanation against three non-negotiable steps: Variation, Differential Survival, and Inheritance. Step 1: Does the population already contain heritable trait differences before the pressure arrives? Step 2: Which individuals survive and reproduce more successfully in this specific environment—and why? Step 3: Do survivors pass those genes to offspring? Whenever an answer claims an individual chose to change its own genes or grew a new trait because it needed one, cross it out and trace population-level survival odds instead. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check any natural-selection explanation against three non-negotiable steps: Variation, Differential Survival, and Inheritance. Step 1: Does the population already contain heritable trait differences before the pressure arrives? Step 2: Which individuals survive and reproduce more successfully in this specific environment—and why? Step 3: Do survivors pass those genes to offspring? Whenever an answer claims an individual chose to change its own genes or grew a new trait because it needed one, cross it out and trace population-level survival odds instead. Listen or read along; use a key word, tap, or card when ready.",
-    "Check any natural-selection explanation against three non-negotiable steps: Variation, Differential Survival, and Inheritance. Step 1: Does the population already contain heritable trait differences before the pressure arrives? Step 2: Which individuals survive and reproduce more successfully in this specific environment—and why? Step 3: Do survivors pass those genes to offspring? Whenever an answer claims an individual chose to change its own genes or grew a new trait because it needed one, cross it out and trace population-level survival odds instead. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful trait-survival data cards, predator-prey simulation counters, and environmental shift mats mirroring the lesson board while reading aloud; no response is required yet. Say: Check any natural-selection explanation against three non-negotiable steps: Variation, Differential Survival, and Inheritance. Step 1: Does the population already contain heritable trait differences before the pressure arrives? Step 2: Which individuals survive and reproduce more successfully in this specific environment—and why? Step 3: Do survivors pass those genes to offspring? Whenever an answer claims an individual chose to change its own genes or grew a new trait because it needed one, cross it out and trace population-level survival odds instead.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-4-g6-transfer", title: "Variation tips the odds: hospital antibiotic-stewardship case",
     skillId: S_ngssMsLs44G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -4384,10 +3765,8 @@ const activities: Activity[] = [
   }, [
     "A bacterial culture contains millions of cells, including a tiny fraction carrying a random gene variant that breaks down penicillin. When penicillin is applied, 99.9% of cells die, yet the resistant cells survive and divide. Which explanation fits the evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bacterial culture contains millions of cells, including a tiny fraction carrying a random gene variant that breaks down penicillin. When penicillin is applied, 99.9% of cells die, yet the resistant cells survive and divide. Which explanation fits the evidence? Answer with a single key word, number, tap, or card choice.",
-    "A bacterial culture contains millions of cells, including a tiny fraction carrying a random gene variant that breaks down penicillin. When penicillin is applied, 99.9% of cells die, yet the resistant cells survive and divide. Which explanation fits the evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful trait-survival data cards, predator-prey simulation counters, and environmental shift mats on the desk, a bacterial culture contains millions of cells, including a tiny fraction carrying a random gene variant that breaks down penicillin. When penicillin is applied, 99.9% of cells die, yet the resistant cells survive and divide. Which explanation fits the evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-4-g6-show", title: "Variation tips the odds: show what you know",
     skillId: S_ngssMsLs44G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-4-g6","rubric-cards","help-cards"],
@@ -4398,10 +3777,8 @@ const activities: Activity[] = [
   }, [
     "In a cold coastal bay, sea-urchin larvae vary genetically in shell-thickness genes. When bay water grows slightly more acidic, 64% of thick-shelled larvae survive to adulthood compared with 19% of thin-shelled larvae. Which conclusion is best supported by this evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a cold coastal bay, sea-urchin larvae vary genetically in shell-thickness genes. When bay water grows slightly more acidic, 64% of thick-shelled larvae survive to adulthood compared with 19% of thin-shelled larvae. Which conclusion is best supported by this evidence? Answer with a single key word, number, tap, or card choice.",
-    "In a cold coastal bay, sea-urchin larvae vary genetically in shell-thickness genes. When bay water grows slightly more acidic, 64% of thick-shelled larvae survive to adulthood compared with 19% of thin-shelled larvae. Which conclusion is best supported by this evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful trait-survival data cards, predator-prey simulation counters, and environmental shift mats on the desk, in a cold coastal bay, sea-urchin larvae vary genetically in shell-thickness genes. When bay water grows slightly more acidic, 64% of thick-shelled larvae survive to adulthood compared with 19% of thin-shelled larvae. Which conclusion is best supported by this evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-5-g6-instruction", title: "Choosing tomorrow's traits: worked example",
     skillId: S_ngssMsLs45G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-5-g6","steps"],
@@ -4410,10 +3787,8 @@ const activities: Activity[] = [
   }, [
     "For thousands of years, humans have steered which traits organisms pass to the next generation—long before anyone knew what DNA was. Traditional selective breeding transformed wild teosinte grass into sweet corn and wild wolves into dozens of dog breeds simply by choosing which individuals reproduced. Modern technologies expanded that reach dramatically: artificial pollination moves desirable traits across continents, and direct genetic engineering inserts or edits specific genes so bacteria manufacture human insulin or crops tolerate drought. Evaluating these tools requires gathering credible scientific sources and weighing concrete benefits against ethical, economic, and ecological trade-offs. Follow the worked example step by step; replay or pause any part before continuing.",
     "For thousands of years, humans have steered which traits organisms pass to the next generation—long before anyone knew what DNA was. Traditional selective breeding transformed wild teosinte grass into sweet corn and wild wolves into dozens of dog breeds simply by choosing which individuals reproduced. Modern technologies expanded that reach dramatically: artificial pollination moves desirable traits across continents, and direct genetic engineering inserts or edits specific genes so bacteria manufacture human insulin or crops tolerate drought. Evaluating these tools requires gathering credible scientific sources and weighing concrete benefits against ethical, economic, and ecological trade-offs. Listen or read along; use a key word, tap, or card when ready.",
-    "For thousands of years, humans have steered which traits organisms pass to the next generation—long before anyone knew what DNA was. Traditional selective breeding transformed wild teosinte grass into sweet corn and wild wolves into dozens of dog breeds simply by choosing which individuals reproduced. Modern technologies expanded that reach dramatically: artificial pollination moves desirable traits across continents, and direct genetic engineering inserts or edits specific genes so bacteria manufacture human insulin or crops tolerate drought. Evaluating these tools requires gathering credible scientific sources and weighing concrete benefits against ethical, economic, and ecological trade-offs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful breeding-and-biotech case briefs, trade-off evaluation tables, and source credibility checklists mirroring the lesson board while reading aloud; no response is required yet. Say: For thousands of years, humans have steered which traits organisms pass to the next generation—long before anyone knew what DNA was. Traditional selective breeding transformed wild teosinte grass into sweet corn and wild wolves into dozens of dog breeds simply by choosing which individuals reproduced. Modern technologies expanded that reach dramatically: artificial pollination moves desirable traits across continents, and direct genetic engineering inserts or edits specific genes so bacteria manufacture human insulin or crops tolerate drought. Evaluating these tools requires gathering credible scientific sources and weighing concrete benefits against ethical, economic, and ecological trade-offs.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-5-g6-guided", title: "Choosing tomorrow's traits: guided practice",
     skillId: S_ngssMsLs45G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-5-g6","steps"],
@@ -4423,10 +3798,8 @@ const activities: Activity[] = [
   }, [
     "Compare Selective Breeding and Genetic Engineering in the Technology Brief. What key capability does genetic engineering provide that traditional selective breeding cannot achieve? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Selective Breeding and Genetic Engineering in the Technology Brief. What key capability does genetic engineering provide that traditional selective breeding cannot achieve? Answer with a single key word, number, tap, or card choice.",
-    "Compare Selective Breeding and Genetic Engineering in the Technology Brief. What key capability does genetic engineering provide that traditional selective breeding cannot achieve? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful breeding-and-biotech case briefs, trade-off evaluation tables, and source credibility checklists on the desk, compare Selective Breeding and Genetic Engineering in the Technology Brief. What key capability does genetic engineering provide that traditional selective breeding cannot achieve? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-5-g6-independent", title: "Choosing tomorrow's traits: independent check",
     skillId: S_ngssMsLs45G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-5-g6"],
@@ -4436,10 +3809,8 @@ const activities: Activity[] = [
   }, [
     "Before 1982, people with diabetes relied on insulin extracted from pig and cow pancreases, which sometimes triggered allergic reactions. Today, genetically engineered bacteria carrying the human insulin gene produce pure human insulin in large vats. Which statement best synthesizes the societal impact of this technology? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before 1982, people with diabetes relied on insulin extracted from pig and cow pancreases, which sometimes triggered allergic reactions. Today, genetically engineered bacteria carrying the human insulin gene produce pure human insulin in large vats. Which statement best synthesizes the societal impact of this technology? Answer with a single key word, number, tap, or card choice.",
-    "Before 1982, people with diabetes relied on insulin extracted from pig and cow pancreases, which sometimes triggered allergic reactions. Today, genetically engineered bacteria carrying the human insulin gene produce pure human insulin in large vats. Which statement best synthesizes the societal impact of this technology? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful breeding-and-biotech case briefs, trade-off evaluation tables, and source credibility checklists on the desk, before 1982, people with diabetes relied on insulin extracted from pig and cow pancreases, which sometimes triggered allergic reactions. Today, genetically engineered bacteria carrying the human insulin gene produce pure human insulin in large vats. Which statement best synthesizes the societal impact of this technology? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-5-g6-match", title: "Choosing tomorrow's traits: sort and match",
     skillId: S_ngssMsLs45G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-5-g6"],
@@ -4454,10 +3825,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-world example to the trait-steering technology used. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-world example to the trait-steering technology used. Tap, slide, or name each matching pair.",
-    "Match each real-world example to the trait-steering technology used. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful breeding-and-biotech case briefs, trade-off evaluation tables, and source credibility checklists on the desk, match each real-world example to the trait-steering technology used. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-5-g6-check", title: "Choosing tomorrow's traits: formative check",
     skillId: S_ngssMsLs45G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-5-g6","rubric-cards"],
@@ -4467,10 +3836,8 @@ const activities: Activity[] = [
   }, [
     "A researcher compares two credible reports on herbicide-tolerant engineered soybeans. Report 1 documents lower soil erosion because farmers plow less often. Report 2 documents weeds evolving resistance when the same herbicide is sprayed repeatedly. What balanced synthesis follows from both reports? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A researcher compares two credible reports on herbicide-tolerant engineered soybeans. Report 1 documents lower soil erosion because farmers plow less often. Report 2 documents weeds evolving resistance when the same herbicide is sprayed repeatedly. What balanced synthesis follows from both reports? Answer with a single key word, number, tap, or card choice.",
-    "A researcher compares two credible reports on herbicide-tolerant engineered soybeans. Report 1 documents lower soil erosion because farmers plow less often. Report 2 documents weeds evolving resistance when the same herbicide is sprayed repeatedly. What balanced synthesis follows from both reports? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful breeding-and-biotech case briefs, trade-off evaluation tables, and source credibility checklists on the desk, a researcher compares two credible reports on herbicide-tolerant engineered soybeans. Report 1 documents lower soil erosion because farmers plow less often. Report 2 documents weeds evolving resistance when the same herbicide is sprayed repeatedly. What balanced synthesis follows from both reports? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-5-g6-reteach", title: "Choosing tomorrow's traits: another way in",
     skillId: S_ngssMsLs45G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-5-g6","steps"],
@@ -4479,10 +3846,8 @@ const activities: Activity[] = [
   }, [
     "When synthesizing sources on human-influenced inheritance, ask three sorting questions. First, what is the mechanism: choosing parents (selective breeding/artificial pollination) or directly modifying DNA (genetic engineering/gene therapy)? Second, what problem does the desired trait solve—nutrition, medicine, yield, or conservation? Third, what limits or risks do independent studies note, such as reduced genetic diversity in purebred dogs or pest resistance in monoculture fields? Strong scientific summaries combine reliable evidence on both gains and trade-offs. Follow the worked example step by step; replay or pause any part before continuing.",
     "When synthesizing sources on human-influenced inheritance, ask three sorting questions. First, what is the mechanism: choosing parents (selective breeding/artificial pollination) or directly modifying DNA (genetic engineering/gene therapy)? Second, what problem does the desired trait solve—nutrition, medicine, yield, or conservation? Third, what limits or risks do independent studies note, such as reduced genetic diversity in purebred dogs or pest resistance in monoculture fields? Strong scientific summaries combine reliable evidence on both gains and trade-offs. Listen or read along; use a key word, tap, or card when ready.",
-    "When synthesizing sources on human-influenced inheritance, ask three sorting questions. First, what is the mechanism: choosing parents (selective breeding/artificial pollination) or directly modifying DNA (genetic engineering/gene therapy)? Second, what problem does the desired trait solve—nutrition, medicine, yield, or conservation? Third, what limits or risks do independent studies note, such as reduced genetic diversity in purebred dogs or pest resistance in monoculture fields? Strong scientific summaries combine reliable evidence on both gains and trade-offs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful breeding-and-biotech case briefs, trade-off evaluation tables, and source credibility checklists mirroring the lesson board while reading aloud; no response is required yet. Say: When synthesizing sources on human-influenced inheritance, ask three sorting questions. First, what is the mechanism: choosing parents (selective breeding/artificial pollination) or directly modifying DNA (genetic engineering/gene therapy)? Second, what problem does the desired trait solve—nutrition, medicine, yield, or conservation? Third, what limits or risks do independent studies note, such as reduced genetic diversity in purebred dogs or pest resistance in monoculture fields? Strong scientific summaries combine reliable evidence on both gains and trade-offs.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-5-g6-transfer", title: "Choosing tomorrow's traits: agricultural extension town hall",
     skillId: S_ngssMsLs45G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -4493,10 +3858,8 @@ const activities: Activity[] = [
   }, [
     "Purebred bulldogs were selectively bred for flat snouts and stocky frames, yet veterinary surveys show high rates of breathing and joint disorders in the breed. Which conclusion connects selective breeding to this health finding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Purebred bulldogs were selectively bred for flat snouts and stocky frames, yet veterinary surveys show high rates of breathing and joint disorders in the breed. Which conclusion connects selective breeding to this health finding? Answer with a single key word, number, tap, or card choice.",
-    "Purebred bulldogs were selectively bred for flat snouts and stocky frames, yet veterinary surveys show high rates of breathing and joint disorders in the breed. Which conclusion connects selective breeding to this health finding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful breeding-and-biotech case briefs, trade-off evaluation tables, and source credibility checklists on the desk, purebred bulldogs were selectively bred for flat snouts and stocky frames, yet veterinary surveys show high rates of breathing and joint disorders in the breed. Which conclusion connects selective breeding to this health finding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-5-g6-show", title: "Choosing tomorrow's traits: show what you know",
     skillId: S_ngssMsLs45G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-5-g6","rubric-cards","help-cards"],
@@ -4507,10 +3870,8 @@ const activities: Activity[] = [
   }, [
     "Scientists are researching a gene-edited chestnut tree carrying a wheat enzyme gene that neutralizes a deadly bark fungus, aiming to restore forests devastated a century ago. Which synthesis best reflects scientific evaluation of this proposal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Scientists are researching a gene-edited chestnut tree carrying a wheat enzyme gene that neutralizes a deadly bark fungus, aiming to restore forests devastated a century ago. Which synthesis best reflects scientific evaluation of this proposal? Answer with a single key word, number, tap, or card choice.",
-    "Scientists are researching a gene-edited chestnut tree carrying a wheat enzyme gene that neutralizes a deadly bark fungus, aiming to restore forests devastated a century ago. Which synthesis best reflects scientific evaluation of this proposal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful breeding-and-biotech case briefs, trade-off evaluation tables, and source credibility checklists on the desk, scientists are researching a gene-edited chestnut tree carrying a wheat enzyme gene that neutralizes a deadly bark fungus, aiming to restore forests devastated a century ago. Which synthesis best reflects scientific evaluation of this proposal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-6-g6-instruction", title: "Natural selection, by the numbers: worked example",
     skillId: S_ngssMsLs46G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-6-g6","steps"],
@@ -4519,10 +3880,8 @@ const activities: Activity[] = [
   }, [
     "Natural selection is not just a verbal story—mathematicians and biologists track it by calculating trait proportions and percentages across generations. In the Peppered Moth census, each generation samples 200 moths. When tree bark was pale in Generation 1, dark moths made up 40/200 = 20% of the population. After coal soot darkened the birch trunks, dark moths escaped bird predation more reliably, so their share climbed to 90/200 = 45% in Generation 3 and 150/200 = 75% in Generation 6—an increase of 55 percentage points. Once clean-air laws restored pale bark, light moths rose back to 136/200 = 68% by Generation 10. Follow the worked example step by step; replay or pause any part before continuing.",
     "Natural selection is not just a verbal story—mathematicians and biologists track it by calculating trait proportions and percentages across generations. In the Peppered Moth census, each generation samples 200 moths. When tree bark was pale in Generation 1, dark moths made up 40/200 = 20% of the population. After coal soot darkened the birch trunks, dark moths escaped bird predation more reliably, so their share climbed to 90/200 = 45% in Generation 3 and 150/200 = 75% in Generation 6—an increase of 55 percentage points. Once clean-air laws restored pale bark, light moths rose back to 136/200 = 68% by Generation 10. Listen or read along; use a key word, tap, or card when ready.",
-    "Natural selection is not just a verbal story—mathematicians and biologists track it by calculating trait proportions and percentages across generations. In the Peppered Moth census, each generation samples 200 moths. When tree bark was pale in Generation 1, dark moths made up 40/200 = 20% of the population. After coal soot darkened the birch trunks, dark moths escaped bird predation more reliably, so their share climbed to 90/200 = 45% in Generation 3 and 150/200 = 75% in Generation 6—an increase of 55 percentage points. Once clean-air laws restored pale bark, light moths rose back to 136/200 = 68% by Generation 10. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful generation-frequency tables, proportional bar-graph grids, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Natural selection is not just a verbal story—mathematicians and biologists track it by calculating trait proportions and percentages across generations. In the Peppered Moth census, each generation samples 200 moths. When tree bark was pale in Generation 1, dark moths made up 40/200 = 20% of the population. After coal soot darkened the birch trunks, dark moths escaped bird predation more reliably, so their share climbed to 90/200 = 45% in Generation 3 and 150/200 = 75% in Generation 6—an increase of 55 percentage points. Once clean-air laws restored pale bark, light moths rose back to 136/200 = 68% by Generation 10.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-6-g6-guided", title: "Natural selection, by the numbers: guided practice",
     skillId: S_ngssMsLs46G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-6-g6","steps"],
@@ -4532,10 +3891,8 @@ const activities: Activity[] = [
   }, [
     "Use the Peppered Moth Wing-Color Census. Between Generation 1 and Generation 6, how did the mathematical proportion of dark-winged moths change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Peppered Moth Wing-Color Census. Between Generation 1 and Generation 6, how did the mathematical proportion of dark-winged moths change? Answer with a single key word, number, tap, or card choice.",
-    "Use the Peppered Moth Wing-Color Census. Between Generation 1 and Generation 6, how did the mathematical proportion of dark-winged moths change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful generation-frequency tables, proportional bar-graph grids, and scientific calculators on the desk, use the Peppered Moth Wing-Color Census. Between Generation 1 and Generation 6, how did the mathematical proportion of dark-winged moths change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-6-g6-independent", title: "Natural selection, by the numbers: independent check",
     skillId: S_ngssMsLs46G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-6-g6"],
@@ -4545,10 +3902,8 @@ const activities: Activity[] = [
   }, [
     "A rock-pocket mouse colony on dark lava starts with 30 dark mice and 120 sandy mice (150 total). Five generations later, a survey catches 108 dark mice and 72 sandy mice (180 total). Which quantitative comparison accurately describes the trait shift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rock-pocket mouse colony on dark lava starts with 30 dark mice and 120 sandy mice (150 total). Five generations later, a survey catches 108 dark mice and 72 sandy mice (180 total). Which quantitative comparison accurately describes the trait shift? Answer with a single key word, number, tap, or card choice.",
-    "A rock-pocket mouse colony on dark lava starts with 30 dark mice and 120 sandy mice (150 total). Five generations later, a survey catches 108 dark mice and 72 sandy mice (180 total). Which quantitative comparison accurately describes the trait shift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful generation-frequency tables, proportional bar-graph grids, and scientific calculators on the desk, a rock-pocket mouse colony on dark lava starts with 30 dark mice and 120 sandy mice (150 total). Five generations later, a survey catches 108 dark mice and 72 sandy mice (180 total). Which quantitative comparison accurately describes the trait shift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-6-g6-match", title: "Natural selection, by the numbers: sort and match",
     skillId: S_ngssMsLs46G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-6-g6"],
@@ -4563,10 +3918,8 @@ const activities: Activity[] = [
   }, [
     "Match each population count to its exact trait percentage and selection direction relative to a 25% starting frequency. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each population count to its exact trait percentage and selection direction relative to a 25% starting frequency. Tap, slide, or name each matching pair.",
-    "Match each population count to its exact trait percentage and selection direction relative to a 25% starting frequency. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful generation-frequency tables, proportional bar-graph grids, and scientific calculators on the desk, match each population count to its exact trait percentage and selection direction relative to a 25% starting frequency. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-6-g6-check", title: "Natural selection, by the numbers: formative check",
     skillId: S_ngssMsLs46G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-6-g6","rubric-cards"],
@@ -4576,10 +3929,8 @@ const activities: Activity[] = [
   }, [
     "Why must biologists convert raw counts into percentages or proportions before comparing trait frequencies between a small survey (N = 80) and a large survey (N = 250)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must biologists convert raw counts into percentages or proportions before comparing trait frequencies between a small survey (N = 80) and a large survey (N = 250)? Answer with a single key word, number, tap, or card choice.",
-    "Why must biologists convert raw counts into percentages or proportions before comparing trait frequencies between a small survey (N = 80) and a large survey (N = 250)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful generation-frequency tables, proportional bar-graph grids, and scientific calculators on the desk, why must biologists convert raw counts into percentages or proportions before comparing trait frequencies between a small survey (N = 80) and a large survey (N = 250)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-6-g6-reteach", title: "Natural selection, by the numbers: another way in",
     skillId: S_ngssMsLs46G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls4-6-g6","steps"],
@@ -4588,10 +3939,8 @@ const activities: Activity[] = [
   }, [
     "Never compare raw headcounts when total sample sizes differ! Always divide the number of individuals with the trait by the total number of individuals surveyed, then multiply by 100 to get a percentage. For example, 36/60 = 0.60 = 60%, which is actually a LARGER share than 50/125 = 0.40 = 40%, even though 50 is bigger than 36. Plotting those percentages across Generations 1, 3, 6, and 10 makes natural selection visible as a rising or falling trend line. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never compare raw headcounts when total sample sizes differ! Always divide the number of individuals with the trait by the total number of individuals surveyed, then multiply by 100 to get a percentage. For example, 36/60 = 0.60 = 60%, which is actually a LARGER share than 50/125 = 0.40 = 40%, even though 50 is bigger than 36. Plotting those percentages across Generations 1, 3, 6, and 10 makes natural selection visible as a rising or falling trend line. Listen or read along; use a key word, tap, or card when ready.",
-    "Never compare raw headcounts when total sample sizes differ! Always divide the number of individuals with the trait by the total number of individuals surveyed, then multiply by 100 to get a percentage. For example, 36/60 = 0.60 = 60%, which is actually a LARGER share than 50/125 = 0.40 = 40%, even though 50 is bigger than 36. Plotting those percentages across Generations 1, 3, 6, and 10 makes natural selection visible as a rising or falling trend line. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful generation-frequency tables, proportional bar-graph grids, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Never compare raw headcounts when total sample sizes differ! Always divide the number of individuals with the trait by the total number of individuals surveyed, then multiply by 100 to get a percentage. For example, 36/60 = 0.60 = 60%, which is actually a LARGER share than 50/125 = 0.40 = 40%, even though 50 is bigger than 36. Plotting those percentages across Generations 1, 3, 6, and 10 makes natural selection visible as a rising or falling trend line.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-6-g6-transfer", title: "Natural selection, by the numbers: orchard pest-management report",
     skillId: S_ngssMsLs46G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -4602,10 +3951,8 @@ const activities: Activity[] = [
   }, [
     "Before a spray program, 12 out of 240 apple-moth larvae (5%) carried an insecticide-resistance allele. Four generations after spraying, 84 out of 140 larvae carried the allele. What is the new percentage, and what does the math show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a spray program, 12 out of 240 apple-moth larvae (5%) carried an insecticide-resistance allele. Four generations after spraying, 84 out of 140 larvae carried the allele. What is the new percentage, and what does the math show? Answer with a single key word, number, tap, or card choice.",
-    "Before a spray program, 12 out of 240 apple-moth larvae (5%) carried an insecticide-resistance allele. Four generations after spraying, 84 out of 140 larvae carried the allele. What is the new percentage, and what does the math show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful generation-frequency tables, proportional bar-graph grids, and scientific calculators on the desk, before a spray program, 12 out of 240 apple-moth larvae (5%) carried an insecticide-resistance allele. Four generations after spraying, 84 out of 140 larvae carried the allele. What is the new percentage, and what does the math show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ls4-6-g6-show", title: "Natural selection, by the numbers: show what you know",
     skillId: S_ngssMsLs46G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls4-6-g6","rubric-cards","help-cards"],
@@ -4616,10 +3963,8 @@ const activities: Activity[] = [
   }, [
     "In a fish-tank simulation, guppies with dull spots start at 36 out of 120 fish (Gen 1) and reach 99 out of 150 fish after predators are added (Gen 5). Which mathematical argument best supports natural selection here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a fish-tank simulation, guppies with dull spots start at 36 out of 120 fish (Gen 1) and reach 99 out of 150 fish after predators are added (Gen 5). Which mathematical argument best supports natural selection here? Answer with a single key word, number, tap, or card choice.",
-    "In a fish-tank simulation, guppies with dull spots start at 36 out of 120 fish (Gen 1) and reach 99 out of 150 fish after predators are added (Gen 5). Which mathematical argument best supports natural selection here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful generation-frequency tables, proportional bar-graph grids, and scientific calculators on the desk, in a fish-tank simulation, guppies with dull spots start at 36 out of 120 fish (Gen 1) and reach 99 out of 150 fish after predators are added (Gen 5). Which mathematical argument best supports natural selection here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-1-g6-extended-instruction", title: "Model extended structures: worked example",
     skillId: S_ngssMsPs11G6Extended, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-1-g6-extended","steps"],
@@ -4628,10 +3973,8 @@ const activities: Activity[] = [
   }, [
     "Not all pure substances are built from small, separate molecules. Water (H2O) and carbon dioxide (CO2) form discrete molecules—self-contained clusters of a few atoms that drift apart easily when heated. By contrast, extended structures consist of atoms or ions linked continuously into a repeating crystal lattice or network that spans the whole solid grain. A grain of sodium chloride (NaCl) is not a pile of tiny two-atom salt pairs; it is one connected cubic grid of alternating sodium and chloride ions in a 1:1 ratio. Similarly, diamond links carbon atoms in a continuous 3D tetrahedral network, explaining its extreme hardness and high melting point. Follow the worked example step by step; replay or pause any part before continuing.",
     "Not all pure substances are built from small, separate molecules. Water (H2O) and carbon dioxide (CO2) form discrete molecules—self-contained clusters of a few atoms that drift apart easily when heated. By contrast, extended structures consist of atoms or ions linked continuously into a repeating crystal lattice or network that spans the whole solid grain. A grain of sodium chloride (NaCl) is not a pile of tiny two-atom salt pairs; it is one connected cubic grid of alternating sodium and chloride ions in a 1:1 ratio. Similarly, diamond links carbon atoms in a continuous 3D tetrahedral network, explaining its extreme hardness and high melting point. Listen or read along; use a key word, tap, or card when ready.",
-    "Not all pure substances are built from small, separate molecules. Water (H2O) and carbon dioxide (CO2) form discrete molecules—self-contained clusters of a few atoms that drift apart easily when heated. By contrast, extended structures consist of atoms or ions linked continuously into a repeating crystal lattice or network that spans the whole solid grain. A grain of sodium chloride (NaCl) is not a pile of tiny two-atom salt pairs; it is one connected cubic grid of alternating sodium and chloride ions in a 1:1 ratio. Similarly, diamond links carbon atoms in a continuous 3D tetrahedral network, explaining its extreme hardness and high melting point. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ball-and-stick crystal lattice kits, molecular-model cards, and table-salt hand lenses mirroring the lesson board while reading aloud; no response is required yet. Say: Not all pure substances are built from small, separate molecules. Water (H2O) and carbon dioxide (CO2) form discrete molecules—self-contained clusters of a few atoms that drift apart easily when heated. By contrast, extended structures consist of atoms or ions linked continuously into a repeating crystal lattice or network that spans the whole solid grain. A grain of sodium chloride (NaCl) is not a pile of tiny two-atom salt pairs; it is one connected cubic grid of alternating sodium and chloride ions in a 1:1 ratio. Similarly, diamond links carbon atoms in a continuous 3D tetrahedral network, explaining its extreme hardness and high melting point.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-1-g6-extended-guided", title: "Model extended structures: guided practice",
     skillId: S_ngssMsPs11G6Extended, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-1-g6-extended","steps"],
@@ -4641,10 +3984,8 @@ const activities: Activity[] = [
   }, [
     "Using the Atomic Arrangement Comparison Table, how does a structural model of solid table salt (NaCl) differ from a model of frozen water (H2O)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Atomic Arrangement Comparison Table, how does a structural model of solid table salt (NaCl) differ from a model of frozen water (H2O)? Answer with a single key word, number, tap, or card choice.",
-    "Using the Atomic Arrangement Comparison Table, how does a structural model of solid table salt (NaCl) differ from a model of frozen water (H2O)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ball-and-stick crystal lattice kits, molecular-model cards, and table-salt hand lenses on the desk, using the Atomic Arrangement Comparison Table, how does a structural model of solid table salt (NaCl) differ from a model of frozen water (H2O)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-1-g6-extended-independent", title: "Model extended structures: independent check",
     skillId: S_ngssMsPs11G6Extended, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-1-g6-extended"],
@@ -4654,10 +3995,8 @@ const activities: Activity[] = [
   }, [
     "Quartz (SiO2) melts near 1,700 C and forms hard hexagonal crystals, whereas carbon dioxide (CO2) turns straight to gas at -78 C even though both formulas show a 1:2 ratio of atoms. What does a structural model reveal about quartz? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Quartz (SiO2) melts near 1,700 C and forms hard hexagonal crystals, whereas carbon dioxide (CO2) turns straight to gas at -78 C even though both formulas show a 1:2 ratio of atoms. What does a structural model reveal about quartz? Answer with a single key word, number, tap, or card choice.",
-    "Quartz (SiO2) melts near 1,700 C and forms hard hexagonal crystals, whereas carbon dioxide (CO2) turns straight to gas at -78 C even though both formulas show a 1:2 ratio of atoms. What does a structural model reveal about quartz? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ball-and-stick crystal lattice kits, molecular-model cards, and table-salt hand lenses on the desk, quartz (SiO2) melts near 1,700 C and forms hard hexagonal crystals, whereas carbon dioxide (CO2) turns straight to gas at -78 C even though both formulas show a 1:2 ratio of atoms. What does a structural model reveal about quartz? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-1-g6-extended-match", title: "Model extended structures: sort and match",
     skillId: S_ngssMsPs11G6Extended, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-1-g6-extended"],
@@ -4672,10 +4011,8 @@ const activities: Activity[] = [
   }, [
     "Sort each pure substance into Discrete simple molecule or Extended repeating structure. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each pure substance into Discrete simple molecule or Extended repeating structure. Tap, slide, or name each matching pair.",
-    "Sort each pure substance into Discrete simple molecule or Extended repeating structure. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful ball-and-stick crystal lattice kits, molecular-model cards, and table-salt hand lenses on the desk, sort each pure substance into Discrete simple molecule or Extended repeating structure. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-1-g6-extended-check", title: "Model extended structures: formative check",
     skillId: S_ngssMsPs11G6Extended, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-1-g6-extended","rubric-cards"],
@@ -4685,10 +4022,8 @@ const activities: Activity[] = [
   }, [
     "A classmate builds a model of table salt by placing six loose pairs of one green bead and one purple bead spaced far apart on the desk. What edit makes the model scientifically accurate for solid NaCl? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate builds a model of table salt by placing six loose pairs of one green bead and one purple bead spaced far apart on the desk. What edit makes the model scientifically accurate for solid NaCl? Answer with a single key word, number, tap, or card choice.",
-    "A classmate builds a model of table salt by placing six loose pairs of one green bead and one purple bead spaced far apart on the desk. What edit makes the model scientifically accurate for solid NaCl? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ball-and-stick crystal lattice kits, molecular-model cards, and table-salt hand lenses on the desk, a classmate builds a model of table salt by placing six loose pairs of one green bead and one purple bead spaced far apart on the desk. What edit makes the model scientifically accurate for solid NaCl? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-1-g6-extended-reteach", title: "Model extended structures: another way in",
     skillId: S_ngssMsPs11G6Extended, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-1-g6-extended","steps"],
@@ -4697,10 +4032,8 @@ const activities: Activity[] = [
   }, [
     "Picture the difference between a bowl of marbles and a jungle gym. Discrete simple molecules like H2O or CH4 are like small snapped-together Lego pods sitting in a bin—you can lift one 3-atom pod away without breaking covalent bonds inside it. An extended structure like NaCl salt, quartz, or diamond is like a giant interlocking jungle gym: every bar connects continuously to its neighbors across the entire crystal. Chemical formulas for extended structures—such as NaCl or SiO2—state the repeating ratio of atoms, not an isolated molecule size. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture the difference between a bowl of marbles and a jungle gym. Discrete simple molecules like H2O or CH4 are like small snapped-together Lego pods sitting in a bin—you can lift one 3-atom pod away without breaking covalent bonds inside it. An extended structure like NaCl salt, quartz, or diamond is like a giant interlocking jungle gym: every bar connects continuously to its neighbors across the entire crystal. Chemical formulas for extended structures—such as NaCl or SiO2—state the repeating ratio of atoms, not an isolated molecule size. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture the difference between a bowl of marbles and a jungle gym. Discrete simple molecules like H2O or CH4 are like small snapped-together Lego pods sitting in a bin—you can lift one 3-atom pod away without breaking covalent bonds inside it. An extended structure like NaCl salt, quartz, or diamond is like a giant interlocking jungle gym: every bar connects continuously to its neighbors across the entire crystal. Chemical formulas for extended structures—such as NaCl or SiO2—state the repeating ratio of atoms, not an isolated molecule size. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ball-and-stick crystal lattice kits, molecular-model cards, and table-salt hand lenses mirroring the lesson board while reading aloud; no response is required yet. Say: Picture the difference between a bowl of marbles and a jungle gym. Discrete simple molecules like H2O or CH4 are like small snapped-together Lego pods sitting in a bin—you can lift one 3-atom pod away without breaking covalent bonds inside it. An extended structure like NaCl salt, quartz, or diamond is like a giant interlocking jungle gym: every bar connects continuously to its neighbors across the entire crystal. Chemical formulas for extended structures—such as NaCl or SiO2—state the repeating ratio of atoms, not an isolated molecule size.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-1-g6-extended-transfer", title: "Model extended structures: materials science lab tour",
     skillId: S_ngssMsPs11G6Extended, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -4711,10 +4044,8 @@ const activities: Activity[] = [
   }, [
     "Diamond and graphite are both made 100% of carbon atoms, yet diamond scratches steel while graphite smears cleanly onto paper as pencil lead. How do extended-structure models explain this contrast? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Diamond and graphite are both made 100% of carbon atoms, yet diamond scratches steel while graphite smears cleanly onto paper as pencil lead. How do extended-structure models explain this contrast? Answer with a single key word, number, tap, or card choice.",
-    "Diamond and graphite are both made 100% of carbon atoms, yet diamond scratches steel while graphite smears cleanly onto paper as pencil lead. How do extended-structure models explain this contrast? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ball-and-stick crystal lattice kits, molecular-model cards, and table-salt hand lenses on the desk, diamond and graphite are both made 100% of carbon atoms, yet diamond scratches steel while graphite smears cleanly onto paper as pencil lead. How do extended-structure models explain this contrast? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-1-g6-extended-show", title: "Model extended structures: show what you know",
     skillId: S_ngssMsPs11G6Extended, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-1-g6-extended","rubric-cards","help-cards"],
@@ -4725,10 +4056,8 @@ const activities: Activity[] = [
   }, [
     "Substance X has formula MgO, melts at 2,852 C, and breaks along flat cubic crystal faces. Substance Y has formula O2, boils at -183 C, and exists as isolated two-atom pairs. Which model conclusion is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Substance X has formula MgO, melts at 2,852 C, and breaks along flat cubic crystal faces. Substance Y has formula O2, boils at -183 C, and exists as isolated two-atom pairs. Which model conclusion is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Substance X has formula MgO, melts at 2,852 C, and breaks along flat cubic crystal faces. Substance Y has formula O2, boils at -183 C, and exists as isolated two-atom pairs. Which model conclusion is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ball-and-stick crystal lattice kits, molecular-model cards, and table-salt hand lenses on the desk, substance X has formula MgO, melts at 2,852 C, and breaks along flat cubic crystal faces. Substance Y has formula O2, boils at -183 C, and exists as isolated two-atom pairs. Which model conclusion is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-2-g6-instruction", title: "Reaction or not? Check the properties: worked example",
     skillId: S_ngssMsPs12G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-2-g6","steps"],
@@ -4737,10 +4066,8 @@ const activities: Activity[] = [
   }, [
     "A pure substance is identified by its characteristic properties—density, melting point, boiling point, solubility, magnetism, and flammability—which stay constant regardless of sample size. To decide whether mixing two substances caused a chemical reaction or merely a physical change, scientists measure characteristic properties before and after the interaction. In Trial A, dissolving salt in water and evaporating it returns crystals with the exact same 2.16 g/cm3 density and 801 C melting point, proving no new substance formed. In Trial B, heating iron and sulfur creates a black, non-magnetic solid with a brand-new density (4.84 g/cm3) and melting point (1,194 C), confirming a chemical reaction. Follow the worked example step by step; replay or pause any part before continuing.",
     "A pure substance is identified by its characteristic properties—density, melting point, boiling point, solubility, magnetism, and flammability—which stay constant regardless of sample size. To decide whether mixing two substances caused a chemical reaction or merely a physical change, scientists measure characteristic properties before and after the interaction. In Trial A, dissolving salt in water and evaporating it returns crystals with the exact same 2.16 g/cm3 density and 801 C melting point, proving no new substance formed. In Trial B, heating iron and sulfur creates a black, non-magnetic solid with a brand-new density (4.84 g/cm3) and melting point (1,194 C), confirming a chemical reaction. Listen or read along; use a key word, tap, or card when ready.",
-    "A pure substance is identified by its characteristic properties—density, melting point, boiling point, solubility, magnetism, and flammability—which stay constant regardless of sample size. To decide whether mixing two substances caused a chemical reaction or merely a physical change, scientists measure characteristic properties before and after the interaction. In Trial A, dissolving salt in water and evaporating it returns crystals with the exact same 2.16 g/cm3 density and 801 C melting point, proving no new substance formed. In Trial B, heating iron and sulfur creates a black, non-magnetic solid with a brand-new density (4.84 g/cm3) and melting point (1,194 C), confirming a chemical reaction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful characteristic-property data cards, density-and-melting reference charts, and lab-reaction logs mirroring the lesson board while reading aloud; no response is required yet. Say: A pure substance is identified by its characteristic properties—density, melting point, boiling point, solubility, magnetism, and flammability—which stay constant regardless of sample size. To decide whether mixing two substances caused a chemical reaction or merely a physical change, scientists measure characteristic properties before and after the interaction. In Trial A, dissolving salt in water and evaporating it returns crystals with the exact same 2.16 g/cm3 density and 801 C melting point, proving no new substance formed. In Trial B, heating iron and sulfur creates a black, non-magnetic solid with a brand-new density (4.84 g/cm3) and melting point (1,194 C), confirming a chemical reaction.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-2-g6-guided", title: "Reaction or not? Check the properties: guided practice",
     skillId: S_ngssMsPs12G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-2-g6","steps"],
@@ -4750,10 +4077,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Unknown Powder & Liquid Interaction Lab Log. Which piece of data provides the strongest proof that Trial B produced a chemical reaction while Trial A did not? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Unknown Powder & Liquid Interaction Lab Log. Which piece of data provides the strongest proof that Trial B produced a chemical reaction while Trial A did not? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Unknown Powder & Liquid Interaction Lab Log. Which piece of data provides the strongest proof that Trial B produced a chemical reaction while Trial A did not? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful characteristic-property data cards, density-and-melting reference charts, and lab-reaction logs on the desk, examine the Unknown Powder & Liquid Interaction Lab Log. Which piece of data provides the strongest proof that Trial B produced a chemical reaction while Trial A did not? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-2-g6-independent", title: "Reaction or not? Check the properties: independent check",
     skillId: S_ngssMsPs12G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-2-g6"],
@@ -4763,10 +4088,8 @@ const activities: Activity[] = [
   }, [
     "Students mix two clear, odorless aqueous solutions—lead nitrate and potassium iodide—at room temperature. Instantly, a dense bright-yellow solid settles to the bottom that does not dissolve in water (density 6.16 g/cm3). What does this property shift demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students mix two clear, odorless aqueous solutions—lead nitrate and potassium iodide—at room temperature. Instantly, a dense bright-yellow solid settles to the bottom that does not dissolve in water (density 6.16 g/cm3). What does this property shift demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "Students mix two clear, odorless aqueous solutions—lead nitrate and potassium iodide—at room temperature. Instantly, a dense bright-yellow solid settles to the bottom that does not dissolve in water (density 6.16 g/cm3). What does this property shift demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful characteristic-property data cards, density-and-melting reference charts, and lab-reaction logs on the desk, students mix two clear, odorless aqueous solutions—lead nitrate and potassium iodide—at room temperature. Instantly, a dense bright-yellow solid settles to the bottom that does not dissolve in water (density 6.16 g/cm3). What does this property shift demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-2-g6-match", title: "Reaction or not? Check the properties: sort and match",
     skillId: S_ngssMsPs12G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-2-g6"],
@@ -4781,10 +4104,8 @@ const activities: Activity[] = [
   }, [
     "Classify each laboratory test result as Evidence of a chemical reaction or Evidence of a physical change only. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each laboratory test result as Evidence of a chemical reaction or Evidence of a physical change only. Tap, slide, or name each matching pair.",
-    "Classify each laboratory test result as Evidence of a chemical reaction or Evidence of a physical change only. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful characteristic-property data cards, density-and-melting reference charts, and lab-reaction logs on the desk, classify each laboratory test result as Evidence of a chemical reaction or Evidence of a physical change only. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-2-g6-check", title: "Reaction or not? Check the properties: formative check",
     skillId: S_ngssMsPs12G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-2-g6","rubric-cards"],
@@ -4794,10 +4115,8 @@ const activities: Activity[] = [
   }, [
     "Why is comparing total mass before and after mixing NOT enough on its own to prove a chemical reaction occurred? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is comparing total mass before and after mixing NOT enough on its own to prove a chemical reaction occurred? Answer with a single key word, number, tap, or card choice.",
-    "Why is comparing total mass before and after mixing NOT enough on its own to prove a chemical reaction occurred? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful characteristic-property data cards, density-and-melting reference charts, and lab-reaction logs on the desk, why is comparing total mass before and after mixing NOT enough on its own to prove a chemical reaction occurred? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-2-g6-reteach", title: "Reaction or not? Check the properties: another way in",
     skillId: S_ngssMsPs12G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-2-g6","steps"],
@@ -4806,10 +4125,8 @@ const activities: Activity[] = [
   }, [
     "Treat characteristic properties like chemical fingerprints. Size, shape, and total mass can change when you chop a carrot or dissolve sugar without creating any new substance. Instead, check fingerprints before and after: density, melting point, boiling point, solubility, magnetism, or flammability. If the recovered matter still has identical fingerprints, only a physical change happened. If at least one substance with brand-new fingerprints appears—like a non-magnetic black iron sulfide solid replacing magnetic iron and yellow sulfur—a chemical reaction took place. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat characteristic properties like chemical fingerprints. Size, shape, and total mass can change when you chop a carrot or dissolve sugar without creating any new substance. Instead, check fingerprints before and after: density, melting point, boiling point, solubility, magnetism, or flammability. If the recovered matter still has identical fingerprints, only a physical change happened. If at least one substance with brand-new fingerprints appears—like a non-magnetic black iron sulfide solid replacing magnetic iron and yellow sulfur—a chemical reaction took place. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat characteristic properties like chemical fingerprints. Size, shape, and total mass can change when you chop a carrot or dissolve sugar without creating any new substance. Instead, check fingerprints before and after: density, melting point, boiling point, solubility, magnetism, or flammability. If the recovered matter still has identical fingerprints, only a physical change happened. If at least one substance with brand-new fingerprints appears—like a non-magnetic black iron sulfide solid replacing magnetic iron and yellow sulfur—a chemical reaction took place. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful characteristic-property data cards, density-and-melting reference charts, and lab-reaction logs mirroring the lesson board while reading aloud; no response is required yet. Say: Treat characteristic properties like chemical fingerprints. Size, shape, and total mass can change when you chop a carrot or dissolve sugar without creating any new substance. Instead, check fingerprints before and after: density, melting point, boiling point, solubility, magnetism, or flammability. If the recovered matter still has identical fingerprints, only a physical change happened. If at least one substance with brand-new fingerprints appears—like a non-magnetic black iron sulfide solid replacing magnetic iron and yellow sulfur—a chemical reaction took place.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-2-g6-transfer", title: "Reaction or not? Check the properties: kitchen food-chemistry bench",
     skillId: S_ngssMsPs12G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -4820,10 +4137,8 @@ const activities: Activity[] = [
   }, [
     "A student melts table sugar gently to dissolve it in tea (sweet taste, still white when recrystallized), then heats a second spoonful strongly until it smokes and forms a bitter black solid that will not dissolve in water. Which conclusion matches the property data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student melts table sugar gently to dissolve it in tea (sweet taste, still white when recrystallized), then heats a second spoonful strongly until it smokes and forms a bitter black solid that will not dissolve in water. Which conclusion matches the property data? Answer with a single key word, number, tap, or card choice.",
-    "A student melts table sugar gently to dissolve it in tea (sweet taste, still white when recrystallized), then heats a second spoonful strongly until it smokes and forms a bitter black solid that will not dissolve in water. Which conclusion matches the property data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful characteristic-property data cards, density-and-melting reference charts, and lab-reaction logs on the desk, a student melts table sugar gently to dissolve it in tea (sweet taste, still white when recrystallized), then heats a second spoonful strongly until it smokes and forms a bitter black solid that will not dissolve in water. Which conclusion matches the property data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-2-g6-show", title: "Reaction or not? Check the properties: show what you know",
     skillId: S_ngssMsPs12G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-2-g6","rubric-cards","help-cards"],
@@ -4834,10 +4149,8 @@ const activities: Activity[] = [
   }, [
     "Metal M (silvery, density 1.74 g/cm3, reacts with acid) is burned in air (gas, density 0.0012 g/cm3). The resulting white ash has density 3.58 g/cm3 and melts at 2,852 C (far above Metal M's 650 C melting point). Which claim is supported by these measurements? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Metal M (silvery, density 1.74 g/cm3, reacts with acid) is burned in air (gas, density 0.0012 g/cm3). The resulting white ash has density 3.58 g/cm3 and melts at 2,852 C (far above Metal M's 650 C melting point). Which claim is supported by these measurements? Answer with a single key word, number, tap, or card choice.",
-    "Metal M (silvery, density 1.74 g/cm3, reacts with acid) is burned in air (gas, density 0.0012 g/cm3). The resulting white ash has density 3.58 g/cm3 and melts at 2,852 C (far above Metal M's 650 C melting point). Which claim is supported by these measurements? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful characteristic-property data cards, density-and-melting reference charts, and lab-reaction logs on the desk, metal M (silvery, density 1.74 g/cm3, reacts with acid) is burned in air (gas, density 0.0012 g/cm3). The resulting white ash has density 3.58 g/cm3 and melts at 2,852 C (far above Metal M's 650 C melting point). Which claim is supported by these measurements? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-3-g6-instruction", title: "From nature to synthetic: worked example",
     skillId: S_ngssMsPs13G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-3-g6","steps"],
@@ -4846,10 +4159,8 @@ const activities: Activity[] = [
   }, [
     "Every synthetic material on Earth—from waterproof nylon jackets and life-saving medicines to smartphone glass and bioplastic cups—begins as natural resources extracted from Earth's crust, plants, or atmosphere. Chemists use controlled chemical reactions to rearrange those raw-material atoms into new molecular structures with engineered properties that natural materials lack, such as higher tensile strength, uniform purity, or lighter weight. Because synthesizing materials requires energy, land, and chemical processing—and because persistent synthetic polymers can accumulate as waste—communities weigh societal benefits against resource and environmental impacts across a material's entire life cycle. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every synthetic material on Earth—from waterproof nylon jackets and life-saving medicines to smartphone glass and bioplastic cups—begins as natural resources extracted from Earth's crust, plants, or atmosphere. Chemists use controlled chemical reactions to rearrange those raw-material atoms into new molecular structures with engineered properties that natural materials lack, such as higher tensile strength, uniform purity, or lighter weight. Because synthesizing materials requires energy, land, and chemical processing—and because persistent synthetic polymers can accumulate as waste—communities weigh societal benefits against resource and environmental impacts across a material's entire life cycle. Listen or read along; use a key word, tap, or card when ready.",
-    "Every synthetic material on Earth—from waterproof nylon jackets and life-saving medicines to smartphone glass and bioplastic cups—begins as natural resources extracted from Earth's crust, plants, or atmosphere. Chemists use controlled chemical reactions to rearrange those raw-material atoms into new molecular structures with engineered properties that natural materials lack, such as higher tensile strength, uniform purity, or lighter weight. Because synthesizing materials requires energy, land, and chemical processing—and because persistent synthetic polymers can accumulate as waste—communities weigh societal benefits against resource and environmental impacts across a material's entire life cycle. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful raw-material-to-synthetic flowcharts, lifecycle impact cards, and product-origin briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Every synthetic material on Earth—from waterproof nylon jackets and life-saving medicines to smartphone glass and bioplastic cups—begins as natural resources extracted from Earth's crust, plants, or atmosphere. Chemists use controlled chemical reactions to rearrange those raw-material atoms into new molecular structures with engineered properties that natural materials lack, such as higher tensile strength, uniform purity, or lighter weight. Because synthesizing materials requires energy, land, and chemical processing—and because persistent synthetic polymers can accumulate as waste—communities weigh societal benefits against resource and environmental impacts across a material's entire life cycle.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-3-g6-guided", title: "From nature to synthetic: guided practice",
     skillId: S_ngssMsPs13G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-3-g6","steps"],
@@ -4859,10 +4170,8 @@ const activities: Activity[] = [
   }, [
     "Use the Synthetic Material Origin & Impact Table. What do nylon fabric, aspirin, and PLA bioplastic cups all share despite having very different uses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Synthetic Material Origin & Impact Table. What do nylon fabric, aspirin, and PLA bioplastic cups all share despite having very different uses? Answer with a single key word, number, tap, or card choice.",
-    "Use the Synthetic Material Origin & Impact Table. What do nylon fabric, aspirin, and PLA bioplastic cups all share despite having very different uses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful raw-material-to-synthetic flowcharts, lifecycle impact cards, and product-origin briefs on the desk, use the Synthetic Material Origin & Impact Table. What do nylon fabric, aspirin, and PLA bioplastic cups all share despite having very different uses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-3-g6-independent", title: "From nature to synthetic: independent check",
     skillId: S_ngssMsPs13G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-3-g6"],
@@ -4872,10 +4181,8 @@ const activities: Activity[] = [
   }, [
     "Before synthetic rubber was developed in the 20th century, tires relied entirely on sap tapped from tropical rubber trees, straining rainforest land and supply chains. Synthetic rubber made from petroleum hydrocarbons expanded tire durability and supply. Which statement captures the societal impact honestly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before synthetic rubber was developed in the 20th century, tires relied entirely on sap tapped from tropical rubber trees, straining rainforest land and supply chains. Synthetic rubber made from petroleum hydrocarbons expanded tire durability and supply. Which statement captures the societal impact honestly? Answer with a single key word, number, tap, or card choice.",
-    "Before synthetic rubber was developed in the 20th century, tires relied entirely on sap tapped from tropical rubber trees, straining rainforest land and supply chains. Synthetic rubber made from petroleum hydrocarbons expanded tire durability and supply. Which statement captures the societal impact honestly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful raw-material-to-synthetic flowcharts, lifecycle impact cards, and product-origin briefs on the desk, before synthetic rubber was developed in the 20th century, tires relied entirely on sap tapped from tropical rubber trees, straining rainforest land and supply chains. Synthetic rubber made from petroleum hydrocarbons expanded tire durability and supply. Which statement captures the societal impact honestly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-3-g6-match", title: "From nature to synthetic: sort and match",
     skillId: S_ngssMsPs13G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-3-g6"],
@@ -4890,10 +4197,8 @@ const activities: Activity[] = [
   }, [
     "Match each synthetic product to the natural resource feedstock from which chemists manufacture it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each synthetic product to the natural resource feedstock from which chemists manufacture it. Tap, slide, or name each matching pair.",
-    "Match each synthetic product to the natural resource feedstock from which chemists manufacture it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful raw-material-to-synthetic flowcharts, lifecycle impact cards, and product-origin briefs on the desk, match each synthetic product to the natural resource feedstock from which chemists manufacture it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-3-g6-check", title: "From nature to synthetic: formative check",
     skillId: S_ngssMsPs13G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-3-g6","rubric-cards"],
@@ -4903,10 +4208,8 @@ const activities: Activity[] = [
   }, [
     "A student claims that 'synthetic' means 'made without any natural resources.' Which evidence from the table corrects that misconception? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student claims that 'synthetic' means 'made without any natural resources.' Which evidence from the table corrects that misconception? Answer with a single key word, number, tap, or card choice.",
-    "A student claims that 'synthetic' means 'made without any natural resources.' Which evidence from the table corrects that misconception? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful raw-material-to-synthetic flowcharts, lifecycle impact cards, and product-origin briefs on the desk, a student claims that 'synthetic' means 'made without any natural resources.' Which evidence from the table corrects that misconception? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-3-g6-reteach", title: "From nature to synthetic: another way in",
     skillId: S_ngssMsPs13G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-3-g6","steps"],
@@ -4915,10 +4218,8 @@ const activities: Activity[] = [
   }, [
     "Follow a synthetic material along a four-station map: (1) Natural Resource -> (2) Chemical Reaction -> (3) Engineered Property -> (4) Societal Impact & Disposal. Nothing is created out of thin air; atoms from crude oil, quartz sand, wood pulp, or corn starch are chemically rearranged into new structures like polymers or medicines. When evaluating a synthetic product, ask two balanced questions: what real human need does its engineered structure solve, and what resource extraction or end-of-life waste costs come with it? Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow a synthetic material along a four-station map: (1) Natural Resource -> (2) Chemical Reaction -> (3) Engineered Property -> (4) Societal Impact & Disposal. Nothing is created out of thin air; atoms from crude oil, quartz sand, wood pulp, or corn starch are chemically rearranged into new structures like polymers or medicines. When evaluating a synthetic product, ask two balanced questions: what real human need does its engineered structure solve, and what resource extraction or end-of-life waste costs come with it? Listen or read along; use a key word, tap, or card when ready.",
-    "Follow a synthetic material along a four-station map: (1) Natural Resource -> (2) Chemical Reaction -> (3) Engineered Property -> (4) Societal Impact & Disposal. Nothing is created out of thin air; atoms from crude oil, quartz sand, wood pulp, or corn starch are chemically rearranged into new structures like polymers or medicines. When evaluating a synthetic product, ask two balanced questions: what real human need does its engineered structure solve, and what resource extraction or end-of-life waste costs come with it? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful raw-material-to-synthetic flowcharts, lifecycle impact cards, and product-origin briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Follow a synthetic material along a four-station map: (1) Natural Resource -> (2) Chemical Reaction -> (3) Engineered Property -> (4) Societal Impact & Disposal. Nothing is created out of thin air; atoms from crude oil, quartz sand, wood pulp, or corn starch are chemically rearranged into new structures like polymers or medicines. When evaluating a synthetic product, ask two balanced questions: what real human need does its engineered structure solve, and what resource extraction or end-of-life waste costs come with it?",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-3-g6-transfer", title: "From nature to synthetic: school cafeteria packaging review",
     skillId: S_ngssMsPs13G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -4929,10 +4230,8 @@ const activities: Activity[] = [
   }, [
     "A school district compares petroleum polystyrene foam trays (cheap, light, persists in landfills for centuries) with molded sugarcane-bagasse fiber trays (made from leftover sugar-mill stalks, composts in months, costs 3 cents more per tray). Which informed conclusion integrates science and society? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school district compares petroleum polystyrene foam trays (cheap, light, persists in landfills for centuries) with molded sugarcane-bagasse fiber trays (made from leftover sugar-mill stalks, composts in months, costs 3 cents more per tray). Which informed conclusion integrates science and society? Answer with a single key word, number, tap, or card choice.",
-    "A school district compares petroleum polystyrene foam trays (cheap, light, persists in landfills for centuries) with molded sugarcane-bagasse fiber trays (made from leftover sugar-mill stalks, composts in months, costs 3 cents more per tray). Which informed conclusion integrates science and society? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful raw-material-to-synthetic flowcharts, lifecycle impact cards, and product-origin briefs on the desk, a school district compares petroleum polystyrene foam trays (cheap, light, persists in landfills for centuries) with molded sugarcane-bagasse fiber trays (made from leftover sugar-mill stalks, composts in months, costs 3 cents more per tray). Which informed conclusion integrates science and society? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-3-g6-show", title: "From nature to synthetic: show what you know",
     skillId: S_ngssMsPs13G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-3-g6","rubric-cards","help-cards"],
@@ -4943,10 +4242,8 @@ const activities: Activity[] = [
   }, [
     "Chemists synthesize synthetic vanillin flavor from wood-pulp lignin or petroleum compounds so bakeries do not rely solely on labor-intensive tropical vanilla orchids. Which statement best synthesizes the science and societal impact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Chemists synthesize synthetic vanillin flavor from wood-pulp lignin or petroleum compounds so bakeries do not rely solely on labor-intensive tropical vanilla orchids. Which statement best synthesizes the science and societal impact? Answer with a single key word, number, tap, or card choice.",
-    "Chemists synthesize synthetic vanillin flavor from wood-pulp lignin or petroleum compounds so bakeries do not rely solely on labor-intensive tropical vanilla orchids. Which statement best synthesizes the science and societal impact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful raw-material-to-synthetic flowcharts, lifecycle impact cards, and product-origin briefs on the desk, chemists synthesize synthetic vanillin flavor from wood-pulp lignin or petroleum compounds so bakeries do not rely solely on labor-intensive tropical vanilla orchids. Which statement best synthesizes the science and societal impact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-4-g6-instruction", title: "Particles, heat, and states of matter: worked example",
     skillId: S_ngssMsPs14G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-4-g6","steps"],
@@ -4955,10 +4252,8 @@ const activities: Activity[] = [
   }, [
     "Every pure substance is made of constantly moving particles whose motion and arrangement shift as thermal energy enters or leaves. Temperature measures the average kinetic energy of those particles. In a solid, particles stay packed closely and vibrate in fixed positions; adding thermal energy boosts their vibration until they reach the melting point, where added energy breaks rigid attractions so particles slide freely as a liquid. Adding more thermal energy raises liquid particle motion until the boiling point, when particles break nearly free of attractions to zoom widely apart as a gas. Removing thermal energy reverses every step—condensing gas to liquid and freezing liquid to solid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every pure substance is made of constantly moving particles whose motion and arrangement shift as thermal energy enters or leaves. Temperature measures the average kinetic energy of those particles. In a solid, particles stay packed closely and vibrate in fixed positions; adding thermal energy boosts their vibration until they reach the melting point, where added energy breaks rigid attractions so particles slide freely as a liquid. Adding more thermal energy raises liquid particle motion until the boiling point, when particles break nearly free of attractions to zoom widely apart as a gas. Removing thermal energy reverses every step—condensing gas to liquid and freezing liquid to solid. Listen or read along; use a key word, tap, or card when ready.",
-    "Every pure substance is made of constantly moving particles whose motion and arrangement shift as thermal energy enters or leaves. Temperature measures the average kinetic energy of those particles. In a solid, particles stay packed closely and vibrate in fixed positions; adding thermal energy boosts their vibration until they reach the melting point, where added energy breaks rigid attractions so particles slide freely as a liquid. Adding more thermal energy raises liquid particle motion until the boiling point, when particles break nearly free of attractions to zoom widely apart as a gas. Removing thermal energy reverses every step—condensing gas to liquid and freezing liquid to solid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful particle-motion storyboard trays, heating-curve graphs, and colored kinetic-arrow counters mirroring the lesson board while reading aloud; no response is required yet. Say: Every pure substance is made of constantly moving particles whose motion and arrangement shift as thermal energy enters or leaves. Temperature measures the average kinetic energy of those particles. In a solid, particles stay packed closely and vibrate in fixed positions; adding thermal energy boosts their vibration until they reach the melting point, where added energy breaks rigid attractions so particles slide freely as a liquid. Adding more thermal energy raises liquid particle motion until the boiling point, when particles break nearly free of attractions to zoom widely apart as a gas. Removing thermal energy reverses every step—condensing gas to liquid and freezing liquid to solid.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-4-g6-guided", title: "Particles, heat, and states of matter: guided practice",
     skillId: S_ngssMsPs14G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-4-g6","steps"],
@@ -4968,10 +4263,8 @@ const activities: Activity[] = [
   }, [
     "Look at Segment B of the Pure Water Heating Curve Lab Data. Why does the thermometer stay stuck at 0 C while the burner keeps adding thermal energy to melting ice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Segment B of the Pure Water Heating Curve Lab Data. Why does the thermometer stay stuck at 0 C while the burner keeps adding thermal energy to melting ice? Answer with a single key word, number, tap, or card choice.",
-    "Look at Segment B of the Pure Water Heating Curve Lab Data. Why does the thermometer stay stuck at 0 C while the burner keeps adding thermal energy to melting ice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful particle-motion storyboard trays, heating-curve graphs, and colored kinetic-arrow counters on the desk, look at Segment B of the Pure Water Heating Curve Lab Data. Why does the thermometer stay stuck at 0 C while the burner keeps adding thermal energy to melting ice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-4-g6-independent", title: "Particles, heat, and states of matter: independent check",
     skillId: S_ngssMsPs14G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-4-g6"],
@@ -4981,10 +4274,8 @@ const activities: Activity[] = [
   }, [
     "A sealed flexible balloon filled with air is moved from a warm 25 C classroom into a -15 C freezer, and the balloon visibly shrinks. Which particle-level model explains this observation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sealed flexible balloon filled with air is moved from a warm 25 C classroom into a -15 C freezer, and the balloon visibly shrinks. Which particle-level model explains this observation? Answer with a single key word, number, tap, or card choice.",
-    "A sealed flexible balloon filled with air is moved from a warm 25 C classroom into a -15 C freezer, and the balloon visibly shrinks. Which particle-level model explains this observation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful particle-motion storyboard trays, heating-curve graphs, and colored kinetic-arrow counters on the desk, a sealed flexible balloon filled with air is moved from a warm 25 C classroom into a -15 C freezer, and the balloon visibly shrinks. Which particle-level model explains this observation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-4-g6-match", title: "Particles, heat, and states of matter: sort and match",
     skillId: S_ngssMsPs14G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-4-g6"],
@@ -4999,10 +4290,8 @@ const activities: Activity[] = [
   }, [
     "Match each particle-level description to the state of matter or phase change it models. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each particle-level description to the state of matter or phase change it models. Tap, slide, or name each matching pair.",
-    "Match each particle-level description to the state of matter or phase change it models. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful particle-motion storyboard trays, heating-curve graphs, and colored kinetic-arrow counters on the desk, match each particle-level description to the state of matter or phase change it models. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-4-g6-check", title: "Particles, heat, and states of matter: formative check",
     skillId: S_ngssMsPs14G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-4-g6","rubric-cards"],
@@ -5012,10 +4301,8 @@ const activities: Activity[] = [
   }, [
     "A student boils water in a pot and claims the water molecules themselves swell larger and expand like sponges when turning into steam. What is the accurate particle model of boiling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student boils water in a pot and claims the water molecules themselves swell larger and expand like sponges when turning into steam. What is the accurate particle model of boiling? Answer with a single key word, number, tap, or card choice.",
-    "A student boils water in a pot and claims the water molecules themselves swell larger and expand like sponges when turning into steam. What is the accurate particle model of boiling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful particle-motion storyboard trays, heating-curve graphs, and colored kinetic-arrow counters on the desk, a student boils water in a pot and claims the water molecules themselves swell larger and expand like sponges when turning into steam. What is the accurate particle model of boiling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-4-g6-reteach", title: "Particles, heat, and states of matter: another way in",
     skillId: S_ngssMsPs14G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-4-g6","steps"],
@@ -5024,10 +4311,8 @@ const activities: Activity[] = [
   }, [
     "When modeling matter and heat, track two separate dials: Particle Speed (shown by temperature) and Particle Spacing/Freedom (shown by state). On sloped parts of a heating curve, adding thermal energy turns up the Speed dial, so temperature climbs. On flat plateaus—melting at 0 C or boiling at 100 C—the Speed dial pauses while incoming energy loosens attractions and turns up the Freedom dial. And remember: individual atoms and molecules never expand or shrink; only their kinetic energy and the spacing between them change. Follow the worked example step by step; replay or pause any part before continuing.",
     "When modeling matter and heat, track two separate dials: Particle Speed (shown by temperature) and Particle Spacing/Freedom (shown by state). On sloped parts of a heating curve, adding thermal energy turns up the Speed dial, so temperature climbs. On flat plateaus—melting at 0 C or boiling at 100 C—the Speed dial pauses while incoming energy loosens attractions and turns up the Freedom dial. And remember: individual atoms and molecules never expand or shrink; only their kinetic energy and the spacing between them change. Listen or read along; use a key word, tap, or card when ready.",
-    "When modeling matter and heat, track two separate dials: Particle Speed (shown by temperature) and Particle Spacing/Freedom (shown by state). On sloped parts of a heating curve, adding thermal energy turns up the Speed dial, so temperature climbs. On flat plateaus—melting at 0 C or boiling at 100 C—the Speed dial pauses while incoming energy loosens attractions and turns up the Freedom dial. And remember: individual atoms and molecules never expand or shrink; only their kinetic energy and the spacing between them change. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful particle-motion storyboard trays, heating-curve graphs, and colored kinetic-arrow counters mirroring the lesson board while reading aloud; no response is required yet. Say: When modeling matter and heat, track two separate dials: Particle Speed (shown by temperature) and Particle Spacing/Freedom (shown by state). On sloped parts of a heating curve, adding thermal energy turns up the Speed dial, so temperature climbs. On flat plateaus—melting at 0 C or boiling at 100 C—the Speed dial pauses while incoming energy loosens attractions and turns up the Freedom dial. And remember: individual atoms and molecules never expand or shrink; only their kinetic energy and the spacing between them change.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-4-g6-transfer", title: "Particles, heat, and states of matter: cold-weather bathroom mirror",
     skillId: S_ngssMsPs14G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -5038,10 +4323,8 @@ const activities: Activity[] = [
   }, [
     "After a hot shower, clear water vapor in the humid bathroom air forms tiny liquid water droplets across the cool glass mirror. Which particle model explains this condensation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a hot shower, clear water vapor in the humid bathroom air forms tiny liquid water droplets across the cool glass mirror. Which particle model explains this condensation? Answer with a single key word, number, tap, or card choice.",
-    "After a hot shower, clear water vapor in the humid bathroom air forms tiny liquid water droplets across the cool glass mirror. Which particle model explains this condensation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful particle-motion storyboard trays, heating-curve graphs, and colored kinetic-arrow counters on the desk, after a hot shower, clear water vapor in the humid bathroom air forms tiny liquid water droplets across the cool glass mirror. Which particle model explains this condensation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-4-g6-show", title: "Particles, heat, and states of matter: show what you know",
     skillId: S_ngssMsPs14G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-4-g6","rubric-cards","help-cards"],
@@ -5052,10 +4335,8 @@ const activities: Activity[] = [
   }, [
     "Pure candle wax cools in a metal cup from 80 C (liquid) to 25 C (solid), pausing steadily at 54 C for four minutes before dropping again. Which particle explanation accounts for the four-minute pause at 54 C? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Pure candle wax cools in a metal cup from 80 C (liquid) to 25 C (solid), pausing steadily at 54 C for four minutes before dropping again. Which particle explanation accounts for the four-minute pause at 54 C? Answer with a single key word, number, tap, or card choice.",
-    "Pure candle wax cools in a metal cup from 80 C (liquid) to 25 C (solid), pausing steadily at 54 C for four minutes before dropping again. Which particle explanation accounts for the four-minute pause at 54 C? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful particle-motion storyboard trays, heating-curve graphs, and colored kinetic-arrow counters on the desk, pure candle wax cools in a metal cup from 80 C (liquid) to 25 C (solid), pausing steadily at 54 C for four minutes before dropping again. Which particle explanation accounts for the four-minute pause at 54 C? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-5-g6-instruction", title: "Atoms in, atoms out: worked example",
     skillId: S_ngssMsPs15G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-5-g6","steps"],
@@ -5064,10 +4345,8 @@ const activities: Activity[] = [
   }, [
     "During a chemical reaction, starting molecules break their existing bonds and their atoms rearrange into brand-new molecules—yet no atoms are ever created or destroyed. Because every single atom present in the reactants also appears somewhere in the products, total mass stays strictly conserved. In Reaction 1, burning methane rearranges 1 carbon, 4 hydrogen, and 4 oxygen atoms into carbon dioxide and water with identical atom counts before and after. In Reaction 2, the open beaker dropped by 2.3 g only because 2.3 g of invisible carbon dioxide gas drifted out into the room; sealing the system inside a zip bag trapped every gas atom and kept the balance steady at 148.4 g. Follow the worked example step by step; replay or pause any part before continuing.",
     "During a chemical reaction, starting molecules break their existing bonds and their atoms rearrange into brand-new molecules—yet no atoms are ever created or destroyed. Because every single atom present in the reactants also appears somewhere in the products, total mass stays strictly conserved. In Reaction 1, burning methane rearranges 1 carbon, 4 hydrogen, and 4 oxygen atoms into carbon dioxide and water with identical atom counts before and after. In Reaction 2, the open beaker dropped by 2.3 g only because 2.3 g of invisible carbon dioxide gas drifted out into the room; sealing the system inside a zip bag trapped every gas atom and kept the balance steady at 148.4 g. Listen or read along; use a key word, tap, or card when ready.",
-    "During a chemical reaction, starting molecules break their existing bonds and their atoms rearrange into brand-new molecules—yet no atoms are ever created or destroyed. Because every single atom present in the reactants also appears somewhere in the products, total mass stays strictly conserved. In Reaction 1, burning methane rearranges 1 carbon, 4 hydrogen, and 4 oxygen atoms into carbon dioxide and water with identical atom counts before and after. In Reaction 2, the open beaker dropped by 2.3 g only because 2.3 g of invisible carbon dioxide gas drifted out into the room; sealing the system inside a zip bag trapped every gas atom and kept the balance steady at 148.4 g. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful color-coded atom tiles, sealed-flask balance cards, and chemical-equation inventory mats mirroring the lesson board while reading aloud; no response is required yet. Say: During a chemical reaction, starting molecules break their existing bonds and their atoms rearrange into brand-new molecules—yet no atoms are ever created or destroyed. Because every single atom present in the reactants also appears somewhere in the products, total mass stays strictly conserved. In Reaction 1, burning methane rearranges 1 carbon, 4 hydrogen, and 4 oxygen atoms into carbon dioxide and water with identical atom counts before and after. In Reaction 2, the open beaker dropped by 2.3 g only because 2.3 g of invisible carbon dioxide gas drifted out into the room; sealing the system inside a zip bag trapped every gas atom and kept the balance steady at 148.4 g.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-5-g6-guided", title: "Atoms in, atoms out: guided practice",
     skillId: S_ngssMsPs15G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-5-g6","steps"],
@@ -5077,10 +4356,8 @@ const activities: Activity[] = [
   }, [
     "Use the Balanced Atom-Inventory Lab Sheet. Why did the digital scale read 146.1 g after fizzing in the open beaker even though atoms are always conserved in a chemical reaction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Balanced Atom-Inventory Lab Sheet. Why did the digital scale read 146.1 g after fizzing in the open beaker even though atoms are always conserved in a chemical reaction? Answer with a single key word, number, tap, or card choice.",
-    "Use the Balanced Atom-Inventory Lab Sheet. Why did the digital scale read 146.1 g after fizzing in the open beaker even though atoms are always conserved in a chemical reaction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded atom tiles, sealed-flask balance cards, and chemical-equation inventory mats on the desk, use the Balanced Atom-Inventory Lab Sheet. Why did the digital scale read 146.1 g after fizzing in the open beaker even though atoms are always conserved in a chemical reaction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-5-g6-independent", title: "Atoms in, atoms out: independent check",
     skillId: S_ngssMsPs15G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-5-g6"],
@@ -5090,10 +4367,8 @@ const activities: Activity[] = [
   }, [
     "Hydrogen gas reacts with oxygen gas to form water: 2 H2 + O2 -> 2 H2O. If a sealed steel cylinder starts with 4.0 g of hydrogen and 32.0 g of oxygen and all reactants combine completely, how many grams of water form and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Hydrogen gas reacts with oxygen gas to form water: 2 H2 + O2 -> 2 H2O. If a sealed steel cylinder starts with 4.0 g of hydrogen and 32.0 g of oxygen and all reactants combine completely, how many grams of water form and why? Answer with a single key word, number, tap, or card choice.",
-    "Hydrogen gas reacts with oxygen gas to form water: 2 H2 + O2 -> 2 H2O. If a sealed steel cylinder starts with 4.0 g of hydrogen and 32.0 g of oxygen and all reactants combine completely, how many grams of water form and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded atom tiles, sealed-flask balance cards, and chemical-equation inventory mats on the desk, hydrogen gas reacts with oxygen gas to form water: 2 H2 + O2 -> 2 H2O. If a sealed steel cylinder starts with 4.0 g of hydrogen and 32.0 g of oxygen and all reactants combine completely, how many grams of water form and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-5-g6-match", title: "Atoms in, atoms out: sort and match",
     skillId: S_ngssMsPs15G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-5-g6"],
@@ -5108,10 +4383,8 @@ const activities: Activity[] = [
   }, [
     "Match each chemical-reaction observation to the conservation-of-mass explanation it illustrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each chemical-reaction observation to the conservation-of-mass explanation it illustrates. Tap, slide, or name each matching pair.",
-    "Match each chemical-reaction observation to the conservation-of-mass explanation it illustrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful color-coded atom tiles, sealed-flask balance cards, and chemical-equation inventory mats on the desk, match each chemical-reaction observation to the conservation-of-mass explanation it illustrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-5-g6-check", title: "Atoms in, atoms out: formative check",
     skillId: S_ngssMsPs15G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-5-g6","rubric-cards"],
@@ -5121,10 +4394,8 @@ const activities: Activity[] = [
   }, [
     "A student writes an unbalanced particle model for making ammonia: N2 + H2 -> NH3 (showing 2 N and 2 H before, and 1 N and 3 H after). Why does this diagram violate conservation of matter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes an unbalanced particle model for making ammonia: N2 + H2 -> NH3 (showing 2 N and 2 H before, and 1 N and 3 H after). Why does this diagram violate conservation of matter? Answer with a single key word, number, tap, or card choice.",
-    "A student writes an unbalanced particle model for making ammonia: N2 + H2 -> NH3 (showing 2 N and 2 H before, and 1 N and 3 H after). Why does this diagram violate conservation of matter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded atom tiles, sealed-flask balance cards, and chemical-equation inventory mats on the desk, a student writes an unbalanced particle model for making ammonia: N2 + H2 -> NH3 (showing 2 N and 2 H before, and 1 N and 3 H after). Why does this diagram violate conservation of matter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-5-g6-reteach", title: "Atoms in, atoms out: another way in",
     skillId: S_ngssMsPs15G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-5-g6","steps"],
@@ -5133,10 +4404,8 @@ const activities: Activity[] = [
   }, [
     "Treat a chemical reaction like rebuilding a Lego car into a Lego boat using the exact same bin of bricks. Count every color brick on the left (reactants) and match it brick-for-brick on the right (products): 1 C, 4 H, 4 O before MUST equal 1 C, 4 H, 4 O after. Whenever a real-world scale seems to gain or lose grams—like burning a candle or rusting iron—never blame vanished atoms! Ask instead whether invisible gas atoms entered from room air or floated out of an open container. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a chemical reaction like rebuilding a Lego car into a Lego boat using the exact same bin of bricks. Count every color brick on the left (reactants) and match it brick-for-brick on the right (products): 1 C, 4 H, 4 O before MUST equal 1 C, 4 H, 4 O after. Whenever a real-world scale seems to gain or lose grams—like burning a candle or rusting iron—never blame vanished atoms! Ask instead whether invisible gas atoms entered from room air or floated out of an open container. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a chemical reaction like rebuilding a Lego car into a Lego boat using the exact same bin of bricks. Count every color brick on the left (reactants) and match it brick-for-brick on the right (products): 1 C, 4 H, 4 O before MUST equal 1 C, 4 H, 4 O after. Whenever a real-world scale seems to gain or lose grams—like burning a candle or rusting iron—never blame vanished atoms! Ask instead whether invisible gas atoms entered from room air or floated out of an open container. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful color-coded atom tiles, sealed-flask balance cards, and chemical-equation inventory mats mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a chemical reaction like rebuilding a Lego car into a Lego boat using the exact same bin of bricks. Count every color brick on the left (reactants) and match it brick-for-brick on the right (products): 1 C, 4 H, 4 O before MUST equal 1 C, 4 H, 4 O after. Whenever a real-world scale seems to gain or lose grams—like burning a candle or rusting iron—never blame vanished atoms! Ask instead whether invisible gas atoms entered from room air or floated out of an open container.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-5-g6-transfer", title: "Atoms in, atoms out: steel-bridge corrosion inspection",
     skillId: S_ngssMsPs15G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -5147,10 +4416,8 @@ const activities: Activity[] = [
   }, [
     "An engineer weighs a clean 500.0 g iron bolt, leaves it outdoors in humid air for six months until thick orange rust coats the surface, and weighs it again at 528.4 g. Where did the extra 28.4 g come from? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineer weighs a clean 500.0 g iron bolt, leaves it outdoors in humid air for six months until thick orange rust coats the surface, and weighs it again at 528.4 g. Where did the extra 28.4 g come from? Answer with a single key word, number, tap, or card choice.",
-    "An engineer weighs a clean 500.0 g iron bolt, leaves it outdoors in humid air for six months until thick orange rust coats the surface, and weighs it again at 528.4 g. Where did the extra 28.4 g come from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded atom tiles, sealed-flask balance cards, and chemical-equation inventory mats on the desk, an engineer weighs a clean 500.0 g iron bolt, leaves it outdoors in humid air for six months until thick orange rust coats the surface, and weighs it again at 528.4 g. Where did the extra 28.4 g come from? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-5-g6-show", title: "Atoms in, atoms out: show what you know",
     skillId: S_ngssMsPs15G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-5-g6","rubric-cards","help-cards"],
@@ -5161,10 +4428,8 @@ const activities: Activity[] = [
   }, [
     "In a sealed flask containing 12.0 g of solid carbon and 32.0 g of oxygen gas, electric ignition burns every atom completely into carbon dioxide gas (C + O2 -> CO2). Which statement accurately models both atoms and mass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a sealed flask containing 12.0 g of solid carbon and 32.0 g of oxygen gas, electric ignition burns every atom completely into carbon dioxide gas (C + O2 -> CO2). Which statement accurately models both atoms and mass? Answer with a single key word, number, tap, or card choice.",
-    "In a sealed flask containing 12.0 g of solid carbon and 32.0 g of oxygen gas, electric ignition burns every atom completely into carbon dioxide gas (C + O2 -> CO2). Which statement accurately models both atoms and mass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded atom tiles, sealed-flask balance cards, and chemical-equation inventory mats on the desk, in a sealed flask containing 12.0 g of solid carbon and 32.0 g of oxygen gas, electric ignition burns every atom completely into carbon dioxide gas (C + O2 -> CO2). Which statement accurately models both atoms and mass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-6-g6-instruction", title: "Design with chemistry's heat: worked example",
     skillId: S_ngssMsPs16G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-6-g6","steps"],
@@ -5173,10 +4438,8 @@ const activities: Activity[] = [
   }, [
     "Engineers harness exothermic and endothermic chemical processes inside portable thermal devices such as emergency cold packs, winter hand warmers, and self-heating meals. An exothermic process releases thermal energy to the surroundings, raising the temperature (positive Delta T), whereas an endothermic process absorbs thermal energy from the surroundings, dropping the temperature (negative Delta T). Designing a reliable device means matching the chemical process to the target direction of heat flow, then iteratively testing reactant mass, pouch insulation, leak resistance, safety, and cost until every design criterion is met. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers harness exothermic and endothermic chemical processes inside portable thermal devices such as emergency cold packs, winter hand warmers, and self-heating meals. An exothermic process releases thermal energy to the surroundings, raising the temperature (positive Delta T), whereas an endothermic process absorbs thermal energy from the surroundings, dropping the temperature (negative Delta T). Designing a reliable device means matching the chemical process to the target direction of heat flow, then iteratively testing reactant mass, pouch insulation, leak resistance, safety, and cost until every design criterion is met. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers harness exothermic and endothermic chemical processes inside portable thermal devices such as emergency cold packs, winter hand warmers, and self-heating meals. An exothermic process releases thermal energy to the surroundings, raising the temperature (positive Delta T), whereas an endothermic process absorbs thermal energy from the surroundings, dropping the temperature (negative Delta T). Designing a reliable device means matching the chemical process to the target direction of heat flow, then iteratively testing reactant mass, pouch insulation, leak resistance, safety, and cost until every design criterion is met. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital thermometer probes, insulated pouch prototypes, and chemical-pack design tables mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers harness exothermic and endothermic chemical processes inside portable thermal devices such as emergency cold packs, winter hand warmers, and self-heating meals. An exothermic process releases thermal energy to the surroundings, raising the temperature (positive Delta T), whereas an endothermic process absorbs thermal energy from the surroundings, dropping the temperature (negative Delta T). Designing a reliable device means matching the chemical process to the target direction of heat flow, then iteratively testing reactant mass, pouch insulation, leak resistance, safety, and cost until every design criterion is met.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-6-g6-guided", title: "Design with chemistry's heat: guided practice",
     skillId: S_ngssMsPs16G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-6-g6","steps"],
@@ -5186,10 +4449,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Portable Cold-Pack Prototype Test Log. Why must the engineering team immediately rule out Prototype 3 for an athletic ankle cold pack? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Portable Cold-Pack Prototype Test Log. Why must the engineering team immediately rule out Prototype 3 for an athletic ankle cold pack? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Portable Cold-Pack Prototype Test Log. Why must the engineering team immediately rule out Prototype 3 for an athletic ankle cold pack? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital thermometer probes, insulated pouch prototypes, and chemical-pack design tables on the desk, inspect the Portable Cold-Pack Prototype Test Log. Why must the engineering team immediately rule out Prototype 3 for an athletic ankle cold pack? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-6-g6-independent", title: "Design with chemistry's heat: independent check",
     skillId: S_ngssMsPs16G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-6-g6"],
@@ -5199,10 +4460,8 @@ const activities: Activity[] = [
   }, [
     "Compare Prototype 1 and Prototype 2 in the Cold-Pack Test Log. What design revision moved the urea cold pack into the target -10 C to -14 C range? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Prototype 1 and Prototype 2 in the Cold-Pack Test Log. What design revision moved the urea cold pack into the target -10 C to -14 C range? Answer with a single key word, number, tap, or card choice.",
-    "Compare Prototype 1 and Prototype 2 in the Cold-Pack Test Log. What design revision moved the urea cold pack into the target -10 C to -14 C range? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital thermometer probes, insulated pouch prototypes, and chemical-pack design tables on the desk, compare Prototype 1 and Prototype 2 in the Cold-Pack Test Log. What design revision moved the urea cold pack into the target -10 C to -14 C range? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-6-g6-match", title: "Design with chemistry's heat: sort and match",
     skillId: S_ngssMsPs16G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-6-g6"],
@@ -5217,10 +4476,8 @@ const activities: Activity[] = [
   }, [
     "Sort each chemical-device test result into Exothermic process (releases heat) or Endothermic process (absorbs heat). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each chemical-device test result into Exothermic process (releases heat) or Endothermic process (absorbs heat). Tap, slide, or name each matching pair.",
-    "Sort each chemical-device test result into Exothermic process (releases heat) or Endothermic process (absorbs heat). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful digital thermometer probes, insulated pouch prototypes, and chemical-pack design tables on the desk, sort each chemical-device test result into Exothermic process (releases heat) or Endothermic process (absorbs heat). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-6-g6-check", title: "Design with chemistry's heat: formative check",
     skillId: S_ngssMsPs16G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-6-g6","rubric-cards"],
@@ -5230,10 +4487,8 @@ const activities: Activity[] = [
   }, [
     "A team's self-heating baby-bottle sleeve reaches 58 C (target is 38–42 C) using 30 g of iron-salt oxidation mix. Which targeted iteration best refines the prototype? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team's self-heating baby-bottle sleeve reaches 58 C (target is 38–42 C) using 30 g of iron-salt oxidation mix. Which targeted iteration best refines the prototype? Answer with a single key word, number, tap, or card choice.",
-    "A team's self-heating baby-bottle sleeve reaches 58 C (target is 38–42 C) using 30 g of iron-salt oxidation mix. Which targeted iteration best refines the prototype? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital thermometer probes, insulated pouch prototypes, and chemical-pack design tables on the desk, a team's self-heating baby-bottle sleeve reaches 58 C (target is 38–42 C) using 30 g of iron-salt oxidation mix. Which targeted iteration best refines the prototype? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-6-g6-reteach", title: "Design with chemistry's heat: another way in",
     skillId: S_ngssMsPs16G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps1-6-g6","steps"],
@@ -5242,10 +4497,8 @@ const activities: Activity[] = [
   }, [
     "Designing a chemical thermal device follows a clear three-step loop: Direction, Dosage, and Containment. First check Direction: do you want temperature to rise (exothermic, releases heat) or drop (endothermic, absorbs heat)? Second tune Dosage: changing reactant mass scales how much thermal energy is released or absorbed. Third verify Containment & Constraints: test whether the pouch stays leak-free, safe on skin, and within budget. Never change three things at once—adjust one variable per trial so your thermometer data tells you exactly what worked. Follow the worked example step by step; replay or pause any part before continuing.",
     "Designing a chemical thermal device follows a clear three-step loop: Direction, Dosage, and Containment. First check Direction: do you want temperature to rise (exothermic, releases heat) or drop (endothermic, absorbs heat)? Second tune Dosage: changing reactant mass scales how much thermal energy is released or absorbed. Third verify Containment & Constraints: test whether the pouch stays leak-free, safe on skin, and within budget. Never change three things at once—adjust one variable per trial so your thermometer data tells you exactly what worked. Listen or read along; use a key word, tap, or card when ready.",
-    "Designing a chemical thermal device follows a clear three-step loop: Direction, Dosage, and Containment. First check Direction: do you want temperature to rise (exothermic, releases heat) or drop (endothermic, absorbs heat)? Second tune Dosage: changing reactant mass scales how much thermal energy is released or absorbed. Third verify Containment & Constraints: test whether the pouch stays leak-free, safe on skin, and within budget. Never change three things at once—adjust one variable per trial so your thermometer data tells you exactly what worked. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital thermometer probes, insulated pouch prototypes, and chemical-pack design tables mirroring the lesson board while reading aloud; no response is required yet. Say: Designing a chemical thermal device follows a clear three-step loop: Direction, Dosage, and Containment. First check Direction: do you want temperature to rise (exothermic, releases heat) or drop (endothermic, absorbs heat)? Second tune Dosage: changing reactant mass scales how much thermal energy is released or absorbed. Third verify Containment & Constraints: test whether the pouch stays leak-free, safe on skin, and within budget. Never change three things at once—adjust one variable per trial so your thermometer data tells you exactly what worked.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-6-g6-transfer", title: "Design with chemistry's heat: reptile-egg winter shipping box",
     skillId: S_ngssMsPs16G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -5256,10 +4509,8 @@ const activities: Activity[] = [
   }, [
     "A zoo ships heat-sensitive turtle eggs during January and needs an interior warmer holding 26–30 C for 24 hours without overheating above 34 C. Trial 1 (40 g iron warmer, unvented wrap) hit 46 C in two hours and died out in six hours. Which redesign applies chemistry and engineering trade-offs best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A zoo ships heat-sensitive turtle eggs during January and needs an interior warmer holding 26–30 C for 24 hours without overheating above 34 C. Trial 1 (40 g iron warmer, unvented wrap) hit 46 C in two hours and died out in six hours. Which redesign applies chemistry and engineering trade-offs best? Answer with a single key word, number, tap, or card choice.",
-    "A zoo ships heat-sensitive turtle eggs during January and needs an interior warmer holding 26–30 C for 24 hours without overheating above 34 C. Trial 1 (40 g iron warmer, unvented wrap) hit 46 C in two hours and died out in six hours. Which redesign applies chemistry and engineering trade-offs best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital thermometer probes, insulated pouch prototypes, and chemical-pack design tables on the desk, a zoo ships heat-sensitive turtle eggs during January and needs an interior warmer holding 26–30 C for 24 hours without overheating above 34 C. Trial 1 (40 g iron warmer, unvented wrap) hit 46 C in two hours and died out in six hours. Which redesign applies chemistry and engineering trade-offs best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps1-6-g6-show", title: "Design with chemistry's heat: show what you know",
     skillId: S_ngssMsPs16G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps1-6-g6","rubric-cards","help-cards"],
@@ -5270,10 +4521,8 @@ const activities: Activity[] = [
   }, [
     "Students design a camp hand-warmer (target: +18 to +24 C rise, safe pouch, under $1.00). Trial A (10 g CaCl2 + 50 mL water) gave +11 C ($0.55). Trial B (20 g CaCl2 + 50 mL water) gave +21 C ($0.80, sealed). Trial C (35 g CaCl2 + 50 mL water) gave +35 C ($1.15, too hot to grip). Which prototype and justification meet all criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students design a camp hand-warmer (target: +18 to +24 C rise, safe pouch, under $1.00). Trial A (10 g CaCl2 + 50 mL water) gave +11 C ($0.55). Trial B (20 g CaCl2 + 50 mL water) gave +21 C ($0.80, sealed). Trial C (35 g CaCl2 + 50 mL water) gave +35 C ($1.15, too hot to grip). Which prototype and justification meet all criteria? Answer with a single key word, number, tap, or card choice.",
-    "Students design a camp hand-warmer (target: +18 to +24 C rise, safe pouch, under $1.00). Trial A (10 g CaCl2 + 50 mL water) gave +11 C ($0.55). Trial B (20 g CaCl2 + 50 mL water) gave +21 C ($0.80, sealed). Trial C (35 g CaCl2 + 50 mL water) gave +35 C ($1.15, too hot to grip). Which prototype and justification meet all criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital thermometer probes, insulated pouch prototypes, and chemical-pack design tables on the desk, students design a camp hand-warmer (target: +18 to +24 C rise, safe pouch, under $1.00). Trial A (10 g CaCl2 + 50 mL water) gave +11 C ($0.55). Trial B (20 g CaCl2 + 50 mL water) gave +21 C ($0.80, sealed). Trial C (35 g CaCl2 + 50 mL water) gave +35 C ($1.15, too hot to grip). Which prototype and justification meet all criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-1-g6-instruction", title: "Collisions by design: worked example",
     skillId: S_ngssMsPs21G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-1-g6","steps"],
@@ -5282,10 +4531,8 @@ const activities: Activity[] = [
   }, [
     "Newton's Third Law states that whenever two objects collide or push on each other, they exert forces of equal magnitude in opposite directions at the exact same instant—even when one object is much heavier or moving faster than the other. In Trial 1, the 0.5 kg cart and 1.5 kg cart both experienced an 18.0 N impact force, pointing in opposite directions (though the lighter cart recoiled more sharply because of its smaller mass). Engineers use this law to protect people and cargo: adding a foam bumper or car crumple zone lengthens the collision time from 0.02 s to 0.06 s, cutting peak impact force to 6.0 N on BOTH colliding objects. Follow the worked example step by step; replay or pause any part before continuing.",
     "Newton's Third Law states that whenever two objects collide or push on each other, they exert forces of equal magnitude in opposite directions at the exact same instant—even when one object is much heavier or moving faster than the other. In Trial 1, the 0.5 kg cart and 1.5 kg cart both experienced an 18.0 N impact force, pointing in opposite directions (though the lighter cart recoiled more sharply because of its smaller mass). Engineers use this law to protect people and cargo: adding a foam bumper or car crumple zone lengthens the collision time from 0.02 s to 0.06 s, cutting peak impact force to 6.0 N on BOTH colliding objects. Listen or read along; use a key word, tap, or card when ready.",
-    "Newton's Third Law states that whenever two objects collide or push on each other, they exert forces of equal magnitude in opposite directions at the exact same instant—even when one object is much heavier or moving faster than the other. In Trial 1, the 0.5 kg cart and 1.5 kg cart both experienced an 18.0 N impact force, pointing in opposite directions (though the lighter cart recoiled more sharply because of its smaller mass). Engineers use this law to protect people and cargo: adding a foam bumper or car crumple zone lengthens the collision time from 0.02 s to 0.06 s, cutting peak impact force to 6.0 N on BOTH colliding objects. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual spring-scale force sensors, rolling lab carts, and foam-bumper crash-test sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Newton's Third Law states that whenever two objects collide or push on each other, they exert forces of equal magnitude in opposite directions at the exact same instant—even when one object is much heavier or moving faster than the other. In Trial 1, the 0.5 kg cart and 1.5 kg cart both experienced an 18.0 N impact force, pointing in opposite directions (though the lighter cart recoiled more sharply because of its smaller mass). Engineers use this law to protect people and cargo: adding a foam bumper or car crumple zone lengthens the collision time from 0.02 s to 0.06 s, cutting peak impact force to 6.0 N on BOTH colliding objects.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-1-g6-guided", title: "Collisions by design: guided practice",
     skillId: S_ngssMsPs21G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-1-g6","steps"],
@@ -5295,10 +4542,8 @@ const activities: Activity[] = [
   }, [
     "Examine Trial 1 and Trial 2 in the Cart-Collision Force-Sensor Lab Data. When the 0.5 kg cart collides with the heavier 1.5 kg cart, how do the two impact forces compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Trial 1 and Trial 2 in the Cart-Collision Force-Sensor Lab Data. When the 0.5 kg cart collides with the heavier 1.5 kg cart, how do the two impact forces compare? Answer with a single key word, number, tap, or card choice.",
-    "Examine Trial 1 and Trial 2 in the Cart-Collision Force-Sensor Lab Data. When the 0.5 kg cart collides with the heavier 1.5 kg cart, how do the two impact forces compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring-scale force sensors, rolling lab carts, and foam-bumper crash-test sheets on the desk, examine Trial 1 and Trial 2 in the Cart-Collision Force-Sensor Lab Data. When the 0.5 kg cart collides with the heavier 1.5 kg cart, how do the two impact forces compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-1-g6-independent", title: "Collisions by design: independent check",
     skillId: S_ngssMsPs21G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-1-g6"],
@@ -5308,10 +4553,8 @@ const activities: Activity[] = [
   }, [
     "During a highway fender bender, a 2,400 kg delivery truck strikes a 1,200 kg compact car from behind. A witness claims the truck hit the car with twice the force that the car exerted back on the truck. How does Newton's Third Law evaluate that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a highway fender bender, a 2,400 kg delivery truck strikes a 1,200 kg compact car from behind. A witness claims the truck hit the car with twice the force that the car exerted back on the truck. How does Newton's Third Law evaluate that claim? Answer with a single key word, number, tap, or card choice.",
-    "During a highway fender bender, a 2,400 kg delivery truck strikes a 1,200 kg compact car from behind. A witness claims the truck hit the car with twice the force that the car exerted back on the truck. How does Newton's Third Law evaluate that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring-scale force sensors, rolling lab carts, and foam-bumper crash-test sheets on the desk, during a highway fender bender, a 2,400 kg delivery truck strikes a 1,200 kg compact car from behind. A witness claims the truck hit the car with twice the force that the car exerted back on the truck. How does Newton's Third Law evaluate that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-1-g6-match", title: "Collisions by design: sort and match",
     skillId: S_ngssMsPs21G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-1-g6"],
@@ -5326,10 +4569,8 @@ const activities: Activity[] = [
   }, [
     "Match each crash-safety design feature to how it applies Newton's Third Law and collision mechanics. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each crash-safety design feature to how it applies Newton's Third Law and collision mechanics. Tap, slide, or name each matching pair.",
-    "Match each crash-safety design feature to how it applies Newton's Third Law and collision mechanics. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dual spring-scale force sensors, rolling lab carts, and foam-bumper crash-test sheets on the desk, match each crash-safety design feature to how it applies Newton's Third Law and collision mechanics. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-1-g6-check", title: "Collisions by design: formative check",
     skillId: S_ngssMsPs21G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-1-g6","rubric-cards"],
@@ -5339,10 +4580,8 @@ const activities: Activity[] = [
   }, [
     "Students design a shipping sleeve to protect a 120 g glass vial dropped onto a tile floor. Prototype A uses rigid cardboard (stopping distance 0.2 cm, vial shatters). Prototype B uses corrugated honeycomb inserts that crush 2.5 cm (vial survives). Why did Prototype B protect the glass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students design a shipping sleeve to protect a 120 g glass vial dropped onto a tile floor. Prototype A uses rigid cardboard (stopping distance 0.2 cm, vial shatters). Prototype B uses corrugated honeycomb inserts that crush 2.5 cm (vial survives). Why did Prototype B protect the glass? Answer with a single key word, number, tap, or card choice.",
-    "Students design a shipping sleeve to protect a 120 g glass vial dropped onto a tile floor. Prototype A uses rigid cardboard (stopping distance 0.2 cm, vial shatters). Prototype B uses corrugated honeycomb inserts that crush 2.5 cm (vial survives). Why did Prototype B protect the glass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring-scale force sensors, rolling lab carts, and foam-bumper crash-test sheets on the desk, students design a shipping sleeve to protect a 120 g glass vial dropped onto a tile floor. Prototype A uses rigid cardboard (stopping distance 0.2 cm, vial shatters). Prototype B uses corrugated honeycomb inserts that crush 2.5 cm (vial survives). Why did Prototype B protect the glass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-1-g6-reteach", title: "Collisions by design: another way in",
     skillId: S_ngssMsPs21G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-1-g6","steps"],
@@ -5351,10 +4590,8 @@ const activities: Activity[] = [
   }, [
     "Separate two ideas people often tangle together: Force Pair Size versus Motion Result. By Newton's Third Law, the push of Object A on Object B is ALWAYS equal in newtons and opposite in direction to the push of Object B on Object A—whether it is a fly hitting a windshield or a bowling ball hitting a pin. Why does the pin fly backward while the bowling ball barely slows? Because equal force causes a huge motion change on small mass and a tiny motion change on huge mass! To design safer collisions, add crushable foam or spring zones that stretch out stopping time and lower peak force on both objects. Follow the worked example step by step; replay or pause any part before continuing.",
     "Separate two ideas people often tangle together: Force Pair Size versus Motion Result. By Newton's Third Law, the push of Object A on Object B is ALWAYS equal in newtons and opposite in direction to the push of Object B on Object A—whether it is a fly hitting a windshield or a bowling ball hitting a pin. Why does the pin fly backward while the bowling ball barely slows? Because equal force causes a huge motion change on small mass and a tiny motion change on huge mass! To design safer collisions, add crushable foam or spring zones that stretch out stopping time and lower peak force on both objects. Listen or read along; use a key word, tap, or card when ready.",
-    "Separate two ideas people often tangle together: Force Pair Size versus Motion Result. By Newton's Third Law, the push of Object A on Object B is ALWAYS equal in newtons and opposite in direction to the push of Object B on Object A—whether it is a fly hitting a windshield or a bowling ball hitting a pin. Why does the pin fly backward while the bowling ball barely slows? Because equal force causes a huge motion change on small mass and a tiny motion change on huge mass! To design safer collisions, add crushable foam or spring zones that stretch out stopping time and lower peak force on both objects. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual spring-scale force sensors, rolling lab carts, and foam-bumper crash-test sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Separate two ideas people often tangle together: Force Pair Size versus Motion Result. By Newton's Third Law, the push of Object A on Object B is ALWAYS equal in newtons and opposite in direction to the push of Object B on Object A—whether it is a fly hitting a windshield or a bowling ball hitting a pin. Why does the pin fly backward while the bowling ball barely slows? Because equal force causes a huge motion change on small mass and a tiny motion change on huge mass! To design safer collisions, add crushable foam or spring zones that stretch out stopping time and lower peak force on both objects.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-1-g6-transfer", title: "Collisions by design: warehouse robotics bumper upgrade",
     skillId: S_ngssMsPs21G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -5365,10 +4602,8 @@ const activities: Activity[] = [
   }, [
     "Autonomous 80 kg warehouse carts occasionally bump into steel shelving posts, jarring delicate electronics on board. Which bumper redesign best uses Newton's Third Law to reduce impact force on both cart electronics and shelves? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Autonomous 80 kg warehouse carts occasionally bump into steel shelving posts, jarring delicate electronics on board. Which bumper redesign best uses Newton's Third Law to reduce impact force on both cart electronics and shelves? Answer with a single key word, number, tap, or card choice.",
-    "Autonomous 80 kg warehouse carts occasionally bump into steel shelving posts, jarring delicate electronics on board. Which bumper redesign best uses Newton's Third Law to reduce impact force on both cart electronics and shelves? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring-scale force sensors, rolling lab carts, and foam-bumper crash-test sheets on the desk, autonomous 80 kg warehouse carts occasionally bump into steel shelving posts, jarring delicate electronics on board. Which bumper redesign best uses Newton's Third Law to reduce impact force on both cart electronics and shelves? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-1-g6-show", title: "Collisions by design: show what you know",
     skillId: S_ngssMsPs21G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-1-g6","rubric-cards","help-cards"],
@@ -5379,10 +4614,8 @@ const activities: Activity[] = [
   }, [
     "A 0.8 kg soccer ball kicks off a player's cleat with a peak contact force of 420 N forward. A sports engineer tests a padded shin guard designed for collisions with stray balls. Which statement correctly applies Newton's Third Law to both the kick and the shin guard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 0.8 kg soccer ball kicks off a player's cleat with a peak contact force of 420 N forward. A sports engineer tests a padded shin guard designed for collisions with stray balls. Which statement correctly applies Newton's Third Law to both the kick and the shin guard? Answer with a single key word, number, tap, or card choice.",
-    "A 0.8 kg soccer ball kicks off a player's cleat with a peak contact force of 420 N forward. A sports engineer tests a padded shin guard designed for collisions with stray balls. Which statement correctly applies Newton's Third Law to both the kick and the shin guard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring-scale force sensors, rolling lab carts, and foam-bumper crash-test sheets on the desk, a 0.8 kg soccer ball kicks off a player's cleat with a peak contact force of 420 N forward. A sports engineer tests a padded shin guard designed for collisions with stray balls. Which statement correctly applies Newton's Third Law to both the kick and the shin guard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-3-g6-instruction", title: "What strengthens electric and magnetic forces?: worked example",
     skillId: S_ngssMsPs23G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-3-g6","steps"],
@@ -5391,10 +4624,8 @@ const activities: Activity[] = [
   }, [
     "Electric and magnetic forces can act across empty space, and their strength depends on specific measurable factors. For electromagnets, increasing the electric current (more voltage/cells), wrapping more wire coils, or using a ferromagnetic iron/steel core strengthens the magnetic force dramatically. For both electric and magnetic interactions, increasing the magnitude of electric charge or magnet strength boosts the force, while increasing separation distance weakens the force sharply. Scientists ask targeted, data-driven questions to isolate one factor at a time and test whether an observed pattern holds across new conditions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Electric and magnetic forces can act across empty space, and their strength depends on specific measurable factors. For electromagnets, increasing the electric current (more voltage/cells), wrapping more wire coils, or using a ferromagnetic iron/steel core strengthens the magnetic force dramatically. For both electric and magnetic interactions, increasing the magnitude of electric charge or magnet strength boosts the force, while increasing separation distance weakens the force sharply. Scientists ask targeted, data-driven questions to isolate one factor at a time and test whether an observed pattern holds across new conditions. Listen or read along; use a key word, tap, or card when ready.",
-    "Electric and magnetic forces can act across empty space, and their strength depends on specific measurable factors. For electromagnets, increasing the electric current (more voltage/cells), wrapping more wire coils, or using a ferromagnetic iron/steel core strengthens the magnetic force dramatically. For both electric and magnetic interactions, increasing the magnitude of electric charge or magnet strength boosts the force, while increasing separation distance weakens the force sharply. Scientists ask targeted, data-driven questions to isolate one factor at a time and test whether an observed pattern holds across new conditions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful electromagnet nail coils, battery holders, paper-clip strength logs, and variable-question cards mirroring the lesson board while reading aloud; no response is required yet. Say: Electric and magnetic forces can act across empty space, and their strength depends on specific measurable factors. For electromagnets, increasing the electric current (more voltage/cells), wrapping more wire coils, or using a ferromagnetic iron/steel core strengthens the magnetic force dramatically. For both electric and magnetic interactions, increasing the magnitude of electric charge or magnet strength boosts the force, while increasing separation distance weakens the force sharply. Scientists ask targeted, data-driven questions to isolate one factor at a time and test whether an observed pattern holds across new conditions.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-3-g6-guided", title: "What strengthens electric and magnetic forces?: guided practice",
     skillId: S_ngssMsPs23G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-3-g6","steps"],
@@ -5404,10 +4635,8 @@ const activities: Activity[] = [
   }, [
     "Review Runs 1–4 in the Electromagnet & Static-Charge Lab Data. Which testable follow-up question best isolates a factor that the current data table has NOT yet tested directly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Runs 1–4 in the Electromagnet & Static-Charge Lab Data. Which testable follow-up question best isolates a factor that the current data table has NOT yet tested directly? Answer with a single key word, number, tap, or card choice.",
-    "Review Runs 1–4 in the Electromagnet & Static-Charge Lab Data. Which testable follow-up question best isolates a factor that the current data table has NOT yet tested directly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful electromagnet nail coils, battery holders, paper-clip strength logs, and variable-question cards on the desk, review Runs 1–4 in the Electromagnet & Static-Charge Lab Data. Which testable follow-up question best isolates a factor that the current data table has NOT yet tested directly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-3-g6-independent", title: "What strengthens electric and magnetic forces?: independent check",
     skillId: S_ngssMsPs23G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-3-g6"],
@@ -5417,10 +4646,8 @@ const activities: Activity[] = [
   }, [
     "Compare Run 3 and Run 4 in the Electromagnet table. Both used 40 wire turns and 3.0 V, yet Run 3 lifted 25 paper clips while Run 4 lifted only 2. What factor caused that massive difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Run 3 and Run 4 in the Electromagnet table. Both used 40 wire turns and 3.0 V, yet Run 3 lifted 25 paper clips while Run 4 lifted only 2. What factor caused that massive difference? Answer with a single key word, number, tap, or card choice.",
-    "Compare Run 3 and Run 4 in the Electromagnet table. Both used 40 wire turns and 3.0 V, yet Run 3 lifted 25 paper clips while Run 4 lifted only 2. What factor caused that massive difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful electromagnet nail coils, battery holders, paper-clip strength logs, and variable-question cards on the desk, compare Run 3 and Run 4 in the Electromagnet table. Both used 40 wire turns and 3.0 V, yet Run 3 lifted 25 paper clips while Run 4 lifted only 2. What factor caused that massive difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-3-g6-match", title: "What strengthens electric and magnetic forces?: sort and match",
     skillId: S_ngssMsPs23G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-3-g6"],
@@ -5435,10 +4662,8 @@ const activities: Activity[] = [
   }, [
     "Match each experimental adjustment to its predicted effect on electric or magnetic force strength. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each experimental adjustment to its predicted effect on electric or magnetic force strength. Tap, slide, or name each matching pair.",
-    "Match each experimental adjustment to its predicted effect on electric or magnetic force strength. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful electromagnet nail coils, battery holders, paper-clip strength logs, and variable-question cards on the desk, match each experimental adjustment to its predicted effect on electric or magnetic force strength. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-3-g6-check", title: "What strengthens electric and magnetic forces?: formative check",
     skillId: S_ngssMsPs23G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-3-g6","rubric-cards"],
@@ -5448,10 +4673,8 @@ const activities: Activity[] = [
   }, [
     "Two teams test how rubbing a balloon affects static force. Team A rubs a balloon 5 strokes and holds it 2 cm from tinsel (strong pull). Team B rubs a balloon 15 strokes and holds it 10 cm from tinsel (no pull). Team B claims extra strokes weakened the static charge. What critical question exposes the flaw in Team B's conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two teams test how rubbing a balloon affects static force. Team A rubs a balloon 5 strokes and holds it 2 cm from tinsel (strong pull). Team B rubs a balloon 15 strokes and holds it 10 cm from tinsel (no pull). Team B claims extra strokes weakened the static charge. What critical question exposes the flaw in Team B's conclusion? Answer with a single key word, number, tap, or card choice.",
-    "Two teams test how rubbing a balloon affects static force. Team A rubs a balloon 5 strokes and holds it 2 cm from tinsel (strong pull). Team B rubs a balloon 15 strokes and holds it 10 cm from tinsel (no pull). Team B claims extra strokes weakened the static charge. What critical question exposes the flaw in Team B's conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful electromagnet nail coils, battery holders, paper-clip strength logs, and variable-question cards on the desk, two teams test how rubbing a balloon affects static force. Team A rubs a balloon 5 strokes and holds it 2 cm from tinsel (strong pull). Team B rubs a balloon 15 strokes and holds it 10 cm from tinsel (no pull). Team B claims extra strokes weakened the static charge. What critical question exposes the flaw in Team B's conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-3-g6-reteach", title: "What strengthens electric and magnetic forces?: another way in",
     skillId: S_ngssMsPs23G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-3-g6","steps"],
@@ -5460,10 +4683,8 @@ const activities: Activity[] = [
   }, [
     "Keep a four-factor checklist whenever you question electric and magnetic force data: (1) Charge or Current strength, (2) Number of wire coils, (3) Core material (iron/steel vs. wood/plastic), and (4) Distance between interacting objects. Increasing charge, current, or coil turns strengthens the force; increasing distance drops the force rapidly. When reading any data table, check whether two rows changed ONE factor cleanly—and frame your scientific questions around isolating any factor that changed together or has not been measured yet. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep a four-factor checklist whenever you question electric and magnetic force data: (1) Charge or Current strength, (2) Number of wire coils, (3) Core material (iron/steel vs. wood/plastic), and (4) Distance between interacting objects. Increasing charge, current, or coil turns strengthens the force; increasing distance drops the force rapidly. When reading any data table, check whether two rows changed ONE factor cleanly—and frame your scientific questions around isolating any factor that changed together or has not been measured yet. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep a four-factor checklist whenever you question electric and magnetic force data: (1) Charge or Current strength, (2) Number of wire coils, (3) Core material (iron/steel vs. wood/plastic), and (4) Distance between interacting objects. Increasing charge, current, or coil turns strengthens the force; increasing distance drops the force rapidly. When reading any data table, check whether two rows changed ONE factor cleanly—and frame your scientific questions around isolating any factor that changed together or has not been measured yet. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful electromagnet nail coils, battery holders, paper-clip strength logs, and variable-question cards mirroring the lesson board while reading aloud; no response is required yet. Say: Keep a four-factor checklist whenever you question electric and magnetic force data: (1) Charge or Current strength, (2) Number of wire coils, (3) Core material (iron/steel vs. wood/plastic), and (4) Distance between interacting objects. Increasing charge, current, or coil turns strengthens the force; increasing distance drops the force rapidly. When reading any data table, check whether two rows changed ONE factor cleanly—and frame your scientific questions around isolating any factor that changed together or has not been measured yet.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-3-g6-transfer", title: "What strengthens electric and magnetic forces?: scrapyard crane electromagnet spec",
     skillId: S_ngssMsPs23G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -5474,10 +4695,8 @@ const activities: Activity[] = [
   }, [
     "A recycling yard's electromagnet drops heavy steel beams when lifting them from a pile 15 cm below the magnet face. Which engineering question targets the data needed to strengthen lifting force without redesigning the steel beams? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A recycling yard's electromagnet drops heavy steel beams when lifting them from a pile 15 cm below the magnet face. Which engineering question targets the data needed to strengthen lifting force without redesigning the steel beams? Answer with a single key word, number, tap, or card choice.",
-    "A recycling yard's electromagnet drops heavy steel beams when lifting them from a pile 15 cm below the magnet face. Which engineering question targets the data needed to strengthen lifting force without redesigning the steel beams? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful electromagnet nail coils, battery holders, paper-clip strength logs, and variable-question cards on the desk, a recycling yard's electromagnet drops heavy steel beams when lifting them from a pile 15 cm below the magnet face. Which engineering question targets the data needed to strengthen lifting force without redesigning the steel beams? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-3-g6-show", title: "What strengthens electric and magnetic forces?: show what you know",
     skillId: S_ngssMsPs23G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-3-g6","rubric-cards","help-cards"],
@@ -5488,10 +4707,8 @@ const activities: Activity[] = [
   }, [
     "A student records magnetic pull on a spring scale using one neodymium magnet at different gaps: 1 cm = 4.8 N, 2 cm = 1.4 N, 3 cm = 0.5 N, 4 cm = 0.2 N. Which question and factor identification best extend this dataset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student records magnetic pull on a spring scale using one neodymium magnet at different gaps: 1 cm = 4.8 N, 2 cm = 1.4 N, 3 cm = 0.5 N, 4 cm = 0.2 N. Which question and factor identification best extend this dataset? Answer with a single key word, number, tap, or card choice.",
-    "A student records magnetic pull on a spring scale using one neodymium magnet at different gaps: 1 cm = 4.8 N, 2 cm = 1.4 N, 3 cm = 0.5 N, 4 cm = 0.2 N. Which question and factor identification best extend this dataset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful electromagnet nail coils, battery holders, paper-clip strength logs, and variable-question cards on the desk, a student records magnetic pull on a spring scale using one neodymium magnet at different gaps: 1 cm = 4.8 N, 2 cm = 1.4 N, 3 cm = 0.5 N, 4 cm = 0.2 N. Which question and factor identification best extend this dataset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-4-g6-instruction", title: "Gravity everywhere, mass matters: worked example",
     skillId: S_ngssMsPs24G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-4-g6","steps"],
@@ -5500,10 +4717,8 @@ const activities: Activity[] = [
   }, [
     "Gravity is a universal force of attraction acting between ANY two objects that have mass—from planets orbiting the Sun down to two lead spheres sitting in a physics laboratory. Unlike electric and magnetic forces, which can either attract or repel, gravitational interactions are always attractive. How strong is that pull? It increases directly with the masses of both interacting objects (and decreases as the distance between their centers grows). That is why a 10 kg probe feels a 98.0 N downward pull on Earth, only 16.2 N on the far less massive Moon, and 247.9 N at Jupiter's cloud tops—while the probe simultaneously pulls back on each world with an equal attractive force. Follow the worked example step by step; replay or pause any part before continuing.",
     "Gravity is a universal force of attraction acting between ANY two objects that have mass—from planets orbiting the Sun down to two lead spheres sitting in a physics laboratory. Unlike electric and magnetic forces, which can either attract or repel, gravitational interactions are always attractive. How strong is that pull? It increases directly with the masses of both interacting objects (and decreases as the distance between their centers grows). That is why a 10 kg probe feels a 98.0 N downward pull on Earth, only 16.2 N on the far less massive Moon, and 247.9 N at Jupiter's cloud tops—while the probe simultaneously pulls back on each world with an equal attractive force. Listen or read along; use a key word, tap, or card when ready.",
-    "Gravity is a universal force of attraction acting between ANY two objects that have mass—from planets orbiting the Sun down to two lead spheres sitting in a physics laboratory. Unlike electric and magnetic forces, which can either attract or repel, gravitational interactions are always attractive. How strong is that pull? It increases directly with the masses of both interacting objects (and decreases as the distance between their centers grows). That is why a 10 kg probe feels a 98.0 N downward pull on Earth, only 16.2 N on the far less massive Moon, and 247.9 N at Jupiter's cloud tops—while the probe simultaneously pulls back on each world with an equal attractive force. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful planetary mass-and-weight tables, Cavendish torsion-balance diagrams, and argument claim frames mirroring the lesson board while reading aloud; no response is required yet. Say: Gravity is a universal force of attraction acting between ANY two objects that have mass—from planets orbiting the Sun down to two lead spheres sitting in a physics laboratory. Unlike electric and magnetic forces, which can either attract or repel, gravitational interactions are always attractive. How strong is that pull? It increases directly with the masses of both interacting objects (and decreases as the distance between their centers grows). That is why a 10 kg probe feels a 98.0 N downward pull on Earth, only 16.2 N on the far less massive Moon, and 247.9 N at Jupiter's cloud tops—while the probe simultaneously pulls back on each world with an equal attractive force.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-4-g6-guided", title: "Gravity everywhere, mass matters: guided practice",
     skillId: S_ngssMsPs24G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-4-g6","steps"],
@@ -5513,10 +4728,8 @@ const activities: Activity[] = [
   }, [
     "Use the Gravitational Attraction Evidence Table. What two pieces of evidence together support the argument that gravity is always attractive and increases with object mass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Gravitational Attraction Evidence Table. What two pieces of evidence together support the argument that gravity is always attractive and increases with object mass? Answer with a single key word, number, tap, or card choice.",
-    "Use the Gravitational Attraction Evidence Table. What two pieces of evidence together support the argument that gravity is always attractive and increases with object mass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planetary mass-and-weight tables, Cavendish torsion-balance diagrams, and argument claim frames on the desk, use the Gravitational Attraction Evidence Table. What two pieces of evidence together support the argument that gravity is always attractive and increases with object mass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-4-g6-independent", title: "Gravity everywhere, mass matters: independent check",
     skillId: S_ngssMsPs24G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-4-g6"],
@@ -5526,10 +4739,8 @@ const activities: Activity[] = [
   }, [
     "A student argues that gravity disappears in outer space because astronauts float inside the International Space Station, and claims objects on the Moon only feel gravity if they contain magnetic metal. Which evidence-based rebuttal addresses both errors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student argues that gravity disappears in outer space because astronauts float inside the International Space Station, and claims objects on the Moon only feel gravity if they contain magnetic metal. Which evidence-based rebuttal addresses both errors? Answer with a single key word, number, tap, or card choice.",
-    "A student argues that gravity disappears in outer space because astronauts float inside the International Space Station, and claims objects on the Moon only feel gravity if they contain magnetic metal. Which evidence-based rebuttal addresses both errors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planetary mass-and-weight tables, Cavendish torsion-balance diagrams, and argument claim frames on the desk, a student argues that gravity disappears in outer space because astronauts float inside the International Space Station, and claims objects on the Moon only feel gravity if they contain magnetic metal. Which evidence-based rebuttal addresses both errors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-4-g6-match", title: "Gravity everywhere, mass matters: sort and match",
     skillId: S_ngssMsPs24G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-4-g6"],
@@ -5544,10 +4755,8 @@ const activities: Activity[] = [
   }, [
     "Sort each claim about gravitational interactions into Supported by scientific evidence or Contradicted by scientific evidence. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each claim about gravitational interactions into Supported by scientific evidence or Contradicted by scientific evidence. Tap, slide, or name each matching pair.",
-    "Sort each claim about gravitational interactions into Supported by scientific evidence or Contradicted by scientific evidence. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful planetary mass-and-weight tables, Cavendish torsion-balance diagrams, and argument claim frames on the desk, sort each claim about gravitational interactions into Supported by scientific evidence or Contradicted by scientific evidence. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-4-g6-check", title: "Gravity everywhere, mass matters: formative check",
     skillId: S_ngssMsPs24G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-4-g6","rubric-cards"],
@@ -5557,10 +4766,8 @@ const activities: Activity[] = [
   }, [
     "Why don't we notice two classmates sitting 1 meter apart sliding toward each other under their mutual gravitational pull? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why don't we notice two classmates sitting 1 meter apart sliding toward each other under their mutual gravitational pull? Answer with a single key word, number, tap, or card choice.",
-    "Why don't we notice two classmates sitting 1 meter apart sliding toward each other under their mutual gravitational pull? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planetary mass-and-weight tables, Cavendish torsion-balance diagrams, and argument claim frames on the desk, why don't we notice two classmates sitting 1 meter apart sliding toward each other under their mutual gravitational pull? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-4-g6-reteach", title: "Gravity everywhere, mass matters: another way in",
     skillId: S_ngssMsPs24G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-4-g6","steps"],
@@ -5569,10 +4776,8 @@ const activities: Activity[] = [
   }, [
     "Remember two rock-solid rules of gravity: (1) Always Attractive—gravity pulls masses together and NEVER repels; (2) Mass Matters—the greater the masses of the two objects, the stronger the attractive force between them. People confuse 'no air' with 'no gravity,' yet astronauts dropped a feather and hammer side by side on the airless Moon and both fell straight down! Even tiny objects like apples and lead balls pull on one another; we just feel Earth's pull overwhelmingly because Earth packs about 6 septillion kilograms of mass beneath our feet. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember two rock-solid rules of gravity: (1) Always Attractive—gravity pulls masses together and NEVER repels; (2) Mass Matters—the greater the masses of the two objects, the stronger the attractive force between them. People confuse 'no air' with 'no gravity,' yet astronauts dropped a feather and hammer side by side on the airless Moon and both fell straight down! Even tiny objects like apples and lead balls pull on one another; we just feel Earth's pull overwhelmingly because Earth packs about 6 septillion kilograms of mass beneath our feet. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember two rock-solid rules of gravity: (1) Always Attractive—gravity pulls masses together and NEVER repels; (2) Mass Matters—the greater the masses of the two objects, the stronger the attractive force between them. People confuse 'no air' with 'no gravity,' yet astronauts dropped a feather and hammer side by side on the airless Moon and both fell straight down! Even tiny objects like apples and lead balls pull on one another; we just feel Earth's pull overwhelmingly because Earth packs about 6 septillion kilograms of mass beneath our feet. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful planetary mass-and-weight tables, Cavendish torsion-balance diagrams, and argument claim frames mirroring the lesson board while reading aloud; no response is required yet. Say: Remember two rock-solid rules of gravity: (1) Always Attractive—gravity pulls masses together and NEVER repels; (2) Mass Matters—the greater the masses of the two objects, the stronger the attractive force between them. People confuse 'no air' with 'no gravity,' yet astronauts dropped a feather and hammer side by side on the airless Moon and both fell straight down! Even tiny objects like apples and lead balls pull on one another; we just feel Earth's pull overwhelmingly because Earth packs about 6 septillion kilograms of mass beneath our feet.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-4-g6-transfer", title: "Gravity everywhere, mass matters: asteroid-deflection mission briefing",
     skillId: S_ngssMsPs24G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -5583,10 +4788,8 @@ const activities: Activity[] = [
   }, [
     "Space engineers study a 'gravity tractor' concept where a heavy uncrewed spacecraft hovers beside a small asteroid for years without touching it, gently tugging the asteroid onto a safer path. Which gravitational principle makes this mission scientifically plausible? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Space engineers study a 'gravity tractor' concept where a heavy uncrewed spacecraft hovers beside a small asteroid for years without touching it, gently tugging the asteroid onto a safer path. Which gravitational principle makes this mission scientifically plausible? Answer with a single key word, number, tap, or card choice.",
-    "Space engineers study a 'gravity tractor' concept where a heavy uncrewed spacecraft hovers beside a small asteroid for years without touching it, gently tugging the asteroid onto a safer path. Which gravitational principle makes this mission scientifically plausible? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planetary mass-and-weight tables, Cavendish torsion-balance diagrams, and argument claim frames on the desk, space engineers study a 'gravity tractor' concept where a heavy uncrewed spacecraft hovers beside a small asteroid for years without touching it, gently tugging the asteroid onto a safer path. Which gravitational principle makes this mission scientifically plausible? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-4-g6-show", title: "Gravity everywhere, mass matters: show what you know",
     skillId: S_ngssMsPs24G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-4-g6","rubric-cards","help-cards"],
@@ -5597,10 +4800,8 @@ const activities: Activity[] = [
   }, [
     "Astronomers track an exoplanet orbiting a star twice as massive as our Sun at the exact same orbital distance as Earth. A probe of 20 kg also measures surface weight on two equal-radius moons: Moon P (mass 1 unit) = 18 N; Moon Q (mass 3 units) = 54 N. Which evidence-based argument is strongest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Astronomers track an exoplanet orbiting a star twice as massive as our Sun at the exact same orbital distance as Earth. A probe of 20 kg also measures surface weight on two equal-radius moons: Moon P (mass 1 unit) = 18 N; Moon Q (mass 3 units) = 54 N. Which evidence-based argument is strongest? Answer with a single key word, number, tap, or card choice.",
-    "Astronomers track an exoplanet orbiting a star twice as massive as our Sun at the exact same orbital distance as Earth. A probe of 20 kg also measures surface weight on two equal-radius moons: Moon P (mass 1 unit) = 18 N; Moon Q (mass 3 units) = 54 N. Which evidence-based argument is strongest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planetary mass-and-weight tables, Cavendish torsion-balance diagrams, and argument claim frames on the desk, astronomers track an exoplanet orbiting a star twice as massive as our Sun at the exact same orbital distance as Earth. A probe of 20 kg also measures surface weight on two equal-radius moons: Moon P (mass 1 unit) = 18 N; Moon Q (mass 3 units) = 54 N. Which evidence-based argument is strongest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-5-g6-instruction", title: "Force fields are real: worked example",
     skillId: S_ngssMsPs25G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-5-g6","steps"],
@@ -5609,10 +4810,8 @@ const activities: Activity[] = [
   }, [
     "When a magnet twists a compass needle across a room or a charged rod bends a stream of tap water without touching it, how does one object exert a force across empty space? Scientists explain action-at-a-distance using force fields—invisible regions of influence (magnetic, electric, or gravitational) surrounding an object that push or pull on other responsive objects entering that region. To prove fields really exist and are not just air currents or hidden strings, experimenters design controlled tests: blocking wind with a sealed vacuum bell jar, mapping field direction at multiple grid points with a compass, and testing whether plastic or glass barriers stop the non-contact pull. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a magnet twists a compass needle across a room or a charged rod bends a stream of tap water without touching it, how does one object exert a force across empty space? Scientists explain action-at-a-distance using force fields—invisible regions of influence (magnetic, electric, or gravitational) surrounding an object that push or pull on other responsive objects entering that region. To prove fields really exist and are not just air currents or hidden strings, experimenters design controlled tests: blocking wind with a sealed vacuum bell jar, mapping field direction at multiple grid points with a compass, and testing whether plastic or glass barriers stop the non-contact pull. Listen or read along; use a key word, tap, or card when ready.",
-    "When a magnet twists a compass needle across a room or a charged rod bends a stream of tap water without touching it, how does one object exert a force across empty space? Scientists explain action-at-a-distance using force fields—invisible regions of influence (magnetic, electric, or gravitational) surrounding an object that push or pull on other responsive objects entering that region. To prove fields really exist and are not just air currents or hidden strings, experimenters design controlled tests: blocking wind with a sealed vacuum bell jar, mapping field direction at multiple grid points with a compass, and testing whether plastic or glass barriers stop the non-contact pull. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bar-magnet compass grids, aluminum/acrylic barrier plates, and static-electroscope lab cards mirroring the lesson board while reading aloud; no response is required yet. Say: When a magnet twists a compass needle across a room or a charged rod bends a stream of tap water without touching it, how does one object exert a force across empty space? Scientists explain action-at-a-distance using force fields—invisible regions of influence (magnetic, electric, or gravitational) surrounding an object that push or pull on other responsive objects entering that region. To prove fields really exist and are not just air currents or hidden strings, experimenters design controlled tests: blocking wind with a sealed vacuum bell jar, mapping field direction at multiple grid points with a compass, and testing whether plastic or glass barriers stop the non-contact pull.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-5-g6-guided", title: "Force fields are real: guided practice",
     skillId: S_ngssMsPs25G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-5-g6","steps"],
@@ -5622,10 +4821,8 @@ const activities: Activity[] = [
   }, [
     "Look at Setup 2 in the Non-Contact Force Field Investigation Log. Why was pumping 99% of the air out of the sealed bell jar a crucial control in proving a magnetic field exists? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Setup 2 in the Non-Contact Force Field Investigation Log. Why was pumping 99% of the air out of the sealed bell jar a crucial control in proving a magnetic field exists? Answer with a single key word, number, tap, or card choice.",
-    "Look at Setup 2 in the Non-Contact Force Field Investigation Log. Why was pumping 99% of the air out of the sealed bell jar a crucial control in proving a magnetic field exists? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-magnet compass grids, aluminum/acrylic barrier plates, and static-electroscope lab cards on the desk, look at Setup 2 in the Non-Contact Force Field Investigation Log. Why was pumping 99% of the air out of the sealed bell jar a crucial control in proving a magnetic field exists? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-5-g6-independent", title: "Force fields are real: independent check",
     skillId: S_ngssMsPs25G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-5-g6"],
@@ -5635,10 +4832,8 @@ const activities: Activity[] = [
   }, [
     "A student tries to prove an electric field exists by blowing lightly on hanging paper strips while waving a charged plastic comb 3 cm away. The strips sway wildly. Which critique best improves this experimental design? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tries to prove an electric field exists by blowing lightly on hanging paper strips while waving a charged plastic comb 3 cm away. The strips sway wildly. Which critique best improves this experimental design? Answer with a single key word, number, tap, or card choice.",
-    "A student tries to prove an electric field exists by blowing lightly on hanging paper strips while waving a charged plastic comb 3 cm away. The strips sway wildly. Which critique best improves this experimental design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-magnet compass grids, aluminum/acrylic barrier plates, and static-electroscope lab cards on the desk, a student tries to prove an electric field exists by blowing lightly on hanging paper strips while waving a charged plastic comb 3 cm away. The strips sway wildly. Which critique best improves this experimental design? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-5-g6-match", title: "Force fields are real: sort and match",
     skillId: S_ngssMsPs25G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-5-g6"],
@@ -5653,10 +4848,8 @@ const activities: Activity[] = [
   }, [
     "Match each experimental design step to the scientific purpose it serves in a force-field investigation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each experimental design step to the scientific purpose it serves in a force-field investigation. Tap, slide, or name each matching pair.",
-    "Match each experimental design step to the scientific purpose it serves in a force-field investigation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful bar-magnet compass grids, aluminum/acrylic barrier plates, and static-electroscope lab cards on the desk, match each experimental design step to the scientific purpose it serves in a force-field investigation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-5-g6-check", title: "Force fields are real: formative check",
     skillId: S_ngssMsPs25G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-5-g6","rubric-cards"],
@@ -5666,10 +4859,8 @@ const activities: Activity[] = [
   }, [
     "During Setup 1, iron filings line up in curved arcs connecting both ends of the magnet, denser right near the poles and sparser 10 cm away. What two properties of the magnetic field does this pattern reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During Setup 1, iron filings line up in curved arcs connecting both ends of the magnet, denser right near the poles and sparser 10 cm away. What two properties of the magnetic field does this pattern reveal? Answer with a single key word, number, tap, or card choice.",
-    "During Setup 1, iron filings line up in curved arcs connecting both ends of the magnet, denser right near the poles and sparser 10 cm away. What two properties of the magnetic field does this pattern reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-magnet compass grids, aluminum/acrylic barrier plates, and static-electroscope lab cards on the desk, during Setup 1, iron filings line up in curved arcs connecting both ends of the magnet, denser right near the poles and sparser 10 cm away. What two properties of the magnetic field does this pattern reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-5-g6-reteach", title: "Force fields are real: another way in",
     skillId: S_ngssMsPs25G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-5-g6","steps"],
@@ -5678,10 +4869,8 @@ const activities: Activity[] = [
   }, [
     "A solid force-field experiment answers two tough skeptics: 'Did they touch?' and 'Did air push it?' First keep a visible gap or solid non-magnetic divider (glass, plastic, or wood) between the source and test object so direct touch is impossible. Second eliminate breezes using a closed jar and run an uncharged or non-magnetic control object in the same motion. Third measure direction and strength at several positions—like compass needles on a grid—to map the invisible field extending through space. Follow the worked example step by step; replay or pause any part before continuing.",
     "A solid force-field experiment answers two tough skeptics: 'Did they touch?' and 'Did air push it?' First keep a visible gap or solid non-magnetic divider (glass, plastic, or wood) between the source and test object so direct touch is impossible. Second eliminate breezes using a closed jar and run an uncharged or non-magnetic control object in the same motion. Third measure direction and strength at several positions—like compass needles on a grid—to map the invisible field extending through space. Listen or read along; use a key word, tap, or card when ready.",
-    "A solid force-field experiment answers two tough skeptics: 'Did they touch?' and 'Did air push it?' First keep a visible gap or solid non-magnetic divider (glass, plastic, or wood) between the source and test object so direct touch is impossible. Second eliminate breezes using a closed jar and run an uncharged or non-magnetic control object in the same motion. Third measure direction and strength at several positions—like compass needles on a grid—to map the invisible field extending through space. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bar-magnet compass grids, aluminum/acrylic barrier plates, and static-electroscope lab cards mirroring the lesson board while reading aloud; no response is required yet. Say: A solid force-field experiment answers two tough skeptics: 'Did they touch?' and 'Did air push it?' First keep a visible gap or solid non-magnetic divider (glass, plastic, or wood) between the source and test object so direct touch is impossible. Second eliminate breezes using a closed jar and run an uncharged or non-magnetic control object in the same motion. Third measure direction and strength at several positions—like compass needles on a grid—to map the invisible field extending through space.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-5-g6-transfer", title: "Force fields are real: wireless phone charging pad test",
     skillId: S_ngssMsPs25G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -5692,10 +4881,8 @@ const activities: Activity[] = [
   }, [
     "A smartphone begins charging when placed 4 mm above a powered inductive charging pad separated by a plastic case, yet stops charging when moved 5 cm higher or when the pad is unplugged. How does this real-world setup provide evidence of a field? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A smartphone begins charging when placed 4 mm above a powered inductive charging pad separated by a plastic case, yet stops charging when moved 5 cm higher or when the pad is unplugged. How does this real-world setup provide evidence of a field? Answer with a single key word, number, tap, or card choice.",
-    "A smartphone begins charging when placed 4 mm above a powered inductive charging pad separated by a plastic case, yet stops charging when moved 5 cm higher or when the pad is unplugged. How does this real-world setup provide evidence of a field? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-magnet compass grids, aluminum/acrylic barrier plates, and static-electroscope lab cards on the desk, a smartphone begins charging when placed 4 mm above a powered inductive charging pad separated by a plastic case, yet stops charging when moved 5 cm higher or when the pad is unplugged. How does this real-world setup provide evidence of a field? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps2-5-g6-show", title: "Force fields are real: show what you know",
     skillId: S_ngssMsPs25G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-5-g6","rubric-cards","help-cards"],
@@ -5706,10 +4893,8 @@ const activities: Activity[] = [
   }, [
     "A group plans an investigation to show that a charged wool-rubbed rod creates an electric field around it. Which experimental design and critique gives the clearest evidence of a non-contact field? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A group plans an investigation to show that a charged wool-rubbed rod creates an electric field around it. Which experimental design and critique gives the clearest evidence of a non-contact field? Answer with a single key word, number, tap, or card choice.",
-    "A group plans an investigation to show that a charged wool-rubbed rod creates an electric field around it. Which experimental design and critique gives the clearest evidence of a non-contact field? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-magnet compass grids, aluminum/acrylic barrier plates, and static-electroscope lab cards on the desk, a group plans an investigation to show that a charged wool-rubbed rod creates an electric field around it. Which experimental design and critique gives the clearest evidence of a non-contact field? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-2-g6-instruction", title: "Stored energy in positions: worked example",
     skillId: S_ngssMsPs32G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-2-g6","steps"],
@@ -5718,10 +4903,8 @@ const activities: Activity[] = [
   }, [
     "When two objects interact across a distance through a gravitational, magnetic, or electric field, the system stores potential energy based on the objects' relative positions. Moving objects AGAINST the field's natural force increases stored potential energy—just like lifting a book upward against gravity, pulling attracting North-South magnets apart, or squeezing repelling North-North magnets closer together. Letting objects move WITH the field's natural force decreases stored potential energy as that stored energy converts into kinetic energy of motion. Notice that potential energy belongs to the whole interacting SYSTEM, not to one isolated object alone. Follow the worked example step by step; replay or pause any part before continuing.",
     "When two objects interact across a distance through a gravitational, magnetic, or electric field, the system stores potential energy based on the objects' relative positions. Moving objects AGAINST the field's natural force increases stored potential energy—just like lifting a book upward against gravity, pulling attracting North-South magnets apart, or squeezing repelling North-North magnets closer together. Letting objects move WITH the field's natural force decreases stored potential energy as that stored energy converts into kinetic energy of motion. Notice that potential energy belongs to the whole interacting SYSTEM, not to one isolated object alone. Listen or read along; use a key word, tap, or card when ready.",
-    "When two objects interact across a distance through a gravitational, magnetic, or electric field, the system stores potential energy based on the objects' relative positions. Moving objects AGAINST the field's natural force increases stored potential energy—just like lifting a book upward against gravity, pulling attracting North-South magnets apart, or squeezing repelling North-North magnets closer together. Letting objects move WITH the field's natural force decreases stored potential energy as that stored energy converts into kinetic energy of motion. Notice that potential energy belongs to the whole interacting SYSTEM, not to one isolated object alone. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful magnetic-track energy sliders, spring-launch carts, and potential-energy bar-chart boards mirroring the lesson board while reading aloud; no response is required yet. Say: When two objects interact across a distance through a gravitational, magnetic, or electric field, the system stores potential energy based on the objects' relative positions. Moving objects AGAINST the field's natural force increases stored potential energy—just like lifting a book upward against gravity, pulling attracting North-South magnets apart, or squeezing repelling North-North magnets closer together. Letting objects move WITH the field's natural force decreases stored potential energy as that stored energy converts into kinetic energy of motion. Notice that potential energy belongs to the whole interacting SYSTEM, not to one isolated object alone.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-2-g6-guided", title: "Stored energy in positions: guided practice",
     skillId: S_ngssMsPs32G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-2-g6","steps"],
@@ -5731,10 +4914,8 @@ const activities: Activity[] = [
   }, [
     "Compare System B and System C in the System Potential Energy Position Table. Why does moving two magnets closer together INCREASE potential energy in System B yet DECREASE potential energy in System C? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare System B and System C in the System Potential Energy Position Table. Why does moving two magnets closer together INCREASE potential energy in System B yet DECREASE potential energy in System C? Answer with a single key word, number, tap, or card choice.",
-    "Compare System B and System C in the System Potential Energy Position Table. Why does moving two magnets closer together INCREASE potential energy in System B yet DECREASE potential energy in System C? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic-track energy sliders, spring-launch carts, and potential-energy bar-chart boards on the desk, compare System B and System C in the System Potential Energy Position Table. Why does moving two magnets closer together INCREASE potential energy in System B yet DECREASE potential energy in System C? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-2-g6-independent", title: "Stored energy in positions: independent check",
     skillId: S_ngssMsPs32G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-2-g6"],
@@ -5744,10 +4925,8 @@ const activities: Activity[] = [
   }, [
     "Two negatively charged pith balls repel each other strongly. A student uses insulated tweezers to push the two balls from 8 cm apart down to 2 cm apart and holds them still. How did the electrostatic potential energy of the two-ball system change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two negatively charged pith balls repel each other strongly. A student uses insulated tweezers to push the two balls from 8 cm apart down to 2 cm apart and holds them still. How did the electrostatic potential energy of the two-ball system change? Answer with a single key word, number, tap, or card choice.",
-    "Two negatively charged pith balls repel each other strongly. A student uses insulated tweezers to push the two balls from 8 cm apart down to 2 cm apart and holds them still. How did the electrostatic potential energy of the two-ball system change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic-track energy sliders, spring-launch carts, and potential-energy bar-chart boards on the desk, two negatively charged pith balls repel each other strongly. A student uses insulated tweezers to push the two balls from 8 cm apart down to 2 cm apart and holds them still. How did the electrostatic potential energy of the two-ball system change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-2-g6-match", title: "Stored energy in positions: sort and match",
     skillId: S_ngssMsPs32G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-2-g6"],
@@ -5762,10 +4941,8 @@ const activities: Activity[] = [
   }, [
     "Sort each rearrangement of interacting objects into Increases system potential energy or Decreases system potential energy. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each rearrangement of interacting objects into Increases system potential energy or Decreases system potential energy. Tap, slide, or name each matching pair.",
-    "Sort each rearrangement of interacting objects into Increases system potential energy or Decreases system potential energy. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful magnetic-track energy sliders, spring-launch carts, and potential-energy bar-chart boards on the desk, sort each rearrangement of interacting objects into Increases system potential energy or Decreases system potential energy. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-2-g6-check", title: "Stored energy in positions: formative check",
     skillId: S_ngssMsPs32G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-2-g6","rubric-cards"],
@@ -5775,10 +4952,8 @@ const activities: Activity[] = [
   }, [
     "A roller-coaster car sits motionless at the peak of a 40 m hill, then rolls down to the 10 m trough below. Which energy-model statement accurately locates and tracks the potential energy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A roller-coaster car sits motionless at the peak of a 40 m hill, then rolls down to the 10 m trough below. Which energy-model statement accurately locates and tracks the potential energy? Answer with a single key word, number, tap, or card choice.",
-    "A roller-coaster car sits motionless at the peak of a 40 m hill, then rolls down to the 10 m trough below. Which energy-model statement accurately locates and tracks the potential energy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic-track energy sliders, spring-launch carts, and potential-energy bar-chart boards on the desk, a roller-coaster car sits motionless at the peak of a 40 m hill, then rolls down to the 10 m trough below. Which energy-model statement accurately locates and tracks the potential energy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-2-g6-reteach", title: "Stored energy in positions: another way in",
     skillId: S_ngssMsPs32G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-2-g6","steps"],
@@ -5787,10 +4962,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Work Against the Field' test every time you model potential energy! First identify whether the force between the objects is ATTRACTIVE (gravity, N–S magnets, opposite charges) or REPULSIVE (N–N magnets, like charges). Second ask: did you push or pull them AGAINST what they naturally want to do? If yes—lifting away from Earth, pulling attracting poles apart, or pushing repelling poles together—you loaded MORE potential energy into the system. If you let them go the way they want to move, stored potential energy drops and turns into motion! Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Work Against the Field' test every time you model potential energy! First identify whether the force between the objects is ATTRACTIVE (gravity, N–S magnets, opposite charges) or REPULSIVE (N–N magnets, like charges). Second ask: did you push or pull them AGAINST what they naturally want to do? If yes—lifting away from Earth, pulling attracting poles apart, or pushing repelling poles together—you loaded MORE potential energy into the system. If you let them go the way they want to move, stored potential energy drops and turns into motion! Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Work Against the Field' test every time you model potential energy! First identify whether the force between the objects is ATTRACTIVE (gravity, N–S magnets, opposite charges) or REPULSIVE (N–N magnets, like charges). Second ask: did you push or pull them AGAINST what they naturally want to do? If yes—lifting away from Earth, pulling attracting poles apart, or pushing repelling poles together—you loaded MORE potential energy into the system. If you let them go the way they want to move, stored potential energy drops and turns into motion! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful magnetic-track energy sliders, spring-launch carts, and potential-energy bar-chart boards mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Work Against the Field' test every time you model potential energy! First identify whether the force between the objects is ATTRACTIVE (gravity, N–S magnets, opposite charges) or REPULSIVE (N–N magnets, like charges). Second ask: did you push or pull them AGAINST what they naturally want to do? If yes—lifting away from Earth, pulling attracting poles apart, or pushing repelling poles together—you loaded MORE potential energy into the system. If you let them go the way they want to move, stored potential energy drops and turns into motion!",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-2-g6-transfer", title: "Stored energy in positions: hydroelectric reservoir dam model",
     skillId: S_ngssMsPs32G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -5801,10 +4974,8 @@ const activities: Activity[] = [
   }, [
     "At a pumped-storage power station, surplus daytime solar electricity pumps millions of liters of river water uphill into a high mountain reservoir, and at night water flows back downhill through turbines. How does this plant model potential energy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a pumped-storage power station, surplus daytime solar electricity pumps millions of liters of river water uphill into a high mountain reservoir, and at night water flows back downhill through turbines. How does this plant model potential energy? Answer with a single key word, number, tap, or card choice.",
-    "At a pumped-storage power station, surplus daytime solar electricity pumps millions of liters of river water uphill into a high mountain reservoir, and at night water flows back downhill through turbines. How does this plant model potential energy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic-track energy sliders, spring-launch carts, and potential-energy bar-chart boards on the desk, at a pumped-storage power station, surplus daytime solar electricity pumps millions of liters of river water uphill into a high mountain reservoir, and at night water flows back downhill through turbines. How does this plant model potential energy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-2-g6-show", title: "Stored energy in positions: show what you know",
     skillId: S_ngssMsPs32G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-2-g6","rubric-cards","help-cards"],
@@ -5815,10 +4986,8 @@ const activities: Activity[] = [
   }, [
     "Magnet X is bolted to a track with its South pole facing right. Loose Magnet Y slides along the track with its South pole facing left. A student pushes Magnet Y from 12 cm away inward to 3 cm, then lets go so Magnet Y zips backward across the track. Which system model describes all three stages accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Magnet X is bolted to a track with its South pole facing right. Loose Magnet Y slides along the track with its South pole facing left. A student pushes Magnet Y from 12 cm away inward to 3 cm, then lets go so Magnet Y zips backward across the track. Which system model describes all three stages accurately? Answer with a single key word, number, tap, or card choice.",
-    "Magnet X is bolted to a track with its South pole facing right. Loose Magnet Y slides along the track with its South pole facing left. A student pushes Magnet Y from 12 cm away inward to 3 cm, then lets go so Magnet Y zips backward across the track. Which system model describes all three stages accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic-track energy sliders, spring-launch carts, and potential-energy bar-chart boards on the desk, magnet X is bolted to a track with its South pole facing right. Loose Magnet Y slides along the track with its South pole facing left. A student pushes Magnet Y from 12 cm away inward to 3 cm, then lets go so Magnet Y zips backward across the track. Which system model describes all three stages accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-3-g6-instruction", title: "Trap the heat or let it flow: worked example",
     skillId: S_ngssMsPs33G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-3-g6","steps"],
@@ -5827,10 +4996,8 @@ const activities: Activity[] = [
   }, [
     "Thermal energy always transfers spontaneously from warmer regions to cooler regions through three mechanisms: conduction (direct particle collisions through solids), convection (bulk circulation of warm and cool fluids like air or water), and radiation (electromagnetic infrared waves). Engineers design thermal devices to control all three pathways at once. To minimize thermal transfer—as in a vaccine cooler or thermos—engineers block conduction with foam or vacuum gaps, stop convection with tight lids, and reflect radiation with shiny foil. To maximize thermal transfer—as in a laptop heat sink or radiator—they choose high-conductivity metals like copper or aluminum, widen surface area with fins, and boost airflow. Follow the worked example step by step; replay or pause any part before continuing.",
     "Thermal energy always transfers spontaneously from warmer regions to cooler regions through three mechanisms: conduction (direct particle collisions through solids), convection (bulk circulation of warm and cool fluids like air or water), and radiation (electromagnetic infrared waves). Engineers design thermal devices to control all three pathways at once. To minimize thermal transfer—as in a vaccine cooler or thermos—engineers block conduction with foam or vacuum gaps, stop convection with tight lids, and reflect radiation with shiny foil. To maximize thermal transfer—as in a laptop heat sink or radiator—they choose high-conductivity metals like copper or aluminum, widen surface area with fins, and boost airflow. Listen or read along; use a key word, tap, or card when ready.",
-    "Thermal energy always transfers spontaneously from warmer regions to cooler regions through three mechanisms: conduction (direct particle collisions through solids), convection (bulk circulation of warm and cool fluids like air or water), and radiation (electromagnetic infrared waves). Engineers design thermal devices to control all three pathways at once. To minimize thermal transfer—as in a vaccine cooler or thermos—engineers block conduction with foam or vacuum gaps, stop convection with tight lids, and reflect radiation with shiny foil. To maximize thermal transfer—as in a laptop heat sink or radiator—they choose high-conductivity metals like copper or aluminum, widen surface area with fins, and boost airflow. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful insulated thermos prototypes, aluminum fin heat sinks, infrared thermometers, and R-value data cards mirroring the lesson board while reading aloud; no response is required yet. Say: Thermal energy always transfers spontaneously from warmer regions to cooler regions through three mechanisms: conduction (direct particle collisions through solids), convection (bulk circulation of warm and cool fluids like air or water), and radiation (electromagnetic infrared waves). Engineers design thermal devices to control all three pathways at once. To minimize thermal transfer—as in a vaccine cooler or thermos—engineers block conduction with foam or vacuum gaps, stop convection with tight lids, and reflect radiation with shiny foil. To maximize thermal transfer—as in a laptop heat sink or radiator—they choose high-conductivity metals like copper or aluminum, widen surface area with fins, and boost airflow.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-3-g6-guided", title: "Trap the heat or let it flow: guided practice",
     skillId: S_ngssMsPs33G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-3-g6","steps"],
@@ -5840,10 +5007,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Goal A in the Thermal Transfer Test Data. Why did Design 3 limit warming to +2.1 C compared with +15.5 C in Design 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Goal A in the Thermal Transfer Test Data. Why did Design 3 limit warming to +2.1 C compared with +15.5 C in Design 1? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Goal A in the Thermal Transfer Test Data. Why did Design 3 limit warming to +2.1 C compared with +15.5 C in Design 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful insulated thermos prototypes, aluminum fin heat sinks, infrared thermometers, and R-value data cards on the desk, inspect Goal A in the Thermal Transfer Test Data. Why did Design 3 limit warming to +2.1 C compared with +15.5 C in Design 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-3-g6-independent", title: "Trap the heat or let it flow: independent check",
     skillId: S_ngssMsPs33G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-3-g6"],
@@ -5853,10 +5018,8 @@ const activities: Activity[] = [
   }, [
     "Look at Goal B in the Thermal Transfer Test Data. Why did attaching a finned aluminum block with a small fan drop the hot chip's temperature from 69 C down to 41 C? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Goal B in the Thermal Transfer Test Data. Why did attaching a finned aluminum block with a small fan drop the hot chip's temperature from 69 C down to 41 C? Answer with a single key word, number, tap, or card choice.",
-    "Look at Goal B in the Thermal Transfer Test Data. Why did attaching a finned aluminum block with a small fan drop the hot chip's temperature from 69 C down to 41 C? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful insulated thermos prototypes, aluminum fin heat sinks, infrared thermometers, and R-value data cards on the desk, look at Goal B in the Thermal Transfer Test Data. Why did attaching a finned aluminum block with a small fan drop the hot chip's temperature from 69 C down to 41 C? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-3-g6-match", title: "Trap the heat or let it flow: sort and match",
     skillId: S_ngssMsPs33G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-3-g6"],
@@ -5871,10 +5034,8 @@ const activities: Activity[] = [
   }, [
     "Sort each engineering feature by whether it minimizes thermal energy transfer or maximizes thermal energy transfer. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each engineering feature by whether it minimizes thermal energy transfer or maximizes thermal energy transfer. Tap, slide, or name each matching pair.",
-    "Sort each engineering feature by whether it minimizes thermal energy transfer or maximizes thermal energy transfer. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful insulated thermos prototypes, aluminum fin heat sinks, infrared thermometers, and R-value data cards on the desk, sort each engineering feature by whether it minimizes thermal energy transfer or maximizes thermal energy transfer. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-3-g6-check", title: "Trap the heat or let it flow: formative check",
     skillId: S_ngssMsPs33G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-3-g6","rubric-cards"],
@@ -5884,10 +5045,8 @@ const activities: Activity[] = [
   }, [
     "A student builds a soup thermos using thick foam walls and shiny foil lining, yet leaves the top completely uncovered during testing. After 20 minutes, the soup cools almost twice as much as expected. Which heat-transfer pathway caused most of that loss? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student builds a soup thermos using thick foam walls and shiny foil lining, yet leaves the top completely uncovered during testing. After 20 minutes, the soup cools almost twice as much as expected. Which heat-transfer pathway caused most of that loss? Answer with a single key word, number, tap, or card choice.",
-    "A student builds a soup thermos using thick foam walls and shiny foil lining, yet leaves the top completely uncovered during testing. After 20 minutes, the soup cools almost twice as much as expected. Which heat-transfer pathway caused most of that loss? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful insulated thermos prototypes, aluminum fin heat sinks, infrared thermometers, and R-value data cards on the desk, a student builds a soup thermos using thick foam walls and shiny foil lining, yet leaves the top completely uncovered during testing. After 20 minutes, the soup cools almost twice as much as expected. Which heat-transfer pathway caused most of that loss? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-3-g6-reteach", title: "Trap the heat or let it flow: another way in",
     skillId: S_ngssMsPs33G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-3-g6","steps"],
@@ -5896,10 +5055,8 @@ const activities: Activity[] = [
   }, [
     "Think of heat flow as water trying to escape through three pipes: Conduction (touching solids), Convection (moving air or liquid), and Radiation (invisible infrared light). If your goal is to TRAP heat (or keep cold things cold), plug all three pipes: low-conductivity foam or vacuum, sealed lids against airflow, and shiny reflective foil. If your goal is to MOVE heat rapidly—like cooling a motor or warming a solar water heater—open all three pipes wide: high-conductivity metal, dark matte surfaces that absorb/emit radiation well, big finned surface area, and strong fluid circulation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of heat flow as water trying to escape through three pipes: Conduction (touching solids), Convection (moving air or liquid), and Radiation (invisible infrared light). If your goal is to TRAP heat (or keep cold things cold), plug all three pipes: low-conductivity foam or vacuum, sealed lids against airflow, and shiny reflective foil. If your goal is to MOVE heat rapidly—like cooling a motor or warming a solar water heater—open all three pipes wide: high-conductivity metal, dark matte surfaces that absorb/emit radiation well, big finned surface area, and strong fluid circulation. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of heat flow as water trying to escape through three pipes: Conduction (touching solids), Convection (moving air or liquid), and Radiation (invisible infrared light). If your goal is to TRAP heat (or keep cold things cold), plug all three pipes: low-conductivity foam or vacuum, sealed lids against airflow, and shiny reflective foil. If your goal is to MOVE heat rapidly—like cooling a motor or warming a solar water heater—open all three pipes wide: high-conductivity metal, dark matte surfaces that absorb/emit radiation well, big finned surface area, and strong fluid circulation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful insulated thermos prototypes, aluminum fin heat sinks, infrared thermometers, and R-value data cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of heat flow as water trying to escape through three pipes: Conduction (touching solids), Convection (moving air or liquid), and Radiation (invisible infrared light). If your goal is to TRAP heat (or keep cold things cold), plug all three pipes: low-conductivity foam or vacuum, sealed lids against airflow, and shiny reflective foil. If your goal is to MOVE heat rapidly—like cooling a motor or warming a solar water heater—open all three pipes wide: high-conductivity metal, dark matte surfaces that absorb/emit radiation well, big finned surface area, and strong fluid circulation.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-3-g6-transfer", title: "Trap the heat or let it flow: rural solar-water-heater prototype",
     skillId: S_ngssMsPs33G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -5910,10 +5067,8 @@ const activities: Activity[] = [
   }, [
     "Students design a passive solar water heater to warm 500 mL of water outdoors. Which combination of materials maximizes thermal energy entering the water while minimizing heat lost back to breezy air? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students design a passive solar water heater to warm 500 mL of water outdoors. Which combination of materials maximizes thermal energy entering the water while minimizing heat lost back to breezy air? Answer with a single key word, number, tap, or card choice.",
-    "Students design a passive solar water heater to warm 500 mL of water outdoors. Which combination of materials maximizes thermal energy entering the water while minimizing heat lost back to breezy air? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful insulated thermos prototypes, aluminum fin heat sinks, infrared thermometers, and R-value data cards on the desk, students design a passive solar water heater to warm 500 mL of water outdoors. Which combination of materials maximizes thermal energy entering the water while minimizing heat lost back to breezy air? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-3-g6-show", title: "Trap the heat or let it flow: show what you know",
     skillId: S_ngssMsPs33G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-3-g6","rubric-cards","help-cards"],
@@ -5924,10 +5079,8 @@ const activities: Activity[] = [
   }, [
     "A clinic must transport 5 C insulin vials for 4 hours in a 35 C van (budget $12). Prototype P (bare aluminum tin) ends at 24 C. Prototype Q (foam box, loose cardboard lid) ends at 14 C. Prototype R (foam box, foil-lined outer shell, gasket-sealed lid) ends at 7 C. Which evaluation best explains Prototype R's performance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A clinic must transport 5 C insulin vials for 4 hours in a 35 C van (budget $12). Prototype P (bare aluminum tin) ends at 24 C. Prototype Q (foam box, loose cardboard lid) ends at 14 C. Prototype R (foam box, foil-lined outer shell, gasket-sealed lid) ends at 7 C. Which evaluation best explains Prototype R's performance? Answer with a single key word, number, tap, or card choice.",
-    "A clinic must transport 5 C insulin vials for 4 hours in a 35 C van (budget $12). Prototype P (bare aluminum tin) ends at 24 C. Prototype Q (foam box, loose cardboard lid) ends at 14 C. Prototype R (foam box, foil-lined outer shell, gasket-sealed lid) ends at 7 C. Which evaluation best explains Prototype R's performance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful insulated thermos prototypes, aluminum fin heat sinks, infrared thermometers, and R-value data cards on the desk, a clinic must transport 5 C insulin vials for 4 hours in a 35 C van (budget $12). Prototype P (bare aluminum tin) ends at 24 C. Prototype Q (foam box, loose cardboard lid) ends at 14 C. Prototype R (foam box, foil-lined outer shell, gasket-sealed lid) ends at 7 C. Which evaluation best explains Prototype R's performance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-4-g6-instruction", title: "Heat, mass, and temperature change: worked example",
     skillId: S_ngssMsPs34G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-4-g6","steps"],
@@ -5936,10 +5089,8 @@ const activities: Activity[] = [
   }, [
     "Adding the exact same amount of thermal energy does NOT raise every object's temperature by the same number of degrees. Temperature reflects the average kinetic energy of particles in a sample, so three variables control how much temperature changes: (1) total thermal energy transferred, (2) total mass of the sample (more particles share the same energy, cutting Delta T proportionally), and (3) the type of matter, since different substances have different specific heat capacities. In our lab data, doubling water mass from 100 g to 200 g cut Delta T exactly in half (+25.8 C to +12.9 C), and swapping 100 g of water for 100 g of aluminum produced a +120.0 C jump because aluminum requires far less energy per gram to raise particle kinetic energy by 1 C. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adding the exact same amount of thermal energy does NOT raise every object's temperature by the same number of degrees. Temperature reflects the average kinetic energy of particles in a sample, so three variables control how much temperature changes: (1) total thermal energy transferred, (2) total mass of the sample (more particles share the same energy, cutting Delta T proportionally), and (3) the type of matter, since different substances have different specific heat capacities. In our lab data, doubling water mass from 100 g to 200 g cut Delta T exactly in half (+25.8 C to +12.9 C), and swapping 100 g of water for 100 g of aluminum produced a +120.0 C jump because aluminum requires far less energy per gram to raise particle kinetic energy by 1 C. Listen or read along; use a key word, tap, or card when ready.",
-    "Adding the exact same amount of thermal energy does NOT raise every object's temperature by the same number of degrees. Temperature reflects the average kinetic energy of particles in a sample, so three variables control how much temperature changes: (1) total thermal energy transferred, (2) total mass of the sample (more particles share the same energy, cutting Delta T proportionally), and (3) the type of matter, since different substances have different specific heat capacities. In our lab data, doubling water mass from 100 g to 200 g cut Delta T exactly in half (+25.8 C to +12.9 C), and swapping 100 g of water for 100 g of aluminum produced a +120.0 C jump because aluminum requires far less energy per gram to raise particle kinetic energy by 1 C. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful immersion heaters, equal-mass metal and water calorimeters, digital probes, and lab plan sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Adding the exact same amount of thermal energy does NOT raise every object's temperature by the same number of degrees. Temperature reflects the average kinetic energy of particles in a sample, so three variables control how much temperature changes: (1) total thermal energy transferred, (2) total mass of the sample (more particles share the same energy, cutting Delta T proportionally), and (3) the type of matter, since different substances have different specific heat capacities. In our lab data, doubling water mass from 100 g to 200 g cut Delta T exactly in half (+25.8 C to +12.9 C), and swapping 100 g of water for 100 g of aluminum produced a +120.0 C jump because aluminum requires far less energy per gram to raise particle kinetic energy by 1 C.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-4-g6-guided", title: "Heat, mass, and temperature change: guided practice",
     skillId: S_ngssMsPs34G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-4-g6","steps"],
@@ -5949,10 +5100,8 @@ const activities: Activity[] = [
   }, [
     "Examine Trials 1 and 2 in the Specific Heat & Mass Thermal Investigation Data. Why did 200 g of water rise by +12.9 C while 100 g of water rose by +25.8 C under the identical 10,800 J heater input? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Trials 1 and 2 in the Specific Heat & Mass Thermal Investigation Data. Why did 200 g of water rise by +12.9 C while 100 g of water rose by +25.8 C under the identical 10,800 J heater input? Answer with a single key word, number, tap, or card choice.",
-    "Examine Trials 1 and 2 in the Specific Heat & Mass Thermal Investigation Data. Why did 200 g of water rise by +12.9 C while 100 g of water rose by +25.8 C under the identical 10,800 J heater input? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful immersion heaters, equal-mass metal and water calorimeters, digital probes, and lab plan sheets on the desk, examine Trials 1 and 2 in the Specific Heat & Mass Thermal Investigation Data. Why did 200 g of water rise by +12.9 C while 100 g of water rose by +25.8 C under the identical 10,800 J heater input? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-4-g6-independent", title: "Heat, mass, and temperature change: independent check",
     skillId: S_ngssMsPs34G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-4-g6"],
@@ -5962,10 +5111,8 @@ const activities: Activity[] = [
   }, [
     "A student wants to plan an investigation testing ONLY how the type of matter (water vs. sand vs. iron) affects temperature change when heated. Which experimental setup controls variables properly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wants to plan an investigation testing ONLY how the type of matter (water vs. sand vs. iron) affects temperature change when heated. Which experimental setup controls variables properly? Answer with a single key word, number, tap, or card choice.",
-    "A student wants to plan an investigation testing ONLY how the type of matter (water vs. sand vs. iron) affects temperature change when heated. Which experimental setup controls variables properly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful immersion heaters, equal-mass metal and water calorimeters, digital probes, and lab plan sheets on the desk, a student wants to plan an investigation testing ONLY how the type of matter (water vs. sand vs. iron) affects temperature change when heated. Which experimental setup controls variables properly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-4-g6-match", title: "Heat, mass, and temperature change: sort and match",
     skillId: S_ngssMsPs34G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-4-g6"],
@@ -5980,10 +5127,8 @@ const activities: Activity[] = [
   }, [
     "Match each planned experimental change to its predicted effect on the sample's temperature rise (Delta T). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each planned experimental change to its predicted effect on the sample's temperature rise (Delta T). Tap, slide, or name each matching pair.",
-    "Match each planned experimental change to its predicted effect on the sample's temperature rise (Delta T). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful immersion heaters, equal-mass metal and water calorimeters, digital probes, and lab plan sheets on the desk, match each planned experimental change to its predicted effect on the sample's temperature rise (Delta T). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-4-g6-check", title: "Heat, mass, and temperature change: formative check",
     skillId: S_ngssMsPs34G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-4-g6","rubric-cards"],
@@ -5993,10 +5138,8 @@ const activities: Activity[] = [
   }, [
     "On a sunny July afternoon at the beach, dry sand becomes painfully hot underfoot (52 C) while shallow ocean water right beside it stays cool (22 C) under the same sunlight. Which physical principle from Trials 1, 3, and 4 explains this? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a sunny July afternoon at the beach, dry sand becomes painfully hot underfoot (52 C) while shallow ocean water right beside it stays cool (22 C) under the same sunlight. Which physical principle from Trials 1, 3, and 4 explains this? Answer with a single key word, number, tap, or card choice.",
-    "On a sunny July afternoon at the beach, dry sand becomes painfully hot underfoot (52 C) while shallow ocean water right beside it stays cool (22 C) under the same sunlight. Which physical principle from Trials 1, 3, and 4 explains this? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful immersion heaters, equal-mass metal and water calorimeters, digital probes, and lab plan sheets on the desk, on a sunny July afternoon at the beach, dry sand becomes painfully hot underfoot (52 C) while shallow ocean water right beside it stays cool (22 C) under the same sunlight. Which physical principle from Trials 1, 3, and 4 explains this? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-4-g6-reteach", title: "Heat, mass, and temperature change: another way in",
     skillId: S_ngssMsPs34G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-4-g6","steps"],
@@ -6005,10 +5148,8 @@ const activities: Activity[] = [
   }, [
     "Remember the three-part temperature recipe: Energy In, Mass, and Material Type. Picture splitting a stack of energy tokens among particles: (1) More Energy In = bigger share per particle = bigger temperature jump; (2) More Mass = more particles dividing the same tokens = smaller temperature jump; (3) Different Material = different 'cost per degree' (water is an energy sponge with very high specific heat, whereas metals and sand heat up dramatically with modest energy). When planning your lab, lock TWO of those three factors constant and vary only ONE! Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the three-part temperature recipe: Energy In, Mass, and Material Type. Picture splitting a stack of energy tokens among particles: (1) More Energy In = bigger share per particle = bigger temperature jump; (2) More Mass = more particles dividing the same tokens = smaller temperature jump; (3) Different Material = different 'cost per degree' (water is an energy sponge with very high specific heat, whereas metals and sand heat up dramatically with modest energy). When planning your lab, lock TWO of those three factors constant and vary only ONE! Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the three-part temperature recipe: Energy In, Mass, and Material Type. Picture splitting a stack of energy tokens among particles: (1) More Energy In = bigger share per particle = bigger temperature jump; (2) More Mass = more particles dividing the same tokens = smaller temperature jump; (3) Different Material = different 'cost per degree' (water is an energy sponge with very high specific heat, whereas metals and sand heat up dramatically with modest energy). When planning your lab, lock TWO of those three factors constant and vary only ONE! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful immersion heaters, equal-mass metal and water calorimeters, digital probes, and lab plan sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the three-part temperature recipe: Energy In, Mass, and Material Type. Picture splitting a stack of energy tokens among particles: (1) More Energy In = bigger share per particle = bigger temperature jump; (2) More Mass = more particles dividing the same tokens = smaller temperature jump; (3) Different Material = different 'cost per degree' (water is an energy sponge with very high specific heat, whereas metals and sand heat up dramatically with modest energy). When planning your lab, lock TWO of those three factors constant and vary only ONE!",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-4-g6-transfer", title: "Heat, mass, and temperature change: industrial bakery oven stone test",
     skillId: S_ngssMsPs34G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -6019,10 +5160,8 @@ const activities: Activity[] = [
   }, [
     "A baker tests two pizza baking plates heated in the same 230 C oven: a 1 kg thin aluminum sheet and a 4 kg thick ceramic stone. When cold dough is placed on each, the thin sheet cools sharply while the heavy stone holds its heat steadily. Why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A baker tests two pizza baking plates heated in the same 230 C oven: a 1 kg thin aluminum sheet and a 4 kg thick ceramic stone. When cold dough is placed on each, the thin sheet cools sharply while the heavy stone holds its heat steadily. Why? Answer with a single key word, number, tap, or card choice.",
-    "A baker tests two pizza baking plates heated in the same 230 C oven: a 1 kg thin aluminum sheet and a 4 kg thick ceramic stone. When cold dough is placed on each, the thin sheet cools sharply while the heavy stone holds its heat steadily. Why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful immersion heaters, equal-mass metal and water calorimeters, digital probes, and lab plan sheets on the desk, a baker tests two pizza baking plates heated in the same 230 C oven: a 1 kg thin aluminum sheet and a 4 kg thick ceramic stone. When cold dough is placed on each, the thin sheet cools sharply while the heavy stone holds its heat steadily. Why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-4-g6-show", title: "Heat, mass, and temperature change: show what you know",
     skillId: S_ngssMsPs34G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-4-g6","rubric-cards","help-cards"],
@@ -6033,10 +5172,8 @@ const activities: Activity[] = [
   }, [
     "A lab team heats 250 g of water with a steady burner for 4 minutes and measures a +12.0 C rise (20 C to 32 C). Next they test 500 g of water with the identical burner for 4 minutes, and 250 g of glycerin (lower specific heat than water) for 4 minutes. Which pair of predicted results and plan logic is sound? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A lab team heats 250 g of water with a steady burner for 4 minutes and measures a +12.0 C rise (20 C to 32 C). Next they test 500 g of water with the identical burner for 4 minutes, and 250 g of glycerin (lower specific heat than water) for 4 minutes. Which pair of predicted results and plan logic is sound? Answer with a single key word, number, tap, or card choice.",
-    "A lab team heats 250 g of water with a steady burner for 4 minutes and measures a +12.0 C rise (20 C to 32 C). Next they test 500 g of water with the identical burner for 4 minutes, and 250 g of glycerin (lower specific heat than water) for 4 minutes. Which pair of predicted results and plan logic is sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful immersion heaters, equal-mass metal and water calorimeters, digital probes, and lab plan sheets on the desk, a lab team heats 250 g of water with a steady burner for 4 minutes and measures a +12.0 C rise (20 C to 32 C). Next they test 500 g of water with the identical burner for 4 minutes, and 250 g of glycerin (lower specific heat than water) for 4 minutes. Which pair of predicted results and plan logic is sound? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-5-g6-instruction", title: "Where did the motion energy go?: worked example",
     skillId: S_ngssMsPs35G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-5-g6","steps"],
@@ -6045,10 +5182,8 @@ const activities: Activity[] = [
   }, [
     "Energy is conserved: it never simply evaporates into nothingness or appears from thin air. Whenever an object's kinetic energy increases, energy MUST have transferred INTO that object from another object or stored energy source (like a compressed spring, stretched elastic band, or gravitational field). Whenever an object's kinetic energy decreases—such as a cue ball stopping on impact or a wooden block braking to a halt—that exact amount of energy transferred OUT of the object into another object's motion, sound waves, or thermal energy of warming surfaces. Follow the worked example step by step; replay or pause any part before continuing.",
     "Energy is conserved: it never simply evaporates into nothingness or appears from thin air. Whenever an object's kinetic energy increases, energy MUST have transferred INTO that object from another object or stored energy source (like a compressed spring, stretched elastic band, or gravitational field). Whenever an object's kinetic energy decreases—such as a cue ball stopping on impact or a wooden block braking to a halt—that exact amount of energy transferred OUT of the object into another object's motion, sound waves, or thermal energy of warming surfaces. Listen or read along; use a key word, tap, or card when ready.",
-    "Energy is conserved: it never simply evaporates into nothingness or appears from thin air. Whenever an object's kinetic energy increases, energy MUST have transferred INTO that object from another object or stored energy source (like a compressed spring, stretched elastic band, or gravitational field). Whenever an object's kinetic energy decreases—such as a cue ball stopping on impact or a wooden block braking to a halt—that exact amount of energy transferred OUT of the object into another object's motion, sound waves, or thermal energy of warming surfaces. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful motion-detector carts, elastic-collision tracks, brake-pad IR thermometers, and energy-bar charts mirroring the lesson board while reading aloud; no response is required yet. Say: Energy is conserved: it never simply evaporates into nothingness or appears from thin air. Whenever an object's kinetic energy increases, energy MUST have transferred INTO that object from another object or stored energy source (like a compressed spring, stretched elastic band, or gravitational field). Whenever an object's kinetic energy decreases—such as a cue ball stopping on impact or a wooden block braking to a halt—that exact amount of energy transferred OUT of the object into another object's motion, sound waves, or thermal energy of warming surfaces.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-5-g6-guided", title: "Where did the motion energy go?: guided practice",
     skillId: S_ngssMsPs35G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-5-g6","steps"],
@@ -6058,10 +5193,8 @@ const activities: Activity[] = [
   }, [
     "Examine Event 1 and Event 2 in the Kinetic Energy Transfer Investigation Log. What empirical evidence proves that kinetic energy did NOT simply vanish when the cue ball and wooden block slowed down? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Event 1 and Event 2 in the Kinetic Energy Transfer Investigation Log. What empirical evidence proves that kinetic energy did NOT simply vanish when the cue ball and wooden block slowed down? Answer with a single key word, number, tap, or card choice.",
-    "Examine Event 1 and Event 2 in the Kinetic Energy Transfer Investigation Log. What empirical evidence proves that kinetic energy did NOT simply vanish when the cue ball and wooden block slowed down? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful motion-detector carts, elastic-collision tracks, brake-pad IR thermometers, and energy-bar charts on the desk, examine Event 1 and Event 2 in the Kinetic Energy Transfer Investigation Log. What empirical evidence proves that kinetic energy did NOT simply vanish when the cue ball and wooden block slowed down? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-5-g6-independent", title: "Where did the motion energy go?: independent check",
     skillId: S_ngssMsPs35G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-5-g6"],
@@ -6071,10 +5204,8 @@ const activities: Activity[] = [
   }, [
     "A cyclist cruising at 7 m/s squeezes the hand brakes and rolls smoothly to a complete stop at a crosswalk. Afterward, the metal brake pads feel noticeably hot to the touch. Which energy-transfer claim is best supported by this observation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cyclist cruising at 7 m/s squeezes the hand brakes and rolls smoothly to a complete stop at a crosswalk. Afterward, the metal brake pads feel noticeably hot to the touch. Which energy-transfer claim is best supported by this observation? Answer with a single key word, number, tap, or card choice.",
-    "A cyclist cruising at 7 m/s squeezes the hand brakes and rolls smoothly to a complete stop at a crosswalk. Afterward, the metal brake pads feel noticeably hot to the touch. Which energy-transfer claim is best supported by this observation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful motion-detector carts, elastic-collision tracks, brake-pad IR thermometers, and energy-bar charts on the desk, a cyclist cruising at 7 m/s squeezes the hand brakes and rolls smoothly to a complete stop at a crosswalk. Afterward, the metal brake pads feel noticeably hot to the touch. Which energy-transfer claim is best supported by this observation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-5-g6-match", title: "Where did the motion energy go?: sort and match",
     skillId: S_ngssMsPs35G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-5-g6"],
@@ -6089,10 +5220,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-world motion change to the direction and form of energy transfer involved. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-world motion change to the direction and form of energy transfer involved. Tap, slide, or name each matching pair.",
-    "Match each real-world motion change to the direction and form of energy transfer involved. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful motion-detector carts, elastic-collision tracks, brake-pad IR thermometers, and energy-bar charts on the desk, match each real-world motion change to the direction and form of energy transfer involved. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-5-g6-check", title: "Where did the motion energy go?: formative check",
     skillId: S_ngssMsPs35G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-5-g6","rubric-cards"],
@@ -6102,10 +5231,8 @@ const activities: Activity[] = [
   }, [
     "A marble rolls up a smooth ramp and slows down from 1.8 m/s at the bottom to 0 m/s at the top before turning around. A student claims energy was lost because the marble's kinetic energy reached zero at the peak. How do you rebut that claim with evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A marble rolls up a smooth ramp and slows down from 1.8 m/s at the bottom to 0 m/s at the top before turning around. A student claims energy was lost because the marble's kinetic energy reached zero at the peak. How do you rebut that claim with evidence? Answer with a single key word, number, tap, or card choice.",
-    "A marble rolls up a smooth ramp and slows down from 1.8 m/s at the bottom to 0 m/s at the top before turning around. A student claims energy was lost because the marble's kinetic energy reached zero at the peak. How do you rebut that claim with evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful motion-detector carts, elastic-collision tracks, brake-pad IR thermometers, and energy-bar charts on the desk, a marble rolls up a smooth ramp and slows down from 1.8 m/s at the bottom to 0 m/s at the top before turning around. A student claims energy was lost because the marble's kinetic energy reached zero at the peak. How do you rebut that claim with evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-5-g6-reteach", title: "Where did the motion energy go?: another way in",
     skillId: S_ngssMsPs35G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-5-g6","steps"],
@@ -6114,10 +5241,8 @@ const activities: Activity[] = [
   }, [
     "Play 'Energy Accountant' whenever you watch an object speed up or slow down. If Kinetic Energy went UP, ask: 'Who paid for it?' (A pushed spring, falling height, colliding ball, wind, or fuel). If Kinetic Energy went DOWN, ask: 'Where did the payment go?' (Into a struck object's motion, lifted height, sound, or friction warmth measured by an IR thermometer). Balancing the ledger every time proves energy transferred in or out rather than vanishing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Play 'Energy Accountant' whenever you watch an object speed up or slow down. If Kinetic Energy went UP, ask: 'Who paid for it?' (A pushed spring, falling height, colliding ball, wind, or fuel). If Kinetic Energy went DOWN, ask: 'Where did the payment go?' (Into a struck object's motion, lifted height, sound, or friction warmth measured by an IR thermometer). Balancing the ledger every time proves energy transferred in or out rather than vanishing. Listen or read along; use a key word, tap, or card when ready.",
-    "Play 'Energy Accountant' whenever you watch an object speed up or slow down. If Kinetic Energy went UP, ask: 'Who paid for it?' (A pushed spring, falling height, colliding ball, wind, or fuel). If Kinetic Energy went DOWN, ask: 'Where did the payment go?' (Into a struck object's motion, lifted height, sound, or friction warmth measured by an IR thermometer). Balancing the ledger every time proves energy transferred in or out rather than vanishing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful motion-detector carts, elastic-collision tracks, brake-pad IR thermometers, and energy-bar charts mirroring the lesson board while reading aloud; no response is required yet. Say: Play 'Energy Accountant' whenever you watch an object speed up or slow down. If Kinetic Energy went UP, ask: 'Who paid for it?' (A pushed spring, falling height, colliding ball, wind, or fuel). If Kinetic Energy went DOWN, ask: 'Where did the payment go?' (Into a struck object's motion, lifted height, sound, or friction warmth measured by an IR thermometer). Balancing the ledger every time proves energy transferred in or out rather than vanishing.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-5-g6-transfer", title: "Where did the motion energy go?: hybrid car regenerative braking brief",
     skillId: S_ngssMsPs35G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -6128,10 +5253,8 @@ const activities: Activity[] = [
   }, [
     "Unlike standard cars that dump all braking energy into hot brake pads, a hybrid electric car slows down by routing wheel rotation into an electric generator that charges the battery pack. How does this design confirm kinetic energy transfer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Unlike standard cars that dump all braking energy into hot brake pads, a hybrid electric car slows down by routing wheel rotation into an electric generator that charges the battery pack. How does this design confirm kinetic energy transfer? Answer with a single key word, number, tap, or card choice.",
-    "Unlike standard cars that dump all braking energy into hot brake pads, a hybrid electric car slows down by routing wheel rotation into an electric generator that charges the battery pack. How does this design confirm kinetic energy transfer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful motion-detector carts, elastic-collision tracks, brake-pad IR thermometers, and energy-bar charts on the desk, unlike standard cars that dump all braking energy into hot brake pads, a hybrid electric car slows down by routing wheel rotation into an electric generator that charges the battery pack. How does this design confirm kinetic energy transfer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps3-5-g6-show", title: "Where did the motion energy go?: show what you know",
     skillId: S_ngssMsPs35G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-5-g6","rubric-cards","help-cards"],
@@ -6142,10 +5265,8 @@ const activities: Activity[] = [
   }, [
     "In a lab collision, Cart 1 (KE = 1.50 J) crashes into stationary Cart 2 fitted with a soft clay bumper. After impact, both carts stick together moving slowly with combined KE = 0.75 J, and an IR probe shows the crushed clay warmed by +0.6 C. Which argument is best supported? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a lab collision, Cart 1 (KE = 1.50 J) crashes into stationary Cart 2 fitted with a soft clay bumper. After impact, both carts stick together moving slowly with combined KE = 0.75 J, and an IR probe shows the crushed clay warmed by +0.6 C. Which argument is best supported? Answer with a single key word, number, tap, or card choice.",
-    "In a lab collision, Cart 1 (KE = 1.50 J) crashes into stationary Cart 2 fitted with a soft clay bumper. After impact, both carts stick together moving slowly with combined KE = 0.75 J, and an IR probe shows the crushed clay warmed by +0.6 C. Which argument is best supported? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful motion-detector carts, elastic-collision tracks, brake-pad IR thermometers, and energy-bar charts on the desk, in a lab collision, Cart 1 (KE = 1.50 J) crashes into stationary Cart 2 fitted with a soft clay bumper. After impact, both carts stick together moving slowly with combined KE = 0.75 J, and an IR probe shows the crushed clay warmed by +0.6 C. Which argument is best supported? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-1-g6-instruction", title: "Wave math: worked example",
     skillId: S_ngssMsPs41G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps4-1-g6","steps"],
@@ -6154,10 +5275,8 @@ const activities: Activity[] = [
   }, [
     "A simple repeating wave is described mathematically by four key quantities: wavelength (distance between neighboring crests), frequency (number of wave cycles passing per second in hertz, Hz), wave speed (frequency multiplied by wavelength), and amplitude (maximum displacement from the rest line to a crest or trough). Look closely at the Ripple-Tank table: wave energy is NOT merely linear with amplitude—it scales with the SQUARE of amplitude! Doubling amplitude from 1.0 cm to 2.0 cm multiplies wave energy by 2^2 = 4 (from 2.0 J to 8.0 J). Tripling amplitude from 1.0 cm to 3.0 cm multiplies wave energy by 3^2 = 9 (from 2.0 J to 18.0 J). Follow the worked example step by step; replay or pause any part before continuing.",
     "A simple repeating wave is described mathematically by four key quantities: wavelength (distance between neighboring crests), frequency (number of wave cycles passing per second in hertz, Hz), wave speed (frequency multiplied by wavelength), and amplitude (maximum displacement from the rest line to a crest or trough). Look closely at the Ripple-Tank table: wave energy is NOT merely linear with amplitude—it scales with the SQUARE of amplitude! Doubling amplitude from 1.0 cm to 2.0 cm multiplies wave energy by 2^2 = 4 (from 2.0 J to 8.0 J). Tripling amplitude from 1.0 cm to 3.0 cm multiplies wave energy by 3^2 = 9 (from 2.0 J to 18.0 J). Listen or read along; use a key word, tap, or card when ready.",
-    "A simple repeating wave is described mathematically by four key quantities: wavelength (distance between neighboring crests), frequency (number of wave cycles passing per second in hertz, Hz), wave speed (frequency multiplied by wavelength), and amplitude (maximum displacement from the rest line to a crest or trough). Look closely at the Ripple-Tank table: wave energy is NOT merely linear with amplitude—it scales with the SQUARE of amplitude! Doubling amplitude from 1.0 cm to 2.0 cm multiplies wave energy by 2^2 = 4 (from 2.0 J to 8.0 J). Tripling amplitude from 1.0 cm to 3.0 cm multiplies wave energy by 3^2 = 9 (from 2.0 J to 18.0 J). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coiled slinky wave tracks, ripple-tank amplitude rulers, and wave-energy graph cards mirroring the lesson board while reading aloud; no response is required yet. Say: A simple repeating wave is described mathematically by four key quantities: wavelength (distance between neighboring crests), frequency (number of wave cycles passing per second in hertz, Hz), wave speed (frequency multiplied by wavelength), and amplitude (maximum displacement from the rest line to a crest or trough). Look closely at the Ripple-Tank table: wave energy is NOT merely linear with amplitude—it scales with the SQUARE of amplitude! Doubling amplitude from 1.0 cm to 2.0 cm multiplies wave energy by 2^2 = 4 (from 2.0 J to 8.0 J). Tripling amplitude from 1.0 cm to 3.0 cm multiplies wave energy by 3^2 = 9 (from 2.0 J to 18.0 J).",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-1-g6-guided", title: "Wave math: guided practice",
     skillId: S_ngssMsPs41G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps4-1-g6","steps"],
@@ -6167,10 +5286,8 @@ const activities: Activity[] = [
   }, [
     "Use the Ripple-Tank Wave Mathematics Table. How does doubling wave amplitude from 2.0 cm (Wave B) to 4.0 cm (Wave D) change the energy carried by the wave? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Ripple-Tank Wave Mathematics Table. How does doubling wave amplitude from 2.0 cm (Wave B) to 4.0 cm (Wave D) change the energy carried by the wave? Answer with a single key word, number, tap, or card choice.",
-    "Use the Ripple-Tank Wave Mathematics Table. How does doubling wave amplitude from 2.0 cm (Wave B) to 4.0 cm (Wave D) change the energy carried by the wave? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coiled slinky wave tracks, ripple-tank amplitude rulers, and wave-energy graph cards on the desk, use the Ripple-Tank Wave Mathematics Table. How does doubling wave amplitude from 2.0 cm (Wave B) to 4.0 cm (Wave D) change the energy carried by the wave? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-1-g6-independent", title: "Wave math: independent check",
     skillId: S_ngssMsPs41G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-1-g6"],
@@ -6180,10 +5297,8 @@ const activities: Activity[] = [
   }, [
     "In a water tank where waves travel at a constant speed of 2.4 m/s, a student switches the paddle from 3 Hz to 6 Hz (doubling the frequency). What happens to the wavelength? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a water tank where waves travel at a constant speed of 2.4 m/s, a student switches the paddle from 3 Hz to 6 Hz (doubling the frequency). What happens to the wavelength? Answer with a single key word, number, tap, or card choice.",
-    "In a water tank where waves travel at a constant speed of 2.4 m/s, a student switches the paddle from 3 Hz to 6 Hz (doubling the frequency). What happens to the wavelength? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coiled slinky wave tracks, ripple-tank amplitude rulers, and wave-energy graph cards on the desk, in a water tank where waves travel at a constant speed of 2.4 m/s, a student switches the paddle from 3 Hz to 6 Hz (doubling the frequency). What happens to the wavelength? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-1-g6-match", title: "Wave math: sort and match",
     skillId: S_ngssMsPs41G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-1-g6"],
@@ -6198,10 +5313,8 @@ const activities: Activity[] = [
   }, [
     "Match each mathematical wave property to its accurate definition or measurement on a wave diagram. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mathematical wave property to its accurate definition or measurement on a wave diagram. Tap, slide, or name each matching pair.",
-    "Match each mathematical wave property to its accurate definition or measurement on a wave diagram. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coiled slinky wave tracks, ripple-tank amplitude rulers, and wave-energy graph cards on the desk, match each mathematical wave property to its accurate definition or measurement on a wave diagram. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-1-g6-check", title: "Wave math: formative check",
     skillId: S_ngssMsPs41G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-1-g6","rubric-cards"],
@@ -6211,10 +5324,8 @@ const activities: Activity[] = [
   }, [
     "A transverse rope wave has crest-to-trough total vertical height of 12 cm, crest-to-crest distance of 40 cm, and 5 crests pass a ribbon every second. What are its amplitude and wave speed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A transverse rope wave has crest-to-trough total vertical height of 12 cm, crest-to-crest distance of 40 cm, and 5 crests pass a ribbon every second. What are its amplitude and wave speed? Answer with a single key word, number, tap, or card choice.",
-    "A transverse rope wave has crest-to-trough total vertical height of 12 cm, crest-to-crest distance of 40 cm, and 5 crests pass a ribbon every second. What are its amplitude and wave speed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coiled slinky wave tracks, ripple-tank amplitude rulers, and wave-energy graph cards on the desk, a transverse rope wave has crest-to-trough total vertical height of 12 cm, crest-to-crest distance of 40 cm, and 5 crests pass a ribbon every second. What are its amplitude and wave speed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-1-g6-reteach", title: "Wave math: another way in",
     skillId: S_ngssMsPs41G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps4-1-g6","steps"],
@@ -6223,10 +5334,8 @@ const activities: Activity[] = [
   }, [
     "Keep two simple wave formulas on your mental index card. First, measure amplitude from the MIDDLE rest line to one crest—never crest-to-trough—and remember the Square Rule: if amplitude multiplies by k, wave energy multiplies by k x k (2x amplitude -> 4x energy; 3x amplitude -> 9x energy; 5x amplitude -> 25x energy!). Second, use Wave Speed = Frequency x Wavelength: when wave speed in a rope or pond stays steady, raising frequency squeezes crests closer together (shorter wavelength). Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep two simple wave formulas on your mental index card. First, measure amplitude from the MIDDLE rest line to one crest—never crest-to-trough—and remember the Square Rule: if amplitude multiplies by k, wave energy multiplies by k x k (2x amplitude -> 4x energy; 3x amplitude -> 9x energy; 5x amplitude -> 25x energy!). Second, use Wave Speed = Frequency x Wavelength: when wave speed in a rope or pond stays steady, raising frequency squeezes crests closer together (shorter wavelength). Listen or read along; use a key word, tap, or card when ready.",
-    "Keep two simple wave formulas on your mental index card. First, measure amplitude from the MIDDLE rest line to one crest—never crest-to-trough—and remember the Square Rule: if amplitude multiplies by k, wave energy multiplies by k x k (2x amplitude -> 4x energy; 3x amplitude -> 9x energy; 5x amplitude -> 25x energy!). Second, use Wave Speed = Frequency x Wavelength: when wave speed in a rope or pond stays steady, raising frequency squeezes crests closer together (shorter wavelength). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coiled slinky wave tracks, ripple-tank amplitude rulers, and wave-energy graph cards mirroring the lesson board while reading aloud; no response is required yet. Say: Keep two simple wave formulas on your mental index card. First, measure amplitude from the MIDDLE rest line to one crest—never crest-to-trough—and remember the Square Rule: if amplitude multiplies by k, wave energy multiplies by k x k (2x amplitude -> 4x energy; 3x amplitude -> 9x energy; 5x amplitude -> 25x energy!). Second, use Wave Speed = Frequency x Wavelength: when wave speed in a rope or pond stays steady, raising frequency squeezes crests closer together (shorter wavelength).",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-1-g6-transfer", title: "Wave math: coastal tsunami-buoy sensor briefing",
     skillId: S_ngssMsPs41G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -6237,10 +5346,8 @@ const activities: Activity[] = [
   }, [
     "An ocean-monitoring buoy records offshore swells growing from 0.5 m amplitude during calm weather to 1.5 m amplitude during a winter storm (3 times the amplitude). By what factor does the wave energy striking the seawall increase? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An ocean-monitoring buoy records offshore swells growing from 0.5 m amplitude during calm weather to 1.5 m amplitude during a winter storm (3 times the amplitude). By what factor does the wave energy striking the seawall increase? Answer with a single key word, number, tap, or card choice.",
-    "An ocean-monitoring buoy records offshore swells growing from 0.5 m amplitude during calm weather to 1.5 m amplitude during a winter storm (3 times the amplitude). By what factor does the wave energy striking the seawall increase? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coiled slinky wave tracks, ripple-tank amplitude rulers, and wave-energy graph cards on the desk, an ocean-monitoring buoy records offshore swells growing from 0.5 m amplitude during calm weather to 1.5 m amplitude during a winter storm (3 times the amplitude). By what factor does the wave energy striking the seawall increase? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-1-g6-show", title: "Wave math: show what you know",
     skillId: S_ngssMsPs41G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-1-g6","rubric-cards","help-cards"],
@@ -6251,10 +5358,8 @@ const activities: Activity[] = [
   }, [
     "Wave X on a stretched cord has amplitude 2.0 cm, wavelength 0.60 m, and frequency 5.0 Hz, carrying 12 J of energy. Wave Y on the same cord has amplitude 6.0 cm and frequency 10.0 Hz. What are Wave Y's wavelength and energy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Wave X on a stretched cord has amplitude 2.0 cm, wavelength 0.60 m, and frequency 5.0 Hz, carrying 12 J of energy. Wave Y on the same cord has amplitude 6.0 cm and frequency 10.0 Hz. What are Wave Y's wavelength and energy? Answer with a single key word, number, tap, or card choice.",
-    "Wave X on a stretched cord has amplitude 2.0 cm, wavelength 0.60 m, and frequency 5.0 Hz, carrying 12 J of energy. Wave Y on the same cord has amplitude 6.0 cm and frequency 10.0 Hz. What are Wave Y's wavelength and energy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coiled slinky wave tracks, ripple-tank amplitude rulers, and wave-energy graph cards on the desk, wave X on a stretched cord has amplitude 2.0 cm, wavelength 0.60 m, and frequency 5.0 Hz, carrying 12 J of energy. Wave Y on the same cord has amplitude 6.0 cm and frequency 10.0 Hz. What are Wave Y's wavelength and energy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-2-g6-instruction", title: "Reflect, absorb, or pass through: worked example",
     skillId: S_ngssMsPs42G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps4-2-g6","steps"],
@@ -6263,10 +5368,8 @@ const activities: Activity[] = [
   }, [
     "Whenever a light wave or mechanical sound wave strikes a boundary between two materials, three outcomes happen in combination: reflection (bouncing back), absorption (transferring wave energy into thermal energy of the material), and transmission (passing through, often bending—refracting—when wave speed changes in the new medium). Which outcome dominates depends on both the material's properties and the wave's frequency or wavelength. Clear glass transmits 90% of visible light yet bends its path; matte black wool absorbs 97% of light and warms up; red acrylic transmits red wavelengths while absorbing other colors; and porous acoustic foam absorbs 85% of sound waves to quiet echoes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever a light wave or mechanical sound wave strikes a boundary between two materials, three outcomes happen in combination: reflection (bouncing back), absorption (transferring wave energy into thermal energy of the material), and transmission (passing through, often bending—refracting—when wave speed changes in the new medium). Which outcome dominates depends on both the material's properties and the wave's frequency or wavelength. Clear glass transmits 90% of visible light yet bends its path; matte black wool absorbs 97% of light and warms up; red acrylic transmits red wavelengths while absorbing other colors; and porous acoustic foam absorbs 85% of sound waves to quiet echoes. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever a light wave or mechanical sound wave strikes a boundary between two materials, three outcomes happen in combination: reflection (bouncing back), absorption (transferring wave energy into thermal energy of the material), and transmission (passing through, often bending—refracting—when wave speed changes in the new medium). Which outcome dominates depends on both the material's properties and the wave's frequency or wavelength. Clear glass transmits 90% of visible light yet bends its path; matte black wool absorbs 97% of light and warms up; red acrylic transmits red wavelengths while absorbing other colors; and porous acoustic foam absorbs 85% of sound waves to quiet echoes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ray-box laser lenses, tinted acrylic filters, acoustic foam panels, and wave-behavior mats mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever a light wave or mechanical sound wave strikes a boundary between two materials, three outcomes happen in combination: reflection (bouncing back), absorption (transferring wave energy into thermal energy of the material), and transmission (passing through, often bending—refracting—when wave speed changes in the new medium). Which outcome dominates depends on both the material's properties and the wave's frequency or wavelength. Clear glass transmits 90% of visible light yet bends its path; matte black wool absorbs 97% of light and warms up; red acrylic transmits red wavelengths while absorbing other colors; and porous acoustic foam absorbs 85% of sound waves to quiet echoes.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-2-g6-guided", title: "Reflect, absorb, or pass through: guided practice",
     skillId: S_ngssMsPs42G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps4-2-g6","steps"],
@@ -6276,10 +5379,8 @@ const activities: Activity[] = [
   }, [
     "Use the Wave-Material Interaction Optical & Acoustic Lab Log. Why did Matte Black Wool Cloth warm by +4.2 C under the lamp while the Silvered Glass Mirror stayed nearly room temperature? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Wave-Material Interaction Optical & Acoustic Lab Log. Why did Matte Black Wool Cloth warm by +4.2 C under the lamp while the Silvered Glass Mirror stayed nearly room temperature? Answer with a single key word, number, tap, or card choice.",
-    "Use the Wave-Material Interaction Optical & Acoustic Lab Log. Why did Matte Black Wool Cloth warm by +4.2 C under the lamp while the Silvered Glass Mirror stayed nearly room temperature? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ray-box laser lenses, tinted acrylic filters, acoustic foam panels, and wave-behavior mats on the desk, use the Wave-Material Interaction Optical & Acoustic Lab Log. Why did Matte Black Wool Cloth warm by +4.2 C under the lamp while the Silvered Glass Mirror stayed nearly room temperature? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-2-g6-independent", title: "Reflect, absorb, or pass through: independent check",
     skillId: S_ngssMsPs42G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-2-g6"],
@@ -6289,10 +5390,8 @@ const activities: Activity[] = [
   }, [
     "A student shines a pure green laser beam through the Red Acrylic Filter listed in Material 4. What should a wave-interaction model predict on the white screen behind the filter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student shines a pure green laser beam through the Red Acrylic Filter listed in Material 4. What should a wave-interaction model predict on the white screen behind the filter? Answer with a single key word, number, tap, or card choice.",
-    "A student shines a pure green laser beam through the Red Acrylic Filter listed in Material 4. What should a wave-interaction model predict on the white screen behind the filter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ray-box laser lenses, tinted acrylic filters, acoustic foam panels, and wave-behavior mats on the desk, a student shines a pure green laser beam through the Red Acrylic Filter listed in Material 4. What should a wave-interaction model predict on the white screen behind the filter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-2-g6-match", title: "Reflect, absorb, or pass through: sort and match",
     skillId: S_ngssMsPs42G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-2-g6"],
@@ -6307,10 +5406,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday wave phenomenon to its primary wave-material interaction. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday wave phenomenon to its primary wave-material interaction. Tap, slide, or name each matching pair.",
-    "Match each everyday wave phenomenon to its primary wave-material interaction. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful ray-box laser lenses, tinted acrylic filters, acoustic foam panels, and wave-behavior mats on the desk, match each everyday wave phenomenon to its primary wave-material interaction. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-2-g6-check", title: "Reflect, absorb, or pass through: formative check",
     skillId: S_ngssMsPs42G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-2-g6","rubric-cards"],
@@ -6320,10 +5417,8 @@ const activities: Activity[] = [
   }, [
     "A musician practices drums in a bare concrete basement and hears loud, muddy echoes. Hanging thick grooved foam panels along the concrete walls sharply reduces the echo. How does a wave model explain this improvement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A musician practices drums in a bare concrete basement and hears loud, muddy echoes. Hanging thick grooved foam panels along the concrete walls sharply reduces the echo. How does a wave model explain this improvement? Answer with a single key word, number, tap, or card choice.",
-    "A musician practices drums in a bare concrete basement and hears loud, muddy echoes. Hanging thick grooved foam panels along the concrete walls sharply reduces the echo. How does a wave model explain this improvement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ray-box laser lenses, tinted acrylic filters, acoustic foam panels, and wave-behavior mats on the desk, a musician practices drums in a bare concrete basement and hears loud, muddy echoes. Hanging thick grooved foam panels along the concrete walls sharply reduces the echo. How does a wave model explain this improvement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-2-g6-reteach", title: "Reflect, absorb, or pass through: another way in",
     skillId: S_ngssMsPs42G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps4-2-g6","steps"],
@@ -6332,10 +5427,8 @@ const activities: Activity[] = [
   }, [
     "Whenever a wave hits a material, check the 'R-A-T Budget': Reflected % + Absorbed % + Transmitted % = 100%! Energy is always conserved across those three buckets. Smooth mirrors push almost all light into Reflection; clear glass and water push light into Transmission (with refraction bending if it hits at an angle); dark matte surfaces and acoustic foam push wave energy into Absorption, turning wave energy into warmth. And remember color: a blue shirt looks blue because it reflects blue wavelengths and absorbs other visible colors! Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever a wave hits a material, check the 'R-A-T Budget': Reflected % + Absorbed % + Transmitted % = 100%! Energy is always conserved across those three buckets. Smooth mirrors push almost all light into Reflection; clear glass and water push light into Transmission (with refraction bending if it hits at an angle); dark matte surfaces and acoustic foam push wave energy into Absorption, turning wave energy into warmth. And remember color: a blue shirt looks blue because it reflects blue wavelengths and absorbs other visible colors! Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever a wave hits a material, check the 'R-A-T Budget': Reflected % + Absorbed % + Transmitted % = 100%! Energy is always conserved across those three buckets. Smooth mirrors push almost all light into Reflection; clear glass and water push light into Transmission (with refraction bending if it hits at an angle); dark matte surfaces and acoustic foam push wave energy into Absorption, turning wave energy into warmth. And remember color: a blue shirt looks blue because it reflects blue wavelengths and absorbs other visible colors! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ray-box laser lenses, tinted acrylic filters, acoustic foam panels, and wave-behavior mats mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever a wave hits a material, check the 'R-A-T Budget': Reflected % + Absorbed % + Transmitted % = 100%! Energy is always conserved across those three buckets. Smooth mirrors push almost all light into Reflection; clear glass and water push light into Transmission (with refraction bending if it hits at an angle); dark matte surfaces and acoustic foam push wave energy into Absorption, turning wave energy into warmth. And remember color: a blue shirt looks blue because it reflects blue wavelengths and absorbs other visible colors!",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-2-g6-transfer", title: "Reflect, absorb, or pass through: greenhouse window coating evaluation",
     skillId: S_ngssMsPs42G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -6346,10 +5439,8 @@ const activities: Activity[] = [
   }, [
     "Building engineers coat south-facing office windows with a thin 'low-E' metallic layer that transmits 75% of visible daylight while reflecting 80% of invisible infrared heat rays outdoors. Which wave-model principle makes this coating possible? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Building engineers coat south-facing office windows with a thin 'low-E' metallic layer that transmits 75% of visible daylight while reflecting 80% of invisible infrared heat rays outdoors. Which wave-model principle makes this coating possible? Answer with a single key word, number, tap, or card choice.",
-    "Building engineers coat south-facing office windows with a thin 'low-E' metallic layer that transmits 75% of visible daylight while reflecting 80% of invisible infrared heat rays outdoors. Which wave-model principle makes this coating possible? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ray-box laser lenses, tinted acrylic filters, acoustic foam panels, and wave-behavior mats on the desk, building engineers coat south-facing office windows with a thin 'low-E' metallic layer that transmits 75% of visible daylight while reflecting 80% of invisible infrared heat rays outdoors. Which wave-model principle makes this coating possible? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-2-g6-show", title: "Reflect, absorb, or pass through: show what you know",
     skillId: S_ngssMsPs42G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-2-g6","rubric-cards","help-cards"],
@@ -6360,10 +5451,8 @@ const activities: Activity[] = [
   }, [
     "A beam of light hits a frosted bathroom window (translucent glass). Sensors measure 18% bouncing back toward the lamp, 72% emerging scattered out the far side, and 10% warming the glass slightly. Which model summary accounts for 100% of the wave? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A beam of light hits a frosted bathroom window (translucent glass). Sensors measure 18% bouncing back toward the lamp, 72% emerging scattered out the far side, and 10% warming the glass slightly. Which model summary accounts for 100% of the wave? Answer with a single key word, number, tap, or card choice.",
-    "A beam of light hits a frosted bathroom window (translucent glass). Sensors measure 18% bouncing back toward the lamp, 72% emerging scattered out the far side, and 10% warming the glass slightly. Which model summary accounts for 100% of the wave? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ray-box laser lenses, tinted acrylic filters, acoustic foam panels, and wave-behavior mats on the desk, a beam of light hits a frosted bathroom window (translucent glass). Sensors measure 18% bouncing back toward the lamp, 72% emerging scattered out the far side, and 10% warming the glass slightly. Which model summary accounts for 100% of the wave? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-3-g6-instruction", title: "Why digital signals travel well: worked example",
     skillId: S_ngssMsPs43G6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps4-3-g6","steps"],
@@ -6372,10 +5461,8 @@ const activities: Activity[] = [
   }, [
     "Information can travel on waves as either an analog signal or a digitized signal. An analog signal varies continuously—like grooves on a vinyl record or a smoothly changing voltage—so ANY tiny noise bump alters the recorded value permanently, and re-copying an analog tape stacks noise on top of noise. A digitized signal encodes information into discrete numerical states (binary 0s and 1s, such as 0 V vs. 5 V pulses). Because the receiver only decides whether each pulse sits above or below a clear threshold—and can add check bits to detect errors—moderate static noise gets stripped away cleanly, making digitized signals far more reliable for long-distance transmission and exact storage. Follow the worked example step by step; replay or pause any part before continuing.",
     "Information can travel on waves as either an analog signal or a digitized signal. An analog signal varies continuously—like grooves on a vinyl record or a smoothly changing voltage—so ANY tiny noise bump alters the recorded value permanently, and re-copying an analog tape stacks noise on top of noise. A digitized signal encodes information into discrete numerical states (binary 0s and 1s, such as 0 V vs. 5 V pulses). Because the receiver only decides whether each pulse sits above or below a clear threshold—and can add check bits to detect errors—moderate static noise gets stripped away cleanly, making digitized signals far more reliable for long-distance transmission and exact storage. Listen or read along; use a key word, tap, or card when ready.",
-    "Information can travel on waves as either an analog signal or a digitized signal. An analog signal varies continuously—like grooves on a vinyl record or a smoothly changing voltage—so ANY tiny noise bump alters the recorded value permanently, and re-copying an analog tape stacks noise on top of noise. A digitized signal encodes information into discrete numerical states (binary 0s and 1s, such as 0 V vs. 5 V pulses). Because the receiver only decides whether each pulse sits above or below a clear threshold—and can add check bits to detect errors—moderate static noise gets stripped away cleanly, making digitized signals far more reliable for long-distance transmission and exact storage. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful analog-vs-digital waveform comparison strips, binary noise-threshold cards, and barcode error logs mirroring the lesson board while reading aloud; no response is required yet. Say: Information can travel on waves as either an analog signal or a digitized signal. An analog signal varies continuously—like grooves on a vinyl record or a smoothly changing voltage—so ANY tiny noise bump alters the recorded value permanently, and re-copying an analog tape stacks noise on top of noise. A digitized signal encodes information into discrete numerical states (binary 0s and 1s, such as 0 V vs. 5 V pulses). Because the receiver only decides whether each pulse sits above or below a clear threshold—and can add check bits to detect errors—moderate static noise gets stripped away cleanly, making digitized signals far more reliable for long-distance transmission and exact storage.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-3-g6-guided", title: "Why digital signals travel well: guided practice",
     skillId: S_ngssMsPs43G6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps4-3-g6","steps"],
@@ -6385,10 +5472,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Signal Transmission & Noise Lab Comparison. Why did the digital receiver restore '1 0 1 1' with zero errors despite +/- 0.15 V of line static, while the analog receiver could not recover the exact 2.40 V value? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Signal Transmission & Noise Lab Comparison. Why did the digital receiver restore '1 0 1 1' with zero errors despite +/- 0.15 V of line static, while the analog receiver could not recover the exact 2.40 V value? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Signal Transmission & Noise Lab Comparison. Why did the digital receiver restore '1 0 1 1' with zero errors despite +/- 0.15 V of line static, while the analog receiver could not recover the exact 2.40 V value? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful analog-vs-digital waveform comparison strips, binary noise-threshold cards, and barcode error logs on the desk, inspect the Signal Transmission & Noise Lab Comparison. Why did the digital receiver restore '1 0 1 1' with zero errors despite +/- 0.15 V of line static, while the analog receiver could not recover the exact 2.40 V value? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-3-g6-independent", title: "Why digital signals travel well: independent check",
     skillId: S_ngssMsPs43G6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-3-g6"],
@@ -6398,10 +5483,8 @@ const activities: Activity[] = [
   }, [
     "NASA receives high-resolution photographs of Pluto transmitted across nearly 5 billion kilometers of noisy deep space from the New Horizons probe. Why did NASA engineers encode every pixel as binary digital streams instead of continuous analog radio waves? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "NASA receives high-resolution photographs of Pluto transmitted across nearly 5 billion kilometers of noisy deep space from the New Horizons probe. Why did NASA engineers encode every pixel as binary digital streams instead of continuous analog radio waves? Answer with a single key word, number, tap, or card choice.",
-    "NASA receives high-resolution photographs of Pluto transmitted across nearly 5 billion kilometers of noisy deep space from the New Horizons probe. Why did NASA engineers encode every pixel as binary digital streams instead of continuous analog radio waves? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful analog-vs-digital waveform comparison strips, binary noise-threshold cards, and barcode error logs on the desk, nASA receives high-resolution photographs of Pluto transmitted across nearly 5 billion kilometers of noisy deep space from the New Horizons probe. Why did NASA engineers encode every pixel as binary digital streams instead of continuous analog radio waves? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-3-g6-match", title: "Why digital signals travel well: sort and match",
     skillId: S_ngssMsPs43G6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-3-g6"],
@@ -6416,10 +5499,8 @@ const activities: Activity[] = [
   }, [
     "Sort each encoding or transmission characteristic into Digitized signal property or Analog signal property. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each encoding or transmission characteristic into Digitized signal property or Analog signal property. Tap, slide, or name each matching pair.",
-    "Sort each encoding or transmission characteristic into Digitized signal property or Analog signal property. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful analog-vs-digital waveform comparison strips, binary noise-threshold cards, and barcode error logs on the desk, sort each encoding or transmission characteristic into Digitized signal property or Analog signal property. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-3-g6-check", title: "Why digital signals travel well: formative check",
     skillId: S_ngssMsPs43G6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-3-g6","rubric-cards"],
@@ -6429,10 +5510,8 @@ const activities: Activity[] = [
   }, [
     "A student makes five photocopy-of-a-photocopy duplicates of a printed photo (analog copying) and notices the fifth copy turns blurry and speckled. Meanwhile, copying a digital PNG image file five times across USB drives leaves the fifth file pixel-for-pixel identical. What explains this difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student makes five photocopy-of-a-photocopy duplicates of a printed photo (analog copying) and notices the fifth copy turns blurry and speckled. Meanwhile, copying a digital PNG image file five times across USB drives leaves the fifth file pixel-for-pixel identical. What explains this difference? Answer with a single key word, number, tap, or card choice.",
-    "A student makes five photocopy-of-a-photocopy duplicates of a printed photo (analog copying) and notices the fifth copy turns blurry and speckled. Meanwhile, copying a digital PNG image file five times across USB drives leaves the fifth file pixel-for-pixel identical. What explains this difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful analog-vs-digital waveform comparison strips, binary noise-threshold cards, and barcode error logs on the desk, a student makes five photocopy-of-a-photocopy duplicates of a printed photo (analog copying) and notices the fifth copy turns blurry and speckled. Meanwhile, copying a digital PNG image file five times across USB drives leaves the fifth file pixel-for-pixel identical. What explains this difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-3-g6-reteach", title: "Why digital signals travel well: another way in",
     skillId: S_ngssMsPs43G6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps4-3-g6","steps"],
@@ -6441,10 +5520,8 @@ const activities: Activity[] = [
   }, [
     "Compare writing a message on a chalkboard with two methods. Analog is like tracing a wavy pencil line by hand five times in a row—every tiny hand wobble gets traced into the next copy until the curve loses its original shape. Digital is like reading out a list of binary switches ('ON, OFF, ON, ON')—even if someone scribbles a slightly messy 'ON' with smudges around it, you still know it means 'ON' and write a crisp fresh 'ON' on the next board. Wide spacing between 0 and 1 plus error-checking bits lets digital signals shrug off real-world noise! Follow the worked example step by step; replay or pause any part before continuing.",
     "Compare writing a message on a chalkboard with two methods. Analog is like tracing a wavy pencil line by hand five times in a row—every tiny hand wobble gets traced into the next copy until the curve loses its original shape. Digital is like reading out a list of binary switches ('ON, OFF, ON, ON')—even if someone scribbles a slightly messy 'ON' with smudges around it, you still know it means 'ON' and write a crisp fresh 'ON' on the next board. Wide spacing between 0 and 1 plus error-checking bits lets digital signals shrug off real-world noise! Listen or read along; use a key word, tap, or card when ready.",
-    "Compare writing a message on a chalkboard with two methods. Analog is like tracing a wavy pencil line by hand five times in a row—every tiny hand wobble gets traced into the next copy until the curve loses its original shape. Digital is like reading out a list of binary switches ('ON, OFF, ON, ON')—even if someone scribbles a slightly messy 'ON' with smudges around it, you still know it means 'ON' and write a crisp fresh 'ON' on the next board. Wide spacing between 0 and 1 plus error-checking bits lets digital signals shrug off real-world noise! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful analog-vs-digital waveform comparison strips, binary noise-threshold cards, and barcode error logs mirroring the lesson board while reading aloud; no response is required yet. Say: Compare writing a message on a chalkboard with two methods. Analog is like tracing a wavy pencil line by hand five times in a row—every tiny hand wobble gets traced into the next copy until the curve loses its original shape. Digital is like reading out a list of binary switches ('ON, OFF, ON, ON')—even if someone scribbles a slightly messy 'ON' with smudges around it, you still know it means 'ON' and write a crisp fresh 'ON' on the next board. Wide spacing between 0 and 1 plus error-checking bits lets digital signals shrug off real-world noise!",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-3-g6-transfer", title: "Why digital signals travel well: hospital patient-monitor telemetry",
     skillId: S_ngssMsPs43G6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g6-transfer","band:6-8"],
@@ -6455,10 +5532,8 @@ const activities: Activity[] = [
   }, [
     "A hospital upgrades heart-rate wireless monitors from older analog FM radio links (which picked up elevator motor static as fake heart-beat spikes) to encrypted digital packet monitors. Which technical justification backs this safety upgrade? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A hospital upgrades heart-rate wireless monitors from older analog FM radio links (which picked up elevator motor static as fake heart-beat spikes) to encrypted digital packet monitors. Which technical justification backs this safety upgrade? Answer with a single key word, number, tap, or card choice.",
-    "A hospital upgrades heart-rate wireless monitors from older analog FM radio links (which picked up elevator motor static as fake heart-beat spikes) to encrypted digital packet monitors. Which technical justification backs this safety upgrade? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful analog-vs-digital waveform comparison strips, binary noise-threshold cards, and barcode error logs on the desk, a hospital upgrades heart-rate wireless monitors from older analog FM radio links (which picked up elevator motor static as fake heart-beat spikes) to encrypted digital packet monitors. Which technical justification backs this safety upgrade? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
-  remActivity({
+  ], "6-8", "science-g6", unclaimedLevels),
+  remWaveActivity({
     id: "science-g6-ngss-ms-ps4-3-g6-show", title: "Why digital signals travel well: show what you know",
     skillId: S_ngssMsPs43G6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps4-3-g6","rubric-cards","help-cards"],
@@ -6469,9 +5544,7 @@ const activities: Activity[] = [
   }, [
     "An audio engineer compares a 40-year-old analog cassette tape copy with a digital FLAC file of the same concert stored on redundant drives, noting the tape gained hiss and warble while the digital bits matched their checksums identically. Which claim is best supported by technical evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An audio engineer compares a 40-year-old analog cassette tape copy with a digital FLAC file of the same concert stored on redundant drives, noting the tape gained hiss and warble while the digital bits matched their checksums identically. Which claim is best supported by technical evidence? Answer with a single key word, number, tap, or card choice.",
-    "An audio engineer compares a 40-year-old analog cassette tape copy with a digital FLAC file of the same concert stored on redundant drives, noting the tape gained hiss and warble while the digital bits matched their checksums identically. Which claim is best supported by technical evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful analog-vs-digital waveform comparison strips, binary noise-threshold cards, and barcode error logs on the desk, an audio engineer compares a 40-year-old analog cassette tape copy with a digital FLAC file of the same concert stored on redundant drives, noting the tape gained hiss and warble while the digital bits matched their checksums identically. Which claim is best supported by technical evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g6"),
+  ], "6-8", "science-g6", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -6491,7 +5564,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Science · Grade 6 · Skill Lessons · Fall 2026", "6-8", "spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards; system-boundary boards, input-output arrows, and component interaction cards; variable-refinement frames, measurement-unit reference strips, and lab notebook logs"),
+  levelAdaptations: remWaveLevelAdaptations("Science · Grade 6 · Skill Lessons · Fall 2026", "6-8", "spreadsheet data tables, metric graduated cylinders, and rate-calculation reference cards; system-boundary boards, input-output arrows, and component interaction cards; variable-refinement frames, measurement-unit reference strips, and lab notebook logs", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

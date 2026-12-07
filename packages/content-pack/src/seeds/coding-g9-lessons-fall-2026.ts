@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 29 skill(s) in `k12w2-coding-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -91,8 +90,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-csta-3a-ni-08", "Plan the consequences of a security change", "Coding · Grade 9 · Skill Lessons · Fall 2026 · Grade 9", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Plan the consequences of a security change: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"This pack assesses the meaning of instructions, sequences or program behavior. It has no separately authored observable cause-and-effect routine tied to those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-13-instruction", title: "Try a small working version of an idea: worked example",
     skillId: S_csta3aAp13, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-13","steps"],
@@ -101,10 +102,8 @@ const activities: Activity[] = [
   }, [
     "Building a computational prototype starts by stripping a personal project idea down to its core algorithmic job and verifying that logic on a small, realistic fixture before investing in graphics or accounts. In Prototype v1 of the Bike-Share Dock Recommender, a four-record array lets you confirm filtering by available bikes and selecting the nearest match right away. Notice how initializing best to NULL and checking best == NULL first protects the algorithm when no dock qualifies instead of crashing on missing fields. Once this compact slice handles normal entries, ties, and empty matches reliably, you can safely layer live map feeds or visual styling around a proven core. Follow the worked example step by step; replay or pause any part before continuing.",
     "Building a computational prototype starts by stripping a personal project idea down to its core algorithmic job and verifying that logic on a small, realistic fixture before investing in graphics or accounts. In Prototype v1 of the Bike-Share Dock Recommender, a four-record array lets you confirm filtering by available bikes and selecting the nearest match right away. Notice how initializing best to NULL and checking best == NULL first protects the algorithm when no dock qualifies instead of crashing on missing fields. Once this compact slice handles normal entries, ties, and empty matches reliably, you can safely layer live map feeds or visual styling around a proven core. Listen or read along; use a key word, tap, or card when ready.",
-    "Building a computational prototype starts by stripping a personal project idea down to its core algorithmic job and verifying that logic on a small, realistic fixture before investing in graphics or accounts. In Prototype v1 of the Bike-Share Dock Recommender, a four-record array lets you confirm filtering by available bikes and selecting the nearest match right away. Notice how initializing best to NULL and checking best == NULL first protects the algorithm when no dock qualifies instead of crashing on missing fields. Once this compact slice handles normal entries, ties, and empty matches reliably, you can safely layer live map feeds or visual styling around a proven core. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips mirroring the lesson board while reading aloud; no response is required yet. Say: Building a computational prototype starts by stripping a personal project idea down to its core algorithmic job and verifying that logic on a small, realistic fixture before investing in graphics or accounts. In Prototype v1 of the Bike-Share Dock Recommender, a four-record array lets you confirm filtering by available bikes and selecting the nearest match right away. Notice how initializing best to NULL and checking best == NULL first protects the algorithm when no dock qualifies instead of crashing on missing fields. Once this compact slice handles normal entries, ties, and empty matches reliably, you can safely layer live map feeds or visual styling around a proven core.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-13-guided", title: "Try a small working version of an idea: guided practice",
     skillId: S_csta3aAp13, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-13","steps"],
@@ -114,10 +113,8 @@ const activities: Activity[] = [
   }, [
     "Trace recommendDock(docks, 3) on the four-dock fixture shown in the prototype listing. Which dock object does the function return when the loop completes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace recommendDock(docks, 3) on the four-dock fixture shown in the prototype listing. Which dock object does the function return when the loop completes? Answer with a single key word, number, tap, or card choice.",
-    "Trace recommendDock(docks, 3) on the four-dock fixture shown in the prototype listing. Which dock object does the function return when the loop completes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips on the desk, trace recommendDock(docks, 3) on the four-dock fixture shown in the prototype listing. Which dock object does the function return when the loop completes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-13-independent", title: "Try a small working version of an idea: independent check",
     skillId: S_csta3aAp13, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-13"],
@@ -127,10 +124,8 @@ const activities: Activity[] = [
   }, [
     "A ninth grader building a study-group matcher wants to validate Prototype v1 before adding profile avatars, push alerts, and custom color themes. Which engineering check belongs in Prototype v1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ninth grader building a study-group matcher wants to validate Prototype v1 before adding profile avatars, push alerts, and custom color themes. Which engineering check belongs in Prototype v1? Answer with a single key word, number, tap, or card choice.",
-    "A ninth grader building a study-group matcher wants to validate Prototype v1 before adding profile avatars, push alerts, and custom color themes. Which engineering check belongs in Prototype v1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips on the desk, a ninth grader building a study-group matcher wants to validate Prototype v1 before adding profile avatars, push alerts, and custom color themes. Which engineering check belongs in Prototype v1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-13-match", title: "Try a small working version of an idea: sort and match",
     skillId: S_csta3aAp13, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-13"],
@@ -145,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "Match each prototyping artifact on the left to the engineering purpose it serves when testing an initial program concept. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each prototyping artifact on the left to the engineering purpose it serves when testing an initial program concept. Tap, slide, or name each matching pair.",
-    "Match each prototyping artifact on the left to the engineering purpose it serves when testing an initial program concept. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips on the desk, match each prototyping artifact on the left to the engineering purpose it serves when testing an initial program concept. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-13-check", title: "Try a small working version of an idea: formative check",
     skillId: S_csta3aAp13, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-13","rubric-cards"],
@@ -158,10 +151,8 @@ const activities: Activity[] = [
   }, [
     "A music-club room scheduler prototype scans slots = [{start: 15, free: 30}, {start: 16, free: 60}, {start: 17, free: 45}] and returns the first slot with free >= neededMinutes. What start hour does it return for neededMinutes = 45? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A music-club room scheduler prototype scans slots = [{start: 15, free: 30}, {start: 16, free: 60}, {start: 17, free: 45}] and returns the first slot with free >= neededMinutes. What start hour does it return for neededMinutes = 45? Answer with a single key word, number, tap, or card choice.",
-    "A music-club room scheduler prototype scans slots = [{start: 15, free: 30}, {start: 16, free: 60}, {start: 17, free: 45}] and returns the first slot with free >= neededMinutes. What start hour does it return for neededMinutes = 45? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips on the desk, a music-club room scheduler prototype scans slots = [{start: 15, free: 30}, {start: 16, free: 60}, {start: 17, free: 45}] and returns the first slot with free >= neededMinutes. What start hour does it return for neededMinutes = 45? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-13-reteach", title: "Try a small working version of an idea: another way in",
     skillId: S_csta3aAp13, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-13","steps"],
@@ -170,10 +161,8 @@ const activities: Activity[] = [
   }, [
     "Think of a software prototype like a cardboard-and-motor test rig for a robotics arm: you prove the gripping mechanism lifts a weight before painting the chassis. Walk down the recommendDock fixture row by row with a single scratch column labeled best. Row 1 (North) has only 1 bike, so skip it; Row 2 (Library) qualifies and sets best to Library at 0.5 km; Row 3 (Gym) qualifies at 0.9 km, which is not closer; Row 4 (Art) qualifies at 0.4 km and replaces best. Tracing four rows by hand proves the core logic works before a single map tile is drawn. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a software prototype like a cardboard-and-motor test rig for a robotics arm: you prove the gripping mechanism lifts a weight before painting the chassis. Walk down the recommendDock fixture row by row with a single scratch column labeled best. Row 1 (North) has only 1 bike, so skip it; Row 2 (Library) qualifies and sets best to Library at 0.5 km; Row 3 (Gym) qualifies at 0.9 km, which is not closer; Row 4 (Art) qualifies at 0.4 km and replaces best. Tracing four rows by hand proves the core logic works before a single map tile is drawn. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a software prototype like a cardboard-and-motor test rig for a robotics arm: you prove the gripping mechanism lifts a weight before painting the chassis. Walk down the recommendDock fixture row by row with a single scratch column labeled best. Row 1 (North) has only 1 bike, so skip it; Row 2 (Library) qualifies and sets best to Library at 0.5 km; Row 3 (Gym) qualifies at 0.9 km, which is not closer; Row 4 (Art) qualifies at 0.4 km and replaces best. Tracing four rows by hand proves the core logic works before a single map tile is drawn. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a software prototype like a cardboard-and-motor test rig for a robotics arm: you prove the gripping mechanism lifts a weight before painting the chassis. Walk down the recommendDock fixture row by row with a single scratch column labeled best. Row 1 (North) has only 1 bike, so skip it; Row 2 (Library) qualifies and sets best to Library at 0.5 km; Row 3 (Gym) qualifies at 0.9 km, which is not closer; Row 4 (Art) qualifies at 0.4 km and replaces best. Tracing four rows by hand proves the core logic works before a single map tile is drawn.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-13-transfer", title: "Try a small working version of an idea: school greenhouse club",
     skillId: S_csta3aAp13, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -184,10 +173,8 @@ const activities: Activity[] = [
   }, [
     "Members of a school greenhouse club plan an automated irrigation controller tied to soil moisture sensors. What should their first working prototype test before fabricating waterproof enclosures? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Members of a school greenhouse club plan an automated irrigation controller tied to soil moisture sensors. What should their first working prototype test before fabricating waterproof enclosures? Answer with a single key word, number, tap, or card choice.",
-    "Members of a school greenhouse club plan an automated irrigation controller tied to soil moisture sensors. What should their first working prototype test before fabricating waterproof enclosures? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips on the desk, members of a school greenhouse club plan an automated irrigation controller tied to soil moisture sensors. What should their first working prototype test before fabricating waterproof enclosures? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-13-show", title: "Try a small working version of an idea: show what you know",
     skillId: S_csta3aAp13, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-13","rubric-cards","help-cards"],
@@ -198,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "A food-pantry restock prototype flags every item where qty <= minStock across [{item: \"rice\", qty: 12, minStock: 15}, {item: \"oats\", qty: 20, minStock: 10}, {item: \"beans\", qty: 8, minStock: 8}, {item: \"pasta\", qty: 9, minStock: 5}]. Which items appear in the alert list? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A food-pantry restock prototype flags every item where qty <= minStock across [{item: \"rice\", qty: 12, minStock: 15}, {item: \"oats\", qty: 20, minStock: 10}, {item: \"beans\", qty: 8, minStock: 8}, {item: \"pasta\", qty: 9, minStock: 5}]. Which items appear in the alert list? Answer with a single key word, number, tap, or card choice.",
-    "A food-pantry restock prototype flags every item where qty <= minStock across [{item: \"rice\", qty: 12, minStock: 15}, {item: \"oats\", qty: 20, minStock: 10}, {item: \"beans\", qty: 8, minStock: 8}, {item: \"pasta\", qty: 9, minStock: 5}]. Which items appear in the alert list? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips on the desk, a food-pantry restock prototype flags every item where qty <= minStock across [{item: \"rice\", qty: 12, minStock: 15}, {item: \"oats\", qty: 20, minStock: 10}, {item: \"beans\", qty: 8, minStock: 8}, {item: \"pasta\", qty: 9, minStock: 5}]. Which items appear in the alert list? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-14-instruction", title: "Let one list replace repeated variables: worked example",
     skillId: S_csta3aAp14, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-14","steps"],
@@ -210,10 +195,8 @@ const activities: Activity[] = [
   }, [
     "Declaring separate variables such as temp1, temp2, temp3, and temp4 locks a program to one fixed count and forces you to duplicate nearly identical lines every time the dataset grows. Replacing repeated scalars with a single indexed list lets one concise loop inspect five readings or five thousand readings with zero structural rewrites. Pairing bracket indexing readings[i] with length(readings) generalizes the algorithm automatically because the loop upper bound adapts to whatever collection the caller supplies. Keep zero-based indexing sharp: a list of length 5 occupies indices 0 through 4, so looping up to length - 1 visits every element without stepping out of bounds. Follow the worked example step by step; replay or pause any part before continuing.",
     "Declaring separate variables such as temp1, temp2, temp3, and temp4 locks a program to one fixed count and forces you to duplicate nearly identical lines every time the dataset grows. Replacing repeated scalars with a single indexed list lets one concise loop inspect five readings or five thousand readings with zero structural rewrites. Pairing bracket indexing readings[i] with length(readings) generalizes the algorithm automatically because the loop upper bound adapts to whatever collection the caller supplies. Keep zero-based indexing sharp: a list of length 5 occupies indices 0 through 4, so looping up to length - 1 visits every element without stepping out of bounds. Listen or read along; use a key word, tap, or card when ready.",
-    "Declaring separate variables such as temp1, temp2, temp3, and temp4 locks a program to one fixed count and forces you to duplicate nearly identical lines every time the dataset grows. Replacing repeated scalars with a single indexed list lets one concise loop inspect five readings or five thousand readings with zero structural rewrites. Pairing bracket indexing readings[i] with length(readings) generalizes the algorithm automatically because the loop upper bound adapts to whatever collection the caller supplies. Keep zero-based indexing sharp: a list of length 5 occupies indices 0 through 4, so looping up to length - 1 visits every element without stepping out of bounds. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates mirroring the lesson board while reading aloud; no response is required yet. Say: Declaring separate variables such as temp1, temp2, temp3, and temp4 locks a program to one fixed count and forces you to duplicate nearly identical lines every time the dataset grows. Replacing repeated scalars with a single indexed list lets one concise loop inspect five readings or five thousand readings with zero structural rewrites. Pairing bracket indexing readings[i] with length(readings) generalizes the algorithm automatically because the loop upper bound adapts to whatever collection the caller supplies. Keep zero-based indexing sharp: a list of length 5 occupies indices 0 through 4, so looping up to length - 1 visits every element without stepping out of bounds.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-14-guided", title: "Let one list replace repeated variables: guided practice",
     skillId: S_csta3aAp14, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-14","steps"],
@@ -223,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "Trace countAbove([18, 24, 21, 29, 24], 23) using the generalized list procedure above. What value does the function return? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace countAbove([18, 24, 21, 29, 24], 23) using the generalized list procedure above. What value does the function return? Answer with a single key word, number, tap, or card choice.",
-    "Trace countAbove([18, 24, 21, 29, 24], 23) using the generalized list procedure above. What value does the function return? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates on the desk, trace countAbove([18, 24, 21, 29, 24], 23) using the generalized list procedure above. What value does the function return? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-14-independent", title: "Let one list replace repeated variables: independent check",
     skillId: S_csta3aAp14, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-14"],
@@ -236,10 +217,8 @@ const activities: Activity[] = [
   }, [
     "A lab monitor expands a temperature logger from 4 daily readings to a full 30-day month. How does storing values in a single readings list change maintenance compared to keeping 30 separate variables? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A lab monitor expands a temperature logger from 4 daily readings to a full 30-day month. How does storing values in a single readings list change maintenance compared to keeping 30 separate variables? Answer with a single key word, number, tap, or card choice.",
-    "A lab monitor expands a temperature logger from 4 daily readings to a full 30-day month. How does storing values in a single readings list change maintenance compared to keeping 30 separate variables? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates on the desk, a lab monitor expands a temperature logger from 4 daily readings to a full 30-day month. How does storing values in a single readings list change maintenance compared to keeping 30 separate variables? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-14-match", title: "Let one list replace repeated variables: sort and match",
     skillId: S_csta3aAp14, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-14"],
@@ -254,10 +233,8 @@ const activities: Activity[] = [
   }, [
     "Match each list expression on the left to the generalizing role it performs inside a collection-processing procedure. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each list expression on the left to the generalizing role it performs inside a collection-processing procedure. Tap, slide, or name each matching pair.",
-    "Match each list expression on the left to the generalizing role it performs inside a collection-processing procedure. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates on the desk, match each list expression on the left to the generalizing role it performs inside a collection-processing procedure. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-14-check", title: "Let one list replace repeated variables: formative check",
     skillId: S_csta3aAp14, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-14","rubric-cards"],
@@ -267,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "Start with levels = [40, 55, 70, 85]. A loop runs FOR i = 0 TO length(levels) - 1 and adds 10 to levels[i] whenever levels[i] < 60. After the loop ends, what is levels[1] + levels[2]? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Start with levels = [40, 55, 70, 85]. A loop runs FOR i = 0 TO length(levels) - 1 and adds 10 to levels[i] whenever levels[i] < 60. After the loop ends, what is levels[1] + levels[2]? Answer with a single key word, number, tap, or card choice.",
-    "Start with levels = [40, 55, 70, 85]. A loop runs FOR i = 0 TO length(levels) - 1 and adds 10 to levels[i] whenever levels[i] < 60. After the loop ends, what is levels[1] + levels[2]? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates on the desk, start with levels = [40, 55, 70, 85]. A loop runs FOR i = 0 TO length(levels) - 1 and adds 10 to levels[i] whenever levels[i] < 60. After the loop ends, what is levels[1] + levels[2]? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-14-reteach", title: "Let one list replace repeated variables: another way in",
     skillId: S_csta3aAp14, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-14","steps"],
@@ -279,10 +254,8 @@ const activities: Activity[] = [
   }, [
     "Picture an apartment mailbox wall labeled 0, 1, 2, 3, 4 instead of five separate houses scattered down a street. With one street address (readings) and a box number (i), a single mail carrier loop can check every box in order and stop cleanly at box length - 1. Write the array across the top of a sticky note, place index numbers 0 through 4 directly underneath each value, and slide a pointer across one slot per iteration. Whenever a new day of measurements arrives, you simply append another box to the wall without rewriting the carrier's instructions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture an apartment mailbox wall labeled 0, 1, 2, 3, 4 instead of five separate houses scattered down a street. With one street address (readings) and a box number (i), a single mail carrier loop can check every box in order and stop cleanly at box length - 1. Write the array across the top of a sticky note, place index numbers 0 through 4 directly underneath each value, and slide a pointer across one slot per iteration. Whenever a new day of measurements arrives, you simply append another box to the wall without rewriting the carrier's instructions. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture an apartment mailbox wall labeled 0, 1, 2, 3, 4 instead of five separate houses scattered down a street. With one street address (readings) and a box number (i), a single mail carrier loop can check every box in order and stop cleanly at box length - 1. Write the array across the top of a sticky note, place index numbers 0 through 4 directly underneath each value, and slide a pointer across one slot per iteration. Whenever a new day of measurements arrives, you simply append another box to the wall without rewriting the carrier's instructions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates mirroring the lesson board while reading aloud; no response is required yet. Say: Picture an apartment mailbox wall labeled 0, 1, 2, 3, 4 instead of five separate houses scattered down a street. With one street address (readings) and a box number (i), a single mail carrier loop can check every box in order and stop cleanly at box length - 1. Write the array across the top of a sticky note, place index numbers 0 through 4 directly underneath each value, and slide a pointer across one slot per iteration. Whenever a new day of measurements arrives, you simply append another box to the wall without rewriting the carrier's instructions.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-14-transfer", title: "Let one list replace repeated variables: robotics sensor array",
     skillId: S_csta3aAp14, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -293,10 +266,8 @@ const activities: Activity[] = [
   }, [
     "A robotics team currently compares sensorA, sensorB, sensorC, and sensorD using six pairwise IF checks to find the closest obstacle, and plans to mount 12 ultrasonic sensors next month. Which refactor best prepares the code? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A robotics team currently compares sensorA, sensorB, sensorC, and sensorD using six pairwise IF checks to find the closest obstacle, and plans to mount 12 ultrasonic sensors next month. Which refactor best prepares the code? Answer with a single key word, number, tap, or card choice.",
-    "A robotics team currently compares sensorA, sensorB, sensorC, and sensorD using six pairwise IF checks to find the closest obstacle, and plans to mount 12 ultrasonic sensors next month. Which refactor best prepares the code? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates on the desk, a robotics team currently compares sensorA, sensorB, sensorC, and sensorD using six pairwise IF checks to find the closest obstacle, and plans to mount 12 ultrasonic sensors next month. Which refactor best prepares the code? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-14-show", title: "Let one list replace repeated variables: show what you know",
     skillId: S_csta3aAp14, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-14","rubric-cards","help-cards"],
@@ -307,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "A generalized grading procedure dropLowestMean(scores) sums all values in scores, subtracts the smallest element, and divides by length(scores) - 1. What result does it return for scores = [80, 94, 68, 90]? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A generalized grading procedure dropLowestMean(scores) sums all values in scores, subtracts the smallest element, and divides by length(scores) - 1. What result does it return for scores = [80, 94, 68, 90]? Answer with a single key word, number, tap, or card choice.",
-    "A generalized grading procedure dropLowestMean(scores) sums all values in scores, subtracts the smallest element, and divides by length(scores) - 1. What result does it return for scores = [80, 94, 68, 90]? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates on the desk, a generalized grading procedure dropLowestMean(scores) sums all values in scores, subtracts the smallest element, and divides by length(scores) - 1. What result does it return for scores = [80, 94, 68, 90]? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-15-control-choice-instruction", title: "Choose a control structure for a reason: worked example",
     skillId: S_csta3aAp15ControlChoice, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-15-control-choice","steps"],
@@ -319,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Selecting a control structure is an engineering tradeoff across runtime step count, readability, and implementation constraints rather than a matter of habit. Comparing Approach A and Approach B on a sorted 1,024-entry roster shows the stakes clearly: a linear FOR loop checks up to 1,024 entries when a target is absent, whereas a binary-search WHILE loop halves the search window on every pass and finishes in at most 11 comparisons. Yet binary search carries a strict precondition—the data must stay sorted—and adds pointer bookkeeping that can hide off-by-one bugs. Sound justification always weighs problem size, data invariants, and human clarity together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Selecting a control structure is an engineering tradeoff across runtime step count, readability, and implementation constraints rather than a matter of habit. Comparing Approach A and Approach B on a sorted 1,024-entry roster shows the stakes clearly: a linear FOR loop checks up to 1,024 entries when a target is absent, whereas a binary-search WHILE loop halves the search window on every pass and finishes in at most 11 comparisons. Yet binary search carries a strict precondition—the data must stay sorted—and adds pointer bookkeeping that can hide off-by-one bugs. Sound justification always weighs problem size, data invariants, and human clarity together. Listen or read along; use a key word, tap, or card when ready.",
-    "Selecting a control structure is an engineering tradeoff across runtime step count, readability, and implementation constraints rather than a matter of habit. Comparing Approach A and Approach B on a sorted 1,024-entry roster shows the stakes clearly: a linear FOR loop checks up to 1,024 entries when a target is absent, whereas a binary-search WHILE loop halves the search window on every pass and finishes in at most 11 comparisons. Yet binary search carries a strict precondition—the data must stay sorted—and adds pointer bookkeeping that can hide off-by-one bugs. Sound justification always weighs problem size, data invariants, and human clarity together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful control-structure comparison charts, operation-count trace tables, and Big-O growth cards mirroring the lesson board while reading aloud; no response is required yet. Say: Selecting a control structure is an engineering tradeoff across runtime step count, readability, and implementation constraints rather than a matter of habit. Comparing Approach A and Approach B on a sorted 1,024-entry roster shows the stakes clearly: a linear FOR loop checks up to 1,024 entries when a target is absent, whereas a binary-search WHILE loop halves the search window on every pass and finishes in at most 11 comparisons. Yet binary search carries a strict precondition—the data must stay sorted—and adds pointer bookkeeping that can hide off-by-one bugs. Sound justification always weighs problem size, data invariants, and human clarity together.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-15-control-choice-guided", title: "Choose a control structure for a reason: guided practice",
     skillId: S_csta3aAp15ControlChoice, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-15-control-choice","steps"],
@@ -332,10 +299,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a target ID is larger than every entry in the sorted 1,024-student roster. How do the worst-case comparison counts of Approach A and Approach B compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a target ID is larger than every entry in the sorted 1,024-student roster. How do the worst-case comparison counts of Approach A and Approach B compare? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a target ID is larger than every entry in the sorted 1,024-student roster. How do the worst-case comparison counts of Approach A and Approach B compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful control-structure comparison charts, operation-count trace tables, and Big-O growth cards on the desk, suppose a target ID is larger than every entry in the sorted 1,024-student roster. How do the worst-case comparison counts of Approach A and Approach B compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-15-control-choice-independent", title: "Choose a control structure for a reason: independent check",
     skillId: S_csta3aAp15ControlChoice, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-15-control-choice"],
@@ -345,10 +310,8 @@ const activities: Activity[] = [
   }, [
     "A console program reads user commands until the user types \"QUIT\", and nobody knows beforehand whether the user will enter 3 commands or 300. Which loop choice is strongest and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A console program reads user commands until the user types \"QUIT\", and nobody knows beforehand whether the user will enter 3 commands or 300. Which loop choice is strongest and why? Answer with a single key word, number, tap, or card choice.",
-    "A console program reads user commands until the user types \"QUIT\", and nobody knows beforehand whether the user will enter 3 commands or 300. Which loop choice is strongest and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful control-structure comparison charts, operation-count trace tables, and Big-O growth cards on the desk, a console program reads user commands until the user types \"QUIT\", and nobody knows beforehand whether the user will enter 3 commands or 300. Which loop choice is strongest and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-15-control-choice-match", title: "Choose a control structure for a reason: sort and match",
     skillId: S_csta3aAp15ControlChoice, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-15-control-choice"],
@@ -363,10 +326,8 @@ const activities: Activity[] = [
   }, [
     "Match each control structure on the left to the strongest engineering rationale for selecting it on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each control structure on the left to the strongest engineering rationale for selecting it on the right. Tap, slide, or name each matching pair.",
-    "Match each control structure on the left to the strongest engineering rationale for selecting it on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful control-structure comparison charts, operation-count trace tables, and Big-O growth cards on the desk, match each control structure on the left to the strongest engineering rationale for selecting it on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-15-control-choice-check", title: "Choose a control structure for a reason: formative check",
     skillId: S_csta3aAp15ControlChoice, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-15-control-choice","rubric-cards"],
@@ -376,10 +337,8 @@ const activities: Activity[] = [
   }, [
     "To detect duplicate badge IDs among 200 conference attendees, Design 1 uses nested loops comparing every unordered pair (i < j), while Design 2 inserts each ID into a hash set in one pass. How many pair comparisons does Design 1 perform in the worst case? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To detect duplicate badge IDs among 200 conference attendees, Design 1 uses nested loops comparing every unordered pair (i < j), while Design 2 inserts each ID into a hash set in one pass. How many pair comparisons does Design 1 perform in the worst case? Answer with a single key word, number, tap, or card choice.",
-    "To detect duplicate badge IDs among 200 conference attendees, Design 1 uses nested loops comparing every unordered pair (i < j), while Design 2 inserts each ID into a hash set in one pass. How many pair comparisons does Design 1 perform in the worst case? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful control-structure comparison charts, operation-count trace tables, and Big-O growth cards on the desk, to detect duplicate badge IDs among 200 conference attendees, Design 1 uses nested loops comparing every unordered pair (i < j), while Design 2 inserts each ID into a hash set in one pass. How many pair comparisons does Design 1 perform in the worst case? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-15-control-choice-reteach", title: "Choose a control structure for a reason: another way in",
     skillId: S_csta3aAp15ControlChoice, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-15-control-choice","steps"],
@@ -388,10 +347,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate any control structure with three quick questions: How many steps does it scale to? What assumption does it require? Will another programmer read it cleanly? For binary search on 1,024 sorted items, write the remaining window size after each check: 1024 -> 512 -> 256 -> 128 -> 64 -> 32 -> 16 -> 8 -> 4 -> 2 -> 1 -> empty, totaling 11 checks versus 1,024 for a linear scan. Conversely, if the list holds 10 unsorted items that change every minute, the simpler linear FOR loop wins because maintaining sort order costs more effort and complexity than scanning 10 entries. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluate any control structure with three quick questions: How many steps does it scale to? What assumption does it require? Will another programmer read it cleanly? For binary search on 1,024 sorted items, write the remaining window size after each check: 1024 -> 512 -> 256 -> 128 -> 64 -> 32 -> 16 -> 8 -> 4 -> 2 -> 1 -> empty, totaling 11 checks versus 1,024 for a linear scan. Conversely, if the list holds 10 unsorted items that change every minute, the simpler linear FOR loop wins because maintaining sort order costs more effort and complexity than scanning 10 entries. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluate any control structure with three quick questions: How many steps does it scale to? What assumption does it require? Will another programmer read it cleanly? For binary search on 1,024 sorted items, write the remaining window size after each check: 1024 -> 512 -> 256 -> 128 -> 64 -> 32 -> 16 -> 8 -> 4 -> 2 -> 1 -> empty, totaling 11 checks versus 1,024 for a linear scan. Conversely, if the list holds 10 unsorted items that change every minute, the simpler linear FOR loop wins because maintaining sort order costs more effort and complexity than scanning 10 entries. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful control-structure comparison charts, operation-count trace tables, and Big-O growth cards mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluate any control structure with three quick questions: How many steps does it scale to? What assumption does it require? Will another programmer read it cleanly? For binary search on 1,024 sorted items, write the remaining window size after each check: 1024 -> 512 -> 256 -> 128 -> 64 -> 32 -> 16 -> 8 -> 4 -> 2 -> 1 -> empty, totaling 11 checks versus 1,024 for a linear scan. Conversely, if the list holds 10 unsorted items that change every minute, the simpler linear FOR loop wins because maintaining sort order costs more effort and complexity than scanning 10 entries.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-15-control-choice-transfer", title: "Choose a control structure for a reason: audio playlist queue",
     skillId: S_csta3aAp15ControlChoice, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -402,10 +359,8 @@ const activities: Activity[] = [
   }, [
     "A student audio player holds a 12-track queue that listeners frequently drag into custom unsorted orders. Why is keeping a linear FOR loop to locate a song by title preferable to maintaining binary search here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student audio player holds a 12-track queue that listeners frequently drag into custom unsorted orders. Why is keeping a linear FOR loop to locate a song by title preferable to maintaining binary search here? Answer with a single key word, number, tap, or card choice.",
-    "A student audio player holds a 12-track queue that listeners frequently drag into custom unsorted orders. Why is keeping a linear FOR loop to locate a song by title preferable to maintaining binary search here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful control-structure comparison charts, operation-count trace tables, and Big-O growth cards on the desk, a student audio player holds a 12-track queue that listeners frequently drag into custom unsorted orders. Why is keeping a linear FOR loop to locate a song by title preferable to maintaining binary search here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-15-control-choice-show", title: "Choose a control structure for a reason: show what you know",
     skillId: S_csta3aAp15ControlChoice, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-15-control-choice","rubric-cards","help-cards"],
@@ -416,10 +371,8 @@ const activities: Activity[] = [
   }, [
     "A checkout validation procedure currently nests four IF blocks inside one another (user signed in -> cart non-empty -> address valid -> payment authorized), burying the success action four tabs deep. Which refactor improves readability while preserving identical behavior? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A checkout validation procedure currently nests four IF blocks inside one another (user signed in -> cart non-empty -> address valid -> payment authorized), burying the success action four tabs deep. Which refactor improves readability while preserving identical behavior? Answer with a single key word, number, tap, or card choice.",
-    "A checkout validation procedure currently nests four IF blocks inside one another (user signed in -> cart non-empty -> address valid -> payment authorized), burying the success action four tabs deep. Which refactor improves readability while preserving identical behavior? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful control-structure comparison charts, operation-count trace tables, and Big-O growth cards on the desk, a checkout validation procedure currently nests four IF blocks inside one another (user signed in -> cart non-empty -> address valid -> payment authorized), burying the success action four tabs deep. Which refactor improves readability while preserving identical behavior? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-16-instruction", title: "Make events drive an interactive project: worked example",
     skillId: S_csta3aAp16, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-16","steps"],
@@ -428,10 +381,8 @@ const activities: Activity[] = [
   }, [
     "Unlike top-to-bottom batch scripts that run once and exit, event-driven programs stay idle until an external trigger—a button click, keypress, sensor pulse, or timer tick—fires a registered handler. What a handler does depends on both the incoming event and the program's current state variables. In the Study-Room Booking Kiosk, clicking Reserve does not automatically open the dialog; it checks selectedRoom and the booked list first so an unavailable room cannot be double-booked. Mapping every event alongside the state variables it reads and updates prevents dead-end screens and inconsistent interfaces. Follow the worked example step by step; replay or pause any part before continuing.",
     "Unlike top-to-bottom batch scripts that run once and exit, event-driven programs stay idle until an external trigger—a button click, keypress, sensor pulse, or timer tick—fires a registered handler. What a handler does depends on both the incoming event and the program's current state variables. In the Study-Room Booking Kiosk, clicking Reserve does not automatically open the dialog; it checks selectedRoom and the booked list first so an unavailable room cannot be double-booked. Mapping every event alongside the state variables it reads and updates prevents dead-end screens and inconsistent interfaces. Listen or read along; use a key word, tap, or card when ready.",
-    "Unlike top-to-bottom batch scripts that run once and exit, event-driven programs stay idle until an external trigger—a button click, keypress, sensor pulse, or timer tick—fires a registered handler. What a handler does depends on both the incoming event and the program's current state variables. In the Study-Room Booking Kiosk, clicking Reserve does not automatically open the dialog; it checks selectedRoom and the booked list first so an unavailable room cannot be double-booked. Mapping every event alongside the state variables it reads and updates prevents dead-end screens and inconsistent interfaces. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful event-to-state transition cards, UI wireframe boards, and state-variable trace mats mirroring the lesson board while reading aloud; no response is required yet. Say: Unlike top-to-bottom batch scripts that run once and exit, event-driven programs stay idle until an external trigger—a button click, keypress, sensor pulse, or timer tick—fires a registered handler. What a handler does depends on both the incoming event and the program's current state variables. In the Study-Room Booking Kiosk, clicking Reserve does not automatically open the dialog; it checks selectedRoom and the booked list first so an unavailable room cannot be double-booked. Mapping every event alongside the state variables it reads and updates prevents dead-end screens and inconsistent interfaces.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-16-guided", title: "Make events drive an interactive project: guided practice",
     skillId: S_csta3aAp16, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-16","steps"],
@@ -441,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "Starting from the initial kiosk state, a student triggers four events in order: roomClick(\"B204\"), reserveClick(), roomClick(\"C108\"), reserveClick(). What state values exist right after the fourth event? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting from the initial kiosk state, a student triggers four events in order: roomClick(\"B204\"), reserveClick(), roomClick(\"C108\"), reserveClick(). What state values exist right after the fourth event? Answer with a single key word, number, tap, or card choice.",
-    "Starting from the initial kiosk state, a student triggers four events in order: roomClick(\"B204\"), reserveClick(), roomClick(\"C108\"), reserveClick(). What state values exist right after the fourth event? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-to-state transition cards, UI wireframe boards, and state-variable trace mats on the desk, starting from the initial kiosk state, a student triggers four events in order: roomClick(\"B204\"), reserveClick(), roomClick(\"C108\"), reserveClick(). What state values exist right after the fourth event? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-16-independent", title: "Make events drive an interactive project: independent check",
     skillId: S_csta3aAp16, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-16"],
@@ -454,10 +403,8 @@ const activities: Activity[] = [
   }, [
     "Why do graphical applications register event listeners with the runtime environment instead of running an infinite WHILE loop that constantly checks whether a mouse button is pressed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do graphical applications register event listeners with the runtime environment instead of running an infinite WHILE loop that constantly checks whether a mouse button is pressed? Answer with a single key word, number, tap, or card choice.",
-    "Why do graphical applications register event listeners with the runtime environment instead of running an infinite WHILE loop that constantly checks whether a mouse button is pressed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-to-state transition cards, UI wireframe boards, and state-variable trace mats on the desk, why do graphical applications register event listeners with the runtime environment instead of running an infinite WHILE loop that constantly checks whether a mouse button is pressed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-16-match", title: "Make events drive an interactive project: sort and match",
     skillId: S_csta3aAp16, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-16"],
@@ -472,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "Match each event-driven architecture term on the left to its concrete counterpart in the study-room kiosk design. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each event-driven architecture term on the left to its concrete counterpart in the study-room kiosk design. Tap, slide, or name each matching pair.",
-    "Match each event-driven architecture term on the left to its concrete counterpart in the study-room kiosk design. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful event-to-state transition cards, UI wireframe boards, and state-variable trace mats on the desk, match each event-driven architecture term on the left to its concrete counterpart in the study-room kiosk design. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-16-check", title: "Make events drive an interactive project: formative check",
     skillId: S_csta3aAp16, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-16","rubric-cards"],
@@ -485,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "In a campus accessibility map, a student notices that clicking the \"Step-Free Entrances\" filter checkbox accidentally clears their typed building search query. Which handler bug explains this behavior? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a campus accessibility map, a student notices that clicking the \"Step-Free Entrances\" filter checkbox accidentally clears their typed building search query. Which handler bug explains this behavior? Answer with a single key word, number, tap, or card choice.",
-    "In a campus accessibility map, a student notices that clicking the \"Step-Free Entrances\" filter checkbox accidentally clears their typed building search query. Which handler bug explains this behavior? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-to-state transition cards, UI wireframe boards, and state-variable trace mats on the desk, in a campus accessibility map, a student notices that clicking the \"Step-Free Entrances\" filter checkbox accidentally clears their typed building search query. Which handler bug explains this behavior? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-16-reteach", title: "Make events drive an interactive project: another way in",
     skillId: S_csta3aAp16, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-16","steps"],
@@ -497,10 +440,8 @@ const activities: Activity[] = [
   }, [
     "Treat an event-driven app like a board game where each player action moves tokens on a shared state table. Draw three columns—selectedRoom, confirmOpen, and booked—and write one new row each time an event fires. When roomClick(\"B204\") runs, selectedRoom becomes \"B204\" and confirmOpen stays false. When reserveClick() runs next, \"B204\" is already in booked, so only the banner triggers and confirmOpen remains false. Then roomClick(\"C108\") updates selectedRoom, and the second reserveClick() flips confirmOpen to true because \"C108\" is open. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat an event-driven app like a board game where each player action moves tokens on a shared state table. Draw three columns—selectedRoom, confirmOpen, and booked—and write one new row each time an event fires. When roomClick(\"B204\") runs, selectedRoom becomes \"B204\" and confirmOpen stays false. When reserveClick() runs next, \"B204\" is already in booked, so only the banner triggers and confirmOpen remains false. Then roomClick(\"C108\") updates selectedRoom, and the second reserveClick() flips confirmOpen to true because \"C108\" is open. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat an event-driven app like a board game where each player action moves tokens on a shared state table. Draw three columns—selectedRoom, confirmOpen, and booked—and write one new row each time an event fires. When roomClick(\"B204\") runs, selectedRoom becomes \"B204\" and confirmOpen stays false. When reserveClick() runs next, \"B204\" is already in booked, so only the banner triggers and confirmOpen remains false. Then roomClick(\"C108\") updates selectedRoom, and the second reserveClick() flips confirmOpen to true because \"C108\" is open. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful event-to-state transition cards, UI wireframe boards, and state-variable trace mats mirroring the lesson board while reading aloud; no response is required yet. Say: Treat an event-driven app like a board game where each player action moves tokens on a shared state table. Draw three columns—selectedRoom, confirmOpen, and booked—and write one new row each time an event fires. When roomClick(\"B204\") runs, selectedRoom becomes \"B204\" and confirmOpen stays false. When reserveClick() runs next, \"B204\" is already in booked, so only the banner triggers and confirmOpen remains false. Then roomClick(\"C108\") updates selectedRoom, and the second reserveClick() flips confirmOpen to true because \"C108\" is open.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-16-transfer", title: "Make events drive an interactive project: civic budget simulator",
     skillId: S_csta3aAp16, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -511,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "A high-school civics class builds an interactive city-budget simulator with department spending sliders. How should the ON sliderChange handler keep proposals valid when total allocations exceed tax revenue? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high-school civics class builds an interactive city-budget simulator with department spending sliders. How should the ON sliderChange handler keep proposals valid when total allocations exceed tax revenue? Answer with a single key word, number, tap, or card choice.",
-    "A high-school civics class builds an interactive city-budget simulator with department spending sliders. How should the ON sliderChange handler keep proposals valid when total allocations exceed tax revenue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-to-state transition cards, UI wireframe boards, and state-variable trace mats on the desk, a high-school civics class builds an interactive city-budget simulator with department spending sliders. How should the ON sliderChange handler keep proposals valid when total allocations exceed tax revenue? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-16-show", title: "Make events drive an interactive project: show what you know",
     skillId: S_csta3aAp16, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-16","rubric-cards","help-cards"],
@@ -525,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "A video player tracks state status = \"stopped\" and captionsOn = false. ON captionToggle() flips captionsOn; ON playPause() switches \"stopped\" or \"paused\" to \"playing\" and \"playing\" to \"paused\"; ON stopClick() sets status = \"stopped\". After captionToggle(), playPause(), playPause(), stopClick(), what is the final state? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A video player tracks state status = \"stopped\" and captionsOn = false. ON captionToggle() flips captionsOn; ON playPause() switches \"stopped\" or \"paused\" to \"playing\" and \"playing\" to \"paused\"; ON stopClick() sets status = \"stopped\". After captionToggle(), playPause(), playPause(), stopClick(), what is the final state? Answer with a single key word, number, tap, or card choice.",
-    "A video player tracks state status = \"stopped\" and captionsOn = false. ON captionToggle() flips captionsOn; ON playPause() switches \"stopped\" or \"paused\" to \"playing\" and \"playing\" to \"paused\"; ON stopClick() sets status = \"stopped\". After captionToggle(), playPause(), playPause(), stopClick(), what is the final state? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-to-state transition cards, UI wireframe boards, and state-variable trace mats on the desk, a video player tracks state status = \"stopped\" and captionsOn = false. ON captionToggle() flips captionsOn; ON playPause() switches \"stopped\" or \"paused\" to \"playing\" and \"playing\" to \"paused\"; ON stopClick() sets status = \"stopped\". After captionToggle(), playPause(), playPause(), stopClick(), what is the final state? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-18-instruction", title: "Connect procedures and data into a program: worked example",
     skillId: S_csta3aAp18, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-18","steps"],
@@ -537,10 +474,8 @@ const activities: Activity[] = [
   }, [
     "Complex programs stay manageable when you separate data definitions from focused, single-purpose procedures that communicate through explicit parameters and return values. In the Robotics Delivery Planner, calcEnergy handles only physics estimation, canCompleteTrip enforces the 15% battery reserve policy, and planDelivery coordinates both on a structured trip record. Passing inputs explicitly and returning outputs—rather than mutating hidden global variables—means you can test calcEnergy independently, reuse it in a route optimizer, and trace every value moving across module boundaries without surprises. Follow the worked example step by step; replay or pause any part before continuing.",
     "Complex programs stay manageable when you separate data definitions from focused, single-purpose procedures that communicate through explicit parameters and return values. In the Robotics Delivery Planner, calcEnergy handles only physics estimation, canCompleteTrip enforces the 15% battery reserve policy, and planDelivery coordinates both on a structured trip record. Passing inputs explicitly and returning outputs—rather than mutating hidden global variables—means you can test calcEnergy independently, reuse it in a route optimizer, and trace every value moving across module boundaries without surprises. Listen or read along; use a key word, tap, or card when ready.",
-    "Complex programs stay manageable when you separate data definitions from focused, single-purpose procedures that communicate through explicit parameters and return values. In the Robotics Delivery Planner, calcEnergy handles only physics estimation, canCompleteTrip enforces the 15% battery reserve policy, and planDelivery coordinates both on a structured trip record. Passing inputs explicitly and returning outputs—rather than mutating hidden global variables—means you can test calcEnergy independently, reuse it in a route optimizer, and trace every value moving across module boundaries without surprises. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful procedure interface cards (inputs/returns), data-record schema strips, and call-stack trace sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Complex programs stay manageable when you separate data definitions from focused, single-purpose procedures that communicate through explicit parameters and return values. In the Robotics Delivery Planner, calcEnergy handles only physics estimation, canCompleteTrip enforces the 15% battery reserve policy, and planDelivery coordinates both on a structured trip record. Passing inputs explicitly and returning outputs—rather than mutating hidden global variables—means you can test calcEnergy independently, reuse it in a route optimizer, and trace every value moving across module boundaries without surprises.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-18-guided", title: "Connect procedures and data into a program: guided practice",
     skillId: S_csta3aAp18, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-18","steps"],
@@ -550,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "Trace planDelivery({ distanceM: 40, payloadKg: 4 }, 200) through all three procedures. What intermediate numbers and final decision are produced? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace planDelivery({ distanceM: 40, payloadKg: 4 }, 200) through all three procedures. What intermediate numbers and final decision are produced? Answer with a single key word, number, tap, or card choice.",
-    "Trace planDelivery({ distanceM: 40, payloadKg: 4 }, 200) through all three procedures. What intermediate numbers and final decision are produced? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procedure interface cards (inputs/returns), data-record schema strips, and call-stack trace sheets on the desk, trace planDelivery({ distanceM: 40, payloadKg: 4 }, 200) through all three procedures. What intermediate numbers and final decision are produced? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-18-independent", title: "Connect procedures and data into a program: independent check",
     skillId: S_csta3aAp18, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-18"],
@@ -563,10 +496,8 @@ const activities: Activity[] = [
   }, [
     "Why is having canCompleteTrip return a boolean value superior to having it print \"GO\" directly to the screen and edit a global status variable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is having canCompleteTrip return a boolean value superior to having it print \"GO\" directly to the screen and edit a global status variable? Answer with a single key word, number, tap, or card choice.",
-    "Why is having canCompleteTrip return a boolean value superior to having it print \"GO\" directly to the screen and edit a global status variable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procedure interface cards (inputs/returns), data-record schema strips, and call-stack trace sheets on the desk, why is having canCompleteTrip return a boolean value superior to having it print \"GO\" directly to the screen and edit a global status variable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-18-match", title: "Connect procedures and data into a program: sort and match",
     skillId: S_csta3aAp18, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-18"],
@@ -581,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "Match each modular programming component on the left to its interface responsibility in a multi-procedure program. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each modular programming component on the left to its interface responsibility in a multi-procedure program. Tap, slide, or name each matching pair.",
-    "Match each modular programming component on the left to its interface responsibility in a multi-procedure program. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful procedure interface cards (inputs/returns), data-record schema strips, and call-stack trace sheets on the desk, match each modular programming component on the left to its interface responsibility in a multi-procedure program. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-18-check", title: "Connect procedures and data into a program: formative check",
     skillId: S_csta3aAp18, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-18","rubric-cards"],
@@ -594,10 +523,8 @@ const activities: Activity[] = [
   }, [
     "Two helper procedures work together: normalizeScore(raw, maxPts) returns round((raw / maxPts) * 100), and assignBand(pct) returns \"High\" if pct >= 85, \"Mid\" if pct >= 70, else \"Low\". What does assignBand(normalizeScore(34, 40)) return? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two helper procedures work together: normalizeScore(raw, maxPts) returns round((raw / maxPts) * 100), and assignBand(pct) returns \"High\" if pct >= 85, \"Mid\" if pct >= 70, else \"Low\". What does assignBand(normalizeScore(34, 40)) return? Answer with a single key word, number, tap, or card choice.",
-    "Two helper procedures work together: normalizeScore(raw, maxPts) returns round((raw / maxPts) * 100), and assignBand(pct) returns \"High\" if pct >= 85, \"Mid\" if pct >= 70, else \"Low\". What does assignBand(normalizeScore(34, 40)) return? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procedure interface cards (inputs/returns), data-record schema strips, and call-stack trace sheets on the desk, two helper procedures work together: normalizeScore(raw, maxPts) returns round((raw / maxPts) * 100), and assignBand(pct) returns \"High\" if pct >= 85, \"Mid\" if pct >= 70, else \"Low\". What does assignBand(normalizeScore(34, 40)) return? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-18-reteach", title: "Connect procedures and data into a program: another way in",
     skillId: S_csta3aAp18, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-18","steps"],
@@ -606,10 +533,8 @@ const activities: Activity[] = [
   }, [
     "Imagine procedures as specialized kitchen stations passing labeled trays through a service window. Station 1 (calcEnergy) receives distance 40 and payload 4, computes 2 + 0.5 * 4 = 4, multiplies 40 * 4 = 160, and slides 160 back through the window. Station 2 (canCompleteTrip) receives battery 200 and needed 160, calculates 85% of 200 as 170, verifies 160 <= 170, and returns true. Station 3 (planDelivery) simply reads true and outputs \"GO\". Because each station touches only its tray, replacing the energy formula later requires editing just one function. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine procedures as specialized kitchen stations passing labeled trays through a service window. Station 1 (calcEnergy) receives distance 40 and payload 4, computes 2 + 0.5 * 4 = 4, multiplies 40 * 4 = 160, and slides 160 back through the window. Station 2 (canCompleteTrip) receives battery 200 and needed 160, calculates 85% of 200 as 170, verifies 160 <= 170, and returns true. Station 3 (planDelivery) simply reads true and outputs \"GO\". Because each station touches only its tray, replacing the energy formula later requires editing just one function. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine procedures as specialized kitchen stations passing labeled trays through a service window. Station 1 (calcEnergy) receives distance 40 and payload 4, computes 2 + 0.5 * 4 = 4, multiplies 40 * 4 = 160, and slides 160 back through the window. Station 2 (canCompleteTrip) receives battery 200 and needed 160, calculates 85% of 200 as 170, verifies 160 <= 170, and returns true. Station 3 (planDelivery) simply reads true and outputs \"GO\". Because each station touches only its tray, replacing the energy formula later requires editing just one function. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful procedure interface cards (inputs/returns), data-record schema strips, and call-stack trace sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine procedures as specialized kitchen stations passing labeled trays through a service window. Station 1 (calcEnergy) receives distance 40 and payload 4, computes 2 + 0.5 * 4 = 4, multiplies 40 * 4 = 160, and slides 160 back through the window. Station 2 (canCompleteTrip) receives battery 200 and needed 160, calculates 85% of 200 as 170, verifies 160 <= 170, and returns true. Station 3 (planDelivery) simply reads true and outputs \"GO\". Because each station touches only its tray, replacing the energy formula later requires editing just one function.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-18-transfer", title: "Connect procedures and data into a program: school theater box office",
     skillId: S_csta3aAp18, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -620,10 +545,8 @@ const activities: Activity[] = [
   }, [
     "A drama club separates its ticketing project into PricingService (computes totals from seat tier and student discounts) and SeatInventory (reserves specific seat IDs). What interface design connects the two modules most reliably? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A drama club separates its ticketing project into PricingService (computes totals from seat tier and student discounts) and SeatInventory (reserves specific seat IDs). What interface design connects the two modules most reliably? Answer with a single key word, number, tap, or card choice.",
-    "A drama club separates its ticketing project into PricingService (computes totals from seat tier and student discounts) and SeatInventory (reserves specific seat IDs). What interface design connects the two modules most reliably? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procedure interface cards (inputs/returns), data-record schema strips, and call-stack trace sheets on the desk, a drama club separates its ticketing project into PricingService (computes totals from seat tier and student discounts) and SeatInventory (reserves specific seat IDs). What interface design connects the two modules most reliably? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-18-show", title: "Connect procedures and data into a program: show what you know",
     skillId: S_csta3aAp18, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-18","rubric-cards","help-cards"],
@@ -634,10 +557,8 @@ const activities: Activity[] = [
   }, [
     "A procedure applyDiscount(prices, rate) multiplies every element of the passed prices list in place by (1 - rate) and returns the new sum. A caller runs orig = sum(cart); disc = applyDiscount(cart, 0.10); afterSum = sum(cart) on cart = [20, 30, 50]. Why does afterSum equal 90 instead of 100, and how should the bug be fixed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A procedure applyDiscount(prices, rate) multiplies every element of the passed prices list in place by (1 - rate) and returns the new sum. A caller runs orig = sum(cart); disc = applyDiscount(cart, 0.10); afterSum = sum(cart) on cart = [20, 30, 50]. Why does afterSum equal 90 instead of 100, and how should the bug be fixed? Answer with a single key word, number, tap, or card choice.",
-    "A procedure applyDiscount(prices, rate) multiplies every element of the passed prices list in place by (1 - rate) and returns the new sum. A caller runs orig = sum(cart); disc = applyDiscount(cart, 0.10); afterSum = sum(cart) on cart = [20, 30, 50]. Why does afterSum equal 90 instead of 100, and how should the bug be fixed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procedure interface cards (inputs/returns), data-record schema strips, and call-stack trace sheets on the desk, a procedure applyDiscount(prices, rate) multiplies every element of the passed prices list in place by (1 - rate) and returns the new sum. A caller runs orig = sum(cart); disc = applyDiscount(cart, 0.10); afterSum = sum(cart) on cart = [20, 30, 50]. Why does afterSum equal 90 instead of 100, and how should the bug be fixed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-19-instruction", title: "Build around more than one user experience: worked example",
     skillId: S_csta3aAp19, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-19","steps"],
@@ -646,10 +567,8 @@ const activities: Activity[] = [
   }, [
     "Software designed around the developer's own device and habits almost always breaks down for broader audiences with different screens, workflows, and language needs. Systematic user-centered development starts by observing distinct personas attempting realistic tasks, recording concrete friction points rather than guessing preferences. Notice how the Course-Scheduling Portal's three personas have genuinely competing layout needs: students on phones need single-column cards with a sticky Save bar, while counselors auditing 300 schedules need a dense multi-semester desktop grid. Iterative engineering synthesizes feedback into adaptive designs and re-tests revisions with each audience before shipping. Follow the worked example step by step; replay or pause any part before continuing.",
     "Software designed around the developer's own device and habits almost always breaks down for broader audiences with different screens, workflows, and language needs. Systematic user-centered development starts by observing distinct personas attempting realistic tasks, recording concrete friction points rather than guessing preferences. Notice how the Course-Scheduling Portal's three personas have genuinely competing layout needs: students on phones need single-column cards with a sticky Save bar, while counselors auditing 300 schedules need a dense multi-semester desktop grid. Iterative engineering synthesizes feedback into adaptive designs and re-tests revisions with each audience before shipping. Listen or read along; use a key word, tap, or card when ready.",
-    "Software designed around the developer's own device and habits almost always breaks down for broader audiences with different screens, workflows, and language needs. Systematic user-centered development starts by observing distinct personas attempting realistic tasks, recording concrete friction points rather than guessing preferences. Notice how the Course-Scheduling Portal's three personas have genuinely competing layout needs: students on phones need single-column cards with a sticky Save bar, while counselors auditing 300 schedules need a dense multi-semester desktop grid. Iterative engineering synthesizes feedback into adaptive designs and re-tests revisions with each audience before shipping. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful user-persona cards, structured usability observation logs, and iterative revision matrices mirroring the lesson board while reading aloud; no response is required yet. Say: Software designed around the developer's own device and habits almost always breaks down for broader audiences with different screens, workflows, and language needs. Systematic user-centered development starts by observing distinct personas attempting realistic tasks, recording concrete friction points rather than guessing preferences. Notice how the Course-Scheduling Portal's three personas have genuinely competing layout needs: students on phones need single-column cards with a sticky Save bar, while counselors auditing 300 schedules need a dense multi-semester desktop grid. Iterative engineering synthesizes feedback into adaptive designs and re-tests revisions with each audience before shipping.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-19-guided", title: "Build around more than one user experience: guided practice",
     skillId: S_csta3aAp19, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-19","steps"],
@@ -659,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "How should the development team reconcile the conflicting layout needs of Persona 1 (mobile student) and Persona 2 (desktop counselor) in the Course-Scheduling Portal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How should the development team reconcile the conflicting layout needs of Persona 1 (mobile student) and Persona 2 (desktop counselor) in the Course-Scheduling Portal? Answer with a single key word, number, tap, or card choice.",
-    "How should the development team reconcile the conflicting layout needs of Persona 1 (mobile student) and Persona 2 (desktop counselor) in the Course-Scheduling Portal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-persona cards, structured usability observation logs, and iterative revision matrices on the desk, how should the development team reconcile the conflicting layout needs of Persona 1 (mobile student) and Persona 2 (desktop counselor) in the Course-Scheduling Portal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-19-independent", title: "Build around more than one user experience: independent check",
     skillId: S_csta3aAp19, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-19"],
@@ -672,10 +589,8 @@ const activities: Activity[] = [
   }, [
     "During usability testing of a school club-fair app, which piece of collected feedback gives developers the clearest, most actionable signal for an iterative revision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During usability testing of a school club-fair app, which piece of collected feedback gives developers the clearest, most actionable signal for an iterative revision? Answer with a single key word, number, tap, or card choice.",
-    "During usability testing of a school club-fair app, which piece of collected feedback gives developers the clearest, most actionable signal for an iterative revision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-persona cards, structured usability observation logs, and iterative revision matrices on the desk, during usability testing of a school club-fair app, which piece of collected feedback gives developers the clearest, most actionable signal for an iterative revision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-19-match", title: "Build around more than one user experience: sort and match",
     skillId: S_csta3aAp19, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-19"],
@@ -690,10 +605,8 @@ const activities: Activity[] = [
   }, [
     "Match each user-centered design step on the left to its specific role in building software for broad audiences. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each user-centered design step on the left to its specific role in building software for broad audiences. Tap, slide, or name each matching pair.",
-    "Match each user-centered design step on the left to its specific role in building software for broad audiences. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful user-persona cards, structured usability observation logs, and iterative revision matrices on the desk, match each user-centered design step on the left to its specific role in building software for broad audiences. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-19-check", title: "Build around more than one user experience: formative check",
     skillId: S_csta3aAp19, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-19","rubric-cards"],
@@ -703,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "A student team tests their community volunteer sign-up app exclusively with five friends from their coding class and sees 100% task completion. Why is that result insufficient to declare the app ready for a town-wide launch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student team tests their community volunteer sign-up app exclusively with five friends from their coding class and sees 100% task completion. Why is that result insufficient to declare the app ready for a town-wide launch? Answer with a single key word, number, tap, or card choice.",
-    "A student team tests their community volunteer sign-up app exclusively with five friends from their coding class and sees 100% task completion. Why is that result insufficient to declare the app ready for a town-wide launch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-persona cards, structured usability observation logs, and iterative revision matrices on the desk, a student team tests their community volunteer sign-up app exclusively with five friends from their coding class and sees 100% task completion. Why is that result insufficient to declare the app ready for a town-wide launch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-19-reteach", title: "Build around more than one user experience: another way in",
     skillId: S_csta3aAp19, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-19","steps"],
@@ -715,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "Whenever two user groups ask for opposite things, avoid taking an average that frustrates both. Write a two-column chart listing each persona's core job and device constraint: the mobile student needs clear elective descriptions and a persistent Save action without pinching to zoom; the counselor needs high information density across six semesters on a wide screen; the guardian needs plain-language course names that reflow cleanly at 200% zoom. Responsive layouts plus clear human-readable labels satisfy all three personas systematically, and a follow-up test confirms no group lost ground. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever two user groups ask for opposite things, avoid taking an average that frustrates both. Write a two-column chart listing each persona's core job and device constraint: the mobile student needs clear elective descriptions and a persistent Save action without pinching to zoom; the counselor needs high information density across six semesters on a wide screen; the guardian needs plain-language course names that reflow cleanly at 200% zoom. Responsive layouts plus clear human-readable labels satisfy all three personas systematically, and a follow-up test confirms no group lost ground. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever two user groups ask for opposite things, avoid taking an average that frustrates both. Write a two-column chart listing each persona's core job and device constraint: the mobile student needs clear elective descriptions and a persistent Save action without pinching to zoom; the counselor needs high information density across six semesters on a wide screen; the guardian needs plain-language course names that reflow cleanly at 200% zoom. Responsive layouts plus clear human-readable labels satisfy all three personas systematically, and a follow-up test confirms no group lost ground. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful user-persona cards, structured usability observation logs, and iterative revision matrices mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever two user groups ask for opposite things, avoid taking an average that frustrates both. Write a two-column chart listing each persona's core job and device constraint: the mobile student needs clear elective descriptions and a persistent Save action without pinching to zoom; the counselor needs high information density across six semesters on a wide screen; the guardian needs plain-language course names that reflow cleanly at 200% zoom. Responsive layouts plus clear human-readable labels satisfy all three personas systematically, and a follow-up test confirms no group lost ground.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-19-transfer", title: "Build around more than one user experience: public library bookmobile app",
     skillId: S_csta3aAp19, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -729,10 +638,8 @@ const activities: Activity[] = [
   }, [
     "A public library bookmobile app serves both first-time neighborhood visitors browsing stop schedules and weekly regulars renewing holds. Which interface structure handles both user journeys effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A public library bookmobile app serves both first-time neighborhood visitors browsing stop schedules and weekly regulars renewing holds. Which interface structure handles both user journeys effectively? Answer with a single key word, number, tap, or card choice.",
-    "A public library bookmobile app serves both first-time neighborhood visitors browsing stop schedules and weekly regulars renewing holds. Which interface structure handles both user journeys effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-persona cards, structured usability observation logs, and iterative revision matrices on the desk, a public library bookmobile app serves both first-time neighborhood visitors browsing stop schedules and weekly regulars renewing holds. Which interface structure handles both user journeys effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-19-show", title: "Build around more than one user experience: show what you know",
     skillId: S_csta3aAp19, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-19","rubric-cards","help-cards"],
@@ -743,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "A community emergency-shelter map receives feedback from two groups: residents want clear transit directions and wheelchair-access status, while shelter volunteers want a form to update bed and water counts. Which revision incorporates both user experiences cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A community emergency-shelter map receives feedback from two groups: residents want clear transit directions and wheelchair-access status, while shelter volunteers want a form to update bed and water counts. Which revision incorporates both user experiences cleanly? Answer with a single key word, number, tap, or card choice.",
-    "A community emergency-shelter map receives feedback from two groups: residents want clear transit directions and wheelchair-access status, while shelter volunteers want a form to update bed and water counts. Which revision incorporates both user experiences cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-persona cards, structured usability observation logs, and iterative revision matrices on the desk, a community emergency-shelter map receives feedback from two groups: residents want clear transit directions and wheelchair-access status, while shelter volunteers want a form to update bed and water counts. Which revision incorporates both user experiences cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-20-instruction", title: "Check a library license against a plan: worked example",
     skillId: S_csta3aAp20, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-20","steps"],
@@ -755,10 +660,8 @@ const activities: Activity[] = [
   }, [
     "Reusing existing libraries, fonts, and icon packs lets programmers build richer software, yet every external resource carries legal permissions and obligations defined by its license. Permissive licenses such as MIT and Apache-2.0 allow reuse in both open-source and closed-source commercial projects as long as copyright notices and license texts are preserved. Strong copyleft licenses like GPL-3.0 permit commercial distribution too, yet require releasing the derived program's combined source code under GPL-3.0 whenever you distribute it. Equally crucial, public code posted online with no LICENSE file defaults to all-rights-reserved copyright—not free permission to reuse. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reusing existing libraries, fonts, and icon packs lets programmers build richer software, yet every external resource carries legal permissions and obligations defined by its license. Permissive licenses such as MIT and Apache-2.0 allow reuse in both open-source and closed-source commercial projects as long as copyright notices and license texts are preserved. Strong copyleft licenses like GPL-3.0 permit commercial distribution too, yet require releasing the derived program's combined source code under GPL-3.0 whenever you distribute it. Equally crucial, public code posted online with no LICENSE file defaults to all-rights-reserved copyright—not free permission to reuse. Listen or read along; use a key word, tap, or card when ready.",
-    "Reusing existing libraries, fonts, and icon packs lets programmers build richer software, yet every external resource carries legal permissions and obligations defined by its license. Permissive licenses such as MIT and Apache-2.0 allow reuse in both open-source and closed-source commercial projects as long as copyright notices and license texts are preserved. Strong copyleft licenses like GPL-3.0 permit commercial distribution too, yet require releasing the derived program's combined source code under GPL-3.0 whenever you distribute it. Equally crucial, public code posted online with no LICENSE file defaults to all-rights-reserved copyright—not free permission to reuse. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful open-source license matrix cards, dependency-manifest checklists, and project distribution scenarios mirroring the lesson board while reading aloud; no response is required yet. Say: Reusing existing libraries, fonts, and icon packs lets programmers build richer software, yet every external resource carries legal permissions and obligations defined by its license. Permissive licenses such as MIT and Apache-2.0 allow reuse in both open-source and closed-source commercial projects as long as copyright notices and license texts are preserved. Strong copyleft licenses like GPL-3.0 permit commercial distribution too, yet require releasing the derived program's combined source code under GPL-3.0 whenever you distribute it. Equally crucial, public code posted online with no LICENSE file defaults to all-rights-reserved copyright—not free permission to reuse.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-20-guided", title: "Check a library license against a plan: guided practice",
     skillId: S_csta3aAp20, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-20","steps"],
@@ -768,10 +671,8 @@ const activities: Activity[] = [
   }, [
     "A high-school studio plans to release a closed-source commercial mobile puzzle game and wants to integrate an external 2D physics library. Based on the matrix, which license fits their distribution plan while requiring only copyright and license notice retention? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high-school studio plans to release a closed-source commercial mobile puzzle game and wants to integrate an external 2D physics library. Based on the matrix, which license fits their distribution plan while requiring only copyright and license notice retention? Answer with a single key word, number, tap, or card choice.",
-    "A high-school studio plans to release a closed-source commercial mobile puzzle game and wants to integrate an external 2D physics library. Based on the matrix, which license fits their distribution plan while requiring only copyright and license notice retention? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open-source license matrix cards, dependency-manifest checklists, and project distribution scenarios on the desk, a high-school studio plans to release a closed-source commercial mobile puzzle game and wants to integrate an external 2D physics library. Based on the matrix, which license fits their distribution plan while requiring only copyright and license notice retention? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-20-independent", title: "Check a library license against a plan: independent check",
     skillId: S_csta3aAp20, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-20"],
@@ -781,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "A school robotics club builds an event-guide app sold for $2 per download to raise funds for competition travel and wants to bundle an icon set licensed under CC BY-NC 4.0. Why must they select a different icon pack? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school robotics club builds an event-guide app sold for $2 per download to raise funds for competition travel and wants to bundle an icon set licensed under CC BY-NC 4.0. Why must they select a different icon pack? Answer with a single key word, number, tap, or card choice.",
-    "A school robotics club builds an event-guide app sold for $2 per download to raise funds for competition travel and wants to bundle an icon set licensed under CC BY-NC 4.0. Why must they select a different icon pack? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open-source license matrix cards, dependency-manifest checklists, and project distribution scenarios on the desk, a school robotics club builds an event-guide app sold for $2 per download to raise funds for competition travel and wants to bundle an icon set licensed under CC BY-NC 4.0. Why must they select a different icon pack? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-20-match", title: "Check a library license against a plan: sort and match",
     skillId: S_csta3aAp20, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-20"],
@@ -799,10 +698,8 @@ const activities: Activity[] = [
   }, [
     "Match each license condition on the left to the concrete project obligation it creates on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each license condition on the left to the concrete project obligation it creates on the right. Tap, slide, or name each matching pair.",
-    "Match each license condition on the left to the concrete project obligation it creates on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful open-source license matrix cards, dependency-manifest checklists, and project distribution scenarios on the desk, match each license condition on the left to the concrete project obligation it creates on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-20-check", title: "Check a library license against a plan: formative check",
     skillId: S_csta3aAp20, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-20","rubric-cards"],
@@ -812,10 +709,8 @@ const activities: Activity[] = [
   }, [
     "A coding team modifies a GPL-3.0 path-planning library, compiles it into a desktop tool, and shares the installer publicly with five neighboring schools. What does GPL-3.0 obligate the team to do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A coding team modifies a GPL-3.0 path-planning library, compiles it into a desktop tool, and shares the installer publicly with five neighboring schools. What does GPL-3.0 obligate the team to do? Answer with a single key word, number, tap, or card choice.",
-    "A coding team modifies a GPL-3.0 path-planning library, compiles it into a desktop tool, and shares the installer publicly with five neighboring schools. What does GPL-3.0 obligate the team to do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open-source license matrix cards, dependency-manifest checklists, and project distribution scenarios on the desk, a coding team modifies a GPL-3.0 path-planning library, compiles it into a desktop tool, and shares the installer publicly with five neighboring schools. What does GPL-3.0 obligate the team to do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-20-reteach", title: "Check a library license against a plan: another way in",
     skillId: S_csta3aAp20, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-20","steps"],
@@ -824,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "Treat a library license check like matching electrical plug types before wiring hardware: check what your project plans to do (open or closed source, free or paid, modified or unmodified) against the license table row by row. MIT and Apache-2.0 say 'credit us and keep our notice, then distribute freely.' GPL-3.0 says 'you may modify and even sell this, provided anyone who receives your program gets the same source freedoms under GPL-3.0.' CC BY-NC forbids commercial exchange, and a missing LICENSE file means stop and ask permission. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a library license check like matching electrical plug types before wiring hardware: check what your project plans to do (open or closed source, free or paid, modified or unmodified) against the license table row by row. MIT and Apache-2.0 say 'credit us and keep our notice, then distribute freely.' GPL-3.0 says 'you may modify and even sell this, provided anyone who receives your program gets the same source freedoms under GPL-3.0.' CC BY-NC forbids commercial exchange, and a missing LICENSE file means stop and ask permission. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a library license check like matching electrical plug types before wiring hardware: check what your project plans to do (open or closed source, free or paid, modified or unmodified) against the license table row by row. MIT and Apache-2.0 say 'credit us and keep our notice, then distribute freely.' GPL-3.0 says 'you may modify and even sell this, provided anyone who receives your program gets the same source freedoms under GPL-3.0.' CC BY-NC forbids commercial exchange, and a missing LICENSE file means stop and ask permission. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful open-source license matrix cards, dependency-manifest checklists, and project distribution scenarios mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a library license check like matching electrical plug types before wiring hardware: check what your project plans to do (open or closed source, free or paid, modified or unmodified) against the license table row by row. MIT and Apache-2.0 say 'credit us and keep our notice, then distribute freely.' GPL-3.0 says 'you may modify and even sell this, provided anyone who receives your program gets the same source freedoms under GPL-3.0.' CC BY-NC forbids commercial exchange, and a missing LICENSE file means stop and ask permission.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-20-transfer", title: "Check a library license against a plan: indie web studio",
     skillId: S_csta3aAp20, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -838,10 +731,8 @@ const activities: Activity[] = [
   }, [
     "An independent developer comparing two charting repositories finds Repo A carries an MIT LICENSE file while Repo B is publicly visible on a code host with no LICENSE file at all. Which repository is legally reusable without contacting the author? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An independent developer comparing two charting repositories finds Repo A carries an MIT LICENSE file while Repo B is publicly visible on a code host with no LICENSE file at all. Which repository is legally reusable without contacting the author? Answer with a single key word, number, tap, or card choice.",
-    "An independent developer comparing two charting repositories finds Repo A carries an MIT LICENSE file while Repo B is publicly visible on a code host with no LICENSE file at all. Which repository is legally reusable without contacting the author? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open-source license matrix cards, dependency-manifest checklists, and project distribution scenarios on the desk, an independent developer comparing two charting repositories finds Repo A carries an MIT LICENSE file while Repo B is publicly visible on a code host with no LICENSE file at all. Which repository is legally reusable without contacting the author? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-20-show", title: "Check a library license against a plan: show what you know",
     skillId: S_csta3aAp20, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-20","rubric-cards","help-cards"],
@@ -852,10 +743,8 @@ const activities: Activity[] = [
   }, [
     "A student team plans to publish a free, open-source accessibility study app under GPL-3.0 using three dependencies: chart-core (MIT), icon-set (CC BY 4.0), and speech-helper (GPL-3.0). How should the team evaluate this dependency manifest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student team plans to publish a free, open-source accessibility study app under GPL-3.0 using three dependencies: chart-core (MIT), icon-set (CC BY 4.0), and speech-helper (GPL-3.0). How should the team evaluate this dependency manifest? Answer with a single key word, number, tap, or card choice.",
-    "A student team plans to publish a free, open-source accessibility study app under GPL-3.0 using three dependencies: chart-core (MIT), icon-set (CC BY 4.0), and speech-helper (GPL-3.0). How should the team evaluate this dependency manifest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open-source license matrix cards, dependency-manifest checklists, and project distribution scenarios on the desk, a student team plans to publish a free, open-source accessibility study app under GPL-3.0 using three dependencies: chart-core (MIT), icon-set (CC BY 4.0), and speech-helper (GPL-3.0). How should the team evaluate this dependency manifest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-21-instruction", title: "Remove a barrier a user actually meets: worked example",
     skillId: S_csta3aAp21, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-21","steps"],
@@ -864,10 +753,8 @@ const activities: Activity[] = [
   }, [
     "Making a computational artifact accessible means systematically finding real barriers people encounter—visual, motor, auditory, or cognitive—and testing concrete technical fixes against recognized standards such as WCAG AA. In the Lab Equipment Checkout audit, four common defects lock out real users: color-only status dots exclude people with red-green color vision deficiency and screen-reader users; clickable <div> tags skip keyboard Tab focus; 2.8:1 gray text washes out in glare or low vision; and placeholder-only inputs vanish the moment typing begins. Refining semantic structure, contrast, and keyboard flow improves usability for everyone. Follow the worked example step by step; replay or pause any part before continuing.",
     "Making a computational artifact accessible means systematically finding real barriers people encounter—visual, motor, auditory, or cognitive—and testing concrete technical fixes against recognized standards such as WCAG AA. In the Lab Equipment Checkout audit, four common defects lock out real users: color-only status dots exclude people with red-green color vision deficiency and screen-reader users; clickable <div> tags skip keyboard Tab focus; 2.8:1 gray text washes out in glare or low vision; and placeholder-only inputs vanish the moment typing begins. Refining semantic structure, contrast, and keyboard flow improves usability for everyone. Listen or read along; use a key word, tap, or card when ready.",
-    "Making a computational artifact accessible means systematically finding real barriers people encounter—visual, motor, auditory, or cognitive—and testing concrete technical fixes against recognized standards such as WCAG AA. In the Lab Equipment Checkout audit, four common defects lock out real users: color-only status dots exclude people with red-green color vision deficiency and screen-reader users; clickable <div> tags skip keyboard Tab focus; 2.8:1 gray text washes out in glare or low vision; and placeholder-only inputs vanish the moment typing begins. Refining semantic structure, contrast, and keyboard flow improves usability for everyone. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful WCAG contrast-checker cards, keyboard-only navigation checklists, and semantic HTML audit strips mirroring the lesson board while reading aloud; no response is required yet. Say: Making a computational artifact accessible means systematically finding real barriers people encounter—visual, motor, auditory, or cognitive—and testing concrete technical fixes against recognized standards such as WCAG AA. In the Lab Equipment Checkout audit, four common defects lock out real users: color-only status dots exclude people with red-green color vision deficiency and screen-reader users; clickable <div> tags skip keyboard Tab focus; 2.8:1 gray text washes out in glare or low vision; and placeholder-only inputs vanish the moment typing begins. Refining semantic structure, contrast, and keyboard flow improves usability for everyone.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-21-guided", title: "Remove a barrier a user actually meets: guided practice",
     skillId: S_csta3aAp21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-21","steps"],
@@ -877,10 +764,8 @@ const activities: Activity[] = [
   }, [
     "Which code refinement removes Issue 1 from the Lab Equipment Checkout app for both red-green color-vision-deficient users and screen-reader users? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which code refinement removes Issue 1 from the Lab Equipment Checkout app for both red-green color-vision-deficient users and screen-reader users? Answer with a single key word, number, tap, or card choice.",
-    "Which code refinement removes Issue 1 from the Lab Equipment Checkout app for both red-green color-vision-deficient users and screen-reader users? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful WCAG contrast-checker cards, keyboard-only navigation checklists, and semantic HTML audit strips on the desk, which code refinement removes Issue 1 from the Lab Equipment Checkout app for both red-green color-vision-deficient users and screen-reader users? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-21-independent", title: "Remove a barrier a user actually meets: independent check",
     skillId: S_csta3aAp21, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-21"],
@@ -890,10 +775,8 @@ const activities: Activity[] = [
   }, [
     "Why does replacing a clickable <div onClick=...> with a native HTML <button> element eliminate multiple accessibility barriers simultaneously? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does replacing a clickable <div onClick=...> with a native HTML <button> element eliminate multiple accessibility barriers simultaneously? Answer with a single key word, number, tap, or card choice.",
-    "Why does replacing a clickable <div onClick=...> with a native HTML <button> element eliminate multiple accessibility barriers simultaneously? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful WCAG contrast-checker cards, keyboard-only navigation checklists, and semantic HTML audit strips on the desk, why does replacing a clickable <div onClick=...> with a native HTML <button> element eliminate multiple accessibility barriers simultaneously? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-21-match", title: "Remove a barrier a user actually meets: sort and match",
     skillId: S_csta3aAp21, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-21"],
@@ -908,10 +791,8 @@ const activities: Activity[] = [
   }, [
     "Match each accessibility refinement on the left to the specific user barrier it removes on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each accessibility refinement on the left to the specific user barrier it removes on the right. Tap, slide, or name each matching pair.",
-    "Match each accessibility refinement on the left to the specific user barrier it removes on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful WCAG contrast-checker cards, keyboard-only navigation checklists, and semantic HTML audit strips on the desk, match each accessibility refinement on the left to the specific user barrier it removes on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-21-check", title: "Remove a barrier a user actually meets: formative check",
     skillId: S_csta3aAp21, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-21","rubric-cards"],
@@ -921,10 +802,8 @@ const activities: Activity[] = [
   }, [
     "After adding keyboard support to a confirmation modal dialog, a developer runs a keyboard-only test. What focus behavior verifies the dialog is accessible rather than creating a new barrier? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After adding keyboard support to a confirmation modal dialog, a developer runs a keyboard-only test. What focus behavior verifies the dialog is accessible rather than creating a new barrier? Answer with a single key word, number, tap, or card choice.",
-    "After adding keyboard support to a confirmation modal dialog, a developer runs a keyboard-only test. What focus behavior verifies the dialog is accessible rather than creating a new barrier? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful WCAG contrast-checker cards, keyboard-only navigation checklists, and semantic HTML audit strips on the desk, after adding keyboard support to a confirmation modal dialog, a developer runs a keyboard-only test. What focus behavior verifies the dialog is accessible rather than creating a new barrier? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-21-reteach", title: "Remove a barrier a user actually meets: another way in",
     skillId: S_csta3aAp21, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-21","steps"],
@@ -933,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Run a quick three-minute audit on any web project using two simple checks: unplug the mouse and switch the screen to grayscale. Without a mouse, any clickable <div> immediately stalls your Tab key—swapping it for a real <button> fixes focus and activation right away. In grayscale, red and green dots look identical—adding clear words like Available and Checked Out plus crisp icon shapes makes status unmistakable. Finally, verify text contrast reaches at least 4.5:1 and pair every input with a permanent <label>. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run a quick three-minute audit on any web project using two simple checks: unplug the mouse and switch the screen to grayscale. Without a mouse, any clickable <div> immediately stalls your Tab key—swapping it for a real <button> fixes focus and activation right away. In grayscale, red and green dots look identical—adding clear words like Available and Checked Out plus crisp icon shapes makes status unmistakable. Finally, verify text contrast reaches at least 4.5:1 and pair every input with a permanent <label>. Listen or read along; use a key word, tap, or card when ready.",
-    "Run a quick three-minute audit on any web project using two simple checks: unplug the mouse and switch the screen to grayscale. Without a mouse, any clickable <div> immediately stalls your Tab key—swapping it for a real <button> fixes focus and activation right away. In grayscale, red and green dots look identical—adding clear words like Available and Checked Out plus crisp icon shapes makes status unmistakable. Finally, verify text contrast reaches at least 4.5:1 and pair every input with a permanent <label>. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful WCAG contrast-checker cards, keyboard-only navigation checklists, and semantic HTML audit strips mirroring the lesson board while reading aloud; no response is required yet. Say: Run a quick three-minute audit on any web project using two simple checks: unplug the mouse and switch the screen to grayscale. Without a mouse, any clickable <div> immediately stalls your Tab key—swapping it for a real <button> fixes focus and activation right away. In grayscale, red and green dots look identical—adding clear words like Available and Checked Out plus crisp icon shapes makes status unmistakable. Finally, verify text contrast reaches at least 4.5:1 and pair every input with a permanent <label>.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-21-transfer", title: "Remove a barrier a user actually meets: municipal park trail map",
     skillId: S_csta3aAp21, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -947,10 +824,8 @@ const activities: Activity[] = [
   }, [
     "An interactive city park map currently marks trail difficulty solely with thin green, blue, and black lines and reveals elevation details only on mouse hover. Which combined refinement removes those barriers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An interactive city park map currently marks trail difficulty solely with thin green, blue, and black lines and reveals elevation details only on mouse hover. Which combined refinement removes those barriers? Answer with a single key word, number, tap, or card choice.",
-    "An interactive city park map currently marks trail difficulty solely with thin green, blue, and black lines and reveals elevation details only on mouse hover. Which combined refinement removes those barriers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful WCAG contrast-checker cards, keyboard-only navigation checklists, and semantic HTML audit strips on the desk, an interactive city park map currently marks trail difficulty solely with thin green, blue, and black lines and reveals elevation details only on mouse hover. Which combined refinement removes those barriers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-21-show", title: "Remove a barrier a user actually meets: show what you know",
     skillId: S_csta3aAp21, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-21","rubric-cards","help-cards"],
@@ -961,10 +836,8 @@ const activities: Activity[] = [
   }, [
     "A team reviews four proposed edits for an accessible classroom quiz app. Which edit removes a genuine user barrier without introducing a new accessibility regression? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team reviews four proposed edits for an accessible classroom quiz app. Which edit removes a genuine user barrier without introducing a new accessibility regression? Answer with a single key word, number, tap, or card choice.",
-    "A team reviews four proposed edits for an accessible classroom quiz app. Which edit removes a genuine user barrier without introducing a new accessibility regression? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful WCAG contrast-checker cards, keyboard-only navigation checklists, and semantic HTML audit strips on the desk, a team reviews four proposed edits for an accessible classroom quiz app. Which edit removes a genuine user barrier without introducing a new accessibility regression? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-22-instruction", title: "Coordinate a shared software build: worked example",
     skillId: S_csta3aAp22, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-22","steps"],
@@ -973,10 +846,8 @@ const activities: Activity[] = [
   }, [
     "Coordinating a multi-person software build requires shared tools and clear team roles so teammates can work in parallel without overwriting one another's progress. Using feature branches keeps unfinished work isolated from the stable main branch, while pull requests pair automated test runs with peer review before integration. When two teammates edit overlapping lines—as happened in ui.js lines 44–52—Git flags a merge conflict instead of silently guessing which line wins. Resolving conflicts responsibly means reading both branches' intent, combining both fixes carefully, and re-running the test suite before merging. Follow the worked example step by step; replay or pause any part before continuing.",
     "Coordinating a multi-person software build requires shared tools and clear team roles so teammates can work in parallel without overwriting one another's progress. Using feature branches keeps unfinished work isolated from the stable main branch, while pull requests pair automated test runs with peer review before integration. When two teammates edit overlapping lines—as happened in ui.js lines 44–52—Git flags a merge conflict instead of silently guessing which line wins. Resolving conflicts responsibly means reading both branches' intent, combining both fixes carefully, and re-running the test suite before merging. Listen or read along; use a key word, tap, or card when ready.",
-    "Coordinating a multi-person software build requires shared tools and clear team roles so teammates can work in parallel without overwriting one another's progress. Using feature branches keeps unfinished work isolated from the stable main branch, while pull requests pair automated test runs with peer review before integration. When two teammates edit overlapping lines—as happened in ui.js lines 44–52—Git flags a merge conflict instead of silently guessing which line wins. Resolving conflicts responsibly means reading both branches' intent, combining both fixes carefully, and re-running the test suite before merging. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Git branch-flow cards, pull-request review checklists, and team-role task board strips mirroring the lesson board while reading aloud; no response is required yet. Say: Coordinating a multi-person software build requires shared tools and clear team roles so teammates can work in parallel without overwriting one another's progress. Using feature branches keeps unfinished work isolated from the stable main branch, while pull requests pair automated test runs with peer review before integration. When two teammates edit overlapping lines—as happened in ui.js lines 44–52—Git flags a merge conflict instead of silently guessing which line wins. Resolving conflicts responsibly means reading both branches' intent, combining both fixes carefully, and re-running the test suite before merging.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-22-guided", title: "Coordinate a shared software build: guided practice",
     skillId: S_csta3aAp22, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-22","steps"],
@@ -986,10 +857,8 @@ const activities: Activity[] = [
   }, [
     "When the Frontend Lead opens a pull request for feat/route-filter and Git flags the conflict shown in ui.js, what is the strongest collaborative resolution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When the Frontend Lead opens a pull request for feat/route-filter and Git flags the conflict shown in ui.js, what is the strongest collaborative resolution? Answer with a single key word, number, tap, or card choice.",
-    "When the Frontend Lead opens a pull request for feat/route-filter and Git flags the conflict shown in ui.js, what is the strongest collaborative resolution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Git branch-flow cards, pull-request review checklists, and team-role task board strips on the desk, when the Frontend Lead opens a pull request for feat/route-filter and Git flags the conflict shown in ui.js, what is the strongest collaborative resolution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-22-independent", title: "Coordinate a shared software build: independent check",
     skillId: S_csta3aAp22, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-22"],
@@ -999,10 +868,8 @@ const activities: Activity[] = [
   }, [
     "Why do engineering teams protect the main branch with pull-request reviews and automated test checks rather than letting every team member push edits directly to main? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do engineering teams protect the main branch with pull-request reviews and automated test checks rather than letting every team member push edits directly to main? Answer with a single key word, number, tap, or card choice.",
-    "Why do engineering teams protect the main branch with pull-request reviews and automated test checks rather than letting every team member push edits directly to main? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Git branch-flow cards, pull-request review checklists, and team-role task board strips on the desk, why do engineering teams protect the main branch with pull-request reviews and automated test checks rather than letting every team member push edits directly to main? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-22-match", title: "Coordinate a shared software build: sort and match",
     skillId: S_csta3aAp22, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-22"],
@@ -1017,10 +884,8 @@ const activities: Activity[] = [
   }, [
     "Match each collaborative development practice on the left to the specific team-coordination problem it prevents on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each collaborative development practice on the left to the specific team-coordination problem it prevents on the right. Tap, slide, or name each matching pair.",
-    "Match each collaborative development practice on the left to the specific team-coordination problem it prevents on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Git branch-flow cards, pull-request review checklists, and team-role task board strips on the desk, match each collaborative development practice on the left to the specific team-coordination problem it prevents on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-22-check", title: "Coordinate a shared software build: formative check",
     skillId: S_csta3aAp22, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-22","rubric-cards"],
@@ -1030,10 +895,8 @@ const activities: Activity[] = [
   }, [
     "During a code review on a shared calculator library, a reviewer spots a conflict marker block left inside pricing.js: <<<<<<< HEAD (fixes tax rounding) and >>>>>>> feat/exemptions (adds tax-exempt flag). What happens if a teammate blindly selects \"Accept Current (HEAD)\"? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a code review on a shared calculator library, a reviewer spots a conflict marker block left inside pricing.js: <<<<<<< HEAD (fixes tax rounding) and >>>>>>> feat/exemptions (adds tax-exempt flag). What happens if a teammate blindly selects \"Accept Current (HEAD)\"? Answer with a single key word, number, tap, or card choice.",
-    "During a code review on a shared calculator library, a reviewer spots a conflict marker block left inside pricing.js: <<<<<<< HEAD (fixes tax rounding) and >>>>>>> feat/exemptions (adds tax-exempt flag). What happens if a teammate blindly selects \"Accept Current (HEAD)\"? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Git branch-flow cards, pull-request review checklists, and team-role task board strips on the desk, during a code review on a shared calculator library, a reviewer spots a conflict marker block left inside pricing.js: <<<<<<< HEAD (fixes tax rounding) and >>>>>>> feat/exemptions (adds tax-exempt flag). What happens if a teammate blindly selects \"Accept Current (HEAD)\"? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-22-reteach", title: "Coordinate a shared software build: another way in",
     skillId: S_csta3aAp22, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-22","steps"],
@@ -1042,10 +905,8 @@ const activities: Activity[] = [
   }, [
     "Think of a Git repository like a shared laboratory notebook where each teammate works on a clean draft sheet (feature branch) before pasting verified results into the master binder (main). When two teammates edit the same paragraph, Git places both versions side by side between <<<<<<< and >>>>>>> markers so nothing is silently lost. Read HEAD's contribution (the short stop format option) and the incoming branch's contribution (adding routeTag), write one unified line that keeps both behaviors, remove the markers, and run every test to confirm both features pass together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a Git repository like a shared laboratory notebook where each teammate works on a clean draft sheet (feature branch) before pasting verified results into the master binder (main). When two teammates edit the same paragraph, Git places both versions side by side between <<<<<<< and >>>>>>> markers so nothing is silently lost. Read HEAD's contribution (the short stop format option) and the incoming branch's contribution (adding routeTag), write one unified line that keeps both behaviors, remove the markers, and run every test to confirm both features pass together. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a Git repository like a shared laboratory notebook where each teammate works on a clean draft sheet (feature branch) before pasting verified results into the master binder (main). When two teammates edit the same paragraph, Git places both versions side by side between <<<<<<< and >>>>>>> markers so nothing is silently lost. Read HEAD's contribution (the short stop format option) and the incoming branch's contribution (adding routeTag), write one unified line that keeps both behaviors, remove the markers, and run every test to confirm both features pass together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Git branch-flow cards, pull-request review checklists, and team-role task board strips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a Git repository like a shared laboratory notebook where each teammate works on a clean draft sheet (feature branch) before pasting verified results into the master binder (main). When two teammates edit the same paragraph, Git places both versions side by side between <<<<<<< and >>>>>>> markers so nothing is silently lost. Read HEAD's contribution (the short stop format option) and the incoming branch's contribution (adding routeTag), write one unified line that keeps both behaviors, remove the markers, and run every test to confirm both features pass together.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-22-transfer", title: "Coordinate a shared software build: cross-school hackathon build",
     skillId: S_csta3aAp22, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -1056,10 +917,8 @@ const activities: Activity[] = [
   }, [
     "Four students from two schools have one weekend to build a neighborhood pantry finder—two on the web interface and two on the inventory API. Which collaborative setup lets both pairs work simultaneously without blocking each other? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four students from two schools have one weekend to build a neighborhood pantry finder—two on the web interface and two on the inventory API. Which collaborative setup lets both pairs work simultaneously without blocking each other? Answer with a single key word, number, tap, or card choice.",
-    "Four students from two schools have one weekend to build a neighborhood pantry finder—two on the web interface and two on the inventory API. Which collaborative setup lets both pairs work simultaneously without blocking each other? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Git branch-flow cards, pull-request review checklists, and team-role task board strips on the desk, four students from two schools have one weekend to build a neighborhood pantry finder—two on the web interface and two on the inventory API. Which collaborative setup lets both pairs work simultaneously without blocking each other? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-22-show", title: "Coordinate a shared software build: show what you know",
     skillId: S_csta3aAp22, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-22","rubric-cards","help-cards"],
@@ -1070,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Two nights before a capstone demo, a team discovers two members independently wrote conflicting date-parsing utilities because neither tracked tasks on the shared board or merged for two weeks. Which workflow change best prevents this integration failure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two nights before a capstone demo, a team discovers two members independently wrote conflicting date-parsing utilities because neither tracked tasks on the shared board or merged for two weeks. Which workflow change best prevents this integration failure? Answer with a single key word, number, tap, or card choice.",
-    "Two nights before a capstone demo, a team discovers two members independently wrote conflicting date-parsing utilities because neither tracked tasks on the shared board or merged for two weeks. Which workflow change best prevents this integration failure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Git branch-flow cards, pull-request review checklists, and team-role task board strips on the desk, two nights before a capstone demo, a team discovers two members independently wrote conflicting date-parsing utilities because neither tracked tasks on the shared board or merged for two weeks. Which workflow change best prevents this integration failure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-23-instruction", title: "Record a design decision another person can follow: worked example",
     skillId: S_csta3aAp23, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-23","steps"],
@@ -1082,10 +939,8 @@ const activities: Activity[] = [
   }, [
     "Code tells another developer what a program currently executes, whereas design documentation explains why the architecture looks that way, which alternatives were weighed, and what consequences follow. Formats such as Architecture Decision Records (ADRs), sequence diagrams, and clear API contracts turn private mental context into a durable team asset. Notice how ADR-004 captures the offline rural-park constraint alongside two rejected alternatives and an honest downstream consequence. Six months later, a new maintainer reading ADR-004 will not accidentally reintroduce an always-online database that breaks in the field. Follow the worked example step by step; replay or pause any part before continuing.",
     "Code tells another developer what a program currently executes, whereas design documentation explains why the architecture looks that way, which alternatives were weighed, and what consequences follow. Formats such as Architecture Decision Records (ADRs), sequence diagrams, and clear API contracts turn private mental context into a durable team asset. Notice how ADR-004 captures the offline rural-park constraint alongside two rejected alternatives and an honest downstream consequence. Six months later, a new maintainer reading ADR-004 will not accidentally reintroduce an always-online database that breaks in the field. Listen or read along; use a key word, tap, or card when ready.",
-    "Code tells another developer what a program currently executes, whereas design documentation explains why the architecture looks that way, which alternatives were weighed, and what consequences follow. Formats such as Architecture Decision Records (ADRs), sequence diagrams, and clear API contracts turn private mental context into a durable team asset. Notice how ADR-004 captures the offline rural-park constraint alongside two rejected alternatives and an honest downstream consequence. Six months later, a new maintainer reading ADR-004 will not accidentally reintroduce an always-online database that breaks in the field. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Architecture Decision Record (ADR) templates, data-flow diagram cards, and API docstring rubrics mirroring the lesson board while reading aloud; no response is required yet. Say: Code tells another developer what a program currently executes, whereas design documentation explains why the architecture looks that way, which alternatives were weighed, and what consequences follow. Formats such as Architecture Decision Records (ADRs), sequence diagrams, and clear API contracts turn private mental context into a durable team asset. Notice how ADR-004 captures the offline rural-park constraint alongside two rejected alternatives and an honest downstream consequence. Six months later, a new maintainer reading ADR-004 will not accidentally reintroduce an always-online database that breaks in the field.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-23-guided", title: "Record a design decision another person can follow: guided practice",
     skillId: S_csta3aAp23, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-23","steps"],
@@ -1095,10 +950,8 @@ const activities: Activity[] = [
   }, [
     "Next semester, a new team member suggests replacing the Field Biology Logger's local JSON storage with a live always-online database. Which parts of ADR-004 immediately explain why that change would break field use? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Next semester, a new team member suggests replacing the Field Biology Logger's local JSON storage with a live always-online database. Which parts of ADR-004 immediately explain why that change would break field use? Answer with a single key word, number, tap, or card choice.",
-    "Next semester, a new team member suggests replacing the Field Biology Logger's local JSON storage with a live always-online database. Which parts of ADR-004 immediately explain why that change would break field use? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Architecture Decision Record (ADR) templates, data-flow diagram cards, and API docstring rubrics on the desk, next semester, a new team member suggests replacing the Field Biology Logger's local JSON storage with a live always-online database. Which parts of ADR-004 immediately explain why that change would break field use? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-23-independent", title: "Record a design decision another person can follow: independent check",
     skillId: S_csta3aAp23, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-23"],
@@ -1108,10 +961,8 @@ const activities: Activity[] = [
   }, [
     "Compare two inline comments in a library-printing module: Comment A reads \"count = count + 1 // add 1 to count\" and Comment B reads \"page = idx + 1 // district PDF header API uses 1-based page numbers\". Why is Comment B stronger design documentation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two inline comments in a library-printing module: Comment A reads \"count = count + 1 // add 1 to count\" and Comment B reads \"page = idx + 1 // district PDF header API uses 1-based page numbers\". Why is Comment B stronger design documentation? Answer with a single key word, number, tap, or card choice.",
-    "Compare two inline comments in a library-printing module: Comment A reads \"count = count + 1 // add 1 to count\" and Comment B reads \"page = idx + 1 // district PDF header API uses 1-based page numbers\". Why is Comment B stronger design documentation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Architecture Decision Record (ADR) templates, data-flow diagram cards, and API docstring rubrics on the desk, compare two inline comments in a library-printing module: Comment A reads \"count = count + 1 // add 1 to count\" and Comment B reads \"page = idx + 1 // district PDF header API uses 1-based page numbers\". Why is Comment B stronger design documentation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-23-match", title: "Record a design decision another person can follow: sort and match",
     skillId: S_csta3aAp23, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-23"],
@@ -1126,10 +977,8 @@ const activities: Activity[] = [
   }, [
     "Match each documentation artifact on the left to the key engineering question it answers for another person. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each documentation artifact on the left to the key engineering question it answers for another person. Tap, slide, or name each matching pair.",
-    "Match each documentation artifact on the left to the key engineering question it answers for another person. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Architecture Decision Record (ADR) templates, data-flow diagram cards, and API docstring rubrics on the desk, match each documentation artifact on the left to the key engineering question it answers for another person. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-23-check", title: "Record a design decision another person can follow: formative check",
     skillId: S_csta3aAp23, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-23","rubric-cards"],
@@ -1139,10 +988,8 @@ const activities: Activity[] = [
   }, [
     "A student writes the following design note for a capstone project: \"We decided to store scores in SQLite because our team liked it.\" Which critical elements of a useful design record are missing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes the following design note for a capstone project: \"We decided to store scores in SQLite because our team liked it.\" Which critical elements of a useful design record are missing? Answer with a single key word, number, tap, or card choice.",
-    "A student writes the following design note for a capstone project: \"We decided to store scores in SQLite because our team liked it.\" Which critical elements of a useful design record are missing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Architecture Decision Record (ADR) templates, data-flow diagram cards, and API docstring rubrics on the desk, a student writes the following design note for a capstone project: \"We decided to store scores in SQLite because our team liked it.\" Which critical elements of a useful design record are missing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-23-reteach", title: "Record a design decision another person can follow: another way in",
     skillId: S_csta3aAp23, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ap-23","steps"],
@@ -1151,10 +998,8 @@ const activities: Activity[] = [
   }, [
     "Write every design decision record for a capable teammate arriving six months after you graduate. Walk through four short prompts in order: (1) Context—what real constraint forced a choice? (2) Alternatives—which two or three realistic designs did we compare? (3) Decision & Rationale—which option won and why did it fit the constraints best? (4) Consequences—what new work or limitation does this choice create? Pairing that one-page record with a clean data-flow diagram lets another builder follow and safely extend your work without guessing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write every design decision record for a capable teammate arriving six months after you graduate. Walk through four short prompts in order: (1) Context—what real constraint forced a choice? (2) Alternatives—which two or three realistic designs did we compare? (3) Decision & Rationale—which option won and why did it fit the constraints best? (4) Consequences—what new work or limitation does this choice create? Pairing that one-page record with a clean data-flow diagram lets another builder follow and safely extend your work without guessing. Listen or read along; use a key word, tap, or card when ready.",
-    "Write every design decision record for a capable teammate arriving six months after you graduate. Walk through four short prompts in order: (1) Context—what real constraint forced a choice? (2) Alternatives—which two or three realistic designs did we compare? (3) Decision & Rationale—which option won and why did it fit the constraints best? (4) Consequences—what new work or limitation does this choice create? Pairing that one-page record with a clean data-flow diagram lets another builder follow and safely extend your work without guessing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Architecture Decision Record (ADR) templates, data-flow diagram cards, and API docstring rubrics mirroring the lesson board while reading aloud; no response is required yet. Say: Write every design decision record for a capable teammate arriving six months after you graduate. Walk through four short prompts in order: (1) Context—what real constraint forced a choice? (2) Alternatives—which two or three realistic designs did we compare? (3) Decision & Rationale—which option won and why did it fit the constraints best? (4) Consequences—what new work or limitation does this choice create? Pairing that one-page record with a clean data-flow diagram lets another builder follow and safely extend your work without guessing.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-23-transfer", title: "Record a design decision another person can follow: robotics season handoff",
     skillId: S_csta3aAp23, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -1165,10 +1010,8 @@ const activities: Activity[] = [
   }, [
     "Outgoing robotics programmers must hand off their autonomous drivetrain code to incoming ninth graders next fall. Which documentation package makes calibration easiest for the new team to follow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Outgoing robotics programmers must hand off their autonomous drivetrain code to incoming ninth graders next fall. Which documentation package makes calibration easiest for the new team to follow? Answer with a single key word, number, tap, or card choice.",
-    "Outgoing robotics programmers must hand off their autonomous drivetrain code to incoming ninth graders next fall. Which documentation package makes calibration easiest for the new team to follow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Architecture Decision Record (ADR) templates, data-flow diagram cards, and API docstring rubrics on the desk, outgoing robotics programmers must hand off their autonomous drivetrain code to incoming ninth graders next fall. Which documentation package makes calibration easiest for the new team to follow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ap-23-show", title: "Record a design decision another person can follow: show what you know",
     skillId: S_csta3aAp23, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ap-23","rubric-cards","help-cards"],
@@ -1179,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "A team chooses WebSockets over 5-second HTTP polling for a live robotics scoreboard. Which candidate ADR entry best documents that design decision for future maintainers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team chooses WebSockets over 5-second HTTP polling for a live robotics scoreboard. Which candidate ADR entry best documents that design decision for future maintainers? Answer with a single key word, number, tap, or card choice.",
-    "A team chooses WebSockets over 5-second HTTP polling for a live robotics scoreboard. Which candidate ADR entry best documents that design decision for future maintainers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Architecture Decision Record (ADR) templates, data-flow diagram cards, and API docstring rubrics on the desk, a team chooses WebSockets over 5-second HTTP polling for a live robotics scoreboard. Which candidate ADR entry best documents that design decision for future maintainers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-01-instruction", title: "Look behind an everyday control: worked example",
     skillId: S_csta3aCs01, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-cs-01","steps"],
@@ -1191,10 +1032,8 @@ const activities: Activity[] = [
   }, [
     "Everyday objects—transit gates, smart thermostats, anti-lock car brakes, and digital microwaves—contain embedded computing systems wrapped behind intentionally simple controls. Abstraction separates what a device lets a person do (tap a card, set 20°C, press Start) from the intricate hardware and firmware steps executing beneath the surface. Hiding RF power transfer, cryptographic verification, and solenoid relays reduces user cognitive load, protects safety-critical firmware from tampering, and allows engineers to upgrade internal chips without retraining riders. Understanding hidden layers also helps you diagnose failures when physical constraints leak through the simple interface. Follow the worked example step by step; replay or pause any part before continuing.",
     "Everyday objects—transit gates, smart thermostats, anti-lock car brakes, and digital microwaves—contain embedded computing systems wrapped behind intentionally simple controls. Abstraction separates what a device lets a person do (tap a card, set 20°C, press Start) from the intricate hardware and firmware steps executing beneath the surface. Hiding RF power transfer, cryptographic verification, and solenoid relays reduces user cognitive load, protects safety-critical firmware from tampering, and allows engineers to upgrade internal chips without retraining riders. Understanding hidden layers also helps you diagnose failures when physical constraints leak through the simple interface. Listen or read along; use a key word, tap, or card when ready.",
-    "Everyday objects—transit gates, smart thermostats, anti-lock car brakes, and digital microwaves—contain embedded computing systems wrapped behind intentionally simple controls. Abstraction separates what a device lets a person do (tap a card, set 20°C, press Start) from the intricate hardware and firmware steps executing beneath the surface. Hiding RF power transfer, cryptographic verification, and solenoid relays reduces user cognitive load, protects safety-critical firmware from tampering, and allows engineers to upgrade internal chips without retraining riders. Understanding hidden layers also helps you diagnose failures when physical constraints leak through the simple interface. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful embedded-system teardown cards, abstraction-layer stack strips, and everyday device diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Everyday objects—transit gates, smart thermostats, anti-lock car brakes, and digital microwaves—contain embedded computing systems wrapped behind intentionally simple controls. Abstraction separates what a device lets a person do (tap a card, set 20°C, press Start) from the intricate hardware and firmware steps executing beneath the surface. Hiding RF power transfer, cryptographic verification, and solenoid relays reduces user cognitive load, protects safety-critical firmware from tampering, and allows engineers to upgrade internal chips without retraining riders. Understanding hidden layers also helps you diagnose failures when physical constraints leak through the simple interface.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-01-guided", title: "Look behind an everyday control: guided practice",
     skillId: S_csta3aCs01, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-cs-01","steps"],
@@ -1204,10 +1043,8 @@ const activities: Activity[] = [
   }, [
     "Why does the Contactless Transit Fare Gate expose only a card pad and green/red indicator while encapsulating RF modulation, token cryptography, and solenoid relays underneath? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the Contactless Transit Fare Gate expose only a card pad and green/red indicator while encapsulating RF modulation, token cryptography, and solenoid relays underneath? Answer with a single key word, number, tap, or card choice.",
-    "Why does the Contactless Transit Fare Gate expose only a card pad and green/red indicator while encapsulating RF modulation, token cryptography, and solenoid relays underneath? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful embedded-system teardown cards, abstraction-layer stack strips, and everyday device diagrams on the desk, why does the Contactless Transit Fare Gate expose only a card pad and green/red indicator while encapsulating RF modulation, token cryptography, and solenoid relays underneath? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-01-independent", title: "Look behind an everyday control: independent check",
     skillId: S_csta3aCs01, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-01"],
@@ -1217,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "A commuter taps a wallet holding both a transit card and a school ID badge, and the fare gate displays \"Card Collision — Tap One Card.\" What concept does this everyday error illustrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A commuter taps a wallet holding both a transit card and a school ID badge, and the fare gate displays \"Card Collision — Tap One Card.\" What concept does this everyday error illustrate? Answer with a single key word, number, tap, or card choice.",
-    "A commuter taps a wallet holding both a transit card and a school ID badge, and the fare gate displays \"Card Collision — Tap One Card.\" What concept does this everyday error illustrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful embedded-system teardown cards, abstraction-layer stack strips, and everyday device diagrams on the desk, a commuter taps a wallet holding both a transit card and a school ID badge, and the fare gate displays \"Card Collision — Tap One Card.\" What concept does this everyday error illustrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-01-match", title: "Look behind an everyday control: sort and match",
     skillId: S_csta3aCs01, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-01"],
@@ -1235,10 +1070,8 @@ const activities: Activity[] = [
   }, [
     "Match each simple everyday control on the left to the hidden embedded computing sequence operating behind it on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each simple everyday control on the left to the hidden embedded computing sequence operating behind it on the right. Tap, slide, or name each matching pair.",
-    "Match each simple everyday control on the left to the hidden embedded computing sequence operating behind it on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful embedded-system teardown cards, abstraction-layer stack strips, and everyday device diagrams on the desk, match each simple everyday control on the left to the hidden embedded computing sequence operating behind it on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-01-check", title: "Look behind an everyday control: formative check",
     skillId: S_csta3aCs01, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-01","rubric-cards"],
@@ -1248,10 +1081,8 @@ const activities: Activity[] = [
   }, [
     "A school greenhouse displays a single wall toggle labeled \"Auto-Vent: ON.\" Which hidden sequence accurately traces how the embedded system opens the roof vent when midday temperature climbs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school greenhouse displays a single wall toggle labeled \"Auto-Vent: ON.\" Which hidden sequence accurately traces how the embedded system opens the roof vent when midday temperature climbs? Answer with a single key word, number, tap, or card choice.",
-    "A school greenhouse displays a single wall toggle labeled \"Auto-Vent: ON.\" Which hidden sequence accurately traces how the embedded system opens the roof vent when midday temperature climbs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful embedded-system teardown cards, abstraction-layer stack strips, and everyday device diagrams on the desk, a school greenhouse displays a single wall toggle labeled \"Auto-Vent: ON.\" Which hidden sequence accurately traces how the embedded system opens the roof vent when midday temperature climbs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-01-reteach", title: "Look behind an everyday control: another way in",
     skillId: S_csta3aCs01, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-cs-01","steps"],
@@ -1260,10 +1091,8 @@ const activities: Activity[] = [
   }, [
     "Draw a horizontal line across a sheet of paper: write \"What the User Sees\" above the line and \"Hidden Steps Underneath\" below it. Above the line for a transit gate sits a single verb: Tap card. Below the line sit five distinct engineering jobs: powering the chip via radio field, checking cryptographic identity, verifying fare balance, firing a mechanical latch relay, and saving an audit log. Abstraction draws that dividing line cleanly so riders never need RF engineering knowledge—and when a card collision happens, you know exactly which layer below the line needs attention. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a horizontal line across a sheet of paper: write \"What the User Sees\" above the line and \"Hidden Steps Underneath\" below it. Above the line for a transit gate sits a single verb: Tap card. Below the line sit five distinct engineering jobs: powering the chip via radio field, checking cryptographic identity, verifying fare balance, firing a mechanical latch relay, and saving an audit log. Abstraction draws that dividing line cleanly so riders never need RF engineering knowledge—and when a card collision happens, you know exactly which layer below the line needs attention. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a horizontal line across a sheet of paper: write \"What the User Sees\" above the line and \"Hidden Steps Underneath\" below it. Above the line for a transit gate sits a single verb: Tap card. Below the line sit five distinct engineering jobs: powering the chip via radio field, checking cryptographic identity, verifying fare balance, firing a mechanical latch relay, and saving an audit log. Abstraction draws that dividing line cleanly so riders never need RF engineering knowledge—and when a card collision happens, you know exactly which layer below the line needs attention. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful embedded-system teardown cards, abstraction-layer stack strips, and everyday device diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a horizontal line across a sheet of paper: write \"What the User Sees\" above the line and \"Hidden Steps Underneath\" below it. Above the line for a transit gate sits a single verb: Tap card. Below the line sit five distinct engineering jobs: powering the chip via radio field, checking cryptographic identity, verifying fare balance, firing a mechanical latch relay, and saving an audit log. Abstraction draws that dividing line cleanly so riders never need RF engineering knowledge—and when a card collision happens, you know exactly which layer below the line needs attention.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-01-transfer", title: "Look behind an everyday control: hospital infusion pump",
     skillId: S_csta3aCs01, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -1274,10 +1103,8 @@ const activities: Activity[] = [
   }, [
     "A hospital smart infusion pump gives nurses a streamlined dosage-rate interface while hiding stepper-motor pulse timing, air-bubble ultrasonic detectors, and hard dosage safety bounds in certified firmware. Why is this abstraction vital? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A hospital smart infusion pump gives nurses a streamlined dosage-rate interface while hiding stepper-motor pulse timing, air-bubble ultrasonic detectors, and hard dosage safety bounds in certified firmware. Why is this abstraction vital? Answer with a single key word, number, tap, or card choice.",
-    "A hospital smart infusion pump gives nurses a streamlined dosage-rate interface while hiding stepper-motor pulse timing, air-bubble ultrasonic detectors, and hard dosage safety bounds in certified firmware. Why is this abstraction vital? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful embedded-system teardown cards, abstraction-layer stack strips, and everyday device diagrams on the desk, a hospital smart infusion pump gives nurses a streamlined dosage-rate interface while hiding stepper-motor pulse timing, air-bubble ultrasonic detectors, and hard dosage safety bounds in certified firmware. Why is this abstraction vital? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-01-show", title: "Look behind an everyday control: show what you know",
     skillId: S_csta3aCs01, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-01","rubric-cards","help-cards"],
@@ -1288,10 +1115,8 @@ const activities: Activity[] = [
   }, [
     "When a driver taps \"+1 mph\" on a car's steering-wheel cruise control, which statement accurately separates the user-facing abstraction from the hidden embedded implementation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When a driver taps \"+1 mph\" on a car's steering-wheel cruise control, which statement accurately separates the user-facing abstraction from the hidden embedded implementation? Answer with a single key word, number, tap, or card choice.",
-    "When a driver taps \"+1 mph\" on a car's steering-wheel cruise control, which statement accurately separates the user-facing abstraction from the hidden embedded implementation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful embedded-system teardown cards, abstraction-layer stack strips, and everyday device diagrams on the desk, when a driver taps \"+1 mph\" on a car's steering-wheel cruise control, which statement accurately separates the user-facing abstraction from the hidden embedded implementation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-02-instruction", title: "Follow a request through software layers: worked example",
     skillId: S_csta3aCs02, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-cs-02","steps"],
@@ -1300,10 +1125,8 @@ const activities: Activity[] = [
   }, [
     "Modern computing systems organize complexity into stacked layers—application software at the top, operating system (system software) in the middle, device drivers below it, and physical hardware at the base. Each layer speaks only to its immediate neighbors through well-defined interfaces. When a text editor saves notes.txt, it never manipulates flash-memory voltages directly; instead, it issues a high-level system call to the OS kernel. The kernel enforces security permissions and schedules shared resources across all running programs, while device drivers translate generic OS requests into hardware-specific commands so one application runs unchanged across thousands of hardware models. Follow the worked example step by step; replay or pause any part before continuing.",
     "Modern computing systems organize complexity into stacked layers—application software at the top, operating system (system software) in the middle, device drivers below it, and physical hardware at the base. Each layer speaks only to its immediate neighbors through well-defined interfaces. When a text editor saves notes.txt, it never manipulates flash-memory voltages directly; instead, it issues a high-level system call to the OS kernel. The kernel enforces security permissions and schedules shared resources across all running programs, while device drivers translate generic OS requests into hardware-specific commands so one application runs unchanged across thousands of hardware models. Listen or read along; use a key word, tap, or card when ready.",
-    "Modern computing systems organize complexity into stacked layers—application software at the top, operating system (system software) in the middle, device drivers below it, and physical hardware at the base. Each layer speaks only to its immediate neighbors through well-defined interfaces. When a text editor saves notes.txt, it never manipulates flash-memory voltages directly; instead, it issues a high-level system call to the OS kernel. The kernel enforces security permissions and schedules shared resources across all running programs, while device drivers translate generic OS requests into hardware-specific commands so one application runs unchanged across thousands of hardware models. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-layer stack cards (Application, OS Kernel, Driver, Hardware) and request-trace arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Modern computing systems organize complexity into stacked layers—application software at the top, operating system (system software) in the middle, device drivers below it, and physical hardware at the base. Each layer speaks only to its immediate neighbors through well-defined interfaces. When a text editor saves notes.txt, it never manipulates flash-memory voltages directly; instead, it issues a high-level system call to the OS kernel. The kernel enforces security permissions and schedules shared resources across all running programs, while device drivers translate generic OS requests into hardware-specific commands so one application runs unchanged across thousands of hardware models.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-02-guided", title: "Follow a request through software layers: guided practice",
     skillId: S_csta3aCs02, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-cs-02","steps"],
@@ -1313,10 +1136,8 @@ const activities: Activity[] = [
   }, [
     "Why does the Text Editor call an Operating System file API (writeFile) rather than sending electrical signals directly to the SSD's flash memory cells? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the Text Editor call an Operating System file API (writeFile) rather than sending electrical signals directly to the SSD's flash memory cells? Answer with a single key word, number, tap, or card choice.",
-    "Why does the Text Editor call an Operating System file API (writeFile) rather than sending electrical signals directly to the SSD's flash memory cells? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-layer stack cards (Application, OS Kernel, Driver, Hardware) and request-trace arrows on the desk, why does the Text Editor call an Operating System file API (writeFile) rather than sending electrical signals directly to the SSD's flash memory cells? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-02-independent", title: "Follow a request through software layers: independent check",
     skillId: S_csta3aCs02, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-02"],
@@ -1326,10 +1147,8 @@ const activities: Activity[] = [
   }, [
     "A school upgrades a workstation from a spinning SATA hard drive to an NVMe solid-state drive. Which layers must adapt to the new storage protocol while allowing the existing Text Editor application to keep working without recompilation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school upgrades a workstation from a spinning SATA hard drive to an NVMe solid-state drive. Which layers must adapt to the new storage protocol while allowing the existing Text Editor application to keep working without recompilation? Answer with a single key word, number, tap, or card choice.",
-    "A school upgrades a workstation from a spinning SATA hard drive to an NVMe solid-state drive. Which layers must adapt to the new storage protocol while allowing the existing Text Editor application to keep working without recompilation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-layer stack cards (Application, OS Kernel, Driver, Hardware) and request-trace arrows on the desk, a school upgrades a workstation from a spinning SATA hard drive to an NVMe solid-state drive. Which layers must adapt to the new storage protocol while allowing the existing Text Editor application to keep working without recompilation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-02-match", title: "Follow a request through software layers: sort and match",
     skillId: S_csta3aCs02, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-02"],
@@ -1344,10 +1163,8 @@ const activities: Activity[] = [
   }, [
     "Match each system layer on the left to the distinct responsibility it handles during a program's execution. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each system layer on the left to the distinct responsibility it handles during a program's execution. Tap, slide, or name each matching pair.",
-    "Match each system layer on the left to the distinct responsibility it handles during a program's execution. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-layer stack cards (Application, OS Kernel, Driver, Hardware) and request-trace arrows on the desk, match each system layer on the left to the distinct responsibility it handles during a program's execution. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-02-check", title: "Follow a request through software layers: formative check",
     skillId: S_csta3aCs02, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-02","rubric-cards"],
@@ -1357,10 +1174,8 @@ const activities: Activity[] = [
   }, [
     "A student opens three heavy simulations simultaneously that together request more memory than the laptop's physical RAM chips hold. Which layer mediates memory isolation and paging so one app cannot overwrite another app's variables? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student opens three heavy simulations simultaneously that together request more memory than the laptop's physical RAM chips hold. Which layer mediates memory isolation and paging so one app cannot overwrite another app's variables? Answer with a single key word, number, tap, or card choice.",
-    "A student opens three heavy simulations simultaneously that together request more memory than the laptop's physical RAM chips hold. Which layer mediates memory isolation and paging so one app cannot overwrite another app's variables? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-layer stack cards (Application, OS Kernel, Driver, Hardware) and request-trace arrows on the desk, a student opens three heavy simulations simultaneously that together request more memory than the laptop's physical RAM chips hold. Which layer mediates memory isolation and paging so one app cannot overwrite another app's variables? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-02-reteach", title: "Follow a request through software layers: another way in",
     skillId: S_csta3aCs02, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-cs-02","steps"],
@@ -1369,10 +1184,8 @@ const activities: Activity[] = [
   }, [
     "Picture ordering a book through a library desk instead of climbing into the automated warehouse racks yourself. You (Application) hand a simple title slip to the librarian (OS Kernel). The librarian checks your library card (permissions), looks up the shelf zone (file system), and passes an aisle code to the robotic cart operator (Device Driver), who knows the exact motor commands for the physical shelving unit (Hardware). If the library upgrades to a new model of shelving robot tomorrow, only the driver changes—your title slip works identically. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture ordering a book through a library desk instead of climbing into the automated warehouse racks yourself. You (Application) hand a simple title slip to the librarian (OS Kernel). The librarian checks your library card (permissions), looks up the shelf zone (file system), and passes an aisle code to the robotic cart operator (Device Driver), who knows the exact motor commands for the physical shelving unit (Hardware). If the library upgrades to a new model of shelving robot tomorrow, only the driver changes—your title slip works identically. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture ordering a book through a library desk instead of climbing into the automated warehouse racks yourself. You (Application) hand a simple title slip to the librarian (OS Kernel). The librarian checks your library card (permissions), looks up the shelf zone (file system), and passes an aisle code to the robotic cart operator (Device Driver), who knows the exact motor commands for the physical shelving unit (Hardware). If the library upgrades to a new model of shelving robot tomorrow, only the driver changes—your title slip works identically. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-layer stack cards (Application, OS Kernel, Driver, Hardware) and request-trace arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Picture ordering a book through a library desk instead of climbing into the automated warehouse racks yourself. You (Application) hand a simple title slip to the librarian (OS Kernel). The librarian checks your library card (permissions), looks up the shelf zone (file system), and passes an aisle code to the robotic cart operator (Device Driver), who knows the exact motor commands for the physical shelving unit (Hardware). If the library upgrades to a new model of shelving robot tomorrow, only the driver changes—your title slip works identically.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-02-transfer", title: "Follow a request through software layers: video call microphone check",
     skillId: S_csta3aCs02, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -1383,10 +1196,8 @@ const activities: Activity[] = [
   }, [
     "During a remote robotics meeting, a student unmutes their USB microphone inside a video-conferencing app. Which downward path accurately traces how the recording request reaches the hardware? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a remote robotics meeting, a student unmutes their USB microphone inside a video-conferencing app. Which downward path accurately traces how the recording request reaches the hardware? Answer with a single key word, number, tap, or card choice.",
-    "During a remote robotics meeting, a student unmutes their USB microphone inside a video-conferencing app. Which downward path accurately traces how the recording request reaches the hardware? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-layer stack cards (Application, OS Kernel, Driver, Hardware) and request-trace arrows on the desk, during a remote robotics meeting, a student unmutes their USB microphone inside a video-conferencing app. Which downward path accurately traces how the recording request reaches the hardware? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-02-show", title: "Follow a request through software layers: show what you know",
     skillId: S_csta3aCs02, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-02","rubric-cards","help-cards"],
@@ -1397,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "A student runs a Python script under a standard non-admin account that tries to overwrite /etc/system_config, and the request is rejected with \"Permission Denied.\" At which layer was that request blocked, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student runs a Python script under a standard non-admin account that tries to overwrite /etc/system_config, and the request is rejected with \"Permission Denied.\" At which layer was that request blocked, and why? Answer with a single key word, number, tap, or card choice.",
-    "A student runs a Python script under a standard non-admin account that tries to overwrite /etc/system_config, and the request is rejected with \"Permission Denied.\" At which layer was that request blocked, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-layer stack cards (Application, OS Kernel, Driver, Hardware) and request-trace arrows on the desk, a student runs a Python script under a standard non-admin account that tries to overwrite /etc/system_config, and the request is rejected with \"Permission Denied.\" At which layer was that request blocked, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-03-instruction", title: "Write a troubleshooting path someone can use: worked example",
     skillId: S_csta3aCs03, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-cs-03","steps"],
@@ -1409,10 +1218,8 @@ const activities: Activity[] = [
   }, [
     "A strong troubleshooting guide turns guesswork into a repeatable decision tree that any colleague can execute safely without worsening the problem. Effective runbooks follow disciplined principles: observe and reproduce the exact symptom first, verify non-destructive configuration settings before opening hardware, isolate the fault by changing only one variable at a time, and use half-split (divide-and-conquer) checks along multi-stage pipelines. Including explicit safety and data-preservation warnings prevents well-meaning helpers from pulling power on hot projector lamps or wiping user files before diagnosing a loose cable. Follow the worked example step by step; replay or pause any part before continuing.",
     "A strong troubleshooting guide turns guesswork into a repeatable decision tree that any colleague can execute safely without worsening the problem. Effective runbooks follow disciplined principles: observe and reproduce the exact symptom first, verify non-destructive configuration settings before opening hardware, isolate the fault by changing only one variable at a time, and use half-split (divide-and-conquer) checks along multi-stage pipelines. Including explicit safety and data-preservation warnings prevents well-meaning helpers from pulling power on hot projector lamps or wiping user files before diagnosing a loose cable. Listen or read along; use a key word, tap, or card when ready.",
-    "A strong troubleshooting guide turns guesswork into a repeatable decision tree that any colleague can execute safely without worsening the problem. Effective runbooks follow disciplined principles: observe and reproduce the exact symptom first, verify non-destructive configuration settings before opening hardware, isolate the fault by changing only one variable at a time, and use half-split (divide-and-conquer) checks along multi-stage pipelines. Including explicit safety and data-preservation warnings prevents well-meaning helpers from pulling power on hot projector lamps or wiping user files before diagnosing a loose cable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful troubleshooting decision-tree cards, signal-chain half-split strips, and safe-runbook checklists mirroring the lesson board while reading aloud; no response is required yet. Say: A strong troubleshooting guide turns guesswork into a repeatable decision tree that any colleague can execute safely without worsening the problem. Effective runbooks follow disciplined principles: observe and reproduce the exact symptom first, verify non-destructive configuration settings before opening hardware, isolate the fault by changing only one variable at a time, and use half-split (divide-and-conquer) checks along multi-stage pipelines. Including explicit safety and data-preservation warnings prevents well-meaning helpers from pulling power on hot projector lamps or wiping user files before diagnosing a loose cable.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-03-guided", title: "Write a troubleshooting path someone can use: guided practice",
     skillId: S_csta3aCs03, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-cs-03","steps"],
@@ -1422,10 +1229,8 @@ const activities: Activity[] = [
   }, [
     "In Step 3 of the Classroom Projector guide, why must the helper replace ONLY the HDMI cable while keeping the same laptop and same projector HDMI-1 port? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Step 3 of the Classroom Projector guide, why must the helper replace ONLY the HDMI cable while keeping the same laptop and same projector HDMI-1 port? Answer with a single key word, number, tap, or card choice.",
-    "In Step 3 of the Classroom Projector guide, why must the helper replace ONLY the HDMI cable while keeping the same laptop and same projector HDMI-1 port? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful troubleshooting decision-tree cards, signal-chain half-split strips, and safe-runbook checklists on the desk, in Step 3 of the Classroom Projector guide, why must the helper replace ONLY the HDMI cable while keeping the same laptop and same projector HDMI-1 port? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-03-independent", title: "Write a troubleshooting path someone can use: independent check",
     skillId: S_csta3aCs03, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-03"],
@@ -1435,10 +1240,8 @@ const activities: Activity[] = [
   }, [
     "An auditorium audio chain runs through 8 components in series: mic -> mic cable -> stage box -> snake -> mixer -> equalizer -> amplifier -> speakers, and no sound comes out. Why is checking the mixer's input meter first (the midpoint) smarter than testing from mic outward one piece at a time? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An auditorium audio chain runs through 8 components in series: mic -> mic cable -> stage box -> snake -> mixer -> equalizer -> amplifier -> speakers, and no sound comes out. Why is checking the mixer's input meter first (the midpoint) smarter than testing from mic outward one piece at a time? Answer with a single key word, number, tap, or card choice.",
-    "An auditorium audio chain runs through 8 components in series: mic -> mic cable -> stage box -> snake -> mixer -> equalizer -> amplifier -> speakers, and no sound comes out. Why is checking the mixer's input meter first (the midpoint) smarter than testing from mic outward one piece at a time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful troubleshooting decision-tree cards, signal-chain half-split strips, and safe-runbook checklists on the desk, an auditorium audio chain runs through 8 components in series: mic -> mic cable -> stage box -> snake -> mixer -> equalizer -> amplifier -> speakers, and no sound comes out. Why is checking the mixer's input meter first (the midpoint) smarter than testing from mic outward one piece at a time? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-03-match", title: "Write a troubleshooting path someone can use: sort and match",
     skillId: S_csta3aCs03, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-03"],
@@ -1453,10 +1256,8 @@ const activities: Activity[] = [
   }, [
     "Match each troubleshooting strategy on the left to the concrete runbook step demonstrating it on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each troubleshooting strategy on the left to the concrete runbook step demonstrating it on the right. Tap, slide, or name each matching pair.",
-    "Match each troubleshooting strategy on the left to the concrete runbook step demonstrating it on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful troubleshooting decision-tree cards, signal-chain half-split strips, and safe-runbook checklists on the desk, match each troubleshooting strategy on the left to the concrete runbook step demonstrating it on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-03-check", title: "Write a troubleshooting path someone can use: formative check",
     skillId: S_csta3aCs03, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-03","rubric-cards"],
@@ -1466,10 +1267,8 @@ const activities: Activity[] = [
   }, [
     "One lab desktop displays \"Site can't be reached\" in its browser while neighboring lab PCs browse normally. Which ordered diagnostic sequence narrows the fault most safely and informatively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "One lab desktop displays \"Site can't be reached\" in its browser while neighboring lab PCs browse normally. Which ordered diagnostic sequence narrows the fault most safely and informatively? Answer with a single key word, number, tap, or card choice.",
-    "One lab desktop displays \"Site can't be reached\" in its browser while neighboring lab PCs browse normally. Which ordered diagnostic sequence narrows the fault most safely and informatively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful troubleshooting decision-tree cards, signal-chain half-split strips, and safe-runbook checklists on the desk, one lab desktop displays \"Site can't be reached\" in its browser while neighboring lab PCs browse normally. Which ordered diagnostic sequence narrows the fault most safely and informatively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-03-reteach", title: "Write a troubleshooting path someone can use: another way in",
     skillId: S_csta3aCs03, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-cs-03","steps"],
@@ -1478,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "Good troubleshooting mirrors binary search on a physical system. Never start with drastic irreversible actions like wiping a drive or unplugging a whole rack, and never alter three things simultaneously. Write each step in your guide as an IF/THEN branch: 'Swap in known-good cable. IF picture appears -> label original cable faulty and stop. ELSE -> keep known-good cable and swap laptop to test the port.' Every check should split the remaining possibilities cleanly so even a brand-new student technician reaches the root cause safely. Follow the worked example step by step; replay or pause any part before continuing.",
     "Good troubleshooting mirrors binary search on a physical system. Never start with drastic irreversible actions like wiping a drive or unplugging a whole rack, and never alter three things simultaneously. Write each step in your guide as an IF/THEN branch: 'Swap in known-good cable. IF picture appears -> label original cable faulty and stop. ELSE -> keep known-good cable and swap laptop to test the port.' Every check should split the remaining possibilities cleanly so even a brand-new student technician reaches the root cause safely. Listen or read along; use a key word, tap, or card when ready.",
-    "Good troubleshooting mirrors binary search on a physical system. Never start with drastic irreversible actions like wiping a drive or unplugging a whole rack, and never alter three things simultaneously. Write each step in your guide as an IF/THEN branch: 'Swap in known-good cable. IF picture appears -> label original cable faulty and stop. ELSE -> keep known-good cable and swap laptop to test the port.' Every check should split the remaining possibilities cleanly so even a brand-new student technician reaches the root cause safely. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful troubleshooting decision-tree cards, signal-chain half-split strips, and safe-runbook checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Good troubleshooting mirrors binary search on a physical system. Never start with drastic irreversible actions like wiping a drive or unplugging a whole rack, and never alter three things simultaneously. Write each step in your guide as an IF/THEN branch: 'Swap in known-good cable. IF picture appears -> label original cable faulty and stop. ELSE -> keep known-good cable and swap laptop to test the port.' Every check should split the remaining possibilities cleanly so even a brand-new student technician reaches the root cause safely.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-03-transfer", title: "Write a troubleshooting path someone can use: robotics competition pit crew",
     skillId: S_csta3aCs03, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -1492,10 +1289,8 @@ const activities: Activity[] = [
   }, [
     "A robotics team writes a pit-crew guide for when their autonomous line-follower stops detecting black tape on the field. Which sequence gives another teammate the clearest, safest fault-isolation path? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A robotics team writes a pit-crew guide for when their autonomous line-follower stops detecting black tape on the field. Which sequence gives another teammate the clearest, safest fault-isolation path? Answer with a single key word, number, tap, or card choice.",
-    "A robotics team writes a pit-crew guide for when their autonomous line-follower stops detecting black tape on the field. Which sequence gives another teammate the clearest, safest fault-isolation path? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful troubleshooting decision-tree cards, signal-chain half-split strips, and safe-runbook checklists on the desk, a robotics team writes a pit-crew guide for when their autonomous line-follower stops detecting black tape on the field. Which sequence gives another teammate the clearest, safest fault-isolation path? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-cs-03-show", title: "Write a troubleshooting path someone can use: show what you know",
     skillId: S_csta3aCs03, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-cs-03","rubric-cards","help-cards"],
@@ -1506,10 +1301,8 @@ const activities: Activity[] = [
   }, [
     "A draft help-desk guide for \"Wi-Fi won't connect on classroom tablet\" says: \"Step 1: Factory-reset the tablet, change the router channel, and turn off Wi-Fi security all at once.\" Which revised troubleshooting path corrects these flaws? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A draft help-desk guide for \"Wi-Fi won't connect on classroom tablet\" says: \"Step 1: Factory-reset the tablet, change the router channel, and turn off Wi-Fi security all at once.\" Which revised troubleshooting path corrects these flaws? Answer with a single key word, number, tap, or card choice.",
-    "A draft help-desk guide for \"Wi-Fi won't connect on classroom tablet\" says: \"Step 1: Factory-reset the tablet, change the router channel, and turn off Wi-Fi security all at once.\" Which revised troubleshooting path corrects these flaws? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful troubleshooting decision-tree cards, signal-chain half-split strips, and safe-runbook checklists on the desk, a draft help-desk guide for \"Wi-Fi won't connect on classroom tablet\" says: \"Step 1: Factory-reset the tablet, change the router channel, and turn off Wi-Fi security all at once.\" Which revised troubleshooting path corrects these flaws? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-09-instruction", title: "Recover meaning from bits: worked example",
     skillId: S_csta3aDa09, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-09","steps"],
@@ -1518,10 +1311,8 @@ const activities: Activity[] = [
   }, [
     "Inside memory and storage, every number, character, color, and sound exists purely as sequences of bits (0s and 1s); meaning comes entirely from the encoding scheme a program applies when reading those bits. The single byte 01000101 represents the unsigned integer 69, the compact two-digit hexadecimal code 0x45 (splitting into nibbles 0100 = 4 and 0101 = 5), or the uppercase ASCII letter 'E' (four steps past 'A' = 65). Likewise, digital images pack pixel intensities into fixed bit widths—such as 4 bits per grayscale pixel or 24 bits per RGB pixel—plus header metadata describing width and height. Follow the worked example step by step; replay or pause any part before continuing.",
     "Inside memory and storage, every number, character, color, and sound exists purely as sequences of bits (0s and 1s); meaning comes entirely from the encoding scheme a program applies when reading those bits. The single byte 01000101 represents the unsigned integer 69, the compact two-digit hexadecimal code 0x45 (splitting into nibbles 0100 = 4 and 0101 = 5), or the uppercase ASCII letter 'E' (four steps past 'A' = 65). Likewise, digital images pack pixel intensities into fixed bit widths—such as 4 bits per grayscale pixel or 24 bits per RGB pixel—plus header metadata describing width and height. Listen or read along; use a key word, tap, or card when ready.",
-    "Inside memory and storage, every number, character, color, and sound exists purely as sequences of bits (0s and 1s); meaning comes entirely from the encoding scheme a program applies when reading those bits. The single byte 01000101 represents the unsigned integer 69, the compact two-digit hexadecimal code 0x45 (splitting into nibbles 0100 = 4 and 0101 = 5), or the uppercase ASCII letter 'E' (four steps past 'A' = 65). Likewise, digital images pack pixel intensities into fixed bit widths—such as 4 bits per grayscale pixel or 24 bits per RGB pixel—plus header metadata describing width and height. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 8-bit binary place-value strips (128..1), hex-nibble lookup tables, ASCII charts, and RGB grid cards mirroring the lesson board while reading aloud; no response is required yet. Say: Inside memory and storage, every number, character, color, and sound exists purely as sequences of bits (0s and 1s); meaning comes entirely from the encoding scheme a program applies when reading those bits. The single byte 01000101 represents the unsigned integer 69, the compact two-digit hexadecimal code 0x45 (splitting into nibbles 0100 = 4 and 0101 = 5), or the uppercase ASCII letter 'E' (four steps past 'A' = 65). Likewise, digital images pack pixel intensities into fixed bit widths—such as 4 bits per grayscale pixel or 24 bits per RGB pixel—plus header metadata describing width and height.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-09-guided", title: "Recover meaning from bits: guided practice",
     skillId: S_csta3aDa09, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-09","steps"],
@@ -1531,10 +1322,8 @@ const activities: Activity[] = [
   }, [
     "Using the Bit Representation Reference Card, decode the 8-bit pattern 01001010 both as an unsigned decimal integer and as an uppercase ASCII character. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Bit Representation Reference Card, decode the 8-bit pattern 01001010 both as an unsigned decimal integer and as an uppercase ASCII character. Answer with a single key word, number, tap, or card choice.",
-    "Using the Bit Representation Reference Card, decode the 8-bit pattern 01001010 both as an unsigned decimal integer and as an uppercase ASCII character. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bit binary place-value strips (128..1), hex-nibble lookup tables, ASCII charts, and RGB grid cards on the desk, using the Bit Representation Reference Card, decode the 8-bit pattern 01001010 both as an unsigned decimal integer and as an uppercase ASCII character. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-09-independent", title: "Recover meaning from bits: independent check",
     skillId: S_csta3aDa09, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-da-09"],
@@ -1544,10 +1333,8 @@ const activities: Activity[] = [
   }, [
     "Convert the unsigned decimal integer 173 into its exact 8-bit binary string and two-digit hexadecimal code. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Convert the unsigned decimal integer 173 into its exact 8-bit binary string and two-digit hexadecimal code. Answer with a single key word, number, tap, or card choice.",
-    "Convert the unsigned decimal integer 173 into its exact 8-bit binary string and two-digit hexadecimal code. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bit binary place-value strips (128..1), hex-nibble lookup tables, ASCII charts, and RGB grid cards on the desk, convert the unsigned decimal integer 173 into its exact 8-bit binary string and two-digit hexadecimal code. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-09-match", title: "Recover meaning from bits: sort and match",
     skillId: S_csta3aDa09, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-da-09"],
@@ -1562,10 +1349,8 @@ const activities: Activity[] = [
   }, [
     "Match each bit or hex specification on the left to its exact decoded meaning under the stated encoding on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each bit or hex specification on the left to its exact decoded meaning under the stated encoding on the right. Tap, slide, or name each matching pair.",
-    "Match each bit or hex specification on the left to its exact decoded meaning under the stated encoding on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 8-bit binary place-value strips (128..1), hex-nibble lookup tables, ASCII charts, and RGB grid cards on the desk, match each bit or hex specification on the left to its exact decoded meaning under the stated encoding on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-09-check", title: "Recover meaning from bits: formative check",
     skillId: S_csta3aDa09, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-da-09","rubric-cards"],
@@ -1575,10 +1360,8 @@ const activities: Activity[] = [
   }, [
     "An uncompressed grayscale icon measures 16 by 16 pixels, uses 4 bits per pixel (16 gray levels), and includes a 12-byte metadata header. What is the exact total file size in bytes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An uncompressed grayscale icon measures 16 by 16 pixels, uses 4 bits per pixel (16 gray levels), and includes a 12-byte metadata header. What is the exact total file size in bytes? Answer with a single key word, number, tap, or card choice.",
-    "An uncompressed grayscale icon measures 16 by 16 pixels, uses 4 bits per pixel (16 gray levels), and includes a 12-byte metadata header. What is the exact total file size in bytes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bit binary place-value strips (128..1), hex-nibble lookup tables, ASCII charts, and RGB grid cards on the desk, an uncompressed grayscale icon measures 16 by 16 pixels, uses 4 bits per pixel (16 gray levels), and includes a 12-byte metadata header. What is the exact total file size in bytes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-09-reteach", title: "Recover meaning from bits: another way in",
     skillId: S_csta3aDa09, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-09","steps"],
@@ -1587,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "Always write the eight column weights 128, 64, 32, 16, 8, 4, 2, 1 directly above any byte before converting. To encode 173 into binary, subtract the largest weight that fits at each step: 173 - 128 = 45 (1), skip 64 (0), 45 - 32 = 13 (1), skip 16 (0), 13 - 8 = 5 (1), 5 - 4 = 1 (1), skip 2 (0), 1 - 1 = 0 (1), yielding 10101101. Split that byte right down the middle into two 4-bit nibbles—1010 (10 = A) and 1101 (13 = D)—to get 0xAD immediately without redoing division. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always write the eight column weights 128, 64, 32, 16, 8, 4, 2, 1 directly above any byte before converting. To encode 173 into binary, subtract the largest weight that fits at each step: 173 - 128 = 45 (1), skip 64 (0), 45 - 32 = 13 (1), skip 16 (0), 13 - 8 = 5 (1), 5 - 4 = 1 (1), skip 2 (0), 1 - 1 = 0 (1), yielding 10101101. Split that byte right down the middle into two 4-bit nibbles—1010 (10 = A) and 1101 (13 = D)—to get 0xAD immediately without redoing division. Listen or read along; use a key word, tap, or card when ready.",
-    "Always write the eight column weights 128, 64, 32, 16, 8, 4, 2, 1 directly above any byte before converting. To encode 173 into binary, subtract the largest weight that fits at each step: 173 - 128 = 45 (1), skip 64 (0), 45 - 32 = 13 (1), skip 16 (0), 13 - 8 = 5 (1), 5 - 4 = 1 (1), skip 2 (0), 1 - 1 = 0 (1), yielding 10101101. Split that byte right down the middle into two 4-bit nibbles—1010 (10 = A) and 1101 (13 = D)—to get 0xAD immediately without redoing division. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 8-bit binary place-value strips (128..1), hex-nibble lookup tables, ASCII charts, and RGB grid cards mirroring the lesson board while reading aloud; no response is required yet. Say: Always write the eight column weights 128, 64, 32, 16, 8, 4, 2, 1 directly above any byte before converting. To encode 173 into binary, subtract the largest weight that fits at each step: 173 - 128 = 45 (1), skip 64 (0), 45 - 32 = 13 (1), skip 16 (0), 13 - 8 = 5 (1), 5 - 4 = 1 (1), skip 2 (0), 1 - 1 = 0 (1), yielding 10101101. Split that byte right down the middle into two 4-bit nibbles—1010 (10 = A) and 1101 (13 = D)—to get 0xAD immediately without redoing division.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-09-transfer", title: "Recover meaning from bits: web graphics stylesheet",
     skillId: S_csta3aDa09, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -1601,10 +1382,8 @@ const activities: Activity[] = [
   }, [
     "A web designer specifies a banner background color as 24-bit RGB hex #20B0FF. What exact decimal Red, Green, and Blue channel values (0–255) does the display driver decode? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A web designer specifies a banner background color as 24-bit RGB hex #20B0FF. What exact decimal Red, Green, and Blue channel values (0–255) does the display driver decode? Answer with a single key word, number, tap, or card choice.",
-    "A web designer specifies a banner background color as 24-bit RGB hex #20B0FF. What exact decimal Red, Green, and Blue channel values (0–255) does the display driver decode? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bit binary place-value strips (128..1), hex-nibble lookup tables, ASCII charts, and RGB grid cards on the desk, a web designer specifies a banner background color as 24-bit RGB hex #20B0FF. What exact decimal Red, Green, and Blue channel values (0–255) does the display driver decode? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-09-show", title: "Recover meaning from bits: show what you know",
     skillId: S_csta3aDa09, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-da-09","rubric-cards","help-cards"],
@@ -1615,10 +1394,8 @@ const activities: Activity[] = [
   }, [
     "A hex inspector displays the two-byte sequence 0x48 0x69. Why does a text editor render those bytes as \"Hi\" while a 16-bit big-endian unsigned integer viewer displays 18,537? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A hex inspector displays the two-byte sequence 0x48 0x69. Why does a text editor render those bytes as \"Hi\" while a 16-bit big-endian unsigned integer viewer displays 18,537? Answer with a single key word, number, tap, or card choice.",
-    "A hex inspector displays the two-byte sequence 0x48 0x69. Why does a text editor render those bytes as \"Hi\" while a 16-bit big-endian unsigned integer viewer displays 18,537? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bit binary place-value strips (128..1), hex-nibble lookup tables, ASCII charts, and RGB grid cards on the desk, a hex inspector displays the two-byte sequence 0x48 0x69. Why does a text editor render those bytes as \"Hi\" while a 16-bit big-endian unsigned integer viewer displays 18,537? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-10-instruction", title: "Choose a data layout and storage place: worked example",
     skillId: S_csta3aDa10, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-10","steps"],
@@ -1627,10 +1404,8 @@ const activities: Activity[] = [
   }, [
     "Choosing how to organize data elements and where to store them involves balancing query convenience, consistency, offline availability, financial cost, and privacy exposure. Flat spreadsheets work cleanly for quick static exports, yet repeating a coach's phone number or student medical note across dozens of rows invites update anomalies when one copy changes and others stay stale. Normalizing related entities into linked tables eliminates redundant edits while letting queries join records cleanly. Storage location carries equally steep stakes: convenient public cloud links expose sensitive records, whereas isolated USB drives risk total loss and block multi-staff access. Follow the worked example step by step; replay or pause any part before continuing.",
     "Choosing how to organize data elements and where to store them involves balancing query convenience, consistency, offline availability, financial cost, and privacy exposure. Flat spreadsheets work cleanly for quick static exports, yet repeating a coach's phone number or student medical note across dozens of rows invites update anomalies when one copy changes and others stay stale. Normalizing related entities into linked tables eliminates redundant edits while letting queries join records cleanly. Storage location carries equally steep stakes: convenient public cloud links expose sensitive records, whereas isolated USB drives risk total loss and block multi-staff access. Listen or read along; use a key word, tap, or card when ready.",
-    "Choosing how to organize data elements and where to store them involves balancing query convenience, consistency, offline availability, financial cost, and privacy exposure. Flat spreadsheets work cleanly for quick static exports, yet repeating a coach's phone number or student medical note across dozens of rows invites update anomalies when one copy changes and others stay stale. Normalizing related entities into linked tables eliminates redundant edits while letting queries join records cleanly. Storage location carries equally steep stakes: convenient public cloud links expose sensitive records, whereas isolated USB drives risk total loss and block multi-staff access. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful schema normalization cards, local-vs-cloud tradeoff matrices, and data-exposure checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Choosing how to organize data elements and where to store them involves balancing query convenience, consistency, offline availability, financial cost, and privacy exposure. Flat spreadsheets work cleanly for quick static exports, yet repeating a coach's phone number or student medical note across dozens of rows invites update anomalies when one copy changes and others stay stale. Normalizing related entities into linked tables eliminates redundant edits while letting queries join records cleanly. Storage location carries equally steep stakes: convenient public cloud links expose sensitive records, whereas isolated USB drives risk total loss and block multi-staff access.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-10-guided", title: "Choose a data layout and storage place: guided practice",
     skillId: S_csta3aDa10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-10","steps"],
@@ -1640,10 +1415,8 @@ const activities: Activity[] = [
   }, [
     "Coach Rivera updates her phone number mid-season across 45 active jersey checkouts. Why does Layout B (Normalized Tables) outperform Layout A (Flat CSV) during this update? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coach Rivera updates her phone number mid-season across 45 active jersey checkouts. Why does Layout B (Normalized Tables) outperform Layout A (Flat CSV) during this update? Answer with a single key word, number, tap, or card choice.",
-    "Coach Rivera updates her phone number mid-season across 45 active jersey checkouts. Why does Layout B (Normalized Tables) outperform Layout A (Flat CSV) during this update? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schema normalization cards, local-vs-cloud tradeoff matrices, and data-exposure checklists on the desk, coach Rivera updates her phone number mid-season across 45 active jersey checkouts. Why does Layout B (Normalized Tables) outperform Layout A (Flat CSV) during this update? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-10-independent", title: "Choose a data layout and storage place: independent check",
     skillId: S_csta3aDa10, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-da-10"],
@@ -1653,10 +1426,8 @@ const activities: Activity[] = [
   }, [
     "Even though Place 1 (publicly link-shared cloud spreadsheet) makes opening medical clearance lists effortless from any phone, why must the athletics department reject it in favor of Place 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Even though Place 1 (publicly link-shared cloud spreadsheet) makes opening medical clearance lists effortless from any phone, why must the athletics department reject it in favor of Place 2? Answer with a single key word, number, tap, or card choice.",
-    "Even though Place 1 (publicly link-shared cloud spreadsheet) makes opening medical clearance lists effortless from any phone, why must the athletics department reject it in favor of Place 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schema normalization cards, local-vs-cloud tradeoff matrices, and data-exposure checklists on the desk, even though Place 1 (publicly link-shared cloud spreadsheet) makes opening medical clearance lists effortless from any phone, why must the athletics department reject it in favor of Place 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-10-match", title: "Choose a data layout and storage place: sort and match",
     skillId: S_csta3aDa10, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-da-10"],
@@ -1671,10 +1442,8 @@ const activities: Activity[] = [
   }, [
     "Match each project requirement on the left to the best-fit data layout and storage choice on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each project requirement on the left to the best-fit data layout and storage choice on the right. Tap, slide, or name each matching pair.",
-    "Match each project requirement on the left to the best-fit data layout and storage choice on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful schema normalization cards, local-vs-cloud tradeoff matrices, and data-exposure checklists on the desk, match each project requirement on the left to the best-fit data layout and storage choice on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-10-check", title: "Choose a data layout and storage place: formative check",
     skillId: S_csta3aDa10, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-da-10","rubric-cards"],
@@ -1684,10 +1453,8 @@ const activities: Activity[] = [
   }, [
     "In a normalized school-store database, OrderLines links to Products by productId, yet engineers deliberately copy unitPriceAtPurchase into each OrderLines row. Why is this controlled duplication justified? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a normalized school-store database, OrderLines links to Products by productId, yet engineers deliberately copy unitPriceAtPurchase into each OrderLines row. Why is this controlled duplication justified? Answer with a single key word, number, tap, or card choice.",
-    "In a normalized school-store database, OrderLines links to Products by productId, yet engineers deliberately copy unitPriceAtPurchase into each OrderLines row. Why is this controlled duplication justified? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schema normalization cards, local-vs-cloud tradeoff matrices, and data-exposure checklists on the desk, in a normalized school-store database, OrderLines links to Products by productId, yet engineers deliberately copy unitPriceAtPurchase into each OrderLines row. Why is this controlled duplication justified? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-10-reteach", title: "Choose a data layout and storage place: another way in",
     skillId: S_csta3aDa10, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-10","steps"],
@@ -1696,10 +1463,8 @@ const activities: Activity[] = [
   }, [
     "Score every storage and layout decision along four axes: redundancy (will an edit have to be repeated in many places?), concurrency (do several people update records at once?), availability (must it work offline?), and exposure (who could be harmed if the file leaks?). Repeating coach phones in a flat CSV fails redundancy; an unbacked USB drive fails durability and multi-coach access; a public link fails exposure on medical data. A normalized, encrypted, backed-up database with role permissions satisfies all four axes simultaneously. Follow the worked example step by step; replay or pause any part before continuing.",
     "Score every storage and layout decision along four axes: redundancy (will an edit have to be repeated in many places?), concurrency (do several people update records at once?), availability (must it work offline?), and exposure (who could be harmed if the file leaks?). Repeating coach phones in a flat CSV fails redundancy; an unbacked USB drive fails durability and multi-coach access; a public link fails exposure on medical data. A normalized, encrypted, backed-up database with role permissions satisfies all four axes simultaneously. Listen or read along; use a key word, tap, or card when ready.",
-    "Score every storage and layout decision along four axes: redundancy (will an edit have to be repeated in many places?), concurrency (do several people update records at once?), availability (must it work offline?), and exposure (who could be harmed if the file leaks?). Repeating coach phones in a flat CSV fails redundancy; an unbacked USB drive fails durability and multi-coach access; a public link fails exposure on medical data. A normalized, encrypted, backed-up database with role permissions satisfies all four axes simultaneously. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful schema normalization cards, local-vs-cloud tradeoff matrices, and data-exposure checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Score every storage and layout decision along four axes: redundancy (will an edit have to be repeated in many places?), concurrency (do several people update records at once?), availability (must it work offline?), and exposure (who could be harmed if the file leaks?). Repeating coach phones in a flat CSV fails redundancy; an unbacked USB drive fails durability and multi-coach access; a public link fails exposure on medical data. A normalized, encrypted, backed-up database with role permissions satisfies all four axes simultaneously.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-10-transfer", title: "Choose a data layout and storage place: peer tutoring center",
     skillId: S_csta3aDa10, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -1710,10 +1475,8 @@ const activities: Activity[] = [
   }, [
     "A high-school peer tutoring center runs drop-in desks in three different buildings simultaneously, and tutors need live visibility into student session notes without leaking records publicly. Which storage architecture fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high-school peer tutoring center runs drop-in desks in three different buildings simultaneously, and tutors need live visibility into student session notes without leaking records publicly. Which storage architecture fits best? Answer with a single key word, number, tap, or card choice.",
-    "A high-school peer tutoring center runs drop-in desks in three different buildings simultaneously, and tutors need live visibility into student session notes without leaking records publicly. Which storage architecture fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schema normalization cards, local-vs-cloud tradeoff matrices, and data-exposure checklists on the desk, a high-school peer tutoring center runs drop-in desks in three different buildings simultaneously, and tutors need live visibility into student session notes without leaking records publicly. Which storage architecture fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-10-show", title: "Choose a data layout and storage place: show what you know",
     skillId: S_csta3aDa10, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-da-10","rubric-cards","help-cards"],
@@ -1724,10 +1487,8 @@ const activities: Activity[] = [
   }, [
     "Two designs are proposed for a student fitness-tracker app collecting minute-by-minute heart rate: Design 1 keeps raw granular logs encrypted locally on the student's device and syncs only opt-in weekly step totals to the club leaderboard; Design 2 uploads unencrypted raw heart-rate streams to an ad-funded cloud server. Which evaluation weighs organization and storage tradeoffs soundly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two designs are proposed for a student fitness-tracker app collecting minute-by-minute heart rate: Design 1 keeps raw granular logs encrypted locally on the student's device and syncs only opt-in weekly step totals to the club leaderboard; Design 2 uploads unencrypted raw heart-rate streams to an ad-funded cloud server. Which evaluation weighs organization and storage tradeoffs soundly? Answer with a single key word, number, tap, or card choice.",
-    "Two designs are proposed for a student fitness-tracker app collecting minute-by-minute heart rate: Design 1 keeps raw granular logs encrypted locally on the student's device and syncs only opt-in weekly step totals to the club leaderboard; Design 2 uploads unencrypted raw heart-rate streams to an ad-funded cloud server. Which evaluation weighs organization and storage tradeoffs soundly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schema normalization cards, local-vs-cloud tradeoff matrices, and data-exposure checklists on the desk, two designs are proposed for a student fitness-tracker app collecting minute-by-minute heart rate: Design 1 keeps raw granular logs encrypted locally on the student's device and syncs only opt-in weekly step totals to the club leaderboard; Design 2 uploads unencrypted raw heart-rate streams to an ad-funded cloud server. Which evaluation weighs organization and storage tradeoffs soundly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-11-instruction", title: "Let a reader explore a data question: worked example",
     skillId: S_csta3aDa11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-11","steps"],
@@ -1736,10 +1497,8 @@ const activities: Activity[] = [
   }, [
     "Interactive data visualizations invite readers to test their own hypotheses by filtering subsets, toggling normalizations, and inspecting exact values on demand—provided the interface preserves honest scales and transparent labels throughout every interaction. In the Commute Mode Explorer, switching between raw trip counts and percentage shares prevents large neighborhoods from visually drowning out adoption trends in smaller districts. Anchoring bar charts at zero, pairing line colors with distinct dash patterns, and annotating structural events like the 2021 protected bike lane opening ensure exploration clarifies real-world phenomena rather than fabricating visual illusions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Interactive data visualizations invite readers to test their own hypotheses by filtering subsets, toggling normalizations, and inspecting exact values on demand—provided the interface preserves honest scales and transparent labels throughout every interaction. In the Commute Mode Explorer, switching between raw trip counts and percentage shares prevents large neighborhoods from visually drowning out adoption trends in smaller districts. Anchoring bar charts at zero, pairing line colors with distinct dash patterns, and annotating structural events like the 2021 protected bike lane opening ensure exploration clarifies real-world phenomena rather than fabricating visual illusions. Listen or read along; use a key word, tap, or card when ready.",
-    "Interactive data visualizations invite readers to test their own hypotheses by filtering subsets, toggling normalizations, and inspecting exact values on demand—provided the interface preserves honest scales and transparent labels throughout every interaction. In the Commute Mode Explorer, switching between raw trip counts and percentage shares prevents large neighborhoods from visually drowning out adoption trends in smaller districts. Anchoring bar charts at zero, pairing line colors with distinct dash patterns, and annotating structural events like the 2021 protected bike lane opening ensure exploration clarifies real-world phenomena rather than fabricating visual illusions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful interactive chart wireframe cards, scale-integrity checklists, and visual-encoding swatches mirroring the lesson board while reading aloud; no response is required yet. Say: Interactive data visualizations invite readers to test their own hypotheses by filtering subsets, toggling normalizations, and inspecting exact values on demand—provided the interface preserves honest scales and transparent labels throughout every interaction. In the Commute Mode Explorer, switching between raw trip counts and percentage shares prevents large neighborhoods from visually drowning out adoption trends in smaller districts. Anchoring bar charts at zero, pairing line colors with distinct dash patterns, and annotating structural events like the 2021 protected bike lane opening ensure exploration clarifies real-world phenomena rather than fabricating visual illusions.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-11-guided", title: "Let a reader explore a data question: guided practice",
     skillId: S_csta3aDa11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-11","steps"],
@@ -1749,10 +1508,8 @@ const activities: Activity[] = [
   }, [
     "A city planner wants to compare bicycle adoption between a small lakeside district (8,000 commuters) and downtown (90,000 commuters). Which dashboard control keeps population size from obscuring the adoption rate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city planner wants to compare bicycle adoption between a small lakeside district (8,000 commuters) and downtown (90,000 commuters). Which dashboard control keeps population size from obscuring the adoption rate? Answer with a single key word, number, tap, or card choice.",
-    "A city planner wants to compare bicycle adoption between a small lakeside district (8,000 commuters) and downtown (90,000 commuters). Which dashboard control keeps population size from obscuring the adoption rate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interactive chart wireframe cards, scale-integrity checklists, and visual-encoding swatches on the desk, a city planner wants to compare bicycle adoption between a small lakeside district (8,000 commuters) and downtown (90,000 commuters). Which dashboard control keeps population size from obscuring the adoption rate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-11-independent", title: "Let a reader explore a data question: independent check",
     skillId: S_csta3aDa11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-da-11"],
@@ -1762,10 +1519,8 @@ const activities: Activity[] = [
   }, [
     "Why should an interactive bar chart keep its Y-axis anchored at zero—or display an unmistakable scale break warning—as a reader clicks through different neighborhood filters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why should an interactive bar chart keep its Y-axis anchored at zero—or display an unmistakable scale break warning—as a reader clicks through different neighborhood filters? Answer with a single key word, number, tap, or card choice.",
-    "Why should an interactive bar chart keep its Y-axis anchored at zero—or display an unmistakable scale break warning—as a reader clicks through different neighborhood filters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interactive chart wireframe cards, scale-integrity checklists, and visual-encoding swatches on the desk, why should an interactive bar chart keep its Y-axis anchored at zero—or display an unmistakable scale break warning—as a reader clicks through different neighborhood filters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-11-match", title: "Let a reader explore a data question: sort and match",
     skillId: S_csta3aDa11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-da-11"],
@@ -1780,10 +1535,8 @@ const activities: Activity[] = [
   }, [
     "Match each interactive dashboard feature on the left to the analytical need it satisfies on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each interactive dashboard feature on the left to the analytical need it satisfies on the right. Tap, slide, or name each matching pair.",
-    "Match each interactive dashboard feature on the left to the analytical need it satisfies on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful interactive chart wireframe cards, scale-integrity checklists, and visual-encoding swatches on the desk, match each interactive dashboard feature on the left to the analytical need it satisfies on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-11-check", title: "Let a reader explore a data question: formative check",
     skillId: S_csta3aDa11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-da-11","rubric-cards"],
@@ -1793,10 +1546,8 @@ const activities: Activity[] = [
   }, [
     "While exploring a regional transit dashboard, a student switches the region dropdown from \"Metro\" to \"Suburban\" and the chart silently changes from daily trips to monthly trips without updating the Y-axis label. What design flaw occurred? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While exploring a regional transit dashboard, a student switches the region dropdown from \"Metro\" to \"Suburban\" and the chart silently changes from daily trips to monthly trips without updating the Y-axis label. What design flaw occurred? Answer with a single key word, number, tap, or card choice.",
-    "While exploring a regional transit dashboard, a student switches the region dropdown from \"Metro\" to \"Suburban\" and the chart silently changes from daily trips to monthly trips without updating the Y-axis label. What design flaw occurred? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interactive chart wireframe cards, scale-integrity checklists, and visual-encoding swatches on the desk, while exploring a regional transit dashboard, a student switches the region dropdown from \"Metro\" to \"Suburban\" and the chart silently changes from daily trips to monthly trips without updating the Y-axis label. What design flaw occurred? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-11-reteach", title: "Let a reader explore a data question: another way in",
     skillId: S_csta3aDa11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-11","steps"],
@@ -1805,10 +1556,8 @@ const activities: Activity[] = [
   }, [
     "Test every interactive control on a chart by asking: If a reader clicks this filter, could the visual picture lie to them? Changing neighborhoods should never secretly swap units or chop off the bottom of a bar axis without warning. Comparing an 8,000-commuter district to a 90,000-commuter district in raw totals simply draws a population chart; flipping to percentage share reveals true biking adoption. Keep clear titles, units, event markers, and non-color cues visible in every state. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test every interactive control on a chart by asking: If a reader clicks this filter, could the visual picture lie to them? Changing neighborhoods should never secretly swap units or chop off the bottom of a bar axis without warning. Comparing an 8,000-commuter district to a 90,000-commuter district in raw totals simply draws a population chart; flipping to percentage share reveals true biking adoption. Keep clear titles, units, event markers, and non-color cues visible in every state. Listen or read along; use a key word, tap, or card when ready.",
-    "Test every interactive control on a chart by asking: If a reader clicks this filter, could the visual picture lie to them? Changing neighborhoods should never secretly swap units or chop off the bottom of a bar axis without warning. Comparing an 8,000-commuter district to a 90,000-commuter district in raw totals simply draws a population chart; flipping to percentage share reveals true biking adoption. Keep clear titles, units, event markers, and non-color cues visible in every state. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful interactive chart wireframe cards, scale-integrity checklists, and visual-encoding swatches mirroring the lesson board while reading aloud; no response is required yet. Say: Test every interactive control on a chart by asking: If a reader clicks this filter, could the visual picture lie to them? Changing neighborhoods should never secretly swap units or chop off the bottom of a bar axis without warning. Comparing an 8,000-commuter district to a 90,000-commuter district in raw totals simply draws a population chart; flipping to percentage share reveals true biking adoption. Keep clear titles, units, event markers, and non-color cues visible in every state.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-11-transfer", title: "Let a reader explore a data question: school energy dashboard",
     skillId: S_csta3aDa11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -1819,10 +1568,8 @@ const activities: Activity[] = [
   }, [
     "Students design an interactive campus electricity dashboard comparing the large gymnasium against the smaller art wing across seasons. Which metric toggle best supports fair efficiency exploration? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students design an interactive campus electricity dashboard comparing the large gymnasium against the smaller art wing across seasons. Which metric toggle best supports fair efficiency exploration? Answer with a single key word, number, tap, or card choice.",
-    "Students design an interactive campus electricity dashboard comparing the large gymnasium against the smaller art wing across seasons. Which metric toggle best supports fair efficiency exploration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interactive chart wireframe cards, scale-integrity checklists, and visual-encoding swatches on the desk, students design an interactive campus electricity dashboard comparing the large gymnasium against the smaller art wing across seasons. Which metric toggle best supports fair efficiency exploration? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-11-show", title: "Let a reader explore a data question: show what you know",
     skillId: S_csta3aDa11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-da-11","rubric-cards","help-cards"],
@@ -1833,10 +1580,8 @@ const activities: Activity[] = [
   }, [
     "Three interactive designs are proposed for a state drought-and-reservoir dataset covering 2010–2025. Which design best lets residents explore water trends accurately without losing context? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three interactive designs are proposed for a state drought-and-reservoir dataset covering 2010–2025. Which design best lets residents explore water trends accurately without losing context? Answer with a single key word, number, tap, or card choice.",
-    "Three interactive designs are proposed for a state drought-and-reservoir dataset covering 2010–2025. Which design best lets residents explore water trends accurately without losing context? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interactive chart wireframe cards, scale-integrity checklists, and visual-encoding swatches on the desk, three interactive designs are proposed for a state drought-and-reservoir dataset covering 2010–2025. Which design best lets residents explore water trends accurately without losing context? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-12-instruction", title: "Make a model from an observed relationship: worked example",
     skillId: S_csta3aDa12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-12","steps"],
@@ -1845,10 +1590,8 @@ const activities: Activity[] = [
   }, [
     "A computational model encodes an observed relationship from real-world measurements into an executable rule so you can test hypotheses and forecast new cases. Building a trustworthy model never stops at writing a formula: you compare predicted values against measured observations using residuals (observed minus predicted) and summary error metrics such as mean absolute error (MAE). Equally important is checking domain boundaries and physical constraints. In the Solar Panel Output Model, 20 * s tracks measurements within 1 to 2 watts across s = 1..5, yet capping output with min(20 * s, 110) reflects the real inverter ceiling rather than extrapolating impossible outputs. Follow the worked example step by step; replay or pause any part before continuing.",
     "A computational model encodes an observed relationship from real-world measurements into an executable rule so you can test hypotheses and forecast new cases. Building a trustworthy model never stops at writing a formula: you compare predicted values against measured observations using residuals (observed minus predicted) and summary error metrics such as mean absolute error (MAE). Equally important is checking domain boundaries and physical constraints. In the Solar Panel Output Model, 20 * s tracks measurements within 1 to 2 watts across s = 1..5, yet capping output with min(20 * s, 110) reflects the real inverter ceiling rather than extrapolating impossible outputs. Listen or read along; use a key word, tap, or card when ready.",
-    "A computational model encodes an observed relationship from real-world measurements into an executable rule so you can test hypotheses and forecast new cases. Building a trustworthy model never stops at writing a formula: you compare predicted values against measured observations using residuals (observed minus predicted) and summary error metrics such as mean absolute error (MAE). Equally important is checking domain boundaries and physical constraints. In the Solar Panel Output Model, 20 * s tracks measurements within 1 to 2 watts across s = 1..5, yet capping output with min(20 * s, 110) reflects the real inverter ceiling rather than extrapolating impossible outputs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful observed-vs-predicted residual tables, model-domain boundary strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A computational model encodes an observed relationship from real-world measurements into an executable rule so you can test hypotheses and forecast new cases. Building a trustworthy model never stops at writing a formula: you compare predicted values against measured observations using residuals (observed minus predicted) and summary error metrics such as mean absolute error (MAE). Equally important is checking domain boundaries and physical constraints. In the Solar Panel Output Model, 20 * s tracks measurements within 1 to 2 watts across s = 1..5, yet capping output with min(20 * s, 110) reflects the real inverter ceiling rather than extrapolating impossible outputs.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-12-guided", title: "Make a model from an observed relationship: guided practice",
     skillId: S_csta3aDa12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-12","steps"],
@@ -1858,10 +1601,8 @@ const activities: Activity[] = [
   }, [
     "Using predictWatts(s) = 20 * s on the five lab measurements (s = 1..5), what is the residual (observed - predicted) at s = 3, and what is the mean absolute error across all five readings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using predictWatts(s) = 20 * s on the five lab measurements (s = 1..5), what is the residual (observed - predicted) at s = 3, and what is the mean absolute error across all five readings? Answer with a single key word, number, tap, or card choice.",
-    "Using predictWatts(s) = 20 * s on the five lab measurements (s = 1..5), what is the residual (observed - predicted) at s = 3, and what is the mean absolute error across all five readings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful observed-vs-predicted residual tables, model-domain boundary strips, and graphing calculators on the desk, using predictWatts(s) = 20 * s on the five lab measurements (s = 1..5), what is the residual (observed - predicted) at s = 3, and what is the mean absolute error across all five readings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-12-independent", title: "Make a model from an observed relationship: independent check",
     skillId: S_csta3aDa12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-da-12"],
@@ -1871,10 +1612,8 @@ const activities: Activity[] = [
   }, [
     "On a clear high-altitude afternoon with sunlightIndex s = 8, an uncapped formula 20 * s outputs 160 W while the real solar rig maxes out at its 110 W inverter limit. What modeling lesson does this gap highlight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a clear high-altitude afternoon with sunlightIndex s = 8, an uncapped formula 20 * s outputs 160 W while the real solar rig maxes out at its 110 W inverter limit. What modeling lesson does this gap highlight? Answer with a single key word, number, tap, or card choice.",
-    "On a clear high-altitude afternoon with sunlightIndex s = 8, an uncapped formula 20 * s outputs 160 W while the real solar rig maxes out at its 110 W inverter limit. What modeling lesson does this gap highlight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful observed-vs-predicted residual tables, model-domain boundary strips, and graphing calculators on the desk, on a clear high-altitude afternoon with sunlightIndex s = 8, an uncapped formula 20 * s outputs 160 W while the real solar rig maxes out at its 110 W inverter limit. What modeling lesson does this gap highlight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-12-match", title: "Make a model from an observed relationship: sort and match",
     skillId: S_csta3aDa12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-da-12"],
@@ -1889,10 +1628,8 @@ const activities: Activity[] = [
   }, [
     "Match each computational modeling phase on the left to its concrete verification task on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each computational modeling phase on the left to its concrete verification task on the right. Tap, slide, or name each matching pair.",
-    "Match each computational modeling phase on the left to its concrete verification task on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful observed-vs-predicted residual tables, model-domain boundary strips, and graphing calculators on the desk, match each computational modeling phase on the left to its concrete verification task on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-12-check", title: "Make a model from an observed relationship: formative check",
     skillId: S_csta3aDa12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-da-12","rubric-cards"],
@@ -1902,10 +1639,8 @@ const activities: Activity[] = [
   }, [
     "A greenhouse fan model predicts temperature T(m) = 32 - 0.8 * m after m minutes. At m = 5, 10, 15 minutes, predictions are 28.0°C, 24.0°C, and 20.0°C, while observed readings are 28.0°C, 24.5°C, and 21.8°C as air approaches 20°C outdoor temperature. What does the growing positive residual pattern indicate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A greenhouse fan model predicts temperature T(m) = 32 - 0.8 * m after m minutes. At m = 5, 10, 15 minutes, predictions are 28.0°C, 24.0°C, and 20.0°C, while observed readings are 28.0°C, 24.5°C, and 21.8°C as air approaches 20°C outdoor temperature. What does the growing positive residual pattern indicate? Answer with a single key word, number, tap, or card choice.",
-    "A greenhouse fan model predicts temperature T(m) = 32 - 0.8 * m after m minutes. At m = 5, 10, 15 minutes, predictions are 28.0°C, 24.0°C, and 20.0°C, while observed readings are 28.0°C, 24.5°C, and 21.8°C as air approaches 20°C outdoor temperature. What does the growing positive residual pattern indicate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful observed-vs-predicted residual tables, model-domain boundary strips, and graphing calculators on the desk, a greenhouse fan model predicts temperature T(m) = 32 - 0.8 * m after m minutes. At m = 5, 10, 15 minutes, predictions are 28.0°C, 24.0°C, and 20.0°C, while observed readings are 28.0°C, 24.5°C, and 21.8°C as air approaches 20°C outdoor temperature. What does the growing positive residual pattern indicate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-12-reteach", title: "Make a model from an observed relationship: another way in",
     skillId: S_csta3aDa12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-da-12","steps"],
@@ -1914,10 +1649,8 @@ const activities: Activity[] = [
   }, [
     "Always place a three-column table beside your model function: Observed, Predicted, and Residual (Observed minus Predicted). For the solar panel at s = 1..5, predictions are 20, 40, 60, 80, 100 and residuals are -1, +1, -2, 0, +1. Notice two healthy signs: residuals stay tiny (mean absolute error = (1+1+2+0+1)/5 = 1.0 W) and alternate signs randomly around zero instead of drifting steadily in one direction. When residuals drift systematically or hit a hardware ceiling like 110 W, refine the model rule rather than trusting raw extrapolation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always place a three-column table beside your model function: Observed, Predicted, and Residual (Observed minus Predicted). For the solar panel at s = 1..5, predictions are 20, 40, 60, 80, 100 and residuals are -1, +1, -2, 0, +1. Notice two healthy signs: residuals stay tiny (mean absolute error = (1+1+2+0+1)/5 = 1.0 W) and alternate signs randomly around zero instead of drifting steadily in one direction. When residuals drift systematically or hit a hardware ceiling like 110 W, refine the model rule rather than trusting raw extrapolation. Listen or read along; use a key word, tap, or card when ready.",
-    "Always place a three-column table beside your model function: Observed, Predicted, and Residual (Observed minus Predicted). For the solar panel at s = 1..5, predictions are 20, 40, 60, 80, 100 and residuals are -1, +1, -2, 0, +1. Notice two healthy signs: residuals stay tiny (mean absolute error = (1+1+2+0+1)/5 = 1.0 W) and alternate signs randomly around zero instead of drifting steadily in one direction. When residuals drift systematically or hit a hardware ceiling like 110 W, refine the model rule rather than trusting raw extrapolation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful observed-vs-predicted residual tables, model-domain boundary strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always place a three-column table beside your model function: Observed, Predicted, and Residual (Observed minus Predicted). For the solar panel at s = 1..5, predictions are 20, 40, 60, 80, 100 and residuals are -1, +1, -2, 0, +1. Notice two healthy signs: residuals stay tiny (mean absolute error = (1+1+2+0+1)/5 = 1.0 W) and alternate signs randomly around zero instead of drifting steadily in one direction. When residuals drift systematically or hit a hardware ceiling like 110 W, refine the model rule rather than trusting raw extrapolation.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-12-transfer", title: "Make a model from an observed relationship: city bike-share forecasting",
     skillId: S_csta3aDa12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -1928,10 +1661,8 @@ const activities: Activity[] = [
   }, [
     "A transit analyst fits a weekday bike-ridership model using two sunny April weeks and tests it during a freezing rainstorm, where predictions overshoot actual rides by 65%. What refinement best improves the model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A transit analyst fits a weekday bike-ridership model using two sunny April weeks and tests it during a freezing rainstorm, where predictions overshoot actual rides by 65%. What refinement best improves the model? Answer with a single key word, number, tap, or card choice.",
-    "A transit analyst fits a weekday bike-ridership model using two sunny April weeks and tests it during a freezing rainstorm, where predictions overshoot actual rides by 65%. What refinement best improves the model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful observed-vs-predicted residual tables, model-domain boundary strips, and graphing calculators on the desk, a transit analyst fits a weekday bike-ridership model using two sunny April weeks and tests it during a freezing rainstorm, where predictions overshoot actual rides by 65%. What refinement best improves the model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-da-12-show", title: "Make a model from an observed relationship: show what you know",
     skillId: S_csta3aDa12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-da-12","rubric-cards","help-cards"],
@@ -1942,10 +1673,8 @@ const activities: Activity[] = [
   }, [
     "A tablet battery-drain model charge(h) = max(0, 100 - 12 * h) is tested against lab observations (h = 2 -> 76%, h = 4 -> 51%, h = 6 -> 27%, h = 8 -> 3%). Which evaluation accurately describes the model's residuals and boundary guard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tablet battery-drain model charge(h) = max(0, 100 - 12 * h) is tested against lab observations (h = 2 -> 76%, h = 4 -> 51%, h = 6 -> 27%, h = 8 -> 3%). Which evaluation accurately describes the model's residuals and boundary guard? Answer with a single key word, number, tap, or card choice.",
-    "A tablet battery-drain model charge(h) = max(0, 100 - 12 * h) is tested against lab observations (h = 2 -> 76%, h = 4 -> 51%, h = 6 -> 27%, h = 8 -> 3%). Which evaluation accurately describes the model's residuals and boundary guard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful observed-vs-predicted residual tables, model-domain boundary strips, and graphing calculators on the desk, a tablet battery-drain model charge(h) = max(0, 100 - 12 * h) is tested against lab observations (h = 2 -> 76%, h = 4 -> 51%, h = 6 -> 27%, h = 8 -> 3%). Which evaluation accurately describes the model's residuals and boundary guard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-24-instruction", title: "Weigh a computing change from several positions: worked example",
     skillId: S_csta3aIc24, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-24","steps"],
@@ -1954,10 +1683,8 @@ const activities: Activity[] = [
   }, [
     "Every widely deployed computing system reshapes personal habits, economic flows, cultural norms, and ethical responsibilities simultaneously—and rarely distributes benefits and burdens evenly. Analyzing a regional grocer's shift to automated checkout kiosks from only the owner's spreadsheet misses cashier job displacement, access hurdles for cash-only or older shoppers, and customer frustration over false camera alerts. Weighing a computing change rigorously means naming each affected stakeholder, tracing concrete gains and costs across social, economic, ethical, and cultural dimensions, and evaluating hybrid policies that share benefits more fairly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every widely deployed computing system reshapes personal habits, economic flows, cultural norms, and ethical responsibilities simultaneously—and rarely distributes benefits and burdens evenly. Analyzing a regional grocer's shift to automated checkout kiosks from only the owner's spreadsheet misses cashier job displacement, access hurdles for cash-only or older shoppers, and customer frustration over false camera alerts. Weighing a computing change rigorously means naming each affected stakeholder, tracing concrete gains and costs across social, economic, ethical, and cultural dimensions, and evaluating hybrid policies that share benefits more fairly. Listen or read along; use a key word, tap, or card when ready.",
-    "Every widely deployed computing system reshapes personal habits, economic flows, cultural norms, and ethical responsibilities simultaneously—and rarely distributes benefits and burdens evenly. Analyzing a regional grocer's shift to automated checkout kiosks from only the owner's spreadsheet misses cashier job displacement, access hurdles for cash-only or older shoppers, and customer frustration over false camera alerts. Weighing a computing change rigorously means naming each affected stakeholder, tracing concrete gains and costs across social, economic, ethical, and cultural dimensions, and evaluating hybrid policies that share benefits more fairly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-stakeholder impact matrices, civic computing case briefs, and tradeoff weighing cards mirroring the lesson board while reading aloud; no response is required yet. Say: Every widely deployed computing system reshapes personal habits, economic flows, cultural norms, and ethical responsibilities simultaneously—and rarely distributes benefits and burdens evenly. Analyzing a regional grocer's shift to automated checkout kiosks from only the owner's spreadsheet misses cashier job displacement, access hurdles for cash-only or older shoppers, and customer frustration over false camera alerts. Weighing a computing change rigorously means naming each affected stakeholder, tracing concrete gains and costs across social, economic, ethical, and cultural dimensions, and evaluating hybrid policies that share benefits more fairly.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-24-guided", title: "Weigh a computing change from several positions: guided practice",
     skillId: S_csta3aIc24, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-24","steps"],
@@ -1967,10 +1694,8 @@ const activities: Activity[] = [
   }, [
     "Which deployment evaluation best weighs economic efficiency alongside social and accessibility impacts in the Regional Grocer stakeholder matrix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which deployment evaluation best weighs economic efficiency alongside social and accessibility impacts in the Regional Grocer stakeholder matrix? Answer with a single key word, number, tap, or card choice.",
-    "Which deployment evaluation best weighs economic efficiency alongside social and accessibility impacts in the Regional Grocer stakeholder matrix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stakeholder impact matrices, civic computing case briefs, and tradeoff weighing cards on the desk, which deployment evaluation best weighs economic efficiency alongside social and accessibility impacts in the Regional Grocer stakeholder matrix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-24-independent", title: "Weigh a computing change from several positions: independent check",
     skillId: S_csta3aIc24, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-24"],
@@ -1980,10 +1705,8 @@ const activities: Activity[] = [
   }, [
     "Why is judging a new municipal computing deployment strictly by its quarterly operating-cost reduction an incomplete evaluation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is judging a new municipal computing deployment strictly by its quarterly operating-cost reduction an incomplete evaluation? Answer with a single key word, number, tap, or card choice.",
-    "Why is judging a new municipal computing deployment strictly by its quarterly operating-cost reduction an incomplete evaluation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stakeholder impact matrices, civic computing case briefs, and tradeoff weighing cards on the desk, why is judging a new municipal computing deployment strictly by its quarterly operating-cost reduction an incomplete evaluation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-24-match", title: "Weigh a computing change from several positions: sort and match",
     skillId: S_csta3aIc24, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-24"],
@@ -1998,10 +1721,8 @@ const activities: Activity[] = [
   }, [
     "Match each impact dimension on the left to the concrete real-world consequence of a computing change on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each impact dimension on the left to the concrete real-world consequence of a computing change on the right. Tap, slide, or name each matching pair.",
-    "Match each impact dimension on the left to the concrete real-world consequence of a computing change on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-stakeholder impact matrices, civic computing case briefs, and tradeoff weighing cards on the desk, match each impact dimension on the left to the concrete real-world consequence of a computing change on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-24-check", title: "Weigh a computing change from several positions: formative check",
     skillId: S_csta3aIc24, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-24","rubric-cards"],
@@ -2011,10 +1732,8 @@ const activities: Activity[] = [
   }, [
     "A school district considers adopting automated essay-scoring software across all high-school English courses. Which analysis weighs multiple stakeholder positions responsibly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school district considers adopting automated essay-scoring software across all high-school English courses. Which analysis weighs multiple stakeholder positions responsibly? Answer with a single key word, number, tap, or card choice.",
-    "A school district considers adopting automated essay-scoring software across all high-school English courses. Which analysis weighs multiple stakeholder positions responsibly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stakeholder impact matrices, civic computing case briefs, and tradeoff weighing cards on the desk, a school district considers adopting automated essay-scoring software across all high-school English courses. Which analysis weighs multiple stakeholder positions responsibly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-24-reteach", title: "Weigh a computing change from several positions: another way in",
     skillId: S_csta3aIc24, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-24","steps"],
@@ -2023,10 +1742,8 @@ const activities: Activity[] = [
   }, [
     "Before deciding whether a computing rollout is 'good' or 'bad,' draw a four-quadrant stakeholder map: (1) Operators/Funders, (2) Workers whose jobs change, (3) Everyday users including edge cases like cash-only or low-bandwidth residents, and (4) Non-users living with side effects. List one concrete gain and one concrete cost inside each quadrant. Seeing all four quadrants together reveals immediately why pure efficiency arguments miss hidden social costs—and points toward practical safeguards like retraining, opt-outs, and human oversight. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before deciding whether a computing rollout is 'good' or 'bad,' draw a four-quadrant stakeholder map: (1) Operators/Funders, (2) Workers whose jobs change, (3) Everyday users including edge cases like cash-only or low-bandwidth residents, and (4) Non-users living with side effects. List one concrete gain and one concrete cost inside each quadrant. Seeing all four quadrants together reveals immediately why pure efficiency arguments miss hidden social costs—and points toward practical safeguards like retraining, opt-outs, and human oversight. Listen or read along; use a key word, tap, or card when ready.",
-    "Before deciding whether a computing rollout is 'good' or 'bad,' draw a four-quadrant stakeholder map: (1) Operators/Funders, (2) Workers whose jobs change, (3) Everyday users including edge cases like cash-only or low-bandwidth residents, and (4) Non-users living with side effects. List one concrete gain and one concrete cost inside each quadrant. Seeing all four quadrants together reveals immediately why pure efficiency arguments miss hidden social costs—and points toward practical safeguards like retraining, opt-outs, and human oversight. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-stakeholder impact matrices, civic computing case briefs, and tradeoff weighing cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before deciding whether a computing rollout is 'good' or 'bad,' draw a four-quadrant stakeholder map: (1) Operators/Funders, (2) Workers whose jobs change, (3) Everyday users including edge cases like cash-only or low-bandwidth residents, and (4) Non-users living with side effects. List one concrete gain and one concrete cost inside each quadrant. Seeing all four quadrants together reveals immediately why pure efficiency arguments miss hidden social costs—and points toward practical safeguards like retraining, opt-outs, and human oversight.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-24-transfer", title: "Weigh a computing change from several positions: rural clinic telehealth rollout",
     skillId: S_csta3aIc24, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -2037,10 +1754,8 @@ const activities: Activity[] = [
   }, [
     "A rural health network replaces half of its weekly in-person follow-up slots with a video telehealth portal. Which assessment captures both the benefits and the unintended burdens across community positions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rural health network replaces half of its weekly in-person follow-up slots with a video telehealth portal. Which assessment captures both the benefits and the unintended burdens across community positions? Answer with a single key word, number, tap, or card choice.",
-    "A rural health network replaces half of its weekly in-person follow-up slots with a video telehealth portal. Which assessment captures both the benefits and the unintended burdens across community positions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stakeholder impact matrices, civic computing case briefs, and tradeoff weighing cards on the desk, a rural health network replaces half of its weekly in-person follow-up slots with a video telehealth portal. Which assessment captures both the benefits and the unintended burdens across community positions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-24-show", title: "Weigh a computing change from several positions: show what you know",
     skillId: S_csta3aIc24, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-24","rubric-cards","help-cards"],
@@ -2051,10 +1766,8 @@ const activities: Activity[] = [
   }, [
     "A city proposes camera-equipped parking-enforcement vans that automatically mail citations by reading license plates. Which policy summary evaluates this computing change thoroughly from multiple positions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city proposes camera-equipped parking-enforcement vans that automatically mail citations by reading license plates. Which policy summary evaluates this computing change thoroughly from multiple positions? Answer with a single key word, number, tap, or card choice.",
-    "A city proposes camera-equipped parking-enforcement vans that automatically mail citations by reading license plates. Which policy summary evaluates this computing change thoroughly from multiple positions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stakeholder impact matrices, civic computing case briefs, and tradeoff weighing cards on the desk, a city proposes camera-equipped parking-enforcement vans that automatically mail citations by reading license plates. Which policy summary evaluates this computing change thoroughly from multiple positions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-25-instruction", title: "Check who an artifact serves poorly: worked example",
     skillId: S_csta3aIc25, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-25","steps"],
@@ -2063,10 +1776,8 @@ const activities: Activity[] = [
   }, [
     "Aggregate accuracy metrics routinely conceal severe equity deficits when one demographic or interaction group dominates the test set. In the Campus Voice-Command Lab Assistant audit, a seemingly strong 6.5% overall Word Error Rate masks nearly fivefold higher error rates for multilingual speakers (14.5%) and AAC users (15.0%) because the majority accent group accounted for 70% of test samples. Testing for algorithmic bias means evaluating contrasting user cases separately, diagnosing whether errors stem from skewed training data, proxy variables, or single-mode interfaces, and confirming that targeted refinements close the gap on fresh test cases. Follow the worked example step by step; replay or pause any part before continuing.",
     "Aggregate accuracy metrics routinely conceal severe equity deficits when one demographic or interaction group dominates the test set. In the Campus Voice-Command Lab Assistant audit, a seemingly strong 6.5% overall Word Error Rate masks nearly fivefold higher error rates for multilingual speakers (14.5%) and AAC users (15.0%) because the majority accent group accounted for 70% of test samples. Testing for algorithmic bias means evaluating contrasting user cases separately, diagnosing whether errors stem from skewed training data, proxy variables, or single-mode interfaces, and confirming that targeted refinements close the gap on fresh test cases. Listen or read along; use a key word, tap, or card when ready.",
-    "Aggregate accuracy metrics routinely conceal severe equity deficits when one demographic or interaction group dominates the test set. In the Campus Voice-Command Lab Assistant audit, a seemingly strong 6.5% overall Word Error Rate masks nearly fivefold higher error rates for multilingual speakers (14.5%) and AAC users (15.0%) because the majority accent group accounted for 70% of test samples. Testing for algorithmic bias means evaluating contrasting user cases separately, diagnosing whether errors stem from skewed training data, proxy variables, or single-mode interfaces, and confirming that targeted refinements close the gap on fresh test cases. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful subgroup error-rate audit tables, bias-source taxonomy cards, and before-after evaluation sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Aggregate accuracy metrics routinely conceal severe equity deficits when one demographic or interaction group dominates the test set. In the Campus Voice-Command Lab Assistant audit, a seemingly strong 6.5% overall Word Error Rate masks nearly fivefold higher error rates for multilingual speakers (14.5%) and AAC users (15.0%) because the majority accent group accounted for 70% of test samples. Testing for algorithmic bias means evaluating contrasting user cases separately, diagnosing whether errors stem from skewed training data, proxy variables, or single-mode interfaces, and confirming that targeted refinements close the gap on fresh test cases.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-25-guided", title: "Check who an artifact serves poorly: guided practice",
     skillId: S_csta3aIc25, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-25","steps"],
@@ -2076,10 +1787,8 @@ const activities: Activity[] = [
   }, [
     "Why did the 6.5% aggregate Word Error Rate hide a substantial equity deficit in the Campus Voice-Command Lab Assistant? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did the 6.5% aggregate Word Error Rate hide a substantial equity deficit in the Campus Voice-Command Lab Assistant? Answer with a single key word, number, tap, or card choice.",
-    "Why did the 6.5% aggregate Word Error Rate hide a substantial equity deficit in the Campus Voice-Command Lab Assistant? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful subgroup error-rate audit tables, bias-source taxonomy cards, and before-after evaluation sheets on the desk, why did the 6.5% aggregate Word Error Rate hide a substantial equity deficit in the Campus Voice-Command Lab Assistant? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-25-independent", title: "Check who an artifact serves poorly: independent check",
     skillId: S_csta3aIc25, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-25"],
@@ -2089,10 +1798,8 @@ const activities: Activity[] = [
   }, [
     "Which targeted refinement directly addresses the equity deficit documented in the Campus Voice-Command Lab Assistant audit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which targeted refinement directly addresses the equity deficit documented in the Campus Voice-Command Lab Assistant audit? Answer with a single key word, number, tap, or card choice.",
-    "Which targeted refinement directly addresses the equity deficit documented in the Campus Voice-Command Lab Assistant audit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful subgroup error-rate audit tables, bias-source taxonomy cards, and before-after evaluation sheets on the desk, which targeted refinement directly addresses the equity deficit documented in the Campus Voice-Command Lab Assistant audit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-25-match", title: "Check who an artifact serves poorly: sort and match",
     skillId: S_csta3aIc25, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-25"],
@@ -2107,10 +1814,8 @@ const activities: Activity[] = [
   }, [
     "Match each source of algorithmic bias on the left to the concrete failure pattern it produces on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each source of algorithmic bias on the left to the concrete failure pattern it produces on the right. Tap, slide, or name each matching pair.",
-    "Match each source of algorithmic bias on the left to the concrete failure pattern it produces on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful subgroup error-rate audit tables, bias-source taxonomy cards, and before-after evaluation sheets on the desk, match each source of algorithmic bias on the left to the concrete failure pattern it produces on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-25-check", title: "Check who an artifact serves poorly: formative check",
     skillId: S_csta3aIc25, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-25","rubric-cards"],
@@ -2120,10 +1825,8 @@ const activities: Activity[] = [
   }, [
     "A school tutoring-outreach script flags students as \"unengaged\" whenever missedOnlineQuizzes > 3 AND eveningPortalLogins < 2. Why can this rule create an equity deficit, and what targeted fix corrects it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school tutoring-outreach script flags students as \"unengaged\" whenever missedOnlineQuizzes > 3 AND eveningPortalLogins < 2. Why can this rule create an equity deficit, and what targeted fix corrects it? Answer with a single key word, number, tap, or card choice.",
-    "A school tutoring-outreach script flags students as \"unengaged\" whenever missedOnlineQuizzes > 3 AND eveningPortalLogins < 2. Why can this rule create an equity deficit, and what targeted fix corrects it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful subgroup error-rate audit tables, bias-source taxonomy cards, and before-after evaluation sheets on the desk, a school tutoring-outreach script flags students as \"unengaged\" whenever missedOnlineQuizzes > 3 AND eveningPortalLogins < 2. Why can this rule create an equity deficit, and what targeted fix corrects it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-25-reteach", title: "Check who an artifact serves poorly: another way in",
     skillId: S_csta3aIc25, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-25","steps"],
@@ -2132,10 +1835,8 @@ const activities: Activity[] = [
   }, [
     "Never trust a single headline score until you slice it by contrasting user cases. Compute each subgroup's rate independently: 3.0% versus 14.5% versus 15.0% tells a totally different story than 6.5% combined! Once you pinpoint who the artifact serves poorly, fix the root cause—better training representation, removing biased proxy inputs, or adding equivalent alternative controls—and re-run the same disaggregated test on new held-out examples to prove the gap actually shrank. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never trust a single headline score until you slice it by contrasting user cases. Compute each subgroup's rate independently: 3.0% versus 14.5% versus 15.0% tells a totally different story than 6.5% combined! Once you pinpoint who the artifact serves poorly, fix the root cause—better training representation, removing biased proxy inputs, or adding equivalent alternative controls—and re-run the same disaggregated test on new held-out examples to prove the gap actually shrank. Listen or read along; use a key word, tap, or card when ready.",
-    "Never trust a single headline score until you slice it by contrasting user cases. Compute each subgroup's rate independently: 3.0% versus 14.5% versus 15.0% tells a totally different story than 6.5% combined! Once you pinpoint who the artifact serves poorly, fix the root cause—better training representation, removing biased proxy inputs, or adding equivalent alternative controls—and re-run the same disaggregated test on new held-out examples to prove the gap actually shrank. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful subgroup error-rate audit tables, bias-source taxonomy cards, and before-after evaluation sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Never trust a single headline score until you slice it by contrasting user cases. Compute each subgroup's rate independently: 3.0% versus 14.5% versus 15.0% tells a totally different story than 6.5% combined! Once you pinpoint who the artifact serves poorly, fix the root cause—better training representation, removing biased proxy inputs, or adding equivalent alternative controls—and re-run the same disaggregated test on new held-out examples to prove the gap actually shrank.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-25-transfer", title: "Check who an artifact serves poorly: city streetlight repair app",
     skillId: S_csta3aIc25, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -2146,10 +1847,8 @@ const activities: Activity[] = [
   }, [
     "A city prioritizes streetlight repairs purely by the volume of smartphone app photo reports per block, and audits show neighborhoods with fewer smartphones wait twice as long for repairs. Which refinement reduces this reporting bias? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city prioritizes streetlight repairs purely by the volume of smartphone app photo reports per block, and audits show neighborhoods with fewer smartphones wait twice as long for repairs. Which refinement reduces this reporting bias? Answer with a single key word, number, tap, or card choice.",
-    "A city prioritizes streetlight repairs purely by the volume of smartphone app photo reports per block, and audits show neighborhoods with fewer smartphones wait twice as long for repairs. Which refinement reduces this reporting bias? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful subgroup error-rate audit tables, bias-source taxonomy cards, and before-after evaluation sheets on the desk, a city prioritizes streetlight repairs purely by the volume of smartphone app photo reports per block, and audits show neighborhoods with fewer smartphones wait twice as long for repairs. Which refinement reduces this reporting bias? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-25-show", title: "Check who an artifact serves poorly: show what you know",
     skillId: S_csta3aIc25, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-25","rubric-cards","help-cards"],
@@ -2160,10 +1859,8 @@ const activities: Activity[] = [
   }, [
     "An automated student-ID photo cropper initially passed 98% of well-lit fair-skin photos (Group A) and 74% of darker-skin photos under indoor shadows (Group B). After retraining exposure balancing on balanced lighting sets, held-out testing yields Group A 98% and Group B 96%. What does this before-and-after evidence establish? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An automated student-ID photo cropper initially passed 98% of well-lit fair-skin photos (Group A) and 74% of darker-skin photos under indoor shadows (Group B). After retraining exposure balancing on balanced lighting sets, held-out testing yields Group A 98% and Group B 96%. What does this before-and-after evidence establish? Answer with a single key word, number, tap, or card choice.",
-    "An automated student-ID photo cropper initially passed 98% of well-lit fair-skin photos (Group A) and 74% of darker-skin photos under indoor shadows (Group B). After retraining exposure balancing on balanced lighting sets, held-out testing yields Group A 98% and Group B 96%. What does this before-and-after evidence establish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful subgroup error-rate audit tables, bias-source taxonomy cards, and before-after evaluation sheets on the desk, an automated student-ID photo cropper initially passed 98% of well-lit fair-skin photos (Group A) and 74% of darker-skin photos under indoor shadows (Group B). After retraining exposure balancing on balanced lighting sets, held-out testing yields Group A 98% and Group B 96%. What does this before-and-after evidence establish? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-26-instruction", title: "Reuse an algorithm in a different field: worked example",
     skillId: S_csta3aIc26, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-26","steps"],
@@ -2172,10 +1869,8 @@ const activities: Activity[] = [
   }, [
     "Algorithms operate on abstract mathematical structures—graphs, sorted arrays, intervals, key-value frequency tables—rather than on any single school subject. Once you recognize the same underlying input-and-rule pattern across two domains, you can adapt a proven algorithm cleanly across disciplines. Weighted shortest-path search optimizes commuter driving routes, internet packet hops, and biochemical reaction pathways with identical core logic simply by redefining what nodes and edge weights represent. Still, responsible reuse always verifies domain assumptions: Dijkstra's shortest-path algorithm requires non-negative edge weights, and greedy interval selection requires fixed start and end boundaries. Follow the worked example step by step; replay or pause any part before continuing.",
     "Algorithms operate on abstract mathematical structures—graphs, sorted arrays, intervals, key-value frequency tables—rather than on any single school subject. Once you recognize the same underlying input-and-rule pattern across two domains, you can adapt a proven algorithm cleanly across disciplines. Weighted shortest-path search optimizes commuter driving routes, internet packet hops, and biochemical reaction pathways with identical core logic simply by redefining what nodes and edge weights represent. Still, responsible reuse always verifies domain assumptions: Dijkstra's shortest-path algorithm requires non-negative edge weights, and greedy interval selection requires fixed start and end boundaries. Listen or read along; use a key word, tap, or card when ready.",
-    "Algorithms operate on abstract mathematical structures—graphs, sorted arrays, intervals, key-value frequency tables—rather than on any single school subject. Once you recognize the same underlying input-and-rule pattern across two domains, you can adapt a proven algorithm cleanly across disciplines. Weighted shortest-path search optimizes commuter driving routes, internet packet hops, and biochemical reaction pathways with identical core logic simply by redefining what nodes and edge weights represent. Still, responsible reuse always verifies domain assumptions: Dijkstra's shortest-path algorithm requires non-negative edge weights, and greedy interval selection requires fixed start and end boundaries. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cross-disciplinary algorithm mapping cards, graph-node tiles, and interval-timeline strips mirroring the lesson board while reading aloud; no response is required yet. Say: Algorithms operate on abstract mathematical structures—graphs, sorted arrays, intervals, key-value frequency tables—rather than on any single school subject. Once you recognize the same underlying input-and-rule pattern across two domains, you can adapt a proven algorithm cleanly across disciplines. Weighted shortest-path search optimizes commuter driving routes, internet packet hops, and biochemical reaction pathways with identical core logic simply by redefining what nodes and edge weights represent. Still, responsible reuse always verifies domain assumptions: Dijkstra's shortest-path algorithm requires non-negative edge weights, and greedy interval selection requires fixed start and end boundaries.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-26-guided", title: "Reuse an algorithm in a different field: guided practice",
     skillId: S_csta3aIc26, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-26","steps"],
@@ -2185,10 +1880,8 @@ const activities: Activity[] = [
   }, [
     "To reuse Template 1 (Weighted Shortest Path) from urban road navigation to plan the lowest-cost underground power cable path between neighborhood substations, how must the physical problem map onto the algorithm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To reuse Template 1 (Weighted Shortest Path) from urban road navigation to plan the lowest-cost underground power cable path between neighborhood substations, how must the physical problem map onto the algorithm? Answer with a single key word, number, tap, or card choice.",
-    "To reuse Template 1 (Weighted Shortest Path) from urban road navigation to plan the lowest-cost underground power cable path between neighborhood substations, how must the physical problem map onto the algorithm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-disciplinary algorithm mapping cards, graph-node tiles, and interval-timeline strips on the desk, to reuse Template 1 (Weighted Shortest Path) from urban road navigation to plan the lowest-cost underground power cable path between neighborhood substations, how must the physical problem map onto the algorithm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-26-independent", title: "Reuse an algorithm in a different field: independent check",
     skillId: S_csta3aIc26, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-26"],
@@ -2198,10 +1891,8 @@ const activities: Activity[] = [
   }, [
     "Why does Template 2 (Earliest-Finish Greedy Interval Selection) solve both booking maximum non-overlapping presentations in one school auditorium AND scheduling maximum single-telescope observation windows in astronomy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Template 2 (Earliest-Finish Greedy Interval Selection) solve both booking maximum non-overlapping presentations in one school auditorium AND scheduling maximum single-telescope observation windows in astronomy? Answer with a single key word, number, tap, or card choice.",
-    "Why does Template 2 (Earliest-Finish Greedy Interval Selection) solve both booking maximum non-overlapping presentations in one school auditorium AND scheduling maximum single-telescope observation windows in astronomy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-disciplinary algorithm mapping cards, graph-node tiles, and interval-timeline strips on the desk, why does Template 2 (Earliest-Finish Greedy Interval Selection) solve both booking maximum non-overlapping presentations in one school auditorium AND scheduling maximum single-telescope observation windows in astronomy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-26-match", title: "Reuse an algorithm in a different field: sort and match",
     skillId: S_csta3aIc26, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-26"],
@@ -2216,10 +1907,8 @@ const activities: Activity[] = [
   }, [
     "Match each abstract algorithm on the left to a valid cross-disciplinary pair sharing its exact input-and-rule pattern on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each abstract algorithm on the left to a valid cross-disciplinary pair sharing its exact input-and-rule pattern on the right. Tap, slide, or name each matching pair.",
-    "Match each abstract algorithm on the left to a valid cross-disciplinary pair sharing its exact input-and-rule pattern on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful cross-disciplinary algorithm mapping cards, graph-node tiles, and interval-timeline strips on the desk, match each abstract algorithm on the left to a valid cross-disciplinary pair sharing its exact input-and-rule pattern on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-26-check", title: "Reuse an algorithm in a different field: formative check",
     skillId: S_csta3aIc26, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-26","rubric-cards"],
@@ -2229,10 +1918,8 @@ const activities: Activity[] = [
   }, [
     "Apply Template 2 (sort by earliest end time, then pick each non-overlapping request) to four biology-lab microscope requests: A(1–6), B(2–3), C(3–5), and D(5–7). Which requests are scheduled? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply Template 2 (sort by earliest end time, then pick each non-overlapping request) to four biology-lab microscope requests: A(1–6), B(2–3), C(3–5), and D(5–7). Which requests are scheduled? Answer with a single key word, number, tap, or card choice.",
-    "Apply Template 2 (sort by earliest end time, then pick each non-overlapping request) to four biology-lab microscope requests: A(1–6), B(2–3), C(3–5), and D(5–7). Which requests are scheduled? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-disciplinary algorithm mapping cards, graph-node tiles, and interval-timeline strips on the desk, apply Template 2 (sort by earliest end time, then pick each non-overlapping request) to four biology-lab microscope requests: A(1–6), B(2–3), C(3–5), and D(5–7). Which requests are scheduled? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-26-reteach", title: "Reuse an algorithm in a different field: another way in",
     skillId: S_csta3aIc26, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-26","steps"],
@@ -2241,10 +1928,8 @@ const activities: Activity[] = [
   }, [
     "Strip away the story nouns to expose the skeleton of any problem. Ask three questions: What are the items (nodes, intervals, keys)? What constraint links or limits them (edge cost, non-overlap, sorted order)? What quantity are we optimizing or counting? In the microscope trace, sorting by end time gives B(2–3), C(3–5), A(1–6), D(5–7). Pick B (lastEnd = 3); C starts at 3 >= 3 so pick C (lastEnd = 5); A starts at 1 < 5 so skip A; D starts at 5 >= 5 so pick D. That exact skeleton works identically for radio broadcast slots, studio rooms, or satellite downlink windows. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strip away the story nouns to expose the skeleton of any problem. Ask three questions: What are the items (nodes, intervals, keys)? What constraint links or limits them (edge cost, non-overlap, sorted order)? What quantity are we optimizing or counting? In the microscope trace, sorting by end time gives B(2–3), C(3–5), A(1–6), D(5–7). Pick B (lastEnd = 3); C starts at 3 >= 3 so pick C (lastEnd = 5); A starts at 1 < 5 so skip A; D starts at 5 >= 5 so pick D. That exact skeleton works identically for radio broadcast slots, studio rooms, or satellite downlink windows. Listen or read along; use a key word, tap, or card when ready.",
-    "Strip away the story nouns to expose the skeleton of any problem. Ask three questions: What are the items (nodes, intervals, keys)? What constraint links or limits them (edge cost, non-overlap, sorted order)? What quantity are we optimizing or counting? In the microscope trace, sorting by end time gives B(2–3), C(3–5), A(1–6), D(5–7). Pick B (lastEnd = 3); C starts at 3 >= 3 so pick C (lastEnd = 5); A starts at 1 < 5 so skip A; D starts at 5 >= 5 so pick D. That exact skeleton works identically for radio broadcast slots, studio rooms, or satellite downlink windows. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cross-disciplinary algorithm mapping cards, graph-node tiles, and interval-timeline strips mirroring the lesson board while reading aloud; no response is required yet. Say: Strip away the story nouns to expose the skeleton of any problem. Ask three questions: What are the items (nodes, intervals, keys)? What constraint links or limits them (edge cost, non-overlap, sorted order)? What quantity are we optimizing or counting? In the microscope trace, sorting by end time gives B(2–3), C(3–5), A(1–6), D(5–7). Pick B (lastEnd = 3); C starts at 3 >= 3 so pick C (lastEnd = 5); A starts at 1 < 5 so skip A; D starts at 5 >= 5 so pick D. That exact skeleton works identically for radio broadcast slots, studio rooms, or satellite downlink windows.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-26-transfer", title: "Reuse an algorithm in a different field: historical archive analysis",
     skillId: S_csta3aIc26, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -2255,10 +1940,8 @@ const activities: Activity[] = [
   }, [
     "Bioinformatics engineers use sequence-alignment (edit-distance) algorithms to compare DNA strands for insertions, deletions, and substitutions. How can historians reuse that exact algorithm on digitized medieval manuscripts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Bioinformatics engineers use sequence-alignment (edit-distance) algorithms to compare DNA strands for insertions, deletions, and substitutions. How can historians reuse that exact algorithm on digitized medieval manuscripts? Answer with a single key word, number, tap, or card choice.",
-    "Bioinformatics engineers use sequence-alignment (edit-distance) algorithms to compare DNA strands for insertions, deletions, and substitutions. How can historians reuse that exact algorithm on digitized medieval manuscripts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-disciplinary algorithm mapping cards, graph-node tiles, and interval-timeline strips on the desk, bioinformatics engineers use sequence-alignment (edit-distance) algorithms to compare DNA strands for insertions, deletions, and substitutions. How can historians reuse that exact algorithm on digitized medieval manuscripts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-26-show", title: "Reuse an algorithm in a different field: show what you know",
     skillId: S_csta3aIc26, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-26","rubric-cards","help-cards"],
@@ -2269,10 +1952,8 @@ const activities: Activity[] = [
   }, [
     "A journalism student wrote a dictionary frequency-counting algorithm tallying top hashtags in news feeds. Which adaptation validly reuses that algorithm in field ecology while checking a key domain assumption? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A journalism student wrote a dictionary frequency-counting algorithm tallying top hashtags in news feeds. Which adaptation validly reuses that algorithm in field ecology while checking a key domain assumption? Answer with a single key word, number, tap, or card choice.",
-    "A journalism student wrote a dictionary frequency-counting algorithm tallying top hashtags in news feeds. Which adaptation validly reuses that algorithm in field ecology while checking a key domain assumption? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-disciplinary algorithm mapping cards, graph-node tiles, and interval-timeline strips on the desk, a journalism student wrote a dictionary frequency-counting algorithm tallying top hashtags in news feeds. Which adaptation validly reuses that algorithm in field ecology while checking a key domain assumption? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-27-instruction", title: "Make a collaboration workable across contexts: worked example",
     skillId: S_csta3aIc27, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-27","steps"],
@@ -2281,10 +1962,8 @@ const activities: Activity[] = [
   }, [
     "Modern computing connects contributors across cultures, languages, bandwidth tiers, and career fields—yet tools alone do not create effective collaboration unless teams deliberately design inclusive workflows. Across a 15-hour span linking Austin, Nairobi, and Kyoto, insisting on daily live HD video meetings excludes teammates via midnight schedules and heavy mobile-data costs. Combining asynchronous written threads in UTC, lightweight text/CSV syncs, plain-language data glossaries, and unambiguous standards like ISO-8601 dates lets programmers, field scientists, and visual designers contribute on equal footing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Modern computing connects contributors across cultures, languages, bandwidth tiers, and career fields—yet tools alone do not create effective collaboration unless teams deliberately design inclusive workflows. Across a 15-hour span linking Austin, Nairobi, and Kyoto, insisting on daily live HD video meetings excludes teammates via midnight schedules and heavy mobile-data costs. Combining asynchronous written threads in UTC, lightweight text/CSV syncs, plain-language data glossaries, and unambiguous standards like ISO-8601 dates lets programmers, field scientists, and visual designers contribute on equal footing. Listen or read along; use a key word, tap, or card when ready.",
-    "Modern computing connects contributors across cultures, languages, bandwidth tiers, and career fields—yet tools alone do not create effective collaboration unless teams deliberately design inclusive workflows. Across a 15-hour span linking Austin, Nairobi, and Kyoto, insisting on daily live HD video meetings excludes teammates via midnight schedules and heavy mobile-data costs. Combining asynchronous written threads in UTC, lightweight text/CSV syncs, plain-language data glossaries, and unambiguous standards like ISO-8601 dates lets programmers, field scientists, and visual designers contribute on equal footing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful global time-zone overlap strips, async workflow checklists, and cross-disciplinary glossary cards mirroring the lesson board while reading aloud; no response is required yet. Say: Modern computing connects contributors across cultures, languages, bandwidth tiers, and career fields—yet tools alone do not create effective collaboration unless teams deliberately design inclusive workflows. Across a 15-hour span linking Austin, Nairobi, and Kyoto, insisting on daily live HD video meetings excludes teammates via midnight schedules and heavy mobile-data costs. Combining asynchronous written threads in UTC, lightweight text/CSV syncs, plain-language data glossaries, and unambiguous standards like ISO-8601 dates lets programmers, field scientists, and visual designers contribute on equal footing.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-27-guided", title: "Make a collaboration workable across contexts: guided practice",
     skillId: S_csta3aIc27, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-27","steps"],
@@ -2294,10 +1973,8 @@ const activities: Activity[] = [
   }, [
     "Given the 15-hour span and varied connectivity across Austin, Nairobi, and Kyoto, why does an asynchronous workflow (UTC-stamped issue threads, written decision logs, compact CSV diffs) outperform mandatory daily HD video calls? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given the 15-hour span and varied connectivity across Austin, Nairobi, and Kyoto, why does an asynchronous workflow (UTC-stamped issue threads, written decision logs, compact CSV diffs) outperform mandatory daily HD video calls? Answer with a single key word, number, tap, or card choice.",
-    "Given the 15-hour span and varied connectivity across Austin, Nairobi, and Kyoto, why does an asynchronous workflow (UTC-stamped issue threads, written decision logs, compact CSV diffs) outperform mandatory daily HD video calls? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global time-zone overlap strips, async workflow checklists, and cross-disciplinary glossary cards on the desk, given the 15-hour span and varied connectivity across Austin, Nairobi, and Kyoto, why does an asynchronous workflow (UTC-stamped issue threads, written decision logs, compact CSV diffs) outperform mandatory daily HD video calls? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-27-independent", title: "Make a collaboration workable across contexts: independent check",
     skillId: S_csta3aIc27, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-27"],
@@ -2307,10 +1984,8 @@ const activities: Activity[] = [
   }, [
     "When the Austin CS team adds two computed columns to the shared water-quality CSV schema, how should they communicate the change so Nairobi scientists and Kyoto designers can review it smoothly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When the Austin CS team adds two computed columns to the shared water-quality CSV schema, how should they communicate the change so Nairobi scientists and Kyoto designers can review it smoothly? Answer with a single key word, number, tap, or card choice.",
-    "When the Austin CS team adds two computed columns to the shared water-quality CSV schema, how should they communicate the change so Nairobi scientists and Kyoto designers can review it smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global time-zone overlap strips, async workflow checklists, and cross-disciplinary glossary cards on the desk, when the Austin CS team adds two computed columns to the shared water-quality CSV schema, how should they communicate the change so Nairobi scientists and Kyoto designers can review it smoothly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-27-match", title: "Make a collaboration workable across contexts: sort and match",
     skillId: S_csta3aIc27, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-27"],
@@ -2325,10 +2000,8 @@ const activities: Activity[] = [
   }, [
     "Match each cross-context collaboration barrier on the left to the practical tool or norm that resolves it on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cross-context collaboration barrier on the left to the practical tool or norm that resolves it on the right. Tap, slide, or name each matching pair.",
-    "Match each cross-context collaboration barrier on the left to the practical tool or norm that resolves it on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful global time-zone overlap strips, async workflow checklists, and cross-disciplinary glossary cards on the desk, match each cross-context collaboration barrier on the left to the practical tool or norm that resolves it on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-27-check", title: "Make a collaboration workable across contexts: formative check",
     skillId: S_csta3aIc27, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-27","rubric-cards"],
@@ -2338,10 +2011,8 @@ const activities: Activity[] = [
   }, [
     "Before merging water-quality tables collected in Austin, Nairobi, and Kyoto, why must the collaboration mandate ISO-8601 dates (2026-03-08) and explicit metric units (°C, mg/L) in column headers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before merging water-quality tables collected in Austin, Nairobi, and Kyoto, why must the collaboration mandate ISO-8601 dates (2026-03-08) and explicit metric units (°C, mg/L) in column headers? Answer with a single key word, number, tap, or card choice.",
-    "Before merging water-quality tables collected in Austin, Nairobi, and Kyoto, why must the collaboration mandate ISO-8601 dates (2026-03-08) and explicit metric units (°C, mg/L) in column headers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global time-zone overlap strips, async workflow checklists, and cross-disciplinary glossary cards on the desk, before merging water-quality tables collected in Austin, Nairobi, and Kyoto, why must the collaboration mandate ISO-8601 dates (2026-03-08) and explicit metric units (°C, mg/L) in column headers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-27-reteach", title: "Make a collaboration workable across contexts: another way in",
     skillId: S_csta3aIc27, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-27","steps"],
@@ -2350,10 +2021,8 @@ const activities: Activity[] = [
   }, [
     "Think of a cross-context collaboration like an international relay race passing a waterproof baton across languages and time zones. If Austin hands off cryptic code jargon with US-only date slashes inside a giant video attachment, Nairobi and Kyoto trip before running a step. Instead, standardize four basics upfront: UTC time references, ISO-8601 dates with SI units, lightweight text-first updates that load cleanly on mobile data, and a shared plain-language glossary so scientists, designers, and coders understand every decision. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a cross-context collaboration like an international relay race passing a waterproof baton across languages and time zones. If Austin hands off cryptic code jargon with US-only date slashes inside a giant video attachment, Nairobi and Kyoto trip before running a step. Instead, standardize four basics upfront: UTC time references, ISO-8601 dates with SI units, lightweight text-first updates that load cleanly on mobile data, and a shared plain-language glossary so scientists, designers, and coders understand every decision. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a cross-context collaboration like an international relay race passing a waterproof baton across languages and time zones. If Austin hands off cryptic code jargon with US-only date slashes inside a giant video attachment, Nairobi and Kyoto trip before running a step. Instead, standardize four basics upfront: UTC time references, ISO-8601 dates with SI units, lightweight text-first updates that load cleanly on mobile data, and a shared plain-language glossary so scientists, designers, and coders understand every decision. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful global time-zone overlap strips, async workflow checklists, and cross-disciplinary glossary cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a cross-context collaboration like an international relay race passing a waterproof baton across languages and time zones. If Austin hands off cryptic code jargon with US-only date slashes inside a giant video attachment, Nairobi and Kyoto trip before running a step. Instead, standardize four basics upfront: UTC time references, ISO-8601 dates with SI units, lightweight text-first updates that load cleanly on mobile data, and a shared plain-language glossary so scientists, designers, and coders understand every decision.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-27-transfer", title: "Make a collaboration workable across contexts: hospital IT and nursing team",
     skillId: S_csta3aIc27, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -2364,10 +2033,8 @@ const activities: Activity[] = [
   }, [
     "Software engineers and hospital shift nurses are co-designing a bedside medication handoff dashboard, yet nurses work rotating 12-hour shifts and do not read backend API code. Which collaboration method connects both professions effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Software engineers and hospital shift nurses are co-designing a bedside medication handoff dashboard, yet nurses work rotating 12-hour shifts and do not read backend API code. Which collaboration method connects both professions effectively? Answer with a single key word, number, tap, or card choice.",
-    "Software engineers and hospital shift nurses are co-designing a bedside medication handoff dashboard, yet nurses work rotating 12-hour shifts and do not read backend API code. Which collaboration method connects both professions effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global time-zone overlap strips, async workflow checklists, and cross-disciplinary glossary cards on the desk, software engineers and hospital shift nurses are co-designing a bedside medication handoff dashboard, yet nurses work rotating 12-hour shifts and do not read backend API code. Which collaboration method connects both professions effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-27-show", title: "Make a collaboration workable across contexts: show what you know",
     skillId: S_csta3aIc27, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-27","rubric-cards","help-cards"],
@@ -2378,10 +2045,8 @@ const activities: Activity[] = [
   }, [
     "Three charters are drafted for an international open-source assistive-reading project uniting developers, teachers, and braille specialists across four continents. Which charter best sustains inclusive cross-context collaboration? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three charters are drafted for an international open-source assistive-reading project uniting developers, teachers, and braille specialists across four continents. Which charter best sustains inclusive cross-context collaboration? Answer with a single key word, number, tap, or card choice.",
-    "Three charters are drafted for an international open-source assistive-reading project uniting developers, teachers, and braille specialists across four continents. Which charter best sustains inclusive cross-context collaboration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global time-zone overlap strips, async workflow checklists, and cross-disciplinary glossary cards on the desk, three charters are drafted for an international open-source assistive-reading project uniting developers, teachers, and braille specialists across four continents. Which charter best sustains inclusive cross-context collaboration? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-28-instruction", title: "Examine how ownership rules affect an idea: worked example",
     skillId: S_csta3aIc28, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-28","steps"],
@@ -2390,10 +2055,8 @@ const activities: Activity[] = [
   }, [
     "Intellectual property (IP) laws—including copyright, utility patents, and trademarks—exist to balance two competing public goals: rewarding creators so they can invest time and money into new inventions, while eventually letting society build upon shared knowledge. In software, copyright protects specific source-code expression and media assets, whereas patents protect novel functional processes. Strict exclusivity can fund costly original research yet simultaneously slow cumulative innovation by locking out interoperable tools, student projects, or assistive clients. Open-source licenses and fair-use exceptions navigate this tension directly within IP law rather than outside it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Intellectual property (IP) laws—including copyright, utility patents, and trademarks—exist to balance two competing public goals: rewarding creators so they can invest time and money into new inventions, while eventually letting society build upon shared knowledge. In software, copyright protects specific source-code expression and media assets, whereas patents protect novel functional processes. Strict exclusivity can fund costly original research yet simultaneously slow cumulative innovation by locking out interoperable tools, student projects, or assistive clients. Open-source licenses and fair-use exceptions navigate this tension directly within IP law rather than outside it. Listen or read along; use a key word, tap, or card when ready.",
-    "Intellectual property (IP) laws—including copyright, utility patents, and trademarks—exist to balance two competing public goals: rewarding creators so they can invest time and money into new inventions, while eventually letting society build upon shared knowledge. In software, copyright protects specific source-code expression and media assets, whereas patents protect novel functional processes. Strict exclusivity can fund costly original research yet simultaneously slow cumulative innovation by locking out interoperable tools, student projects, or assistive clients. Open-source licenses and fair-use exceptions navigate this tension directly within IP law rather than outside it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful IP mechanism comparison cards (copyright, patent, trademark, open license) and innovation case briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Intellectual property (IP) laws—including copyright, utility patents, and trademarks—exist to balance two competing public goals: rewarding creators so they can invest time and money into new inventions, while eventually letting society build upon shared knowledge. In software, copyright protects specific source-code expression and media assets, whereas patents protect novel functional processes. Strict exclusivity can fund costly original research yet simultaneously slow cumulative innovation by locking out interoperable tools, student projects, or assistive clients. Open-source licenses and fair-use exceptions navigate this tension directly within IP law rather than outside it.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-28-guided", title: "Examine how ownership rules affect an idea: guided practice",
     skillId: S_csta3aIc28, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-28","steps"],
@@ -2403,10 +2066,8 @@ const activities: Activity[] = [
   }, [
     "Using the Audio Codec case brief, how can a 20-year utility patent simultaneously encourage AND restrict technological innovation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Audio Codec case brief, how can a 20-year utility patent simultaneously encourage AND restrict technological innovation? Answer with a single key word, number, tap, or card choice.",
-    "Using the Audio Codec case brief, how can a 20-year utility patent simultaneously encourage AND restrict technological innovation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful IP mechanism comparison cards (copyright, patent, trademark, open license) and innovation case briefs on the desk, using the Audio Codec case brief, how can a 20-year utility patent simultaneously encourage AND restrict technological innovation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-28-independent", title: "Examine how ownership rules affect an idea: independent check",
     skillId: S_csta3aIc28, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-28"],
@@ -2416,10 +2077,8 @@ const activities: Activity[] = [
   }, [
     "How do copyright and a utility patent differ when applied to a newly built computational project? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How do copyright and a utility patent differ when applied to a newly built computational project? Answer with a single key word, number, tap, or card choice.",
-    "How do copyright and a utility patent differ when applied to a newly built computational project? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful IP mechanism comparison cards (copyright, patent, trademark, open license) and innovation case briefs on the desk, how do copyright and a utility patent differ when applied to a newly built computational project? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-28-match", title: "Examine how ownership rules affect an idea: sort and match",
     skillId: S_csta3aIc28, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-28"],
@@ -2434,10 +2093,8 @@ const activities: Activity[] = [
   }, [
     "Match each intellectual property mechanism on the left to its primary effect on creators and follow-on innovators on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each intellectual property mechanism on the left to its primary effect on creators and follow-on innovators on the right. Tap, slide, or name each matching pair.",
-    "Match each intellectual property mechanism on the left to its primary effect on creators and follow-on innovators on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful IP mechanism comparison cards (copyright, patent, trademark, open license) and innovation case briefs on the desk, match each intellectual property mechanism on the left to its primary effect on creators and follow-on innovators on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-28-check", title: "Examine how ownership rules affect an idea: formative check",
     skillId: S_csta3aIc28, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-28","rubric-cards"],
@@ -2447,10 +2104,8 @@ const activities: Activity[] = [
   }, [
     "Why do major open-source software communities attach formal licenses such as MIT, Apache-2.0, or GPL-3.0 rather than assuming copyright law has no role in open collaboration? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do major open-source software communities attach formal licenses such as MIT, Apache-2.0, or GPL-3.0 rather than assuming copyright law has no role in open collaboration? Answer with a single key word, number, tap, or card choice.",
-    "Why do major open-source software communities attach formal licenses such as MIT, Apache-2.0, or GPL-3.0 rather than assuming copyright law has no role in open collaboration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful IP mechanism comparison cards (copyright, patent, trademark, open license) and innovation case briefs on the desk, why do major open-source software communities attach formal licenses such as MIT, Apache-2.0, or GPL-3.0 rather than assuming copyright law has no role in open collaboration? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-28-reteach", title: "Examine how ownership rules affect an idea: another way in",
     skillId: S_csta3aIc28, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-28","steps"],
@@ -2459,10 +2114,8 @@ const activities: Activity[] = [
   }, [
     "Think of intellectual property rules like a toll bridge across a river. Charging a temporary toll (patent or commercial copyright) pays for building an expensive new bridge that might never have been financed otherwise. Yet if the toll is too high or lasts too long, neighborhood schools, small shops, and emergency services cannot cross to build new things on the far bank. Evaluating any IP policy requires examining both sides of the ledger: who gets funded to create the original breakthrough, and who gets enabled or blocked from building next? Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of intellectual property rules like a toll bridge across a river. Charging a temporary toll (patent or commercial copyright) pays for building an expensive new bridge that might never have been financed otherwise. Yet if the toll is too high or lasts too long, neighborhood schools, small shops, and emergency services cannot cross to build new things on the far bank. Evaluating any IP policy requires examining both sides of the ledger: who gets funded to create the original breakthrough, and who gets enabled or blocked from building next? Listen or read along; use a key word, tap, or card when ready.",
-    "Think of intellectual property rules like a toll bridge across a river. Charging a temporary toll (patent or commercial copyright) pays for building an expensive new bridge that might never have been financed otherwise. Yet if the toll is too high or lasts too long, neighborhood schools, small shops, and emergency services cannot cross to build new things on the far bank. Evaluating any IP policy requires examining both sides of the ledger: who gets funded to create the original breakthrough, and who gets enabled or blocked from building next? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful IP mechanism comparison cards (copyright, patent, trademark, open license) and innovation case briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Think of intellectual property rules like a toll bridge across a river. Charging a temporary toll (patent or commercial copyright) pays for building an expensive new bridge that might never have been financed otherwise. Yet if the toll is too high or lasts too long, neighborhood schools, small shops, and emergency services cannot cross to build new things on the far bank. Evaluating any IP policy requires examining both sides of the ledger: who gets funded to create the original breakthrough, and who gets enabled or blocked from building next?",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-28-transfer", title: "Examine how ownership rules affect an idea: digital music remix platform",
     skillId: S_csta3aIc28, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -2473,10 +2126,8 @@ const activities: Activity[] = [
   }, [
     "An online video platform deploys strict automated copyright filters that instantly mute any upload matching a 3-second audio clip. What beneficial AND harmful effects does this enforcement produce? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An online video platform deploys strict automated copyright filters that instantly mute any upload matching a 3-second audio clip. What beneficial AND harmful effects does this enforcement produce? Answer with a single key word, number, tap, or card choice.",
-    "An online video platform deploys strict automated copyright filters that instantly mute any upload matching a 3-second audio clip. What beneficial AND harmful effects does this enforcement produce? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful IP mechanism comparison cards (copyright, patent, trademark, open license) and innovation case briefs on the desk, an online video platform deploys strict automated copyright filters that instantly mute any upload matching a 3-second audio clip. What beneficial AND harmful effects does this enforcement produce? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-28-show", title: "Examine how ownership rules affect an idea: show what you know",
     skillId: S_csta3aIc28, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-28","rubric-cards","help-cards"],
@@ -2487,10 +2138,8 @@ const activities: Activity[] = [
   }, [
     "Policymakers debate whether proprietary smart-home platforms should be allowed to use IP claims to block independent developers from building interoperable third-party accessibility apps. Which analysis presents a balanced evaluation of IP's effects on innovation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Policymakers debate whether proprietary smart-home platforms should be allowed to use IP claims to block independent developers from building interoperable third-party accessibility apps. Which analysis presents a balanced evaluation of IP's effects on innovation? Answer with a single key word, number, tap, or card choice.",
-    "Policymakers debate whether proprietary smart-home platforms should be allowed to use IP claims to block independent developers from building interoperable third-party accessibility apps. Which analysis presents a balanced evaluation of IP's effects on innovation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful IP mechanism comparison cards (copyright, patent, trademark, open license) and innovation case briefs on the desk, policymakers debate whether proprietary smart-home platforms should be allowed to use IP claims to block independent developers from building interoperable third-party accessibility apps. Which analysis presents a balanced evaluation of IP's effects on innovation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-29-instruction", title: "Trace data a person did not knowingly enter: worked example",
     skillId: S_csta3aIc29, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-29","steps"],
@@ -2499,10 +2148,8 @@ const activities: Activity[] = [
   }, [
     "Most people think of digital privacy as whatever text they deliberately type into a form, yet modern software continuously logs background telemetry and generates new inferred facts users never knowingly entered. In the StudyRain app audit, Maya entered only a first name and a rain playlist—yet periodic GPS pings, nearby Wi-Fi router identifiers, and timestamps allow an analytics broker to triangulate her home address, school building, and nightly sleep habits automatically. Understanding the boundary between explicit inputs, passive metadata, third-party trackers, and algorithmic inference exposes hidden data flows before they surprise users. Follow the worked example step by step; replay or pause any part before continuing.",
     "Most people think of digital privacy as whatever text they deliberately type into a form, yet modern software continuously logs background telemetry and generates new inferred facts users never knowingly entered. In the StudyRain app audit, Maya entered only a first name and a rain playlist—yet periodic GPS pings, nearby Wi-Fi router identifiers, and timestamps allow an analytics broker to triangulate her home address, school building, and nightly sleep habits automatically. Understanding the boundary between explicit inputs, passive metadata, third-party trackers, and algorithmic inference exposes hidden data flows before they surprise users. Listen or read along; use a key word, tap, or card when ready.",
-    "Most people think of digital privacy as whatever text they deliberately type into a form, yet modern software continuously logs background telemetry and generates new inferred facts users never knowingly entered. In the StudyRain app audit, Maya entered only a first name and a rain playlist—yet periodic GPS pings, nearby Wi-Fi router identifiers, and timestamps allow an analytics broker to triangulate her home address, school building, and nightly sleep habits automatically. Understanding the boundary between explicit inputs, passive metadata, third-party trackers, and algorithmic inference exposes hidden data flows before they surprise users. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful app telemetry-trace sheets, explicit-vs-inferred data sorting cards, and network-request logs mirroring the lesson board while reading aloud; no response is required yet. Say: Most people think of digital privacy as whatever text they deliberately type into a form, yet modern software continuously logs background telemetry and generates new inferred facts users never knowingly entered. In the StudyRain app audit, Maya entered only a first name and a rain playlist—yet periodic GPS pings, nearby Wi-Fi router identifiers, and timestamps allow an analytics broker to triangulate her home address, school building, and nightly sleep habits automatically. Understanding the boundary between explicit inputs, passive metadata, third-party trackers, and algorithmic inference exposes hidden data flows before they surprise users.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-29-guided", title: "Trace data a person did not knowingly enter: guided practice",
     skillId: S_csta3aIc29, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-29","steps"],
@@ -2512,10 +2159,8 @@ const activities: Activity[] = [
   }, [
     "Even though Maya never typed her street address or high-school name into the StudyRain app, how can an automated analytics pipeline deduce both with high precision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Even though Maya never typed her street address or high-school name into the StudyRain app, how can an automated analytics pipeline deduce both with high precision? Answer with a single key word, number, tap, or card choice.",
-    "Even though Maya never typed her street address or high-school name into the StudyRain app, how can an automated analytics pipeline deduce both with high precision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful app telemetry-trace sheets, explicit-vs-inferred data sorting cards, and network-request logs on the desk, even though Maya never typed her street address or high-school name into the StudyRain app, how can an automated analytics pipeline deduce both with high precision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-29-independent", title: "Trace data a person did not knowingly enter: independent check",
     skillId: S_csta3aIc29, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-29"],
@@ -2525,10 +2170,8 @@ const activities: Activity[] = [
   }, [
     "Even when the body text of a messaging app is end-to-end encrypted, why does automatically generated metadata (sender, recipient, exact timestamps, call duration, IP location) still raise major privacy concerns? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Even when the body text of a messaging app is end-to-end encrypted, why does automatically generated metadata (sender, recipient, exact timestamps, call duration, IP location) still raise major privacy concerns? Answer with a single key word, number, tap, or card choice.",
-    "Even when the body text of a messaging app is end-to-end encrypted, why does automatically generated metadata (sender, recipient, exact timestamps, call duration, IP location) still raise major privacy concerns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful app telemetry-trace sheets, explicit-vs-inferred data sorting cards, and network-request logs on the desk, even when the body text of a messaging app is end-to-end encrypted, why does automatically generated metadata (sender, recipient, exact timestamps, call duration, IP location) still raise major privacy concerns? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-29-match", title: "Trace data a person did not knowingly enter: sort and match",
     skillId: S_csta3aIc29, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-29"],
@@ -2543,10 +2186,8 @@ const activities: Activity[] = [
   }, [
     "Match each observed data item from a mobile or web session on the left to its accurate collection category on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each observed data item from a mobile or web session on the left to its accurate collection category on the right. Tap, slide, or name each matching pair.",
-    "Match each observed data item from a mobile or web session on the left to its accurate collection category on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful app telemetry-trace sheets, explicit-vs-inferred data sorting cards, and network-request logs on the desk, match each observed data item from a mobile or web session on the left to its accurate collection category on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-29-check", title: "Trace data a person did not knowingly enter: formative check",
     skillId: S_csta3aIc29, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-29","rubric-cards"],
@@ -2556,10 +2197,8 @@ const activities: Activity[] = [
   }, [
     "A student clears all browser cookies to stop tracking, yet an advertising script still recognizes their laptop on three different news websites. How does browser fingerprinting accomplish this without cookies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student clears all browser cookies to stop tracking, yet an advertising script still recognizes their laptop on three different news websites. How does browser fingerprinting accomplish this without cookies? Answer with a single key word, number, tap, or card choice.",
-    "A student clears all browser cookies to stop tracking, yet an advertising script still recognizes their laptop on three different news websites. How does browser fingerprinting accomplish this without cookies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful app telemetry-trace sheets, explicit-vs-inferred data sorting cards, and network-request logs on the desk, a student clears all browser cookies to stop tracking, yet an advertising script still recognizes their laptop on three different news websites. How does browser fingerprinting accomplish this without cookies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-29-reteach", title: "Trace data a person did not knowingly enter: another way in",
     skillId: S_csta3aIc29, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-29","steps"],
@@ -2568,10 +2207,8 @@ const activities: Activity[] = [
   }, [
     "Sort every piece of system data into three clear buckets: (1) What you typed on purpose (\"Maya\", \"Lo-Fi Rain\"), (2) What the device whispered in the background (GPS coordinates, Wi-Fi router IDs, timestamps, screen specs), and (3) What an algorithm guessed by connecting the dots (home address, school, sleep hours). Users usually picture only Bucket 1, while commercial data brokers profit most from Buckets 2 and 3. Checking network logs and permissions makes invisible collection visible. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sort every piece of system data into three clear buckets: (1) What you typed on purpose (\"Maya\", \"Lo-Fi Rain\"), (2) What the device whispered in the background (GPS coordinates, Wi-Fi router IDs, timestamps, screen specs), and (3) What an algorithm guessed by connecting the dots (home address, school, sleep hours). Users usually picture only Bucket 1, while commercial data brokers profit most from Buckets 2 and 3. Checking network logs and permissions makes invisible collection visible. Listen or read along; use a key word, tap, or card when ready.",
-    "Sort every piece of system data into three clear buckets: (1) What you typed on purpose (\"Maya\", \"Lo-Fi Rain\"), (2) What the device whispered in the background (GPS coordinates, Wi-Fi router IDs, timestamps, screen specs), and (3) What an algorithm guessed by connecting the dots (home address, school, sleep hours). Users usually picture only Bucket 1, while commercial data brokers profit most from Buckets 2 and 3. Checking network logs and permissions makes invisible collection visible. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful app telemetry-trace sheets, explicit-vs-inferred data sorting cards, and network-request logs mirroring the lesson board while reading aloud; no response is required yet. Say: Sort every piece of system data into three clear buckets: (1) What you typed on purpose (\"Maya\", \"Lo-Fi Rain\"), (2) What the device whispered in the background (GPS coordinates, Wi-Fi router IDs, timestamps, screen specs), and (3) What an algorithm guessed by connecting the dots (home address, school, sleep hours). Users usually picture only Bucket 1, while commercial data brokers profit most from Buckets 2 and 3. Checking network logs and permissions makes invisible collection visible.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-29-transfer", title: "Trace data a person did not knowingly enter: connected smart television",
     skillId: S_csta3aIc29, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -2582,10 +2219,8 @@ const activities: Activity[] = [
   }, [
     "A family connects a smart TV to home Wi-Fi to watch broadcast antenna channels and never signs into any streaming app. Which background automated collection can still occur if default Automatic Content Recognition (ACR) stays enabled? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A family connects a smart TV to home Wi-Fi to watch broadcast antenna channels and never signs into any streaming app. Which background automated collection can still occur if default Automatic Content Recognition (ACR) stays enabled? Answer with a single key word, number, tap, or card choice.",
-    "A family connects a smart TV to home Wi-Fi to watch broadcast antenna channels and never signs into any streaming app. Which background automated collection can still occur if default Automatic Content Recognition (ACR) stays enabled? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful app telemetry-trace sheets, explicit-vs-inferred data sorting cards, and network-request logs on the desk, a family connects a smart TV to home Wi-Fi to watch broadcast antenna channels and never signs into any streaming app. Which background automated collection can still occur if default Automatic Content Recognition (ACR) stays enabled? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-29-show", title: "Trace data a person did not knowingly enter: show what you know",
     skillId: S_csta3aIc29, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-29","rubric-cards","help-cards"],
@@ -2596,10 +2231,8 @@ const activities: Activity[] = [
   }, [
     "A student-club RSVP page asks only for a student's name and meal choice, yet the developer drops in a free third-party social \"Share\" widget script. What hidden background data flow occurs the instant a student opens that RSVP page—even if they never click Share or submit the form? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student-club RSVP page asks only for a student's name and meal choice, yet the developer drops in a free third-party social \"Share\" widget script. What hidden background data flow occurs the instant a student opens that RSVP page—even if they never click Share or submit the form? Answer with a single key word, number, tap, or card choice.",
-    "A student-club RSVP page asks only for a student's name and meal choice, yet the developer drops in a free third-party social \"Share\" widget script. What hidden background data flow occurs the instant a student opens that RSVP page—even if they never click Share or submit the form? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful app telemetry-trace sheets, explicit-vs-inferred data sorting cards, and network-request logs on the desk, a student-club RSVP page asks only for a student's name and meal choice, yet the developer drops in a free third-party social \"Share\" widget script. What hidden background data flow occurs the instant a student opens that RSVP page—even if they never click Share or submit the form? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-30-instruction", title: "Weigh privacy in a public decision: worked example",
     skillId: S_csta3aIc30, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-30","steps"],
@@ -2608,10 +2241,8 @@ const activities: Activity[] = [
   }, [
     "Public decisions involving data—transit smart cards, emergency alerts, municipal Wi-Fi, or school safety sensors—require weighing real civic benefits against social, economic, legal, and ethical privacy costs. Privacy choices are rarely all-or-nothing: well-engineered safeguards dramatically reshape the balance. In the Unified Youth Pass proposal, Draft A creates a five-year surveillance archive combining reading habits and daily movements, whereas Draft B delivers the exact route-volume data bus planners need by enforcing database separation, 24-hour de-linking, and minimum-threshold aggregation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Public decisions involving data—transit smart cards, emergency alerts, municipal Wi-Fi, or school safety sensors—require weighing real civic benefits against social, economic, legal, and ethical privacy costs. Privacy choices are rarely all-or-nothing: well-engineered safeguards dramatically reshape the balance. In the Unified Youth Pass proposal, Draft A creates a five-year surveillance archive combining reading habits and daily movements, whereas Draft B delivers the exact route-volume data bus planners need by enforcing database separation, 24-hour de-linking, and minimum-threshold aggregation. Listen or read along; use a key word, tap, or card when ready.",
-    "Public decisions involving data—transit smart cards, emergency alerts, municipal Wi-Fi, or school safety sensors—require weighing real civic benefits against social, economic, legal, and ethical privacy costs. Privacy choices are rarely all-or-nothing: well-engineered safeguards dramatically reshape the balance. In the Unified Youth Pass proposal, Draft A creates a five-year surveillance archive combining reading habits and daily movements, whereas Draft B delivers the exact route-volume data bus planners need by enforcing database separation, 24-hour de-linking, and minimum-threshold aggregation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful public-policy privacy tradeoff briefs, safeguard cards, and re-identification risk tables mirroring the lesson board while reading aloud; no response is required yet. Say: Public decisions involving data—transit smart cards, emergency alerts, municipal Wi-Fi, or school safety sensors—require weighing real civic benefits against social, economic, legal, and ethical privacy costs. Privacy choices are rarely all-or-nothing: well-engineered safeguards dramatically reshape the balance. In the Unified Youth Pass proposal, Draft A creates a five-year surveillance archive combining reading habits and daily movements, whereas Draft B delivers the exact route-volume data bus planners need by enforcing database separation, 24-hour de-linking, and minimum-threshold aggregation.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-30-guided", title: "Weigh privacy in a public decision: guided practice",
     skillId: S_csta3aIc30, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-30","steps"],
@@ -2621,10 +2252,8 @@ const activities: Activity[] = [
   }, [
     "How does Draft Policy B preserve the transit agency's route-planning goal while substantially lowering student privacy risk compared to Draft Policy A? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does Draft Policy B preserve the transit agency's route-planning goal while substantially lowering student privacy risk compared to Draft Policy A? Answer with a single key word, number, tap, or card choice.",
-    "How does Draft Policy B preserve the transit agency's route-planning goal while substantially lowering student privacy risk compared to Draft Policy A? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-policy privacy tradeoff briefs, safeguard cards, and re-identification risk tables on the desk, how does Draft Policy B preserve the transit agency's route-planning goal while substantially lowering student privacy risk compared to Draft Policy A? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-30-independent", title: "Weigh privacy in a public decision: independent check",
     skillId: S_csta3aIc30, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-30"],
@@ -2634,10 +2263,8 @@ const activities: Activity[] = [
   }, [
     "A health agency removes patient names before releasing a public dataset containing exact birth date, 5-digit ZIP code, and sex. Why does privacy research warn that this dataset still carries severe re-identification risk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A health agency removes patient names before releasing a public dataset containing exact birth date, 5-digit ZIP code, and sex. Why does privacy research warn that this dataset still carries severe re-identification risk? Answer with a single key word, number, tap, or card choice.",
-    "A health agency removes patient names before releasing a public dataset containing exact birth date, 5-digit ZIP code, and sex. Why does privacy research warn that this dataset still carries severe re-identification risk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-policy privacy tradeoff briefs, safeguard cards, and re-identification risk tables on the desk, a health agency removes patient names before releasing a public dataset containing exact birth date, 5-digit ZIP code, and sex. Why does privacy research warn that this dataset still carries severe re-identification risk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-30-match", title: "Weigh privacy in a public decision: sort and match",
     skillId: S_csta3aIc30, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-30"],
@@ -2652,10 +2279,8 @@ const activities: Activity[] = [
   }, [
     "Match each technical or policy privacy safeguard on the left to how it reshapes a public system's risk profile on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each technical or policy privacy safeguard on the left to how it reshapes a public system's risk profile on the right. Tap, slide, or name each matching pair.",
-    "Match each technical or policy privacy safeguard on the left to how it reshapes a public system's risk profile on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful public-policy privacy tradeoff briefs, safeguard cards, and re-identification risk tables on the desk, match each technical or policy privacy safeguard on the left to how it reshapes a public system's risk profile on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-30-check", title: "Weigh privacy in a public decision: formative check",
     skillId: S_csta3aIc30, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-30","rubric-cards"],
@@ -2665,10 +2290,8 @@ const activities: Activity[] = [
   }, [
     "A city weighs two ways to offer free public park Wi-Fi: Option 1 is funded by a vendor that sells residents' web-browsing profiles to ad brokers; Option 2 is funded through the municipal library budget with zero behavioral logging. Who disproportionately bears the hidden privacy cost under Option 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city weighs two ways to offer free public park Wi-Fi: Option 1 is funded by a vendor that sells residents' web-browsing profiles to ad brokers; Option 2 is funded through the municipal library budget with zero behavioral logging. Who disproportionately bears the hidden privacy cost under Option 1? Answer with a single key word, number, tap, or card choice.",
-    "A city weighs two ways to offer free public park Wi-Fi: Option 1 is funded by a vendor that sells residents' web-browsing profiles to ad brokers; Option 2 is funded through the municipal library budget with zero behavioral logging. Who disproportionately bears the hidden privacy cost under Option 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-policy privacy tradeoff briefs, safeguard cards, and re-identification risk tables on the desk, a city weighs two ways to offer free public park Wi-Fi: Option 1 is funded by a vendor that sells residents' web-browsing profiles to ad brokers; Option 2 is funded through the municipal library budget with zero behavioral logging. Who disproportionately bears the hidden privacy cost under Option 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-30-reteach", title: "Weigh privacy in a public decision: another way in",
     skillId: S_csta3aIc30, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ic-30","steps"],
@@ -2677,10 +2300,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate any public privacy decision with three structured questions: (1) Who gets the tangible public benefit? (2) Who bears the risk if data is abused, subpoenaed, or breached—especially vulnerable or low-income groups? (3) Which technical safeguards deliver 95% of the benefit at 5% of the privacy cost? Asking Question 3 turns bitter stalemates into engineering solutions: separate databases, purge individual IDs quickly, aggregate totals above a safe group threshold, and forbid secondary resale. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluate any public privacy decision with three structured questions: (1) Who gets the tangible public benefit? (2) Who bears the risk if data is abused, subpoenaed, or breached—especially vulnerable or low-income groups? (3) Which technical safeguards deliver 95% of the benefit at 5% of the privacy cost? Asking Question 3 turns bitter stalemates into engineering solutions: separate databases, purge individual IDs quickly, aggregate totals above a safe group threshold, and forbid secondary resale. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluate any public privacy decision with three structured questions: (1) Who gets the tangible public benefit? (2) Who bears the risk if data is abused, subpoenaed, or breached—especially vulnerable or low-income groups? (3) Which technical safeguards deliver 95% of the benefit at 5% of the privacy cost? Asking Question 3 turns bitter stalemates into engineering solutions: separate databases, purge individual IDs quickly, aggregate totals above a safe group threshold, and forbid secondary resale. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful public-policy privacy tradeoff briefs, safeguard cards, and re-identification risk tables mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluate any public privacy decision with three structured questions: (1) Who gets the tangible public benefit? (2) Who bears the risk if data is abused, subpoenaed, or breached—especially vulnerable or low-income groups? (3) Which technical safeguards deliver 95% of the benefit at 5% of the privacy cost? Asking Question 3 turns bitter stalemates into engineering solutions: separate databases, purge individual IDs quickly, aggregate totals above a safe group threshold, and forbid secondary resale.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-30-transfer", title: "Weigh privacy in a public decision: regional flood-warning alerts",
     skillId: S_csta3aIc30, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -2691,10 +2312,8 @@ const activities: Activity[] = [
   }, [
     "A county emergency office builds an opt-in SMS flood-alert portal. Which enrollment design balances rapid public safety with strong resident privacy and legal ethics? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A county emergency office builds an opt-in SMS flood-alert portal. Which enrollment design balances rapid public safety with strong resident privacy and legal ethics? Answer with a single key word, number, tap, or card choice.",
-    "A county emergency office builds an opt-in SMS flood-alert portal. Which enrollment design balances rapid public safety with strong resident privacy and legal ethics? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-policy privacy tradeoff briefs, safeguard cards, and re-identification risk tables on the desk, a county emergency office builds an opt-in SMS flood-alert portal. Which enrollment design balances rapid public safety with strong resident privacy and legal ethics? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ic-30-show", title: "Weigh privacy in a public decision: show what you know",
     skillId: S_csta3aIc30, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ic-30","rubric-cards","help-cards"],
@@ -2705,10 +2324,8 @@ const activities: Activity[] = [
   }, [
     "A school board wants to measure hallway crowding between class periods to improve bell schedules and safety exits. Compare Proposal 1 (permanent facial-recognition cameras storing biometric templates for 4 years) against Proposal 2 (anonymous optical doorway counters logging total passes per minute without capturing faces). Which evaluation weighs safety, law, and ethics soundly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school board wants to measure hallway crowding between class periods to improve bell schedules and safety exits. Compare Proposal 1 (permanent facial-recognition cameras storing biometric templates for 4 years) against Proposal 2 (anonymous optical doorway counters logging total passes per minute without capturing faces). Which evaluation weighs safety, law, and ethics soundly? Answer with a single key word, number, tap, or card choice.",
-    "A school board wants to measure hallway crowding between class periods to improve bell schedules and safety exits. Compare Proposal 1 (permanent facial-recognition cameras storing biometric templates for 4 years) against Proposal 2 (anonymous optical doorway counters logging total passes per minute without capturing faces). Which evaluation weighs safety, law, and ethics soundly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-policy privacy tradeoff briefs, safeguard cards, and re-identification risk tables on the desk, a school board wants to measure hallway crowding between class periods to improve bell schedules and safety exits. Compare Proposal 1 (permanent facial-recognition cameras storing biometric templates for 4 years) against Proposal 2 (anonymous optical doorway counters logging total passes per minute without capturing faces). Which evaluation weighs safety, law, and ethics soundly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-04-network-design-instruction", title: "Plan a network that can grow and recover: worked example",
     skillId: S_csta3aNi04NetworkDesign, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-04-network-design","steps"],
@@ -2717,10 +2334,8 @@ const activities: Activity[] = [
   }, [
     "Designing a reliable, scalable network requires understanding how switches, routers, servers, topology links, and IP addressing interact under both normal growth and sudden hardware failures. Switches forward Ethernet frames inside a local LAN using MAC addresses, while routers forward IP packets across separate subnets and external uplinks. In the East High STEM Wing diagram, every switch funnels through one Core Router R1 and one ISP fiber line—creating single points of failure. Planning for growth also demands sufficient IP host capacity (such as a /24 subnet holding 254 usable hosts rather than a cramped /26 holding only 62) and horizontal server scaling when user traffic surges. Follow the worked example step by step; replay or pause any part before continuing.",
     "Designing a reliable, scalable network requires understanding how switches, routers, servers, topology links, and IP addressing interact under both normal growth and sudden hardware failures. Switches forward Ethernet frames inside a local LAN using MAC addresses, while routers forward IP packets across separate subnets and external uplinks. In the East High STEM Wing diagram, every switch funnels through one Core Router R1 and one ISP fiber line—creating single points of failure. Planning for growth also demands sufficient IP host capacity (such as a /24 subnet holding 254 usable hosts rather than a cramped /26 holding only 62) and horizontal server scaling when user traffic surges. Listen or read along; use a key word, tap, or card when ready.",
-    "Designing a reliable, scalable network requires understanding how switches, routers, servers, topology links, and IP addressing interact under both normal growth and sudden hardware failures. Switches forward Ethernet frames inside a local LAN using MAC addresses, while routers forward IP packets across separate subnets and external uplinks. In the East High STEM Wing diagram, every switch funnels through one Core Router R1 and one ISP fiber line—creating single points of failure. Planning for growth also demands sufficient IP host capacity (such as a /24 subnet holding 254 usable hosts rather than a cramped /26 holding only 62) and horizontal server scaling when user traffic surges. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful network topology tiles (routers, switches, servers, links), subnet capacity strips, and packet-path arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Designing a reliable, scalable network requires understanding how switches, routers, servers, topology links, and IP addressing interact under both normal growth and sudden hardware failures. Switches forward Ethernet frames inside a local LAN using MAC addresses, while routers forward IP packets across separate subnets and external uplinks. In the East High STEM Wing diagram, every switch funnels through one Core Router R1 and one ISP fiber line—creating single points of failure. Planning for growth also demands sufficient IP host capacity (such as a /24 subnet holding 254 usable hosts rather than a cramped /26 holding only 62) and horizontal server scaling when user traffic surges.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-04-network-design-guided", title: "Plan a network that can grow and recover: guided practice",
     skillId: S_csta3aNi04NetworkDesign, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-04-network-design","steps"],
@@ -2730,10 +2345,8 @@ const activities: Activity[] = [
   }, [
     "In the East High STEM Wing topology, what happens if Core Router R1 loses power during third period, and which structural upgrade eliminates that single point of failure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the East High STEM Wing topology, what happens if Core Router R1 loses power during third period, and which structural upgrade eliminates that single point of failure? Answer with a single key word, number, tap, or card choice.",
-    "In the East High STEM Wing topology, what happens if Core Router R1 loses power during third period, and which structural upgrade eliminates that single point of failure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful network topology tiles (routers, switches, servers, links), subnet capacity strips, and packet-path arrows on the desk, in the East High STEM Wing topology, what happens if Core Router R1 loses power during third period, and which structural upgrade eliminates that single point of failure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-04-network-design-independent", title: "Plan a network that can grow and recover: independent check",
     skillId: S_csta3aNi04NetworkDesign, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-04-network-design"],
@@ -2743,10 +2356,8 @@ const activities: Activity[] = [
   }, [
     "A workstation in Lab A sends an HTTP request to a District Web Server located on a different subnet. How do Switch SW-A and Core Router R1 divide the work of moving that traffic? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A workstation in Lab A sends an HTTP request to a District Web Server located on a different subnet. How do Switch SW-A and Core Router R1 divide the work of moving that traffic? Answer with a single key word, number, tap, or card choice.",
-    "A workstation in Lab A sends an HTTP request to a District Web Server located on a different subnet. How do Switch SW-A and Core Router R1 divide the work of moving that traffic? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful network topology tiles (routers, switches, servers, links), subnet capacity strips, and packet-path arrows on the desk, a workstation in Lab A sends an HTTP request to a District Web Server located on a different subnet. How do Switch SW-A and Core Router R1 divide the work of moving that traffic? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-04-network-design-match", title: "Plan a network that can grow and recover: sort and match",
     skillId: S_csta3aNi04NetworkDesign, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-04-network-design"],
@@ -2761,10 +2372,8 @@ const activities: Activity[] = [
   }, [
     "Match each network architecture upgrade on the left to the specific scalability or reliability outcome it delivers on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each network architecture upgrade on the left to the specific scalability or reliability outcome it delivers on the right. Tap, slide, or name each matching pair.",
-    "Match each network architecture upgrade on the left to the specific scalability or reliability outcome it delivers on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful network topology tiles (routers, switches, servers, links), subnet capacity strips, and packet-path arrows on the desk, match each network architecture upgrade on the left to the specific scalability or reliability outcome it delivers on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-04-network-design-check", title: "Plan a network that can grow and recover: formative check",
     skillId: S_csta3aNi04NetworkDesign, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-04-network-design","rubric-cards"],
@@ -2774,10 +2383,8 @@ const activities: Activity[] = [
   }, [
     "A robotics annex grows from 50 networked devices to 95 devices on a single IPv4 /26 subnet (62 usable host addresses). What occurs as devices 63 through 95 try to join, and which addressing adjustment resolves it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A robotics annex grows from 50 networked devices to 95 devices on a single IPv4 /26 subnet (62 usable host addresses). What occurs as devices 63 through 95 try to join, and which addressing adjustment resolves it? Answer with a single key word, number, tap, or card choice.",
-    "A robotics annex grows from 50 networked devices to 95 devices on a single IPv4 /26 subnet (62 usable host addresses). What occurs as devices 63 through 95 try to join, and which addressing adjustment resolves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful network topology tiles (routers, switches, servers, links), subnet capacity strips, and packet-path arrows on the desk, a robotics annex grows from 50 networked devices to 95 devices on a single IPv4 /26 subnet (62 usable host addresses). What occurs as devices 63 through 95 try to join, and which addressing adjustment resolves it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-04-network-design-reteach", title: "Plan a network that can grow and recover: another way in",
     skillId: S_csta3aNi04NetworkDesign, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-04-network-design","steps"],
@@ -2786,10 +2393,8 @@ const activities: Activity[] = [
   }, [
     "Audit any network diagram using two quick stress tests: the Scissors Test and the Double-Traffic Test. For the Scissors Test, imagine cutting any single cable or unplugging any single box—if a whole wing goes dark (like unplugging R1), you just found a single point of failure that needs a backup path. For the Double-Traffic Test, check both address space (can the subnet count fit 2x devices? Remember /26 = 62, /25 = 126, /24 = 254) and bottlenecks (does one server or one uplink choke when 1,000 students log in together?). Follow the worked example step by step; replay or pause any part before continuing.",
     "Audit any network diagram using two quick stress tests: the Scissors Test and the Double-Traffic Test. For the Scissors Test, imagine cutting any single cable or unplugging any single box—if a whole wing goes dark (like unplugging R1), you just found a single point of failure that needs a backup path. For the Double-Traffic Test, check both address space (can the subnet count fit 2x devices? Remember /26 = 62, /25 = 126, /24 = 254) and bottlenecks (does one server or one uplink choke when 1,000 students log in together?). Listen or read along; use a key word, tap, or card when ready.",
-    "Audit any network diagram using two quick stress tests: the Scissors Test and the Double-Traffic Test. For the Scissors Test, imagine cutting any single cable or unplugging any single box—if a whole wing goes dark (like unplugging R1), you just found a single point of failure that needs a backup path. For the Double-Traffic Test, check both address space (can the subnet count fit 2x devices? Remember /26 = 62, /25 = 126, /24 = 254) and bottlenecks (does one server or one uplink choke when 1,000 students log in together?). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful network topology tiles (routers, switches, servers, links), subnet capacity strips, and packet-path arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Audit any network diagram using two quick stress tests: the Scissors Test and the Double-Traffic Test. For the Scissors Test, imagine cutting any single cable or unplugging any single box—if a whole wing goes dark (like unplugging R1), you just found a single point of failure that needs a backup path. For the Double-Traffic Test, check both address space (can the subnet count fit 2x devices? Remember /26 = 62, /25 = 126, /24 = 254) and bottlenecks (does one server or one uplink choke when 1,000 students log in together?).",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-04-network-design-transfer", title: "Plan a network that can grow and recover: emergency dispatch network",
     skillId: S_csta3aNi04NetworkDesign, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -2800,10 +2405,8 @@ const activities: Activity[] = [
   }, [
     "A county emergency-dispatch center compares a pure single-hub star topology against a redundant star-mesh core linking two separate fiber carriers. Why does the hybrid design outperform a pure star during a severe storm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A county emergency-dispatch center compares a pure single-hub star topology against a redundant star-mesh core linking two separate fiber carriers. Why does the hybrid design outperform a pure star during a severe storm? Answer with a single key word, number, tap, or card choice.",
-    "A county emergency-dispatch center compares a pure single-hub star topology against a redundant star-mesh core linking two separate fiber carriers. Why does the hybrid design outperform a pure star during a severe storm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful network topology tiles (routers, switches, servers, links), subnet capacity strips, and packet-path arrows on the desk, a county emergency-dispatch center compares a pure single-hub star topology against a redundant star-mesh core linking two separate fiber carriers. Why does the hybrid design outperform a pure star during a severe storm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-04-network-design-show", title: "Plan a network that can grow and recover: show what you know",
     skillId: S_csta3aNi04NetworkDesign, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-04-network-design","rubric-cards","help-cards"],
@@ -2814,10 +2417,8 @@ const activities: Activity[] = [
   }, [
     "On course-registration morning, 1,200 students load the school portal simultaneously. Classroom switches show only 12% port utilization, yet web pages time out because single server SRV-1 hits 100% CPU and 100% RAM. Which upgrade fixes the real bottleneck and improves resilience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On course-registration morning, 1,200 students load the school portal simultaneously. Classroom switches show only 12% port utilization, yet web pages time out because single server SRV-1 hits 100% CPU and 100% RAM. Which upgrade fixes the real bottleneck and improves resilience? Answer with a single key word, number, tap, or card choice.",
-    "On course-registration morning, 1,200 students load the school portal simultaneously. Classroom switches show only 12% port utilization, yet web pages time out because single server SRV-1 hits 100% CPU and 100% RAM. Which upgrade fixes the real bottleneck and improves resilience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful network topology tiles (routers, switches, servers, links), subnet capacity strips, and packet-path arrows on the desk, on course-registration morning, 1,200 students load the school portal simultaneously. Classroom switches show only 12% port utilization, yet web pages time out because single server SRV-1 hits 100% CPU and 100% RAM. Which upgrade fixes the real bottleneck and improves resilience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-05-instruction", title: "Trace what an attack could do to data: worked example",
     skillId: S_csta3aNi05, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-05","steps"],
@@ -2826,10 +2427,8 @@ const activities: Activity[] = [
   }, [
     "Understanding how attacks harm sensitive data starts with mapping concrete threat chains onto the CIA triad: Confidentiality (preventing unauthorized reading or disclosure), Integrity (preventing unauthorized modification or forgery), and Availability (keeping systems and records reachable for authorized users). In the Oakridge Athletics Portal log, each fictional incident strikes a distinct pillar: credential phishing leaks private home addresses (Confidentiality), ransomware locks staff out of operational schedules (Availability), and SQL injection silently falsifies tournament scores (Integrity). Tracing every step from entry point to data impact equips defenders to pick precise countermeasures. Follow the worked example step by step; replay or pause any part before continuing.",
     "Understanding how attacks harm sensitive data starts with mapping concrete threat chains onto the CIA triad: Confidentiality (preventing unauthorized reading or disclosure), Integrity (preventing unauthorized modification or forgery), and Availability (keeping systems and records reachable for authorized users). In the Oakridge Athletics Portal log, each fictional incident strikes a distinct pillar: credential phishing leaks private home addresses (Confidentiality), ransomware locks staff out of operational schedules (Availability), and SQL injection silently falsifies tournament scores (Integrity). Tracing every step from entry point to data impact equips defenders to pick precise countermeasures. Listen or read along; use a key word, tap, or card when ready.",
-    "Understanding how attacks harm sensitive data starts with mapping concrete threat chains onto the CIA triad: Confidentiality (preventing unauthorized reading or disclosure), Integrity (preventing unauthorized modification or forgery), and Availability (keeping systems and records reachable for authorized users). In the Oakridge Athletics Portal log, each fictional incident strikes a distinct pillar: credential phishing leaks private home addresses (Confidentiality), ransomware locks staff out of operational schedules (Availability), and SQL injection silently falsifies tournament scores (Integrity). Tracing every step from entry point to data impact equips defenders to pick precise countermeasures. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful CIA-triad impact cards (Confidentiality, Integrity, Availability) and fictional incident timeline strips mirroring the lesson board while reading aloud; no response is required yet. Say: Understanding how attacks harm sensitive data starts with mapping concrete threat chains onto the CIA triad: Confidentiality (preventing unauthorized reading or disclosure), Integrity (preventing unauthorized modification or forgery), and Availability (keeping systems and records reachable for authorized users). In the Oakridge Athletics Portal log, each fictional incident strikes a distinct pillar: credential phishing leaks private home addresses (Confidentiality), ransomware locks staff out of operational schedules (Availability), and SQL injection silently falsifies tournament scores (Integrity). Tracing every step from entry point to data impact equips defenders to pick precise countermeasures.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-05-guided", title: "Trace what an attack could do to data: guided practice",
     skillId: S_csta3aNi05, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-05","steps"],
@@ -2839,10 +2438,8 @@ const activities: Activity[] = [
   }, [
     "Map Incidents 1, 2, and 3 in the Oakridge Athletics Portal incident log to the primary CIA triad property each attack compromises. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Map Incidents 1, 2, and 3 in the Oakridge Athletics Portal incident log to the primary CIA triad property each attack compromises. Answer with a single key word, number, tap, or card choice.",
-    "Map Incidents 1, 2, and 3 in the Oakridge Athletics Portal incident log to the primary CIA triad property each attack compromises. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CIA-triad impact cards (Confidentiality, Integrity, Availability) and fictional incident timeline strips on the desk, map Incidents 1, 2, and 3 in the Oakridge Athletics Portal incident log to the primary CIA triad property each attack compromises. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-05-independent", title: "Trace what an attack could do to data: independent check",
     skillId: S_csta3aNi05, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-05"],
@@ -2852,10 +2449,8 @@ const activities: Activity[] = [
   }, [
     "Why does an unencrypted Man-in-the-Middle (MitM) interception on an open café Wi-Fi hotspot threaten BOTH Confidentiality and Integrity simultaneously? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does an unencrypted Man-in-the-Middle (MitM) interception on an open café Wi-Fi hotspot threaten BOTH Confidentiality and Integrity simultaneously? Answer with a single key word, number, tap, or card choice.",
-    "Why does an unencrypted Man-in-the-Middle (MitM) interception on an open café Wi-Fi hotspot threaten BOTH Confidentiality and Integrity simultaneously? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CIA-triad impact cards (Confidentiality, Integrity, Availability) and fictional incident timeline strips on the desk, why does an unencrypted Man-in-the-Middle (MitM) interception on an open café Wi-Fi hotspot threaten BOTH Confidentiality and Integrity simultaneously? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-05-match", title: "Trace what an attack could do to data: sort and match",
     skillId: S_csta3aNi05, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-05"],
@@ -2870,10 +2465,8 @@ const activities: Activity[] = [
   }, [
     "Match each fictional attack vector on the left to the concrete harm it inflicts on sensitive data on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fictional attack vector on the left to the concrete harm it inflicts on sensitive data on the right. Tap, slide, or name each matching pair.",
-    "Match each fictional attack vector on the left to the concrete harm it inflicts on sensitive data on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful CIA-triad impact cards (Confidentiality, Integrity, Availability) and fictional incident timeline strips on the desk, match each fictional attack vector on the left to the concrete harm it inflicts on sensitive data on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-05-check", title: "Trace what an attack could do to data: formative check",
     skillId: S_csta3aNi05, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-05","rubric-cards"],
@@ -2883,10 +2476,8 @@ const activities: Activity[] = [
   }, [
     "A student downloads an unofficial \"free frame-rate booster\" executable from a forum, which silently installs a background keylogger. Which chain accurately traces how this malware compromises sensitive data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student downloads an unofficial \"free frame-rate booster\" executable from a forum, which silently installs a background keylogger. Which chain accurately traces how this malware compromises sensitive data? Answer with a single key word, number, tap, or card choice.",
-    "A student downloads an unofficial \"free frame-rate booster\" executable from a forum, which silently installs a background keylogger. Which chain accurately traces how this malware compromises sensitive data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CIA-triad impact cards (Confidentiality, Integrity, Availability) and fictional incident timeline strips on the desk, a student downloads an unofficial \"free frame-rate booster\" executable from a forum, which silently installs a background keylogger. Which chain accurately traces how this malware compromises sensitive data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-05-reteach", title: "Trace what an attack could do to data: another way in",
     skillId: S_csta3aNi05, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-05","steps"],
@@ -2895,10 +2486,8 @@ const activities: Activity[] = [
   }, [
     "When reading any fictional cybersecurity incident, trace three quick links: Entry -> Action -> Impact on C, I, or A. Ask: Did an outsider READ data they shouldn't see? That's Confidentiality. Did an outsider CHANGE data so it can no longer be trusted? That's Integrity. Did an outsider BLOCK authorized people from reaching the data or service? That's Availability. Many real attacks hit more than one pillar—ransomware can exfiltrate files first (Confidentiality) and then encrypt them (Availability)—so tracing the full step-by-step path keeps your analysis sharp. Follow the worked example step by step; replay or pause any part before continuing.",
     "When reading any fictional cybersecurity incident, trace three quick links: Entry -> Action -> Impact on C, I, or A. Ask: Did an outsider READ data they shouldn't see? That's Confidentiality. Did an outsider CHANGE data so it can no longer be trusted? That's Integrity. Did an outsider BLOCK authorized people from reaching the data or service? That's Availability. Many real attacks hit more than one pillar—ransomware can exfiltrate files first (Confidentiality) and then encrypt them (Availability)—so tracing the full step-by-step path keeps your analysis sharp. Listen or read along; use a key word, tap, or card when ready.",
-    "When reading any fictional cybersecurity incident, trace three quick links: Entry -> Action -> Impact on C, I, or A. Ask: Did an outsider READ data they shouldn't see? That's Confidentiality. Did an outsider CHANGE data so it can no longer be trusted? That's Integrity. Did an outsider BLOCK authorized people from reaching the data or service? That's Availability. Many real attacks hit more than one pillar—ransomware can exfiltrate files first (Confidentiality) and then encrypt them (Availability)—so tracing the full step-by-step path keeps your analysis sharp. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful CIA-triad impact cards (Confidentiality, Integrity, Availability) and fictional incident timeline strips mirroring the lesson board while reading aloud; no response is required yet. Say: When reading any fictional cybersecurity incident, trace three quick links: Entry -> Action -> Impact on C, I, or A. Ask: Did an outsider READ data they shouldn't see? That's Confidentiality. Did an outsider CHANGE data so it can no longer be trusted? That's Integrity. Did an outsider BLOCK authorized people from reaching the data or service? That's Availability. Many real attacks hit more than one pillar—ransomware can exfiltrate files first (Confidentiality) and then encrypt them (Availability)—so tracing the full step-by-step path keeps your analysis sharp.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-05-transfer", title: "Trace what an attack could do to data: community clinic update audit",
     skillId: S_csta3aNi05, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -2909,10 +2498,8 @@ const activities: Activity[] = [
   }, [
     "In a tabletop drill for a community clinic, a compromised vendor software update silently installs malicious code inside the appointment server. How could that supply-chain attack harm sensitive patient data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a tabletop drill for a community clinic, a compromised vendor software update silently installs malicious code inside the appointment server. How could that supply-chain attack harm sensitive patient data? Answer with a single key word, number, tap, or card choice.",
-    "In a tabletop drill for a community clinic, a compromised vendor software update silently installs malicious code inside the appointment server. How could that supply-chain attack harm sensitive patient data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CIA-triad impact cards (Confidentiality, Integrity, Availability) and fictional incident timeline strips on the desk, in a tabletop drill for a community clinic, a compromised vendor software update silently installs malicious code inside the appointment server. How could that supply-chain attack harm sensitive patient data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-05-show", title: "Trace what an attack could do to data: show what you know",
     skillId: S_csta3aNi05, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-05","rubric-cards","help-cards"],
@@ -2923,10 +2510,8 @@ const activities: Activity[] = [
   }, [
     "In a fictional school-newspaper CMS incident, an outsider guesses a reused weak admin password with no MFA and quietly edits published student-election poll numbers from 52% to 38% without locking out editors. Which analysis accurately traces the incident? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a fictional school-newspaper CMS incident, an outsider guesses a reused weak admin password with no MFA and quietly edits published student-election poll numbers from 52% to 38% without locking out editors. Which analysis accurately traces the incident? Answer with a single key word, number, tap, or card choice.",
-    "In a fictional school-newspaper CMS incident, an outsider guesses a reused weak admin password with no MFA and quietly edits published student-election poll numbers from 52% to 38% without locking out editors. Which analysis accurately traces the incident? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CIA-triad impact cards (Confidentiality, Integrity, Availability) and fictional incident timeline strips on the desk, in a fictional school-newspaper CMS incident, an outsider guesses a reused weak admin password with no MFA and quietly edits published student-election poll numbers from 52% to 38% without locking out editors. Which analysis accurately traces the incident? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-06-instruction", title: "Choose protections that fit the situation: worked example",
     skillId: S_csta3aNi06, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-06","steps"],
@@ -2935,10 +2520,8 @@ const activities: Activity[] = [
   }, [
     "Effective cybersecurity is never about buying the most expensive or invasive tool on the market; it is about recommending proportionate, feasible, defense-in-depth protections matched to real threats, budgets, and ethical obligations. For a $300/year volunteer food bank, unique least-privilege accounts, multi-factor authentication, HTTPS encryption, and encrypted daily backups block the highest-probability threats—phishing, eavesdropping, and ransomware—for under $180/year. By contrast, a $95,000 operations center is financially impossible, and biometric tracking of food-bank visitors inflicts severe dignity and privacy harm unrelated to the actual risk. Follow the worked example step by step; replay or pause any part before continuing.",
     "Effective cybersecurity is never about buying the most expensive or invasive tool on the market; it is about recommending proportionate, feasible, defense-in-depth protections matched to real threats, budgets, and ethical obligations. For a $300/year volunteer food bank, unique least-privilege accounts, multi-factor authentication, HTTPS encryption, and encrypted daily backups block the highest-probability threats—phishing, eavesdropping, and ransomware—for under $180/year. By contrast, a $95,000 operations center is financially impossible, and biometric tracking of food-bank visitors inflicts severe dignity and privacy harm unrelated to the actual risk. Listen or read along; use a key word, tap, or card when ready.",
-    "Effective cybersecurity is never about buying the most expensive or invasive tool on the market; it is about recommending proportionate, feasible, defense-in-depth protections matched to real threats, budgets, and ethical obligations. For a $300/year volunteer food bank, unique least-privilege accounts, multi-factor authentication, HTTPS encryption, and encrypted daily backups block the highest-probability threats—phishing, eavesdropping, and ransomware—for under $180/year. By contrast, a $95,000 operations center is financially impossible, and biometric tracking of food-bank visitors inflicts severe dignity and privacy harm unrelated to the actual risk. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful defense-in-depth control cards, budget-feasibility matrices, and ethical-impact checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Effective cybersecurity is never about buying the most expensive or invasive tool on the market; it is about recommending proportionate, feasible, defense-in-depth protections matched to real threats, budgets, and ethical obligations. For a $300/year volunteer food bank, unique least-privilege accounts, multi-factor authentication, HTTPS encryption, and encrypted daily backups block the highest-probability threats—phishing, eavesdropping, and ransomware—for under $180/year. By contrast, a $95,000 operations center is financially impossible, and biometric tracking of food-bank visitors inflicts severe dignity and privacy harm unrelated to the actual risk.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-06-guided", title: "Choose protections that fit the situation: guided practice",
     skillId: S_csta3aNi06, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-06","steps"],
@@ -2948,10 +2531,8 @@ const activities: Activity[] = [
   }, [
     "Based on risk reduction, budget feasibility, and ethical impact, which combination of controls from the Food Bank table is the strongest recommendation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on risk reduction, budget feasibility, and ethical impact, which combination of controls from the Food Bank table is the strongest recommendation? Answer with a single key word, number, tap, or card choice.",
-    "Based on risk reduction, budget feasibility, and ethical impact, which combination of controls from the Food Bank table is the strongest recommendation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful defense-in-depth control cards, budget-feasibility matrices, and ethical-impact checklists on the desk, based on risk reduction, budget feasibility, and ethical impact, which combination of controls from the Food Bank table is the strongest recommendation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-06-independent", title: "Choose protections that fit the situation: independent check",
     skillId: S_csta3aNi06, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-06"],
@@ -2961,10 +2542,8 @@ const activities: Activity[] = [
   }, [
     "Why is enforcing the principle of least privilege—giving check-in volunteers read access to today's pickup list instead of full database export or delete permissions—one of the highest-efficiency controls available? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is enforcing the principle of least privilege—giving check-in volunteers read access to today's pickup list instead of full database export or delete permissions—one of the highest-efficiency controls available? Answer with a single key word, number, tap, or card choice.",
-    "Why is enforcing the principle of least privilege—giving check-in volunteers read access to today's pickup list instead of full database export or delete permissions—one of the highest-efficiency controls available? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful defense-in-depth control cards, budget-feasibility matrices, and ethical-impact checklists on the desk, why is enforcing the principle of least privilege—giving check-in volunteers read access to today's pickup list instead of full database export or delete permissions—one of the highest-efficiency controls available? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-06-match", title: "Choose protections that fit the situation: sort and match",
     skillId: S_csta3aNi06, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-06"],
@@ -2979,10 +2558,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-world threat scenario on the left to the most efficient, targeted technical safeguard on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-world threat scenario on the left to the most efficient, targeted technical safeguard on the right. Tap, slide, or name each matching pair.",
-    "Match each real-world threat scenario on the left to the most efficient, targeted technical safeguard on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful defense-in-depth control cards, budget-feasibility matrices, and ethical-impact checklists on the desk, match each real-world threat scenario on the left to the most efficient, targeted technical safeguard on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-06-check", title: "Choose protections that fit the situation: formative check",
     skillId: S_csta3aNi06, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-06","rubric-cards"],
@@ -2992,10 +2569,8 @@ const activities: Activity[] = [
   }, [
     "A high-school robotics club considers requiring always-on webcam surveillance software on members' personal home laptops just to keep CAD robot drawings confidential. Why should the team reject that control? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high-school robotics club considers requiring always-on webcam surveillance software on members' personal home laptops just to keep CAD robot drawings confidential. Why should the team reject that control? Answer with a single key word, number, tap, or card choice.",
-    "A high-school robotics club considers requiring always-on webcam surveillance software on members' personal home laptops just to keep CAD robot drawings confidential. Why should the team reject that control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful defense-in-depth control cards, budget-feasibility matrices, and ethical-impact checklists on the desk, a high-school robotics club considers requiring always-on webcam surveillance software on members' personal home laptops just to keep CAD robot drawings confidential. Why should the team reject that control? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-06-reteach", title: "Choose protections that fit the situation: another way in",
     skillId: S_csta3aNi06, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-06","steps"],
@@ -3004,10 +2579,8 @@ const activities: Activity[] = [
   }, [
     "Filter every proposed security measure through a three-gate test: (1) Threat Fit—does it actually stop a likely attack vector here? (2) Feasibility—can this organization afford and maintain it realistically? (3) Ethical Proportionality—does the control respect people's dignity, privacy, and accessibility? Controls 1 and 2 pass all three gates for the food bank; Control 3 fails feasibility by 300x the budget; Control 4 fails both threat fit and ethical proportionality. Follow the worked example step by step; replay or pause any part before continuing.",
     "Filter every proposed security measure through a three-gate test: (1) Threat Fit—does it actually stop a likely attack vector here? (2) Feasibility—can this organization afford and maintain it realistically? (3) Ethical Proportionality—does the control respect people's dignity, privacy, and accessibility? Controls 1 and 2 pass all three gates for the food bank; Control 3 fails feasibility by 300x the budget; Control 4 fails both threat fit and ethical proportionality. Listen or read along; use a key word, tap, or card when ready.",
-    "Filter every proposed security measure through a three-gate test: (1) Threat Fit—does it actually stop a likely attack vector here? (2) Feasibility—can this organization afford and maintain it realistically? (3) Ethical Proportionality—does the control respect people's dignity, privacy, and accessibility? Controls 1 and 2 pass all three gates for the food bank; Control 3 fails feasibility by 300x the budget; Control 4 fails both threat fit and ethical proportionality. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful defense-in-depth control cards, budget-feasibility matrices, and ethical-impact checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Filter every proposed security measure through a three-gate test: (1) Threat Fit—does it actually stop a likely attack vector here? (2) Feasibility—can this organization afford and maintain it realistically? (3) Ethical Proportionality—does the control respect people's dignity, privacy, and accessibility? Controls 1 and 2 pass all three gates for the food bank; Control 3 fails feasibility by 300x the budget; Control 4 fails both threat fit and ethical proportionality.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-06-transfer", title: "Choose protections that fit the situation: neighborhood bakery web shop",
     skillId: S_csta3aNi06, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -3018,10 +2591,8 @@ const activities: Activity[] = [
   }, [
     "A two-person neighborhood bakery launches online cake pre-orders on a tight budget. Which payment-security architecture is both feasible and responsible? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A two-person neighborhood bakery launches online cake pre-orders on a tight budget. Which payment-security architecture is both feasible and responsible? Answer with a single key word, number, tap, or card choice.",
-    "A two-person neighborhood bakery launches online cake pre-orders on a tight budget. Which payment-security architecture is both feasible and responsible? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful defense-in-depth control cards, budget-feasibility matrices, and ethical-impact checklists on the desk, a two-person neighborhood bakery launches online cake pre-orders on a tight budget. Which payment-security architecture is both feasible and responsible? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-06-show", title: "Choose protections that fit the situation: show what you know",
     skillId: S_csta3aNi06, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-06","rubric-cards","help-cards"],
@@ -3032,10 +2603,8 @@ const activities: Activity[] = [
   }, [
     "A student-council election website must allow 900 students to cast one confidential ballot each with a $100 hosting budget. Which security plan best balances efficiency, feasibility, and ethical impact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student-council election website must allow 900 students to cast one confidential ballot each with a $100 hosting budget. Which security plan best balances efficiency, feasibility, and ethical impact? Answer with a single key word, number, tap, or card choice.",
-    "A student-council election website must allow 900 students to cast one confidential ballot each with a $100 hosting budget. Which security plan best balances efficiency, feasibility, and ethical impact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful defense-in-depth control cards, budget-feasibility matrices, and ethical-impact checklists on the desk, a student-council election website must allow 900 students to cast one confidential ballot each with a $100 hosting budget. Which security plan best balances efficiency, feasibility, and ethical impact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-07-instruction", title: "Compare security with the user experience: worked example",
     skillId: S_csta3aNi07, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-07","steps"],
@@ -3044,10 +2613,8 @@ const activities: Activity[] = [
   }, [
     "Security measures only protect a system when real humans can actually follow them under daily workload. Comparing two protective designs rigorously means tracing TWO journeys side by side: an unauthorized actor attempting misuse, and an authorized user trying to complete their normal job. Excessive, poorly designed friction—like Design X's 14-day forced random resets and 2-minute lockouts—frequently degrades real security by driving exhausted staff toward sticky-note passwords or predictable increments like Fall2026!1 -> Fall2026!2. Modern human-centered controls such as passkeys, password managers, and step-up MFA raise attacker cost while keeping authorized workflows smooth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Security measures only protect a system when real humans can actually follow them under daily workload. Comparing two protective designs rigorously means tracing TWO journeys side by side: an unauthorized actor attempting misuse, and an authorized user trying to complete their normal job. Excessive, poorly designed friction—like Design X's 14-day forced random resets and 2-minute lockouts—frequently degrades real security by driving exhausted staff toward sticky-note passwords or predictable increments like Fall2026!1 -> Fall2026!2. Modern human-centered controls such as passkeys, password managers, and step-up MFA raise attacker cost while keeping authorized workflows smooth. Listen or read along; use a key word, tap, or card when ready.",
-    "Security measures only protect a system when real humans can actually follow them under daily workload. Comparing two protective designs rigorously means tracing TWO journeys side by side: an unauthorized actor attempting misuse, and an authorized user trying to complete their normal job. Excessive, poorly designed friction—like Design X's 14-day forced random resets and 2-minute lockouts—frequently degrades real security by driving exhausted staff toward sticky-note passwords or predictable increments like Fall2026!1 -> Fall2026!2. Modern human-centered controls such as passkeys, password managers, and step-up MFA raise attacker cost while keeping authorized workflows smooth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual-trace workflow cards (attacker path vs. authorized user path) and authentication comparison strips mirroring the lesson board while reading aloud; no response is required yet. Say: Security measures only protect a system when real humans can actually follow them under daily workload. Comparing two protective designs rigorously means tracing TWO journeys side by side: an unauthorized actor attempting misuse, and an authorized user trying to complete their normal job. Excessive, poorly designed friction—like Design X's 14-day forced random resets and 2-minute lockouts—frequently degrades real security by driving exhausted staff toward sticky-note passwords or predictable increments like Fall2026!1 -> Fall2026!2. Modern human-centered controls such as passkeys, password managers, and step-up MFA raise attacker cost while keeping authorized workflows smooth.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-07-guided", title: "Compare security with the user experience: guided practice",
     skillId: S_csta3aNi07, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-07","steps"],
@@ -3057,10 +2624,8 @@ const activities: Activity[] = [
   }, [
     "Trace both an unauthorized visitor and a busy librarian through Design X and Design Y. Why can Design X end up WEAKER in real-world security despite appearing stricter on paper? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace both an unauthorized visitor and a busy librarian through Design X and Design Y. Why can Design X end up WEAKER in real-world security despite appearing stricter on paper? Answer with a single key word, number, tap, or card choice.",
-    "Trace both an unauthorized visitor and a busy librarian through Design X and Design Y. Why can Design X end up WEAKER in real-world security despite appearing stricter on paper? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-trace workflow cards (attacker path vs. authorized user path) and authentication comparison strips on the desk, trace both an unauthorized visitor and a busy librarian through Design X and Design Y. Why can Design X end up WEAKER in real-world security despite appearing stricter on paper? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-07-independent", title: "Compare security with the user experience: independent check",
     skillId: S_csta3aNi07, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-07"],
@@ -3070,10 +2635,8 @@ const activities: Activity[] = [
   }, [
     "How does step-up authentication—allowing a signed-in student to view class assignments immediately while prompting for an extra MFA confirmation only before changing account email or recovery settings—balance usability and security? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does step-up authentication—allowing a signed-in student to view class assignments immediately while prompting for an extra MFA confirmation only before changing account email or recovery settings—balance usability and security? Answer with a single key word, number, tap, or card choice.",
-    "How does step-up authentication—allowing a signed-in student to view class assignments immediately while prompting for an extra MFA confirmation only before changing account email or recovery settings—balance usability and security? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-trace workflow cards (attacker path vs. authorized user path) and authentication comparison strips on the desk, how does step-up authentication—allowing a signed-in student to view class assignments immediately while prompting for an extra MFA confirmation only before changing account email or recovery settings—balance usability and security? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-07-match", title: "Compare security with the user experience: sort and match",
     skillId: S_csta3aNi07, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-07"],
@@ -3088,10 +2651,8 @@ const activities: Activity[] = [
   }, [
     "Match each authentication or access-control pattern on the left to its accurate security-vs-usability tradeoff on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each authentication or access-control pattern on the left to its accurate security-vs-usability tradeoff on the right. Tap, slide, or name each matching pair.",
-    "Match each authentication or access-control pattern on the left to its accurate security-vs-usability tradeoff on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dual-trace workflow cards (attacker path vs. authorized user path) and authentication comparison strips on the desk, match each authentication or access-control pattern on the left to its accurate security-vs-usability tradeoff on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-07-check", title: "Compare security with the user experience: formative check",
     skillId: S_csta3aNi07, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-07","rubric-cards"],
@@ -3101,10 +2662,8 @@ const activities: Activity[] = [
   }, [
     "A community health portal installs a warped visual-text CAPTCHA with no audio or accessible alternative to block automated account signups. Tracing both authorized patients and automated bots, what is the realistic outcome? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A community health portal installs a warped visual-text CAPTCHA with no audio or accessible alternative to block automated account signups. Tracing both authorized patients and automated bots, what is the realistic outcome? Answer with a single key word, number, tap, or card choice.",
-    "A community health portal installs a warped visual-text CAPTCHA with no audio or accessible alternative to block automated account signups. Tracing both authorized patients and automated bots, what is the realistic outcome? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-trace workflow cards (attacker path vs. authorized user path) and authentication comparison strips on the desk, a community health portal installs a warped visual-text CAPTCHA with no audio or accessible alternative to block automated account signups. Tracing both authorized patients and automated bots, what is the realistic outcome? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-07-reteach", title: "Compare security with the user experience: another way in",
     skillId: S_csta3aNi07, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-07","steps"],
@@ -3113,10 +2672,8 @@ const activities: Activity[] = [
   }, [
     "Never judge a security feature solely by how annoying it feels—annoyance is not security! Draw two swim lanes on paper: Lane 1 traces an attacker (guessing passwords, phishing a link, walking up to an unattended desk); Lane 2 traces an authorized worker during peak rush. If Lane 2 triggers constant workarounds like shared sticky notes or propping doors open, the design is failing both lanes. Favor controls like passkeys, password managers, and risk-based step-up prompts that make Lane 1 dramatically harder while making Lane 2 easier. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never judge a security feature solely by how annoying it feels—annoyance is not security! Draw two swim lanes on paper: Lane 1 traces an attacker (guessing passwords, phishing a link, walking up to an unattended desk); Lane 2 traces an authorized worker during peak rush. If Lane 2 triggers constant workarounds like shared sticky notes or propping doors open, the design is failing both lanes. Favor controls like passkeys, password managers, and risk-based step-up prompts that make Lane 1 dramatically harder while making Lane 2 easier. Listen or read along; use a key word, tap, or card when ready.",
-    "Never judge a security feature solely by how annoying it feels—annoyance is not security! Draw two swim lanes on paper: Lane 1 traces an attacker (guessing passwords, phishing a link, walking up to an unattended desk); Lane 2 traces an authorized worker during peak rush. If Lane 2 triggers constant workarounds like shared sticky notes or propping doors open, the design is failing both lanes. Favor controls like passkeys, password managers, and risk-based step-up prompts that make Lane 1 dramatically harder while making Lane 2 easier. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual-trace workflow cards (attacker path vs. authorized user path) and authentication comparison strips mirroring the lesson board while reading aloud; no response is required yet. Say: Never judge a security feature solely by how annoying it feels—annoyance is not security! Draw two swim lanes on paper: Lane 1 traces an attacker (guessing passwords, phishing a link, walking up to an unattended desk); Lane 2 traces an authorized worker during peak rush. If Lane 2 triggers constant workarounds like shared sticky notes or propping doors open, the design is failing both lanes. Favor controls like passkeys, password managers, and risk-based step-up prompts that make Lane 1 dramatically harder while making Lane 2 easier.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-07-transfer", title: "Compare security with the user experience: hospital emergency tablet",
     skillId: S_csta3aNi07, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -3127,10 +2684,8 @@ const activities: Activity[] = [
   }, [
     "Emergency-room nurses wearing sterile medical gloves must check patient allergy alerts on bedside tablets. Comparing a 20-character typed password on every screen wake against an encrypted proximity badge tap plus 4-digit PIN, which assessment is soundest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Emergency-room nurses wearing sterile medical gloves must check patient allergy alerts on bedside tablets. Comparing a 20-character typed password on every screen wake against an encrypted proximity badge tap plus 4-digit PIN, which assessment is soundest? Answer with a single key word, number, tap, or card choice.",
-    "Emergency-room nurses wearing sterile medical gloves must check patient allergy alerts on bedside tablets. Comparing a 20-character typed password on every screen wake against an encrypted proximity badge tap plus 4-digit PIN, which assessment is soundest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-trace workflow cards (attacker path vs. authorized user path) and authentication comparison strips on the desk, emergency-room nurses wearing sterile medical gloves must check patient allergy alerts on bedside tablets. Comparing a 20-character typed password on every screen wake against an encrypted proximity badge tap plus 4-digit PIN, which assessment is soundest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-07-show", title: "Compare security with the user experience: show what you know",
     skillId: S_csta3aNi07, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-07","rubric-cards","help-cards"],
@@ -3141,10 +2696,8 @@ const activities: Activity[] = [
   }, [
     "A high-school newspaper compares two draft-sharing policies: Option 1 sets every article folder to \"Anyone with the link can edit\" with zero login; Option 2 uses existing school single sign-on (SSO) with one-click role groups (Editors edit, Reporters suggest, Advisors publish). Compare both across an unauthorized outsider and a student reporter. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high-school newspaper compares two draft-sharing policies: Option 1 sets every article folder to \"Anyone with the link can edit\" with zero login; Option 2 uses existing school single sign-on (SSO) with one-click role groups (Editors edit, Reporters suggest, Advisors publish). Compare both across an unauthorized outsider and a student reporter. Answer with a single key word, number, tap, or card choice.",
-    "A high-school newspaper compares two draft-sharing policies: Option 1 sets every article folder to \"Anyone with the link can edit\" with zero login; Option 2 uses existing school single sign-on (SSO) with one-click role groups (Editors edit, Reporters suggest, Advisors publish). Compare both across an unauthorized outsider and a student reporter. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-trace workflow cards (attacker path vs. authorized user path) and authentication comparison strips on the desk, a high-school newspaper compares two draft-sharing policies: Option 1 sets every article folder to \"Anyone with the link can edit\" with zero login; Option 2 uses existing school single sign-on (SSO) with one-click role groups (Editors edit, Reporters suggest, Advisors publish). Compare both across an unauthorized outsider and a student reporter. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-08-instruction", title: "Plan the consequences of a security change: worked example",
     skillId: S_csta3aNi08, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-08","steps"],
@@ -3153,10 +2706,8 @@ const activities: Activity[] = [
   }, [
     "Selecting a strong cybersecurity control is only half the engineering job; safely introducing, maintaining, and recovering from that change determines whether the rollout succeeds or causes a major outage. Flipping a security switch overnight—as in Plan A—locks out legitimate users who lack smartphones, breaks legacy classroom tools silently, and floods support teams with unverified unlock requests that attackers can socially engineer. Disciplined security engineering uses audit/log-only dry runs, small pilot cohorts, equitable hardware or backup-code fallbacks, documented recovery procedures, and ongoing patching ownership before hard enforcement. Follow the worked example step by step; replay or pause any part before continuing.",
     "Selecting a strong cybersecurity control is only half the engineering job; safely introducing, maintaining, and recovering from that change determines whether the rollout succeeds or causes a major outage. Flipping a security switch overnight—as in Plan A—locks out legitimate users who lack smartphones, breaks legacy classroom tools silently, and floods support teams with unverified unlock requests that attackers can socially engineer. Disciplined security engineering uses audit/log-only dry runs, small pilot cohorts, equitable hardware or backup-code fallbacks, documented recovery procedures, and ongoing patching ownership before hard enforcement. Listen or read along; use a key word, tap, or card when ready.",
-    "Selecting a strong cybersecurity control is only half the engineering job; safely introducing, maintaining, and recovering from that change determines whether the rollout succeeds or causes a major outage. Flipping a security switch overnight—as in Plan A—locks out legitimate users who lack smartphones, breaks legacy classroom tools silently, and floods support teams with unverified unlock requests that attackers can socially engineer. Disciplined security engineering uses audit/log-only dry runs, small pilot cohorts, equitable hardware or backup-code fallbacks, documented recovery procedures, and ongoing patching ownership before hard enforcement. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful security rollout timeline cards, compatibility-audit checklists, and rollback/recovery worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: Selecting a strong cybersecurity control is only half the engineering job; safely introducing, maintaining, and recovering from that change determines whether the rollout succeeds or causes a major outage. Flipping a security switch overnight—as in Plan A—locks out legitimate users who lack smartphones, breaks legacy classroom tools silently, and floods support teams with unverified unlock requests that attackers can socially engineer. Disciplined security engineering uses audit/log-only dry runs, small pilot cohorts, equitable hardware or backup-code fallbacks, documented recovery procedures, and ongoing patching ownership before hard enforcement.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-08-guided", title: "Plan the consequences of a security change: guided practice",
     skillId: S_csta3aNi08, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-08","steps"],
@@ -3166,10 +2717,8 @@ const activities: Activity[] = [
   }, [
     "What Monday-morning operational breakdown occurs under Plan A (Unplanned \"Big Bang\"), and how does Plan B (Staged Rollout) prevent it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What Monday-morning operational breakdown occurs under Plan A (Unplanned \"Big Bang\"), and how does Plan B (Staged Rollout) prevent it? Answer with a single key word, number, tap, or card choice.",
-    "What Monday-morning operational breakdown occurs under Plan A (Unplanned \"Big Bang\"), and how does Plan B (Staged Rollout) prevent it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful security rollout timeline cards, compatibility-audit checklists, and rollback/recovery worksheets on the desk, what Monday-morning operational breakdown occurs under Plan A (Unplanned \"Big Bang\"), and how does Plan B (Staged Rollout) prevent it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-08-independent", title: "Plan the consequences of a security change: independent check",
     skillId: S_csta3aNi08, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-08"],
@@ -3179,10 +2728,8 @@ const activities: Activity[] = [
   }, [
     "Before enabling full-disk encryption across 80 shared classroom laptops, which recovery consequence must the IT team solve upfront? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before enabling full-disk encryption across 80 shared classroom laptops, which recovery consequence must the IT team solve upfront? Answer with a single key word, number, tap, or card choice.",
-    "Before enabling full-disk encryption across 80 shared classroom laptops, which recovery consequence must the IT team solve upfront? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful security rollout timeline cards, compatibility-audit checklists, and rollback/recovery worksheets on the desk, before enabling full-disk encryption across 80 shared classroom laptops, which recovery consequence must the IT team solve upfront? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-08-match", title: "Plan the consequences of a security change: sort and match",
     skillId: S_csta3aNi08, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-08"],
@@ -3197,10 +2744,8 @@ const activities: Activity[] = [
   }, [
     "Match each security-change lifecycle phase on the left to the concrete operational step that supports it on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each security-change lifecycle phase on the left to the concrete operational step that supports it on the right. Tap, slide, or name each matching pair.",
-    "Match each security-change lifecycle phase on the left to the concrete operational step that supports it on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful security rollout timeline cards, compatibility-audit checklists, and rollback/recovery worksheets on the desk, match each security-change lifecycle phase on the left to the concrete operational step that supports it on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-08-check", title: "Plan the consequences of a security change: formative check",
     skillId: S_csta3aNi08, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-08","rubric-cards"],
@@ -3210,10 +2755,8 @@ const activities: Activity[] = [
   }, [
     "A district firewall administrator immediately blocks all non-standard outbound network ports to stop malware beacons, inadvertently breaking the robotics team's simulator server and the science rooftop weather-station upload. Which rollout practice would have surfaced those legitimate dependencies safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A district firewall administrator immediately blocks all non-standard outbound network ports to stop malware beacons, inadvertently breaking the robotics team's simulator server and the science rooftop weather-station upload. Which rollout practice would have surfaced those legitimate dependencies safely? Answer with a single key word, number, tap, or card choice.",
-    "A district firewall administrator immediately blocks all non-standard outbound network ports to stop malware beacons, inadvertently breaking the robotics team's simulator server and the science rooftop weather-station upload. Which rollout practice would have surfaced those legitimate dependencies safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful security rollout timeline cards, compatibility-audit checklists, and rollback/recovery worksheets on the desk, a district firewall administrator immediately blocks all non-standard outbound network ports to stop malware beacons, inadvertently breaking the robotics team's simulator server and the science rooftop weather-station upload. Which rollout practice would have surfaced those legitimate dependencies safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-08-reteach", title: "Plan the consequences of a security change: another way in",
     skillId: S_csta3aNi08, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-3a-ni-08","steps"],
@@ -3222,10 +2765,8 @@ const activities: Activity[] = [
   }, [
     "Treat every cybersecurity upgrade like replacing a bridge deck on an active highway—you never demolish all lanes on Sunday night without building detour lanes first. Walk through four operational questions before enforcing any change: (1) Who or what legacy tool could break? Test in log-only/pilot mode first. (2) Who needs an equitable alternative (like a hardware key instead of a smartphone)? (3) Who owns ongoing upkeep like certificate renewal next year? (4) How do we recover locked accounts or roll back cleanly if an unexpected glitch strikes? Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat every cybersecurity upgrade like replacing a bridge deck on an active highway—you never demolish all lanes on Sunday night without building detour lanes first. Walk through four operational questions before enforcing any change: (1) Who or what legacy tool could break? Test in log-only/pilot mode first. (2) Who needs an equitable alternative (like a hardware key instead of a smartphone)? (3) Who owns ongoing upkeep like certificate renewal next year? (4) How do we recover locked accounts or roll back cleanly if an unexpected glitch strikes? Listen or read along; use a key word, tap, or card when ready.",
-    "Treat every cybersecurity upgrade like replacing a bridge deck on an active highway—you never demolish all lanes on Sunday night without building detour lanes first. Walk through four operational questions before enforcing any change: (1) Who or what legacy tool could break? Test in log-only/pilot mode first. (2) Who needs an equitable alternative (like a hardware key instead of a smartphone)? (3) Who owns ongoing upkeep like certificate renewal next year? (4) How do we recover locked accounts or roll back cleanly if an unexpected glitch strikes? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful security rollout timeline cards, compatibility-audit checklists, and rollback/recovery worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: Treat every cybersecurity upgrade like replacing a bridge deck on an active highway—you never demolish all lanes on Sunday night without building detour lanes first. Walk through four operational questions before enforcing any change: (1) Who or what legacy tool could break? Test in log-only/pilot mode first. (2) Who needs an equitable alternative (like a hardware key instead of a smartphone)? (3) Who owns ongoing upkeep like certificate renewal next year? (4) How do we recover locked accounts or roll back cleanly if an unexpected glitch strikes?",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-08-transfer", title: "Plan the consequences of a security change: local credit union TLS upgrade",
     skillId: S_csta3aNi08, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g9-transfer","band:9-12"],
@@ -3236,10 +2777,8 @@ const activities: Activity[] = [
   }, [
     "A local credit union plans to retire an outdated, insecure TLS 1.0 encryption protocol on its online banking server. Which migration sequence handles security and member impact responsibly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A local credit union plans to retire an outdated, insecure TLS 1.0 encryption protocol on its online banking server. Which migration sequence handles security and member impact responsibly? Answer with a single key word, number, tap, or card choice.",
-    "A local credit union plans to retire an outdated, insecure TLS 1.0 encryption protocol on its online banking server. Which migration sequence handles security and member impact responsibly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful security rollout timeline cards, compatibility-audit checklists, and rollback/recovery worksheets on the desk, a local credit union plans to retire an outdated, insecure TLS 1.0 encryption protocol on its online banking server. Which migration sequence handles security and member impact responsibly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
-  remActivity({
+  ], "9-12", "coding-g9", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g9-csta-3a-ni-08-show", title: "Plan the consequences of a security change: show what you know",
     skillId: S_csta3aNi08, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-3a-ni-08","rubric-cards","help-cards"],
@@ -3250,9 +2789,7 @@ const activities: Activity[] = [
   }, [
     "A student-club web portal must migrate from plaintext HTTP and weak MD5 password hashes to HTTPS with salted Argon2 password hashing. Which implementation plan manages transition, maintenance, and recovery consequences best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student-club web portal must migrate from plaintext HTTP and weak MD5 password hashes to HTTPS with salted Argon2 password hashing. Which implementation plan manages transition, maintenance, and recovery consequences best? Answer with a single key word, number, tap, or card choice.",
-    "A student-club web portal must migrate from plaintext HTTP and weak MD5 password hashes to HTTPS with salted Argon2 password hashing. Which implementation plan manages transition, maintenance, and recovery consequences best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful security rollout timeline cards, compatibility-audit checklists, and rollback/recovery worksheets on the desk, a student-club web portal must migrate from plaintext HTTP and weak MD5 password hashes to HTTPS with salted Argon2 password hashing. Which implementation plan manages transition, maintenance, and recovery consequences best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "coding-g9"),
+  ], "9-12", "coding-g9", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -3272,7 +2809,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Coding · Grade 9 · Skill Lessons · Fall 2026", "9-12", "algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips; indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates; control-structure comparison charts, operation-count trace tables, and Big-O growth cards"),
+  levelAdaptations: remWaveLevelAdaptations("Coding · Grade 9 · Skill Lessons · Fall 2026", "9-12", "algorithm prototype index cards, dry-erase state-trace tables, and printed test-fixture strips; indexed array strips numbered from 0, dry-erase accumulator cards, and scalar-to-list refactoring templates; control-structure comparison charts, operation-count trace tables, and Big-O growth cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

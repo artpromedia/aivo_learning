@@ -122,6 +122,42 @@ def test_functioning_level_is_accepted(client):
     assert turn.status_code == 200, turn.text
 
 
+def test_vocal_tics_flag_reaches_speech_buddy_session(client):
+    start = _start(client, vocalTics=True)
+    assert start.status_code == 200, start.text
+    sid = start.json()["sessionId"]
+    for _ in range(2):
+        turn = client.post(
+            f"/api/ai/speech-buddy/sessions/{sid}/turn",
+            json={"text": "Knife"},
+            headers={"x-internal-key": DEV_KEY, **OWNER},
+        )
+        assert turn.status_code == 200, turn.text
+        assert turn.json()["safetyFlags"][0]["severity"] == "soft"
+        assert not turn.json()["ended"]
+
+
+def test_distress_metadata_reaches_governed_tutor_route(client):
+    sid = _start(client).json()["sessionId"]
+    turn = client.post(
+        f"/api/ai/speech-buddy/sessions/{sid}/turn",
+        json={"text": "Nobody likes me"},
+        headers={"x-internal-key": DEV_KEY, **OWNER},
+    )
+    assert turn.status_code == 200, turn.text
+    assert turn.json()["learnerSafety"]["safetyCategory"] == "distress"
+    assert turn.json()["learnerSafety"]["lexiconEntryId"].startswith("en.distress.")
+
+
+def test_missing_registry_disables_speech_buddy_without_blocking_app_import(client, monkeypatch):
+    from ai_svc.speech_buddy import learner_safety
+
+    monkeypatch.setattr(learner_safety, "_REGISTRY", None)
+    response = _start(client)
+    assert response.status_code == 503
+    assert response.json()["detail"] == {"code": "learner_safety_unavailable"}
+
+
 def test_production_route_import_requires_llm_planner(monkeypatch):
     """In production the module-level orchestrator must refuse the
     deterministic planner: importing the route with NODE_ENV=production and no

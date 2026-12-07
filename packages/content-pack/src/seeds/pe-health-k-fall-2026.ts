@@ -15,7 +15,7 @@
  * No audio/video activity types are used.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 /** A child mid-hop on one foot with a bounce arc. */
 const HOP_FIGURE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 70'><circle cx='32' cy='12' r='7' fill='#f4b183' stroke='#7a4a1f' stroke-width='2'/><g stroke='#333' stroke-width='3' fill='none' stroke-linecap='round'><line x1='32' y1='19' x2='32' y2='40'/><line x1='32' y1='26' x2='18' y2='34'/><line x1='32' y1='26' x2='46' y2='34'/><line x1='32' y1='40' x2='32' y2='55'/><path d='M32 40 L42 46 L40 53'/></g><path d='M20 61 q12 -10 24 0' stroke='#aaa' stroke-width='2' fill='none' stroke-dasharray='4 3'/><line x1='6' y1='64' x2='64' y2='64' stroke='#7fb069' stroke-width='3'/></svg>`;
@@ -928,7 +928,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const peHealthKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const peHealthKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

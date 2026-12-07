@@ -34,10 +34,12 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { FormErrorBanner } from "@/components/states/FieldError";
+import { isDecisionRuleKind } from "@aivo/iep-contracts";
+import { extractDecisionRuleChoiceRequired } from "@/lib/iep/accommodationMapping";
 import { NotEnabledState } from "./NotEnabledState";
 import { VersionBanner } from "./VersionBanner";
 import { Pill } from "./Pill";
-import { GOAL_PROGRESS_META } from "./tokens";
+import { DECISION_RULE_LABELS, GOAL_PROGRESS_META } from "./tokens";
 
 const inputCls = "min-h-[44px] w-full rounded-md border border-default bg-card p-2 text-sm";
 const SOURCE_KINDS: ObservationWire["sourceKind"][] = [
@@ -394,7 +396,9 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
   if (!goal) return null;
 
   const missing = computeMissingPeriods(plan, observations);
+  const choiceNeeded = extractDecisionRuleChoiceRequired(progress);
   const insufficient = !progress || progress.status === "insufficient_data";
+  const planInvalid = progress?.status === "measurement_plan_invalid";
   const sortedObs = [...observations].sort((a, b) => new Date(b.observedAt).getTime() - new Date(a.observedAt).getTime());
 
   return (
@@ -415,6 +419,20 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
         <h2 className="text-xs font-bold uppercase tracking-wide text-muted">{goal.domain}</h2>
         <p className="mt-1 text-base font-bold text-ink">{goal.statement}</p>
         {progress && <p className="mt-1.5 text-xs font-semibold text-muted">{progress.sufficiency}</p>}
+        {(goal.standardRefs.length > 0 || goal.skillRefs.length > 0) && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {goal.standardRefs.map((s, idx) => (
+              <span key={`std-${idx}`} className="rounded-chip bg-surface px-2 py-0.5 text-xs font-semibold text-ink-2">
+                Standard: {s.framework} {s.code}
+              </span>
+            ))}
+            {goal.skillRefs.map((sk, idx) => (
+              <span key={`sk-${idx}`} className="rounded-chip bg-surface px-2 py-0.5 text-xs font-semibold text-ink-2">
+                Skill: {sk.skillGraphId}:{sk.skillId}
+              </span>
+            ))}
+          </div>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Pill visual={GOAL_PROGRESS_META[progress?.status ?? "insufficient_data"] ?? GOAL_PROGRESS_META.insufficient_data} />
           {!plan && (
@@ -430,10 +448,34 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
               href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
               className="text-xs font-bold text-ink-2 underline underline-offset-2"
             >
-              View / revise measurement plan (v{plan.planVersion})
+              {choiceNeeded
+                ? "Choose a canonical decision rule"
+                : `View / revise measurement plan (v${plan.planVersion})`}
             </Link>
           )}
         </div>
+        {choiceNeeded && (
+          <div
+            role="alert"
+            className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950"
+          >
+            <p className="font-bold">Case manager action needed — choose a canonical decision rule</p>
+            <p className="mt-1">
+              This plan uses the legacy decision rule &ldquo;{choiceNeeded.legacyKind}&rdquo;, which cannot be evaluated
+              automatically. Choose one of:{" "}
+              {choiceNeeded.options
+                .map((opt) => (isDecisionRuleKind(opt) ? DECISION_RULE_LABELS[opt] : opt))
+                .join(", ")}
+              .
+            </p>
+            <Link
+              href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
+              className="mt-2 inline-flex min-h-[32px] items-center rounded-input border border-amber-400 bg-white px-3 text-xs font-bold text-amber-950 hover:bg-amber-100"
+            >
+              Open measurement plan builder
+            </Link>
+          </div>
+        )}
       </section>
 
       {mutationError && <FormErrorBanner title="Could not save">{mutationError}</FormErrorBanner>}
@@ -460,7 +502,17 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
       </div>
 
       {view === "chart" &&
-        (insufficient ? (
+        (planInvalid ? (
+          <div
+            role="note"
+            className="rounded-md border border-dashed px-3.5 py-3 text-xs font-semibold"
+            style={{ color: GOAL_PROGRESS_META.measurement_plan_invalid.text, backgroundColor: GOAL_PROGRESS_META.measurement_plan_invalid.bg }}
+          >
+            {choiceNeeded
+              ? `Progress cannot be charted until the case manager chooses a canonical decision rule to replace "${choiceNeeded.legacyKind}". Raw observations remain visible in the table view.`
+              : "The measurement plan is invalid — progress cannot be charted until the team corrects it. Raw observations remain visible in the table view."}
+          </div>
+        ) : insufficient ? (
           <div
             role="note"
             className="rounded-md border border-dashed px-3.5 py-3 text-xs font-semibold"

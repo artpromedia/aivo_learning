@@ -21,6 +21,7 @@ import {
 } from "@mobile/lib/googlePlayBilling";
 import { getAndroidDistribution, isExternalCheckoutEnabled } from "@mobile/lib/distribution";
 import { APPLE_SKU, GOOGLE_SKU, GOOGLE_BASE_PLAN_ID } from "@mobile/lib/storeIdentity";
+import { SubscriptionDisclosure } from "@mobile/components/billing/SubscriptionDisclosure";
 
 /**
  * Onboarding "Choose your plan" station (web PlanStep parity). Product rules
@@ -581,20 +582,20 @@ export function PlanStep({
             {/* ---- Paid: trial terms + explicit consent ---- */}
             {isPaid && chosenDef ? (
               <View style={s.trialBox}>
-                {chosenDef.trialDays === 0 && (selected === "pro" || selected === "premium") ? (
+                {!isIos && chosenDef.trialDays === 0 && (selected === "pro" || selected === "premium") ? (
                   <FamilyTrialButton key={learnerId + selected} learnerId={learnerId} planId={selected}
                     onContinue={() => onDone({ freeChosen: false })} />
-                ) : <>
+                ) : chosenDef.trialDays > 0 ? <>
                 <Text style={s.trialTitle}>{tp("trialTitle", { plan: chosenDef.name })}</Text>
                 <View style={{ marginTop: 8, gap: 6 }}>
                   <Text style={s.trialLine}>{tp("trialLength", { days: chosenDef.trialDays })}</Text>
                   <Text style={s.trialLine}>{tp("trialIncludes", { plan: chosenDef.name })}</Text>
-                  <Text style={[s.trialLine, s.trialStrong]}>{tp("trialCard")}</Text>
+                  {!isStoreRail ? <Text style={[s.trialLine, s.trialStrong]}>{tp("trialCard")}</Text> : null}
                   <Text style={s.trialLine}>{tp("trialBilling", { date: billingStartLabel })}</Text>
-                  <Text style={s.trialLine}>{tp("trialCancel")}</Text>
+                  {!isStoreRail ? <Text style={s.trialLine}>{tp("trialCancel")}</Text> : null}
                 </View>
 
-                </>}
+                </> : null}
                 <Text style={s.trialTitle}>{tp("subscribeSeparately")}</Text>
                 <Pressable
                   onPress={() => setConsented((v) => !v)}
@@ -606,7 +607,17 @@ export function PlanStep({
                     {consented ? <Icon name="check" size={12} color="#fff" strokeWidth={2.8} /> : null}
                   </View>
                   <Text style={s.consentText}>
-                    {chosenDef.trialDays === 0 ? tp("paidCheckoutConsent") : tp("consentLabel", { price: monthlyPrice(chosenDef), date: billingStartLabel })}
+                    {isStoreRail
+                      ? (() => {
+                          const sp = storePriceFor(selected);
+                          if (!sp) return tb("consentStoreDefault");
+                          return chosenDef.trialDays > 0
+                            ? tb("consentStoreTrialWithPrice", { price: sp, days: chosenDef.trialDays })
+                            : tb("consentStoreWithPrice", { price: sp });
+                        })()
+                      : chosenDef.trialDays === 0
+                        ? tp("paidCheckoutConsent")
+                        : tp("consentLabel", { price: monthlyPrice(chosenDef), date: billingStartLabel })}
                   </Text>
                 </Pressable>
 
@@ -644,6 +655,17 @@ export function PlanStep({
                   </View>
                 ) : null}
 
+                {isStoreRail && (selected === "pro" || selected === "premium") ? (
+                  <SubscriptionDisclosure
+                    store={isIos && iapOk ? "apple" : "google"}
+                    planName={chosenDef.name}
+                    storePrice={storePriceFor(selected)}
+                    billingPeriod={chosenDef.interval === "year" ? "year" : "month"}
+                    trialDays={chosenDef.trialDays}
+                    testID="plan-step-subscription-disclosure"
+                  />
+                ) : null}
+
                 {(EXTERNAL_CHECKOUT_ENABLED || iapOk || playOk) && (selected === "pro" || selected === "premium") ? (
                   <View style={{ marginTop: 14 }}>
                     <GradientButton
@@ -656,7 +678,7 @@ export function PlanStep({
                               ? tp("paidRedirecting")
                               : (isIos && iapOk) || playOk
                                 ? tb("startPlan", { plan: chosenDef.name })
-                                : chosenDef.trialDays === 0 ? "Continue to paid checkout" : tp("paidCta")
+                                : tp("paidCta")
                       }
                       onPress={
                         iapBusy || playBusy || busy

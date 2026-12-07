@@ -188,6 +188,12 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
   [Role.COUNSELOR]: [Permission.LearnerRead, Permission.ReportsRead],
   [Role.PARAPROFESSIONAL]: [Permission.ClassRead, Permission.LearnerRead],
   [Role.CASE_MANAGER]: [Permission.LearnerRead, Permission.ReportsRead],
+  // Special-needs school staff (owner decision 2026-12-06): no bundled
+  // permission. Not even learner:read, which several district and school
+  // routes accept without a caseload check. Each service that serves these
+  // roles checks the role and the person's assignment itself.
+  [Role.INTERVENER]: [],
+  [Role.SCHOOL_NURSE]: [],
   // Sponsor-org admins administer their org exactly as a district admin does
   // its district (seats, sub-orgs/schools, staff, sponsored learners).
   [Role.NONPROFIT_ADMIN]: [

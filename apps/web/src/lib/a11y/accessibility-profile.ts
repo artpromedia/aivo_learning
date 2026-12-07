@@ -30,9 +30,13 @@ import {
   type AccessibilityPatch,
 } from "@aivo/accessibility-contract/schema";
 
-/** The dyslexia-friendly face actually loaded by the web app (Atkinson Hyperlegible). */
-const WEB_DYSLEXIA_FONT_STACK =
-  '"Atkinson Hyperlegible", "OpenDyslexic", system-ui, sans-serif';
+/**
+ * The dyslexia-friendly face vendored in `apps/web/src/app/fonts/` and loaded
+ * by `apps/web/src/app/layout.tsx` via `next/font/local` (Atkinson Hyperlegible,
+ * SIL Open Font License 1.1).
+ */
+export const WEB_DYSLEXIA_FONT_STACK =
+  'var(--font-atkinson-hyperlegible), "Atkinson Hyperlegible", system-ui, sans-serif';
 
 export type { AccessibilityProfile, AccessibilityPatch, LearnerPrefCssVars };
 export { ACCESSIBILITY_DEFAULTS };
@@ -70,6 +74,23 @@ export function readingPrefCssVars(
 ): LearnerPrefCssVars {
   const vars = accessibilityProfileToCssVars(profile);
   return remapDyslexiaFont(vars);
+}
+
+/**
+ * Build inline CSS properties for a learner content surface (lesson shell,
+ * stage, Studio, homework, Calm) so `--learner-font-family`,
+ * `--learner-letter-spacing`, and `--learner-line-height` are both defined AND
+ * applied on the surface itself.
+ */
+export function readingSurfaceStyle(
+  vars: LearnerPrefCssVars,
+): Record<string, string | undefined> {
+  return {
+    ...vars,
+    fontFamily: "var(--learner-font-family, inherit)",
+    letterSpacing: "var(--learner-letter-spacing, normal)",
+    lineHeight: "var(--learner-line-height, inherit)",
+  };
 }
 
 /** Swap the contract's dyslexia sentinel for the web's loaded font stack. */

@@ -28,10 +28,15 @@ import {
 } from "@/lib/learner-analytics";
 import {
   flushAdultNotifyQueue,
+  formatDeliveredToNames,
   notifyMyAdult,
   pendingAdultNotifies,
   type AdultNotifyDelivery,
+  type AdultNotifyRecipient,
+  type LearnerNotifyReason,
 } from "@/lib/api/learner-notify";
+import { DirArrow } from "@mobile/components/DirArrow";
+import { useMobileCalmDim } from "@mobile/lib/lowStimulation";
 
 /**
  * The Calm Space regulation hub · native twin of web RegulationHub (redesign
@@ -100,9 +105,10 @@ function useOsReducedMotion(): boolean {
 export function Calm({ tablet }: { tablet?: boolean }) {
   const t = useTranslations(REGULATION_I18N_NAMESPACE);
   const { theme, a11y } = useLearnerProfile();
-  const { setScreen } = useApp();
+  const { setScreen, goBack } = useApp();
   const learnerId = useSessionUserId();
   const intent = useRouteIntent("calm");
+  const fromLesson = intent?.query.from === "lesson";
 
   const learner = useData<Learner | undefined>(
     () => api.getLearner(learnerId),
@@ -115,7 +121,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
     const requested = intent?.query.tool;
     return isRegulationToolId(requested) ? requested : null;
   });
-  const [lowStim, setLowStim] = React.useState(false);
+  const { dimmed: lowStim, toggleDimmed } = useMobileCalmDim(learnerId);
   const osReduced = useOsReducedMotion();
   // Low-stimulation stills decorative motion too: one switch, one truth.
   const reduceMotion = osReduced || a11y.reduceMotion || lowStim;
@@ -143,13 +149,11 @@ export function Calm({ tablet }: { tablet?: boolean }) {
   }, []);
 
   // Dimming is a switch, not a screen: the grid card and the header chip
-  // drive the same state and only the ON edge counts as picking the tool.
+  // drive the same app-wide state and only the ON edge counts as picking the tool.
   const toggleLowStim = React.useCallback(() => {
-    setLowStim((on) => {
-      if (!on) trackLearnerEvent("regulation_selected", { tool: "low_stim" });
-      return !on;
-    });
-  }, []);
+    const next = toggleDimmed();
+    if (next) trackLearnerEvent("regulation_selected", { tool: "low_stim" });
+  }, [toggleDimmed]);
 
   const openTool = (id: RegulationToolId) => {
     if (id === "low_stim") {
@@ -168,6 +172,13 @@ export function Calm({ tablet }: { tablet?: boolean }) {
     });
     setScreen("home");
   };
+  // RT-54: opened from a lesson, the learner can go straight back to it.
+  const onBackToLesson = () => {
+    trackLearnerEvent("regulation_return", {
+      bucket: learnerDurationBucket(Date.now() - openedAtRef.current),
+    });
+    if (!goBack()) setScreen("stage");
+  };
 
   const header = (
     <View style={s.headRow}>
@@ -179,7 +190,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
             testID="calm-back-to-hub"
             style={[s.backChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
           >
-            <Text style={[s.backChipText, { color: theme.accent }]}>←  {t("hub.title")}</Text>
+            <Text style={[s.backChipText, { color: theme.accentInk }]}><DirArrow dir="back" />{"  "}{t("hub.title")}</Text>
           </Pressable>
         </ScanTarget>
       ) : (
@@ -190,7 +201,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
             testID="calm-back-home"
             style={[s.backChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
           >
-            <Text style={[s.backChipText, { color: theme.accent }]}>←  {t("hub.home")}</Text>
+            <Text style={[s.backChipText, { color: theme.accentInk }]}><DirArrow dir="back" />{"  "}{t("hub.home")}</Text>
           </Pressable>
         </ScanTarget>
       )}
@@ -202,7 +213,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
           testID="calm-lowstim-chip"
           style={[s.lowStimChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
         >
-          <Icon name="calm" size={18} color={theme.accent} />
+          <Icon name="calm" size={18} color={theme.accentInk} />
           <Text style={[s.lowStimText, { color: theme.text }]}>
             {lowStim ? t("hub.lowStimOn") : t("hub.lowStimOff")}
           </Text>
@@ -229,7 +240,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
             style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: Math.max(110, a11y.hitTarget + 38) }]}
           >
             <View style={s.cardIcon} accessible={false}>
-              <Icon name={TOOL_ICON[entry.id]} size={28} color={theme.accent} />
+              <Icon name={TOOL_ICON[entry.id]} size={28} color={theme.accentInk} />
             </View>
             <Text style={[s.cardLabel, { color: theme.text }]}>{t(entry.labelKey)}</Text>
             <Text style={[s.cardSub, { color: theme.textMuted }]}>{t(entry.subKey)}</Text>
@@ -248,7 +259,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
         {header}
         <View style={s.titleRow}>
           <Text style={[s.title, { color: theme.text }]}>{t("hub.title")}</Text>
-          <Icon name="calm" size={24} color={theme.accent} />
+          <Icon name="calm" size={24} color={theme.accentInk} />
         </View>
         <Text style={[s.subtitle, { color: theme.textMuted }]}>{t("hub.subtitle")}</Text>
 
@@ -268,14 +279,26 @@ export function Calm({ tablet }: { tablet?: boolean }) {
       {/* The way back: never disabled, no countdown, in every state. */}
         <View style={[s.footer, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
           <Text style={[s.footerLine, { color: theme.textMuted }]}>{t("return")}</Text>
+          {fromLesson ? (
+            <ScanTarget onActivate={onBackToLesson} label={t("hub.backToLesson")} radius={RADIUS.lg}>
+              <Pressable
+                onPress={onBackToLesson}
+                accessibilityRole="button"
+                testID="calm-back-to-lesson"
+                style={[s.returnBtn, { backgroundColor: theme.accentInk, marginBottom: 10 }]}
+              >
+                <Text style={[s.returnBtnText, { color: theme.dark ? theme.bg : C.white }]}>{t("hub.backToLesson")}{"  "}<DirArrow dir="forward" /></Text>
+              </Pressable>
+            </ScanTarget>
+          ) : null}
           <ScanTarget onActivate={onReturn} label={t("hub.returnHome")} radius={RADIUS.lg}>
             <Pressable
               onPress={onReturn}
               accessibilityRole="button"
               testID="calm-return-cta"
-              style={[s.returnBtn, { backgroundColor: theme.accent }]}
+              style={[s.returnBtn, { backgroundColor: theme.accentInk }]}
             >
-              <Text style={s.returnBtnText}>{t("hub.returnHome")}  →</Text>
+              <Text style={[s.returnBtnText, { color: theme.dark ? theme.bg : C.white }]}>{t("hub.returnHome")}{"  "}<DirArrow dir="forward" /></Text>
             </Pressable>
           </ScanTarget>
         </View>
@@ -348,7 +371,7 @@ function ToolPanel({
       {/* Never disabled, never counts anything down. */}
       <ScanTarget onActivate={onDone} label={t("done")} radius={RADIUS.lg}>
         <Pressable onPress={onDone} accessibilityRole="button" testID="calm-tool-done" style={[p.doneBtn, { borderColor: theme.cardBorder }]}>
-          <Text style={[p.doneBtnText, { color: theme.accent }]}>{t("done")}</Text>
+          <Text style={[p.doneBtnText, { color: theme.accentInk }]}>{t("done")}</Text>
         </Pressable>
       </ScanTarget>
     </View>
@@ -452,7 +475,7 @@ function BreatheTool({
           style={[b.voiceBtn, { borderColor: theme.cardBorder }]}
         >
           <Text accessibilityElementsHidden importantForAccessibility="no">{voice ? "🔈" : "🔇"}</Text>
-          <Text style={[b.voiceText, { color: theme.accent }]}>
+          <Text style={[b.voiceText, { color: theme.accentInk }]}>
             {voice ? t("breathe.voiceOn") : t("breathe.voiceOff")}
           </Text>
         </Pressable>
@@ -538,7 +561,7 @@ function StepGuideTool({
               style={[
                 g.step,
                 { backgroundColor: theme.card, borderColor: theme.cardBorder },
-                active && { borderColor: theme.accent, backgroundColor: C.primaryWash4 },
+                active && { borderColor: theme.accentInk, backgroundColor: C.primaryWash4 },
               ]}
             >
               <Text style={[g.stepText, { color: active ? theme.text : theme.textMuted }, active && g.stepTextActive]}>
@@ -561,7 +584,7 @@ function StepGuideTool({
             testID="calm-step-back"
             style={[g.navBtn, { borderColor: theme.cardBorder }, atFirst && g.navBtnDim]}
           >
-            <Text style={[g.navBtnText, { color: theme.accent }]}>{t("steps.back")}</Text>
+            <Text style={[g.navBtnText, { color: theme.accentInk }]}>{t("steps.back")}</Text>
           </Pressable>
         </ScanTarget>
         <ScanTarget onActivate={() => setIndex((i) => Math.min(steps.length - 1, i + 1))} label={t("steps.next")} radius={RADIUS.md} enabled={!atLast}>
@@ -573,7 +596,7 @@ function StepGuideTool({
             testID="calm-step-next"
             style={[g.navBtn, { borderColor: theme.cardBorder }, atLast && g.navBtnDim]}
           >
-            <Text style={[g.navBtnText, { color: theme.accent }]}>{t("steps.next")}</Text>
+            <Text style={[g.navBtnText, { color: theme.accentInk }]}>{t("steps.next")}</Text>
           </Pressable>
         </ScanTarget>
       </View>
@@ -628,7 +651,7 @@ function CalmSoundsTool({ reduceMotion, onDone }: { reduceMotion: boolean; onDon
                 style={[
                   g.soundBtn,
                   { backgroundColor: theme.card, borderColor: theme.cardBorder },
-                  selected && { borderColor: theme.accent, backgroundColor: C.primaryWash4 },
+                  selected && { borderColor: theme.accentInk, backgroundColor: C.primaryWash4 },
                 ]}
               >
                 <Text accessibilityElementsHidden importantForAccessibility="no">{SOUND_EMOJI[id]}</Text>
@@ -684,8 +707,8 @@ function LowStimTool({
           testID="calm-lowstim-toggle"
           style={[b.voiceBtn, { borderColor: theme.cardBorder }]}
         >
-          <Icon name="calm" size={20} color={theme.accent} />
-          <Text style={[b.voiceText, { color: theme.accent }]}>
+          <Icon name="calm" size={20} color={theme.accentInk} />
+          <Text style={[b.voiceText, { color: theme.accentInk }]}>
             {lowStim ? t("lowStim.on") : t("lowStim.off")}
           </Text>
         </Pressable>
@@ -708,6 +731,7 @@ const NEED_IDS = [
   "water",
   "quiet",
   "feel_bad",
+  "feel_sick",
   "get_my_adult",
   "im_okay",
 ] as const;
@@ -720,6 +744,7 @@ const NEED_ICON: Record<NeedId, string> = {
   water: "resources",
   quiet: "calm",
   feel_bad: "brain",
+  feel_sick: "calm",
   get_my_adult: "learners",
   im_okay: "check",
 };
@@ -732,32 +757,77 @@ const NEED_KEY: Record<NeedId, string> = {
   water: "water",
   quiet: "quiet",
   feel_bad: "feelBad",
+  feel_sick: "feelSick",
   get_my_adult: "getMyAdult",
   im_okay: "imOkay",
 };
+
+/** Low/normal-urgency cells that send an AdultAlert reason (DV1 / AG4 / AG15). */
+const NEED_ALERT_REASON: Partial<Record<NeedId, LearnerNotifyReason>> = {
+  a_break: "break",
+  quiet: "quiet",
+  feel_bad: "i_feel_bad",
+  feel_sick: "feel_sick",
+};
+
+type NeedAlertState = "idle" | "sending" | AdultNotifyDelivery;
 
 function AacNeedBoardTool({ learnerId, onDone }: { learnerId: string; onDone: () => void }) {
   const t = useTranslations(REGULATION_I18N_NAMESPACE);
   const { theme, a11y } = useLearnerProfile();
   const [chosen, setChosen] = React.useState<NeedId | null>(null);
+  const [alertState, setAlertState] = React.useState<NeedAlertState>("idle");
+  const [deliveredTo, setDeliveredTo] = React.useState<AdultNotifyRecipient[]>([]);
+  const alertSeqRef = React.useRef(0);
 
   const labelFor = (id: NeedId) => t(`aac.needs.${NEED_KEY[id]}`);
 
   const choose = (id: NeedId) => {
-    // A press speaks the words: the board makes the ask sayable to a person
-    // in the room. Nothing here claims to have told anyone anything, except
-    // the red adult cell, which really does send and shows its real state.
+    alertSeqRef.current += 1;
+    const seq = alertSeqRef.current;
+
     if (id === "im_okay") {
       setChosen(null);
+      setAlertState("idle");
+      setDeliveredTo([]);
       speak(labelFor(id));
       return;
     }
     setChosen(id);
     speak(labelFor(id));
     if (id === "get_my_adult") {
+      setAlertState("idle");
+      setDeliveredTo([]);
       trackLearnerEvent("regulation_selected", { tool: "get_my_adult" });
+      return;
     }
+
+    const reason = NEED_ALERT_REASON[id];
+    if (!reason) {
+      setAlertState("idle");
+      setDeliveredTo([]);
+      return;
+    }
+
+    setAlertState("sending");
+    setDeliveredTo([]);
+    void notifyMyAdult({ learnerId, reason })
+      .then((outcome) => {
+        if (alertSeqRef.current !== seq) return;
+        setDeliveredTo(outcome.deliveredTo ?? []);
+        setAlertState(outcome.delivery);
+      })
+      .catch(() => {
+        if (alertSeqRef.current !== seq) return;
+        setDeliveredTo([]);
+        setAlertState("failed");
+      });
   };
+
+  const recipientNames =
+    deliveredTo.length > 0
+      ? formatDeliveredToNames(deliveredTo, (role) => t(`adult.roles.${role}`))
+      : "";
 
   const cellMinHeight = Math.max(84, a11y.hitTarget + 12);
 
@@ -777,11 +847,11 @@ function AacNeedBoardTool({ learnerId, onDone }: { learnerId: string; onDone: ()
                 style={[
                   g.aacCell,
                   { minHeight: cellMinHeight, backgroundColor: theme.card, borderColor: theme.cardBorder },
-                  selected && !urgent && { borderColor: theme.accent, backgroundColor: C.primaryWash4 },
+                  selected && !urgent && { borderColor: theme.accentInk, backgroundColor: C.primaryWash4 },
                   urgent && { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
                 ]}
               >
-                <Icon name={NEED_ICON[id]} size={24} color={urgent ? C.stateRecoveryFg : theme.accent} />
+                <Icon name={NEED_ICON[id]} size={24} color={urgent ? C.stateRecoveryFg : theme.accentInk} />
                 <Text style={[g.aacLabel, { color: urgent ? C.stateRecoveryFg : theme.text }]}>
                   {labelFor(id)}
                 </Text>
@@ -791,11 +861,41 @@ function AacNeedBoardTool({ learnerId, onDone }: { learnerId: string; onDone: ()
         })}
       </View>
 
-      {/* The ask, made big. This is the learner talking to the room. */}
+      {/* The ask, made big. */}
       {chosen && chosen !== "get_my_adult" ? (
         <Text accessibilityLiveRegion="polite" style={[g.chosenLine, { color: theme.text }]} testID="calm-aac-chosen">
           {t("aac.chosen", { need: labelFor(chosen) })}
         </Text>
+      ) : null}
+
+      {chosen && chosen !== "get_my_adult" && alertState !== "idle" ? (
+        <View accessibilityLiveRegion="polite" testID={`calm-aac-alert-status-${alertState}`}>
+          {alertState === "sending" ? (
+            <Text style={[g.adultStatus, { color: theme.textMuted }]}>{t("aac.alertSending")}</Text>
+          ) : null}
+          {alertState === "sent" ? (
+            <Text style={[g.adultStatus, { color: C.sessionSavedFg }]} testID="calm-aac-alert-status">
+              {recipientNames
+                ? t("aac.alertSentTo", { recipients: recipientNames })
+                : t("aac.alertSent")}
+            </Text>
+          ) : null}
+          {alertState === "queued" ? (
+            <Text style={[g.adultStatus, { color: C.warnInkDeep }]} testID="calm-aac-alert-status">
+              {t("aac.alertQueued")}
+            </Text>
+          ) : null}
+          {alertState === "no_adult" ? (
+            <Text style={[g.adultStatus, { color: C.stateRecoveryFg }]} testID="calm-aac-alert-status">
+              {t("adult.noAdult")}
+            </Text>
+          ) : null}
+          {alertState === "failed" ? (
+            <Text style={[g.adultStatus, { color: C.stateRecoveryFg }]} testID="calm-aac-alert-status">
+              {t("aac.alertFailed")}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
 
       {/* Board 3f: pressing the red cell IS the ask; no second gate. */}
@@ -837,6 +937,7 @@ function AdultNotifyBlock({ learnerId, autoSend }: { learnerId: string; autoSend
   const [state, setState] = React.useState<AdultState>("idle");
   const [offline, setOffline] = React.useState(false);
   const [pending, setPending] = React.useState(0);
+  const [deliveredTo, setDeliveredTo] = React.useState<AdultNotifyRecipient[]>([]);
   const sendingRef = React.useRef(false);
 
   // Anything already waiting from an earlier visit gets one more try as soon
@@ -857,10 +958,12 @@ function AdultNotifyBlock({ learnerId, autoSend }: { learnerId: string; autoSend
     if (sendingRef.current) return;
     sendingRef.current = true;
     setState("sending");
+    setDeliveredTo([]);
     try {
       const outcome = await notifyMyAdult({ learnerId, reason: "get_my_adult" });
       setOffline(outcome.offline);
       setPending(outcome.pending);
+      setDeliveredTo(outcome.deliveredTo ?? []);
       setState(outcome.delivery);
       trackLearnerEvent("adult_rescue_requested", {
         reason: "get_my_adult",
@@ -868,6 +971,7 @@ function AdultNotifyBlock({ learnerId, autoSend }: { learnerId: string; autoSend
         ...(outcome.delivery === "no_adult" ? { state: "unavailable" } : {}),
       });
     } catch {
+      setDeliveredTo([]);
       setState("failed");
     } finally {
       sendingRef.current = false;
@@ -884,6 +988,10 @@ function AdultNotifyBlock({ learnerId, autoSend }: { learnerId: string; autoSend
   }, [autoSend, send]);
 
   const retrying = state === "failed" || state === "queued";
+  const recipientNames =
+    deliveredTo.length > 0
+      ? formatDeliveredToNames(deliveredTo, (role) => t(`adult.roles.${role}`))
+      : "";
 
   return (
     <View style={g.adultBlock}>
@@ -911,6 +1019,11 @@ function AdultNotifyBlock({ learnerId, autoSend }: { learnerId: string; autoSend
         {state === "sent" ? (
           <>
             <Text style={[g.adultStatus, { color: C.sessionSavedFg }]}>{t("adult.sent")}</Text>
+            {recipientNames ? (
+              <Text style={[g.adultStatus, { color: C.sessionSavedFg }]} testID="get-my-adult-delivered-to">
+                {t("adult.sentTo", { recipients: recipientNames })}
+              </Text>
+            ) : null}
             <Text style={[g.adultSub, { color: theme.textMuted }]}>{t("adult.sentSub")}</Text>
           </>
         ) : null}

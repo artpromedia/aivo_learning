@@ -3326,6 +3326,258 @@
       "when": 1795564800038,
       "tag": "0475_lesson_reserve_curriculum_changed",
       "breakpoints": true
+    },
+    {
+      "idx": 475,
+      "version": "7",
+      "when": 1795564800039,
+      "tag": "0476_learner_adult_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 476,
+      "version": "7",
+      "when": 1795564800040,
+      "tag": "0477_safeguarding",
+      "breakpoints": true
+    },
+    {
+      "idx": 477,
+      "version": "7",
+      "when": 1795564800041,
+      "tag": "0478_sped_decision_rule_canonical",
+      "breakpoints": true
+    },
+    {
+      "idx": 478,
+      "version": "7",
+      "when": 1795564800042,
+      "tag": "0479_aac_vocabulary_locale_repair",
+      "breakpoints": true
+    },
+    {
+      "idx": 479,
+      "version": "7",
+      "when": 1795564800043,
+      "tag": "0480_language_and_category",
+      "breakpoints": true
+    },
+    {
+      "idx": 480,
+      "version": "7",
+      "when": 1795564800044,
+      "tag": "0481_learner_support_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 481,
+      "version": "7",
+      "when": 1795564800045,
+      "tag": "0482_brain_seed_templates_vnext",
+      "breakpoints": true
+    },
+    {
+      "idx": 482,
+      "version": "7",
+      "when": 1795564800046,
+      "tag": "0483_learner_trial_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 483,
+      "version": "7",
+      "when": 1795564800047,
+      "tag": "0484_sped_plan_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 484,
+      "version": "7",
+      "when": 1795564800048,
+      "tag": "0485_content_exclusion_vocabulary",
+      "breakpoints": true
+    },
+    {
+      "idx": 485,
+      "version": "7",
+      "when": 1795564800049,
+      "tag": "0486_provider_disciplines",
+      "breakpoints": true
+    },
+    {
+      "idx": 486,
+      "version": "7",
+      "when": 1795564800050,
+      "tag": "0487_home_school_daily_sheets",
+      "breakpoints": true
+    },
+    {
+      "idx": 487,
+      "version": "7",
+      "when": 1795564800051,
+      "tag": "0488_sped_task_analyses",
+      "breakpoints": true
+    },
+    {
+      "idx": 488,
+      "version": "7",
+      "when": 1795564800052,
+      "tag": "0489_append_only_recorder_erasure",
+      "breakpoints": true
+    },
+    {
+      "idx": 489,
+      "version": "7",
+      "when": 1795564800053,
+      "tag": "0490_sped_behavior_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 490,
+      "version": "7",
+      "when": 1795564800054,
+      "tag": "0491_accommodation_token_mappings",
+      "breakpoints": true
+    },
+    {
+      "idx": 491,
+      "version": "7",
+      "when": 1795564800055,
+      "tag": "0492_intervention_plan_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 492,
+      "version": "7",
+      "when": 1795564800056,
+      "tag": "0493_learner_self_determination_checkins",
+      "breakpoints": true
+    },
+    {
+      "idx": 493,
+      "version": "7",
+      "when": 1795564800057,
+      "tag": "0494_agent_review_batches",
+      "breakpoints": true
+    },
+    {
+      "idx": 494,
+      "version": "7",
+      "when": 1795564800058,
+      "tag": "0495_sped_accommodation_confirmations",
+      "breakpoints": true
+    },
+    {
+      "idx": 495,
+      "version": "7",
+      "when": 1795564800059,
+      "tag": "0496_sped_objective_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 496,
+      "version": "7",
+      "when": 1795564800060,
+      "tag": "0497_special_needs_staff_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 497,
+      "version": "7",
+      "when": 1795564800061,
+      "tag": "0498_safety_record_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 498,
+      "version": "7",
+      "when": 1795564800062,
+      "tag": "0499_learner_intervener_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 499,
+      "version": "7",
+      "when": 1795564800063,
+      "tag": "0500_safety_record_custody_and_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 500,
+      "version": "7",
+      "when": 1795564800064,
+      "tag": "0501_safety_record_subjects",
+      "breakpoints": true
+    },
+    {
+      "idx": 501,
+      "version": "7",
+      "when": 1795564800065,
+      "tag": "0502_safety_record_subjects_fence",
+      "breakpoints": true
+    },
+    {
+      "idx": 502,
+      "version": "7",
+      "when": 1795564800066,
+      "tag": "0503_generated_clip_assets_and_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 503,
+      "version": "7",
+      "when": 1795564800067,
+      "tag": "0504_model_binding_media_families",
+      "breakpoints": true
+    },
+    {
+      "idx": 504,
+      "version": "7",
+      "when": 1795564800068,
+      "tag": "0505_lesson_overview_extensions",
+      "breakpoints": true
+    },
+    {
+      "idx": 505,
+      "version": "7",
+      "when": 1795564800069,
+      "tag": "0506_explainer_ahead_of_time_origin",
+      "breakpoints": true
+    },
+    {
+      "idx": 506,
+      "version": "7",
+      "when": 1795564800070,
+      "tag": "0507_offline_explainer_asset_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 507,
+      "version": "7",
+      "when": 1795564800080,
+      "tag": "0508_safety_record_holds_and_closure",
+      "breakpoints": true
+    },
+    {
+      "idx": 508,
+      "version": "7",
+      "when": 1795564800090,
+      "tag": "0509_platform_safety_moderator_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 509,
+      "version": "7",
+      "when": 1795564800100,
+      "tag": "0510_safety_record_decisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 510,
+      "version": "7",
+      "when": 1795564800200,
+      "tag": "0511_safety_moderator_grant_enforced",
+      "breakpoints": true
     }
   ]
 }

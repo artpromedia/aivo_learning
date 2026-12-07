@@ -37,6 +37,7 @@ FAMILY = (
     "aivo-tts",
     # Owned media image generation (launch hardening: vendor media retired).
     "aivo-image",
+    "aivo-video",
     # Subject specialists (ADR 0023). Family membership reserves the id and
     # a readiness row; the aivo-math/aivo-code SEMANTIC ALIASES still route
     # to aivo-educore under task-class certification until a specialist

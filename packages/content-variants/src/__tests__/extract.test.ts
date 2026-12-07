@@ -429,6 +429,53 @@ describe("content packs", () => {
     expect(roleOf(unit, "unclaimedLevels.PRE_SYMBOLIC")).toBe("out_of_scope");
     expect(unit.fields.some((f) => f.role === "unclassified")).toBe(false);
   });
+
+  it("an agent-checked v2 variant: its answer options are copy; type, scoring, review and topic tags are fixed", () => {
+    const pack = {
+      ...MATH_PACK,
+      activities: MATH_PACK.activities.map((a, i) =>
+        i === 0
+          ? {
+              ...a,
+              topics: ["food_and_eating"],
+              adaptations: {
+                ...(a as { adaptations?: Record<string, unknown> }).adaptations,
+                variants: {
+                  NON_VERBAL: {
+                    prompt: "Which plate has 3 apples?",
+                    type: "multiple_choice",
+                    scoring: "accuracy",
+                    authoredBy: "agent_checked",
+                    assetRefs: ["img-apples"],
+                    choices: [
+                      { id: "a", label: "Plate A", correct: true },
+                      { id: "b", label: "Plate B" },
+                    ],
+                    agentReview: {
+                      writer: "writer-run",
+                      reviewer: "review-run",
+                      reviewedAt: "2026-12-07T14:00:00Z",
+                      batch: "batch-1",
+                    },
+                  },
+                },
+              },
+            }
+          : a,
+      ),
+    };
+    const unit = extractPackUnit(pack, OPTIONS);
+    const v = "activities[#math-k-01].adaptations.variants.NON_VERBAL";
+    expect(roleOf(unit, `${v}.choices[#a].label`)).toBe("translatable");
+    for (const path of [
+      `${v}.type`, `${v}.scoring`, `${v}.authoredBy`, `${v}.assetRefs[0]`, `${v}.choices[#a].id`,
+      `${v}.agentReview.writer`, `${v}.agentReview.reviewer`, `${v}.agentReview.reviewedAt`, `${v}.agentReview.batch`,
+      "activities[#math-k-01].topics[0]",
+    ]) {
+      expect(fieldOf(unit, path), path).toMatchObject({ role: "fixed", reason: "identifier" });
+    }
+    expect(unit.fields.some((f) => f.role === "unclassified")).toBe(false);
+  });
 });
 
 describe("scenes", () => {

@@ -7,11 +7,11 @@
 import * as React from "react";
 import { AccessibilityInfo, Platform, View, StyleSheet } from "react-native";
 import type { DomainTaskCtx } from "./lessonShellDomain";
-import { C as TC } from "@mobile/theme";
+import { C as TC, TARGET } from "@mobile/theme";
 import {
   ChoiceTiles,
   ChunkPager,
-  DomainPressable as Pressable,
+  DomainPressable,
   DomainText as Text,
   DomainTextArea,
   DomainTextField,
@@ -22,6 +22,9 @@ import {
 } from "./lessonShellDomainKit";
 import { DataTableChartNative, LocaleNumberInputNative, SequencerNative } from "./stage/kit";
 import { useLocale } from "@mobile/i18n";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { minTarget } from "@mobile/lib/minTarget";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import {
   EMPTY_ATLAS_ITINERARY,
@@ -29,6 +32,37 @@ import {
   sortAtlasStops,
 } from "@/components/learner/lesson-shell/domain/atlasItinerary";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
+
+function Pressable({
+  style,
+  onPress,
+  disabled,
+  accessibilityLabel,
+  ...props
+}: React.ComponentProps<typeof DomainPressable>) {
+  const { a11y } = useLearnerProfile();
+  const floor = minTarget(a11y);
+  const activate = React.useCallback(() => {
+    if (!disabled) onPress?.({} as never);
+  }, [disabled, onPress]);
+  return (
+    <ScanTarget
+      asChild
+      onActivate={activate}
+      label={accessibilityLabel}
+      enabled={!disabled && Boolean(onPress)}
+      radius={12}
+    >
+      <DomainPressable
+        {...props}
+        disabled={disabled}
+        onPress={onPress}
+        accessibilityLabel={accessibilityLabel}
+        style={[{ minHeight: floor, justifyContent: "center" }, style]}
+      />
+    </ScanTarget>
+  );
+}
 
 type T = (k: string, v?: Record<string, string | number>) => string;
 type Props = DomainTaskCtx & { t: T };
@@ -628,22 +662,22 @@ const s = StyleSheet.create({
   input: { marginTop: 6, borderWidth: 1, borderColor: TC.slateBorderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: TC.card, color: C.ink },
   ta: { textAlignVertical: "top" },
   mono: { fontFamily: "monospace", },
-  btn: { marginTop: 10, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.slate, paddingHorizontal: 16, paddingVertical: 9 },
+  btn: { marginTop: 10, alignSelf: "flex-start", minHeight: TARGET.min, justifyContent: "center", borderRadius: 999, backgroundColor: C.slate, paddingHorizontal: 16, paddingVertical: 9 },
   btnTxt: { color: TC.white, fontWeight: "800", },
-  btnSm: { marginTop: 10, borderRadius: 999, borderWidth: 1, borderColor: TC.slateBorderStrong, paddingHorizontal: 14, paddingVertical: 6 },
+  btnSm: { marginTop: 10, minHeight: TARGET.min, justifyContent: "center", borderRadius: 999, borderWidth: 1, borderColor: TC.slateBorderStrong, paddingHorizontal: 14, paddingVertical: 6 },
   btnSmTxt: { fontWeight: "700", color: C.slate },
   dim: { opacity: 0.45 },
   rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
   chipWrap: { flexDirection: "row" },
   chip: { borderRadius: 999, backgroundColor: TC.primaryWashDeep, color: TC.primaryDeep, paddingHorizontal: 8, paddingVertical: 2, fontWeight: "800" },
-  word: { borderRadius: 8, backgroundColor: TC.card, paddingHorizontal: 12, paddingVertical: 6 },
+  word: { minHeight: TARGET.min, justifyContent: "center", borderRadius: 8, backgroundColor: TC.card, paddingHorizontal: 12, paddingVertical: 6 },
   wordTxt: { fontWeight: "700", color: C.ink },
   q: { marginTop: 10 },
   qTxt: { fontWeight: "700", color: TC.slateInk2 },
-  choice: { marginTop: 4, borderRadius: 8, borderWidth: 1, borderColor: TC.slateBorderStrong, backgroundColor: TC.card, paddingHorizontal: 10, paddingVertical: 7 },
+  choice: { marginTop: 4, minHeight: TARGET.min, justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: TC.slateBorderStrong, backgroundColor: TC.card, paddingHorizontal: 10, paddingVertical: 7 },
   choiceOn: { borderColor: C.sky, backgroundColor: C.skyBg },
   choiceTxt: { fontWeight: "700", color: TC.slateInk2 },
-  symbol: { borderRadius: 10, borderWidth: 2, borderColor: TC.infoBorderBright, backgroundColor: TC.card, paddingHorizontal: 14, paddingVertical: 10 },
+  symbol: { minHeight: TARGET.min, justifyContent: "center", borderRadius: 10, borderWidth: 2, borderColor: TC.infoBorderBright, backgroundColor: TC.card, paddingHorizontal: 14, paddingVertical: 10 },
   symbolOn: { borderColor: C.sky, backgroundColor: C.skyBg },
   symbolOnPink: { borderColor: C.pink, backgroundColor: C.pinkBg },
   symbolTxt: { fontWeight: "700", color: C.sky },
@@ -654,7 +688,7 @@ const s = StyleSheet.create({
   seqRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, borderRadius: 8, backgroundColor: TC.card, paddingHorizontal: 8, paddingVertical: 6 },
   seqNum: { width: 18, textAlign: "center", fontWeight: "800", color: C.soft },
   seqTxt: { flex: 1, fontWeight: "700", color: C.ink },
-  seqBtn: { padding: 6 },
+  seqBtn: { minWidth: TARGET.min, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", padding: 6 },
   src: { marginTop: 8, borderRadius: 8, backgroundColor: TC.card, padding: 10 },
   srcTitle: { fontWeight: "800", color: C.ink },
   srcSnip: { marginTop: 4, lineHeight: 19, color: TC.slateInk2 },

@@ -23,6 +23,7 @@ import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations, useLocale } from "@mobile/i18n";
+import { useErrorText, type ResultError } from "@mobile/lib/useErrorText";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { DataState } from "@mobile/components/StateKit";
 import { RecoveryCard, type RecoveryKind } from "@mobile/components/RecoveryCard";
@@ -59,6 +60,7 @@ import {
   useHomeworkMsg,
 } from "@mobile/components/homeworkJourney";
 import { homeworkChatFailure, useHomeworkCapabilities, type HomeworkChatFailure } from "@mobile/lib/homeworkHelper";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   return (
@@ -268,9 +270,11 @@ function WorkspaceBody({
   const tsum = useTranslations("homeworkHelper.summaryScreen");
   const tp = useTranslations("homeworkHelper.presym");
   const ths = useTranslations("homeworkHelper.session");
+  const errorText = useErrorText();
 
   const [session, setSession] = React.useState<HomeworkSessionStart | null>(null);
-  const [startError, setStartError] = React.useState<{ kind: RecoveryKind; message: string | null; ref: string | null; discovery?: "hold" | "unavailable" } | null>(null);
+  const [startError, setStartError] = React.useState<{ kind: RecoveryKind; error?: ResultError | null; ref: string | null; discovery?: "hold" | "unavailable" } | null>(null);
+  const [showStartSupportRef, setShowStartSupportRef] = React.useState(false);
   const [starting, setStarting] = React.useState(false);
 
   const presym = profile === "pre_symbolic";
@@ -396,8 +400,24 @@ function WorkspaceBody({
     void focus.exit().finally(onExit);
   }, [focus, onExit]);
 
+  const flushPendingDraftOnUnmountRef = React.useRef<() => void>(() => {});
+  flushPendingDraftOnUnmountRef.current = () => {
+    if (draftTimerRef.current) {
+      clearTimeout(draftTimerRef.current);
+      draftTimerRef.current = null;
+    }
+    const latest = pendingDraftPatchRef.current;
+    pendingDraftPatchRef.current = null;
+    if (latest) {
+      void store.syncSessionState(latest);
+    }
+    if (workbench.hasServerWork) {
+      void workbench.flushAll();
+    }
+  };
+
   React.useEffect(() => () => {
-    if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
+    flushPendingDraftOnUnmountRef.current();
     stopSpeaking();
   }, []);
 
@@ -498,9 +518,10 @@ function WorkspaceBody({
       offline: r.error?.code === "SERVICE_UNREACHABLE" || r.error?.code === "NETWORK",
       conflictKind: "conflict",
     });
+    setShowStartSupportRef(false);
     setStartError({
       kind,
-      message: r.error?.message ?? null,
+      error: r.error ?? null,
       ref: r.error?.ref ?? null,
       discovery: discoveryFailure(r.error) ?? undefined,
     });
@@ -923,20 +944,28 @@ function WorkspaceBody({
         />
       );
     }
+    const supportRefCopy =
+      (startError.kind === "server-error" || startError.kind === "upstream-unavailable") && startError.ref
+        ? tr("supportRef", { ref: startError.ref })
+        : null;
     return (
       <RecoveryCard
         kind={startError.kind}
         title={t("startErrorTitle")}
-        body={startError.message ?? t("startError")}
-        supportRef={
-          (startError.kind === "server-error" || startError.kind === "upstream-unavailable") && startError.ref
-            ? tr("supportRef", { ref: startError.ref })
-            : null
-        }
+        body={errorText(startError.error, t("startError"))}
+        supportRef={showStartSupportRef ? supportRefCopy : null}
         actions={[
           ...(startError.kind === "forbidden" || startError.kind === "not-found"
             ? []
             : [{ label: t("retry"), onPress: () => void start() }]),
+          ...(supportRefCopy
+            ? [{
+                label: showStartSupportRef ? t("hideGrownUpDetails") : t("tellGrownUp"),
+                onPress: () => setShowStartSupportRef((v) => !v),
+                kind: "secondary" as const,
+                testID: "homework-start-tell-grownup",
+              }]
+            : []),
           { label: t("backToHomework"), onPress: exitSession, kind: "secondary" as const },
         ]}
       />
@@ -1130,7 +1159,7 @@ function WorkspaceBody({
           testID="homework-session-save-exit"
           style={[s.back, s.card, { minHeight: 44 }, savingExit && s.dim]}
         >
-          <Text style={s.backText}>←  {t("saveExit")}</Text>
+          <Text style={s.backText}><DirArrow dir="back" />{"  "}{t("saveExit")}</Text>
         </Pressable>
       </ScanTarget>
 
@@ -1380,7 +1409,7 @@ function WorkspaceBody({
                 style={[s.softBtn, { minHeight: 44, marginTop: 8 }]}
               >
                 <Text style={[s.softBtnText, { color: C.primaryDeep }]}>
-                  {msg("studioGoAttempt", "Next: My attempt →")}
+                  {msg("studioGoAttempt", "Try my own answer")}{" "}<DirArrow dir="forward" />
                 </Text>
               </Pressable>
             </View>
@@ -1685,7 +1714,7 @@ function WorkspaceBody({
             accessibilityRole="button"
             style={[s.softBtn, { minHeight: 44 }, index === 0 && s.dim]}
           >
-            <Text style={s.softBtnText}>←  {tw("prev")}</Text>
+            <Text style={s.softBtnText}><DirArrow dir="back" />{"  "}{tw("prev")}</Text>
           </Pressable>
         </ScanTarget>
         <ScanTarget asChild label={tw("next")} enabled={index < total - 1} onActivate={() => goTo(index + 1)}>
@@ -1695,7 +1724,7 @@ function WorkspaceBody({
             accessibilityRole="button"
             style={[s.softBtn, { minHeight: 44 }, index >= total - 1 && s.dim]}
           >
-            <Text style={s.softBtnText}>{tw("next")}  →</Text>
+            <Text style={s.softBtnText}>{tw("next")}{"  "}<DirArrow dir="forward" /></Text>
           </Pressable>
         </ScanTarget>
       </View>

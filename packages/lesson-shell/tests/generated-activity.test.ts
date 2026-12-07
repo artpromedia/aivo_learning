@@ -217,9 +217,14 @@ describe("client capability table", () => {
 
   it("only choice carriers are switch-scan targets, so AAC-first access gets choice alternates", () => {
     const dir = resolve(REPO, "apps/web/src/components/learner/lesson-shell");
-    expect(readFileSync(resolve(dir, "ChoiceGrid.tsx"), "utf8")).toContain("useAACTarget(");
-    expect(readFileSync(resolve(dir, "OrderList.tsx"), "utf8")).not.toContain("useAACTarget(");
-    expect(readFileSync(resolve(dir, "SpeakPanel.tsx"), "utf8")).not.toContain("useAACTarget(");
+    // AG5: carriers register through useLearnerAccessTarget, which adds
+    // pointer dwell and registers the same aac-bridge scan target.
+    const access = readFileSync(resolve(REPO, "apps/web/src/components/learner/access/LearnerAccessInputProvider.tsx"), "utf8");
+    expect(access).toMatch(/export function useLearnerAccessTarget\([\s\S]*?useAACTarget\(/);
+    const registers = (file: string) => /\buse(?:AAC|LearnerAccess)Target\(/.test(readFileSync(resolve(dir, file), "utf8"));
+    expect(registers("ChoiceGrid.tsx")).toBe(true);
+    expect(registers("OrderList.tsx")).toBe(false);
+    expect(registers("SpeakPanel.tsx")).toBe(false);
     for (const capability of Object.values(ACTIVITY_CARRIER_CAPABILITIES)) {
       expect(carrierAvailable(capability.carrier, "aac_first", "nova") === null).toBe(capability.scanReachable);
       expect(carrierAvailable(capability.carrier, "standard", "nova")).toBeNull();

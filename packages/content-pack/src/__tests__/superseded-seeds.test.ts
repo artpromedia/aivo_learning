@@ -18,6 +18,41 @@ import {
   validateContentPack,
 } from "../index.js";
 import { compareSemver } from "../semver.js";
+import { SEED_ACTIVITY_TOPICS } from "../seeds/activity-topics.js";
+import type { Activity } from "../types.js";
+
+/**
+ * The current version is sealed through `sealSeedPack`, which adds the D16
+ * topic tags from the generated map (CX11); the retained version keeps the
+ * digest stored plans pinned, so it has none. Strip exactly those topics,
+ * after checking they are the map's, and compare everything else.
+ */
+function withoutSealedTopics(oldActivity: Activity, next: Activity): Activity {
+  const expected = SEED_ACTIVITY_TOPICS[next.id];
+  if (!expected) return next;
+  expect(next.topics, `${next.id}: topics are the generated D16 tags`).toEqual(
+    Array.from(new Set([...(oldActivity.topics ?? []), ...expected])),
+  );
+  const { topics: _topics, ...rest } = next;
+  return oldActivity.topics ? { ...rest, topics: oldActivity.topics } : rest;
+}
+
+/**
+ * The D4 NON_VERBAL rewrite (special-needs fix, PR #556, 2026-12-07): the
+ * K12-7 math packs' NON_VERBAL variants were templates that did not count
+ * toward the level. Each was rewritten for the level by one agent run and
+ * reviewed by a separate run. This is the only change it may make to a 2.0.0
+ * activity: the NON_VERBAL variant, which must be `agent_checked` and carry
+ * that batch's review. Everything else is compared as before.
+ */
+const NV_REWRITE_BATCH = "cc-nv-k12-7-math-2026-12-07";
+
+function withoutNonVerbalVariant(activity: Activity): Activity {
+  const variants = activity.adaptations?.variants;
+  if (!variants?.NON_VERBAL) return activity;
+  const { NON_VERBAL: _nonVerbal, ...rest } = variants;
+  return { ...activity, adaptations: { ...activity.adaptations, variants: rest } };
+}
 
 /** Review digests of the versions on main at d4c36e9e (the K12-7 integration base). */
 const PINNED: Record<string, string> = {
@@ -96,8 +131,14 @@ describe("superseded seed versions", () => {
           expect(next!.skillId).toBe(activity.skillId);
           expect(next!.phase).toBe(activity.phase);
           expect(next!.type).toBe(activity.type);
+        } else if (next!.adaptations?.variants?.NON_VERBAL?.agentReview?.batch === NV_REWRITE_BATCH) {
+          expect(next!.adaptations!.variants!.NON_VERBAL!.authoredBy, `${old.id}: ${activity.id} NON_VERBAL`).toBe("agent_checked");
+          expect(
+            withoutNonVerbalVariant(withoutSealedTopics(activity, next!)),
+            `${old.id}: ${activity.id} is unchanged apart from its D16 topics and its reviewed NON_VERBAL rewrite`,
+          ).toEqual(withoutNonVerbalVariant(activity));
         } else {
-          expect(next, `${old.id}: ${activity.id} is unchanged`).toEqual(activity);
+          expect(withoutSealedTopics(activity, next!), `${old.id}: ${activity.id} is unchanged apart from its D16 topics`).toEqual(activity);
         }
       }
       const assets = new Map(current.assets.map((a) => [a.id, a]));

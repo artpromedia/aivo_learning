@@ -137,4 +137,40 @@ export async function resolveLearnerEntitlementSnapshot(
   return { effective, subjects };
 }
 
+/**
+ * CX1: the tutors a learner's plan allows, apart from usage.
+ *
+ * Brain's legacy seed restoration asks this before it proposes adding a
+ * tutor back to a learner's seed. The plan, subscription status, enterprise
+ * contract and subject selections decide; the weekly usage pool does not,
+ * because a learner who has used this week's Free minutes still has Nova
+ * and Sage on their plan. The same `resolveLearnerTutorAccess` call is made
+ * with no usage, so the only denial usage can cause (`quota_exhausted`) never
+ * arises. A tutor is allowed when its plan allows it for at least one of the
+ * subjects it backs. An empty list is a real answer: nothing is allowed.
+ */
+export async function resolvePlanTutorEntitlements(
+  db: any,
+  learnerId: string,
+  tenantId: string | null,
+  requestedAt: Date,
+): Promise<TutorKey[]> {
+  const effective = await loadLearnerEffectivePlan(db, learnerId, tenantId, requestedAt);
+  const planInputs = accessInputsForPlan(effective);
+  const allowed = new Set<TutorKey>();
+  for (const subjectId of ALL_SUBJECT_IDS) {
+    const tutorKey = getTutorKeyForSubject(subjectId);
+    const access = resolveLearnerTutorAccess({
+      learnerId,
+      tutorKey,
+      subjectId,
+      requestedAt,
+      ...planInputs,
+      selectedSubjects: effective.selectedSubjects,
+    });
+    if (access.allowed) allowed.add(tutorKey);
+  }
+  return [...allowed].sort();
+}
+
 export { SUBJECT_CATALOG };

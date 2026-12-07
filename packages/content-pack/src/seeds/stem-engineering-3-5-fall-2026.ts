@@ -17,7 +17,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const DESIGN_CYCLE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 220'><circle cx='130' cy='110' r='62' fill='none' stroke='#999' stroke-width='3' stroke-dasharray='7 6'/><polygon points='186,88 198,104 178,106' fill='#999'/><polygon points='74,132 62,116 82,114' fill='#999'/><rect x='95' y='8' width='70' height='26' rx='6' fill='#2a7de1'/><text x='130' y='26' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif'>ASK</text><rect x='192' y='64' width='64' height='26' rx='6' fill='#8a4fd3'/><text x='224' y='82' font-size='11' text-anchor='middle' fill='#fff' font-family='sans-serif'>IMAGINE</text><rect x='168' y='176' width='60' height='26' rx='6' fill='#1f9d55'/><text x='198' y='194' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif'>PLAN</text><rect x='34' y='176' width='64' height='26' rx='6' fill='#e8710a'/><text x='66' y='194' font-size='11' text-anchor='middle' fill='#fff' font-family='sans-serif'>CREATE</text><rect x='4' y='64' width='66' height='26' rx='6' fill='#d3387f'/><text x='37' y='82' font-size='11' text-anchor='middle' fill='#fff' font-family='sans-serif'>IMPROVE</text><text x='130' y='115' font-size='12' text-anchor='middle' fill='#555' font-family='sans-serif'>TEST</text></svg>`;
 const EGG_LANDER_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><path d='M20 45 a40 40 0 0 1 80 0 z' fill='#e8710a'/><path d='M40 45 a20 32 0 0 1 40 0' fill='none' stroke='#b3560a' stroke-width='2'/><line x1='20' y1='45' x2='47' y2='95' stroke='#555' stroke-width='2'/><line x1='60' y1='45' x2='60' y2='92' stroke='#555' stroke-width='2'/><line x1='100' y1='45' x2='73' y2='95' stroke='#555' stroke-width='2'/><ellipse cx='60' cy='102' rx='10' ry='13' fill='#fff3d6' stroke='#c9a36a' stroke-width='2'/><path d='M45 95 L75 95 L70 125 L50 125 Z' fill='#d9d9d9' stroke='#888' stroke-width='2' fill-opacity='0.75'/><line x1='50' y1='125' x2='38' y2='138' stroke='#f2c14e' stroke-width='4'/><line x1='70' y1='125' x2='82' y2='138' stroke='#f2c14e' stroke-width='4'/></svg>`;
@@ -836,7 +836,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const stemEngineering35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const stemEngineering35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

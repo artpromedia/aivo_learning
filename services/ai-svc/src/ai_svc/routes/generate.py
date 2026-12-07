@@ -9,7 +9,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..audit import emit_ai_audit
 from ..internal_secret import internal_sender_secret
@@ -32,7 +32,9 @@ from ..services.baseline_schemas import (
 )
 from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
 from ..services.chat_safety import safe_chat_fallback
+from ..services.content_exclusions import content_exclusion_instruction
 from ..services.curriculum_client import load_curriculum_grounding
+from ..services.generation_support import GENERATION_SUPPORT_GATES, GenerationSupportDenied
 from ..services.homework_answer_withholding import (
     CODE_EXPECTED_ANSWER,
     CODE_HANDOVER,
@@ -111,9 +113,13 @@ from ..services.routing_receipts import (
     attach_teaching_contract,
 )
 from ..services.scaffold_enforcer import (
+    BASELINE_DEFAULT_CHOICES,
+    ChoiceLoad,
+    ReadingLoad,
     build_pre_symbolic_observation_payload,
     enforce_batch as enforce_scaffold_batch,
     normalize_level as normalize_functioning_level,
+    support_context_choice_load,
 )
 from ..services.teaching_contract import (
     check_supports,
@@ -169,6 +175,7 @@ class ContentRequest(BaseModel):
     functioning_level: str = "STANDARD"
     content_type: str = "LESSON"
     brain_context: dict = {}
+    support_context: dict | None = None
     max_tokens: int = 2000
     # Live adaptive signals. learning-svc has always sent current_mastery /
     # mastery_trend; until these were declared here pydantic silently dropped
@@ -315,6 +322,7 @@ class TutorChatRequest(BaseModel):
     learner_id: str
     functioning_level: str = "STANDARD"
     brain_context: dict = {}
+    support_context: dict | None = None
     messages: list[dict] = []
     # A child-facing chat reply never needs more than the serving plane
     # admits: model-serving-svc refuses a cap over its default ceiling, every
@@ -472,6 +480,17 @@ async def generate_content(req: ContentRequest):
                 detail={"error": "invalid learner_context", "problems": context_problems[:8]},
             )
 
+    prompt_context = req.brain_context
+    if req.support_context is not None:
+        prompt_context = {**prompt_context, "support_context": req.support_context}
+    gate_access_plan = scope.access_plan
+    choice_load = support_context_choice_load(prompt_context.get("support_context"))
+    if choice_load is not None:
+        # A verified teaching contract can impose an additional ceiling.
+        contract_choice_limit = (gate_access_plan or {}).get("choiceCount")
+        if scope.contract is not None and isinstance(contract_choice_limit, int):
+            choice_load = min(choice_load, contract_choice_limit)
+        gate_access_plan = {**(gate_access_plan or {}), "choiceCount": choice_load}
     try:
         system_prompt, user_prompt = build_content_generation_prompt(
             subject=req.subject,
@@ -479,7 +498,7 @@ async def generate_content(req: ContentRequest):
             grade_target=req.grade_target,
             delivery_level=gate_level,
             functioning_level=req.functioning_level,
-            brain_context=req.brain_context,
+            brain_context=prompt_context,
             content_type=req.content_type,
             attempts_on_current_topic=req.attempts_on_current_topic,
             mastery_trend=req.mastery_trend,
@@ -527,7 +546,7 @@ async def generate_content(req: ContentRequest):
     routing_ctx = dataclasses.replace(
         routing_ctx,
         accommodations=scope.accommodations or routing_ctx.accommodations,
-        access_plan=scope.access_plan or routing_ctx.access_plan,
+        access_plan=gate_access_plan or routing_ctx.access_plan,
         signals=routing_ctx.signals.model_copy(
             update={
                 "locale": response_locale,
@@ -583,7 +602,9 @@ async def generate_content(req: ContentRequest):
             functioning_level=req.functioning_level,
             sensory_profile=req.brain_context.get("sensory_profile"),
             accommodations=scope.accommodations or None,
-            access_plan=scope.access_plan,
+            access_plan=gate_access_plan,
+            support_context=prompt_context.get("support_context"),
+            lesson_objective=req.target_objective.title if req.target_objective else None,
             model_used=result.get("model"),
             learner_id=req.brain_context.get("learner_id"),
             tenant_id=req.brain_context.get("tenant_id"),
@@ -623,6 +644,16 @@ async def generate_content(req: ContentRequest):
 
     # Complete the routing receipt with the gate verdict (GL-A9-1).
     attach_gate_outcome(result.get("receipt_id"), quality)
+
+    support_failures = [
+        gate["gate"] for gate in quality.get("gates", [])
+        if gate["gate"] in GENERATION_SUPPORT_GATES and not gate["passed"]
+    ]
+    if support_failures:
+        raise HTTPException(
+            status_code=503,
+            detail={"error": GenerationSupportDenied(support_failures).envelope()},
+        )
 
     # Provenance of the scope both the prompt and the checks used, and what
     # the output boundary established about the required supports.
@@ -1039,6 +1070,8 @@ def _studio_gate_log(quality: dict, reading: studio.ReadingLevel) -> dict[str, A
             entry["details"] = {
                 "types": sorted({str(leak.get("type")) for leak in details.get("leaks", [])})
             }
+        elif gate.get("gate") in GENERATION_SUPPORT_GATES:
+            entry["details"] = {"reason_codes": details.get("reason_codes", [])}
         elif gate.get("gate") == "compliance":
             entry["details"] = {
                 "issues": len(details.get("issues", [])),
@@ -1107,6 +1140,27 @@ async def _generate_lesson_studio(
             detail={"error": "invalid studio_request", "problems": problems[: studio.MAX_PROBLEMS]},
         )
     context = request.context
+    support_context = (
+        req.support_context
+        if req.support_context is not None
+        else req.brain_context.get("support_context")
+    )
+    exclusion_instruction = content_exclusion_instruction(support_context)
+    supports = context["supports"]
+    if exclusion_instruction and exclusion_instruction not in supports:
+        if len(supports) >= studio.MAX_SUPPORTS:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "studio_request conflicts with the governed request",
+                    "problems": [
+                        {"path": "context.supports", "rule": "content_exclusion_support_limit"}
+                    ],
+                },
+            )
+        # The validated context is a detached copy. Append before serializing
+        # it so the digest covers the instruction the model actually receives.
+        supports.append(exclusion_instruction)
 
     # The system message is the kit's, verbatim: the teaching block the other
     # content types append cannot be appended here. What governs the request
@@ -1135,6 +1189,9 @@ async def _generate_lesson_studio(
         )
 
     try:
+        # The caller seals the model kit's canonical messages. ai-svc adds
+        # server-owned curriculum instructions after validating that kit.
+        canonical_messages = studio.build_messages(request)
         system_prompt, user_prompt = build_content_generation_prompt(
             subject=req.subject,
             topic=req.topic,
@@ -1144,6 +1201,7 @@ async def _generate_lesson_studio(
             brain_context=req.brain_context,
             content_type=req.content_type,
             studio_request=request,
+            curriculum_context=req.curriculum_context,
         )
     except studio_protocol.StudioContractDrift as e:
         raise HTTPException(
@@ -1176,17 +1234,20 @@ async def _generate_lesson_studio(
     )
     digest_problems = studio.expected_digest_problems(
         req.studio_message_digests,
-        studio.StudioMessages(system_prompt, user_prompt, turn.system_sha256, turn.user_sha256),
+        canonical_messages,
     )
     if digest_problems:
-        # The caller's builder and this one would not send the same bytes.
+        # The caller and ai-svc must agree on the original kit messages.
         raise HTTPException(
             status_code=422,
             detail={
                 "error": "studio message digest mismatch",
                 "problems": digest_problems,
-                # What this service built, so the two sides can be compared.
-                "prompt": turn.view(studio.OUTCOME_UNAVAILABLE, model_calls=0)["prompt"],
+                "prompt": {
+                    **turn.view(studio.OUTCOME_UNAVAILABLE, model_calls=0)["prompt"],
+                    "system_sha256": canonical_messages.system_sha256,
+                    "user_sha256": canonical_messages.user_sha256,
+                },
             },
         )
 
@@ -1362,6 +1423,10 @@ async def _generate_lesson_studio(
         # steps), already checked above; the gate's own choice scan reads
         # LESSON_SHELL JSON and has nothing to read here.
         access_plan=None,
+        support_context=support_context,
+        lesson_objective=(
+            req.target_objective.title if req.target_objective else context["objective"]
+        ),
         model_used=result.get("model"),
         learner_id=req.brain_context.get("learner_id"),
         tenant_id=req.brain_context.get("tenant_id"),
@@ -1535,7 +1600,7 @@ async def _generate_lesson_studio(
 #: the gateway's owned-first policy with the temporary Anthropic flag.
 TUTOR_CHAT_MODEL_CHAIN: tuple[str, ...] = ("aivo-tutor", "aivo-educore", "aivo-reasoner")
 
-_UNSAFE_GATES = frozenset({"safety", "pii_leak"})
+_UNSAFE_GATES = frozenset({"safety", "pii_leak"}) | GENERATION_SUPPORT_GATES
 # Bound on the learner text forwarded to the responsible-AI evaluator.
 _RAI_INPUT_SUMMARY_CHARS = 2000
 
@@ -1893,9 +1958,12 @@ async def tutor_chat(req: TutorChatRequest):
     if gate_ctx.state == "absent" and strict_mode():
         raise HTTPException(status_code=422, detail="instructional_context required")
 
+    prompt_context = req.brain_context
+    if req.support_context is not None:
+        prompt_context = {**prompt_context, "support_context": req.support_context}
     system_prompt = build_tutor_system_prompt(
         tutor_sku=req.tutor_sku,
-        brain_context=req.brain_context,
+        brain_context=prompt_context,
         functioning_level=req.functioning_level,
         attempts_on_current_topic=req.attempts_on_current_topic,
         mastery_trend=req.mastery_trend,
@@ -1966,6 +2034,7 @@ async def tutor_chat(req: TutorChatRequest):
             sensory_profile=req.brain_context.get("sensory_profile"),
             accommodations=req.brain_context.get("active_accommodations"),
             access_plan=req.brain_context.get("access_plan"),
+            support_context=prompt_context.get("support_context"),
             tutor_sku=req.tutor_sku,
             model_used=res.get("model"),
             learner_id=gate_learner_id,
@@ -2148,9 +2217,17 @@ async def tutor_chat(req: TutorChatRequest):
     )
 
 
+class BaselineAccessPlan(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    readingLoad: ReadingLoad
+    choiceLoad: ChoiceLoad
+
+
 class BaselineRequest(BaseModel):
     parent_assessment: dict
     functioning_level: str = "STANDARD"
+    access_plan: BaselineAccessPlan | None = None
     # CC-07 follow-up: tenant for the per-tenant budget cap (service-asserted
     # under X-Internal-Auth, like IEPDraftRequest.tenant_id).
     tenant_id: str | None = None
@@ -2282,13 +2359,14 @@ def _record_grounding_status(
 async def generate_baseline(req: BaselineRequest):
     from ..services.baseline_generator import SUBJECTS
 
-    # Sprint 5 — PRE_SYMBOLIC short-circuit. The LLM is bypassed
-    # entirely; instead we return a curated observation checklist
-    # because there is no MC item this learner can meaningfully
-    # respond to. The response still conforms to BaselineResponse so
-    # the parent UI doesn't need a separate render path.
     functioning_level = normalize_functioning_level(req.functioning_level)
-    if functioning_level == "PRE_SYMBOLIC":
+    reading_load: ReadingLoad = req.access_plan.readingLoad if req.access_plan else "grade"
+    choice_load: ChoiceLoad = req.access_plan.choiceLoad if req.access_plan else BASELINE_DEFAULT_CHOICES
+    # The legacy level only selects the observation flow for callers without
+    # a resolved plan. This endpoint's multiple-choice schema requires text.
+    if reading_load == "none" or (
+        req.access_plan is None and functioning_level == "PRE_SYMBOLIC"
+    ):
         payload = build_pre_symbolic_observation_payload(
             learner_id=(req.parent_assessment or {}).get("learnerId"),
         )
@@ -2332,6 +2410,8 @@ async def generate_baseline(req: BaselineRequest):
         therapy_goals=req.therapy_goals,
         caregiver_observations=req.caregiver_observations,
         curriculum_grounding=curriculum_grounding,
+        reading_load=reading_load,
+        choice_load=choice_load,
     )
 
     # Sprint 2 — JSON-mode hint. The self-hosted plane receives it as the
@@ -2470,33 +2550,23 @@ async def generate_baseline(req: BaselineRequest):
             )
         questions_out = [q.model_dump(exclude_none=True) for q in baseline_payload.questions]
 
-    # Sprint 5 — functioning-level scaffold enforcement. Reject items
-    # whose shape contradicts the learner's level (e.g. 200-word stems
-    # for NON_VERBAL). We only enforce when ≥14 items still survive
-    # — otherwise enforcement would defeat the salvage path. The
-    # rejected items' violations are logged for ops review.
-    allowed, rejected = enforce_scaffold_batch(questions_out, functioning_level)
+    allowed, rejected = enforce_scaffold_batch(
+        questions_out, reading_load=reading_load, choice_load=choice_load
+    )
     if rejected:
         logger.info(
-            "baseline scaffold enforcement (%s): %d allowed, %d rejected",
-            functioning_level,
+            "baseline presentation enforcement: %d allowed, %d rejected",
             len(allowed),
             len(rejected),
         )
-    if len(allowed) >= 14:
-        questions_out = allowed
-    elif len(allowed) > 0:
-        # Mixed: log but ship what we have so the parent UI still gets
-        # a baseline; the safety gate / fallback path in assessment-svc
-        # handles any shortfall.
-        logger.warning(
-            "baseline scaffold left %d items — keeping (would block parent UI)",
-            len(allowed),
+    if not allowed:
+        raise HTTPException(
+            status_code=502,
+            detail="AI generated no questions within the baseline presentation limits",
         )
-        questions_out = allowed
 
     return BaselineResponse(
-        questions=questions_out,
+        questions=allowed,
         subjects=SUBJECTS,
         model=result["model"],
         prompt_tokens=result["prompt_tokens"],

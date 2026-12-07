@@ -147,6 +147,22 @@ MAESTRO_LEARNER_PIN=… node scripts/ci/run-maestro-with-secure-pin.mjs --requir
 
 Remove the tag once each flow has a lane and a measured timing baseline.
 
+## Learner quiz submit and Supports check-in (RT-13, RT-04, tag: `unscheduled`)
+
+Two learner flows from the 2026-12-05 launch red team are written and have
+not run on a device:
+
+| Flow | Covers | Needs |
+| --- | --- | --- |
+| `learner-quiz-take-submit.yaml` | An answered quiz asks before the learner leaves; the answer survives an app kill and relaunch; submitting with a question unanswered reviews first, and "Submit anyway" grades it. | `MAESTRO_QUIZ_ID` as the unsubmitted `quiz.assigned_unsubmitted` fixture. The flow submits it, so run it after the `deeplink-learner-quiz-*` flows or before a fixture reset. |
+| `learner-special-needs-feelings.yaml` | Supports opens from the learner menu with the reading word; a "Worried" check-in offers a calm break and "Tell a grown-up", which only tells the learner to find an adult. | The fixture learner. The flow adds one append-only check-in that nothing resets. |
+
+Both are mapped to the `learner-work` group with composed timing bounds
+(`COMPOSED_FLOW_BOUNDS` in `scripts/e2e-timing-baseline.mjs`) and tagged
+`unscheduled`. Run them by file through the secure PIN wrapper, as above,
+with `MAESTRO_QUIZ_ID` for the quiz flow. Remove the tag once each has a lane
+and a measured timing baseline.
+
 ## Reliable typed text entry
 
 Fields typed through `helpers/type-verified.yaml` must be uncontrolled with a stable `defaultValue`: use a string literal or an `initial*` value captured once. RN re-sends a state-bound default on every render, making it behave as controlled and allowing iOS to reorder typed text; the contract test enforces this.
@@ -310,6 +326,7 @@ seeded backend — the flow proves the whole chain into the signed-in shell.
 | `classroom-sync` | Teacher weekly classroom freshness/results card and web handoff; no mobile sync trigger exists. |
 | `parent-curriculum-sources-plans` | (Android, verified-link entry) Parent Curriculum tab: this week's effective sources answer with a known source kind; the weekly plans panel loads, offers the add control to the guardian, and its composer refuses an empty save; Cancel and the toggle close it. Never saves. |
 | `homework-typed-entry-guided` / `homework-photo-unavailable-typed-entry` | (unscheduled, written not run) CC-1 variants of `homework-open-session-start`: a typed assignment is coached without the answer; with photo reading unavailable the intake offers no photo control and typed entry works. See "Homework Helper variants". |
+| `learner-quiz-take-submit` / `learner-special-needs-feelings` | (unscheduled, written not run) RT-13: the quiz leave guard, answers kept across a relaunch, and review-then-submit. RT-04: Supports from the learner menu and a Feelings check-in that offers a calm break and a grown-up. See "Learner quiz submit and Supports check-in". |
 
 Both learner-edit deep-link flows scroll to **Save changes** after the date-of-birth
 and grade controls. They assert the writable form but never submit it.

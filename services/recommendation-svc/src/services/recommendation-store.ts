@@ -18,6 +18,7 @@
  */
 import type { BrainProfile } from "./recommendation-effect-handlers.js";
 import type { BrainSnapshot, ProfileRecommendation, RecommendationStatus } from "./types.js";
+import { isPastRecommendationDeadline } from "./progression-timing.js";
 
 /**
  * Optional compare-and-swap guard for `update`: the write applies only
@@ -28,6 +29,7 @@ import type { BrainSnapshot, ProfileRecommendation, RecommendationStatus } from 
  */
 export interface UpdateGuard {
   expectStatusIn?: RecommendationStatus[];
+  requireBeforeDeadline?: boolean;
 }
 
 export interface RecommendationStore {
@@ -64,6 +66,7 @@ export class InMemoryRecommendationStore implements RecommendationStore {
     if (guard?.expectStatusIn && !guard.expectStatusIn.includes(existing.status)) {
       return null; // CAS miss — same contract as the Postgres store
     }
+    if (guard?.requireBeforeDeadline && isPastRecommendationDeadline(existing)) return null;
     Object.assign(existing, patch);
     return existing;
   }

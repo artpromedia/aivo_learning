@@ -246,7 +246,8 @@ mechanism. The truthful answers for this app:
   screen time). That rule is about the app's category claim, not about the
   questionnaire's factual "does the app include parental controls over its
   own experience" item.
-- **Kids Category decision (PENDING-OPERATOR, product + legal):** the app is
+- **Kids Category decision (decided 2026-12-05, D2: do not opt in; recorded in
+  `docs/release/store-submission-checklist.md` §3):** the app is
   *used by* under-13 learners (PIN profiles under a parent account, COPPA
   consent recorded) but is account-based, parent-managed, and also serves
   four adult professional roles. Kids Category is **opt-in**; opting in

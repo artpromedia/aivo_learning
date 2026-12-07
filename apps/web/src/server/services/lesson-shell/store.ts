@@ -35,6 +35,7 @@ import {
   revealFor,
   selectLesson,
   subjectFamilyKey,
+  withLearnerRenderSettings,
   HOMEWORK_SHELL,
   type AnswerResponse,
   type BrainSnapshotLike,
@@ -49,6 +50,10 @@ import {
   type Step,
   type TutorAdaptationProfile,
 } from "@aivo/lesson-shell/server";
+import {
+  learnerRenderSettings,
+  type StoredSensoryProfile,
+} from "@aivo/accessibility-contract";
 import { deriveTaskActivationCommandId } from "@aivo/tutor-surface-protocol";
 import { normalizeTodaySkillToken } from "../adaptive-plan/today-skill-token";
 import {
@@ -798,20 +803,11 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     gradeLevel,
   });
   const p = deliveryContext.profile;
-  const mergedRenderProfile: RenderProfile = {
-    ...baseAdaptation.renderProfile,
-    readAloudAuto: baseAdaptation.renderProfile.readAloudAuto || p.readAloud || p.audioFirst,
-    chunking: baseAdaptation.renderProfile.chunking || p.shorterSteps,
-    largeText: baseAdaptation.renderProfile.largeText || p.largeText,
-    visualsFirst: baseAdaptation.renderProfile.visualsFirst || p.visualSupports,
-    breakReminders: baseAdaptation.renderProfile.breakReminders || p.breakReminders,
-    extraWaitTime: baseAdaptation.renderProfile.extraWaitTime || p.extraWaitTime,
-    reducedMotion: baseAdaptation.renderProfile.reducedMotion || p.reducedMotion,
-    highContrast: baseAdaptation.renderProfile.highContrast || p.highContrast,
-    switchScan:
-      baseAdaptation.renderProfile.switchScan ||
-      (p.aacEnabled && (p.aacInputMethod === "switch_1" || p.aacInputMethod === "switch_2")),
-  };
+  const mergedRenderProfile = mergeLearnerDeliveryPrefsIntoRenderProfile(
+    baseAdaptation.renderProfile,
+    p,
+    { rawPrefs: deliveryContext.rawPrefs, sensory: deliveryContext.sensoryProfile },
+  );
   const adaptation: TutorAdaptationProfile = {
     ...baseAdaptation,
     pacing: p.extraWaitTime || p.shorterSteps ? "slow" : baseAdaptation.pacing,
@@ -1164,6 +1160,17 @@ export async function foldShellMasteryIntoBrain(
     },
   });
 
+  // WEB-DB-02 (CS2 / AG1): measured independent reading evidence clears any
+  // pending legacy special-needs reading mastery re-check without altering brain_states.
+  const { clearReadingMasteryRecheckOnMeasuredEvidence } = await import("../special-needs/recheck");
+  await clearReadingMasteryRecheckOnMeasuredEvidence(db, {
+    tenantId: args.tenantId,
+    learnerId: args.learnerId,
+    subject: key,
+    source: "lesson-shell",
+    eventId: args.sessionId,
+  });
+
   return {
     skill: key,
     before,
@@ -1357,4 +1364,97 @@ export async function resolveConfirmedLocalHomeworkIntake(
     taskText: objectiveText,
     tutorSlug: typeof payload.tutorSlug === "string" ? payload.tutorSlug : row.tutorSlug || null,
   };
+}
+
+/**
+ * AG2 (CS1): canonical learner-selected support tokens derived from
+ * `@aivo/accessibility-contract`, matching learning-svc's CC2 token mapping.
+ * Crucially, `dyslexiaFriendlyFont` maps to `"dyslexia_font"` (never `"large_text"`).
+ */
+export function learnerSupportTokensFromPrefs(
+  prefs: Record<string, unknown> | null | undefined,
+): string[] {
+  if (!prefs || typeof prefs !== "object") return [];
+  const tokens: string[] = [];
+  const add = (flag: string, token: string) => {
+    if (prefs[flag] === true && !tokens.includes(token)) tokens.push(token);
+  };
+  add("readAloud", "read_aloud");
+  add("captionsAlwaysOn", "captions");
+  add("largeText", "large_text");
+  add("dyslexiaFriendlyFont", "dyslexia_font");
+  add("highContrast", "high_contrast");
+  add("reducedMotion", "reduced_motion");
+  add("quietCelebration", "reduced_motion");
+  add("visualSupports", "visual_supports");
+  add("audioFirst", "audio_description");
+  add("shorterSteps", "chunking");
+  add("breakReminders", "breaks");
+  add("extraWaitTime", "extended_time");
+  add("keyboardOptimized", "keyboard_input");
+  add("aacEnabled", "aac");
+  if (
+    prefs.aacEnabled === true &&
+    (prefs.aacInputMethod === "switch_1" || prefs.aacInputMethod === "switch_2") &&
+    !tokens.includes("switch_access")
+  ) {
+    tokens.push("switch_access");
+  }
+  return tokens;
+}
+
+/**
+ * Merge learner/adult delivery preferences into a RenderProfile using CC2's
+ * shared `learnerRenderSettings` + `withLearnerRenderSettings` rule so web
+ * matches learning-svc across every case in `render-settings-parity.json`.
+ */
+export function mergeLearnerDeliveryPrefsIntoRenderProfile(
+  base: RenderProfile,
+  p: {
+    readAloud: boolean;
+    audioFirst: boolean;
+    shorterSteps: boolean;
+    largeText: boolean;
+    dyslexiaFriendlyFont: boolean;
+    visualSupports: boolean;
+    breakReminders: boolean;
+    extraWaitTime: boolean;
+    reducedMotion: boolean;
+    highContrast: boolean;
+    aacEnabled: boolean;
+    aacInputMethod: string;
+    hapticsEnabled?: boolean;
+    extraHints?: boolean;
+  },
+  extra?: {
+    rawPrefs?: unknown;
+    sensory?: StoredSensoryProfile | null;
+  },
+): RenderProfile {
+  const preMerged: RenderProfile = {
+    ...base,
+    readAloudAuto: base.readAloudAuto || p.readAloud || p.audioFirst,
+    chunking: base.chunking || p.shorterSteps,
+    largeText: base.largeText || p.largeText,
+    visualsFirst: base.visualsFirst || p.visualSupports,
+    breakReminders: base.breakReminders || p.breakReminders,
+    extraWaitTime: base.extraWaitTime || p.extraWaitTime,
+    reducedMotion: base.reducedMotion || p.reducedMotion,
+    highContrast: base.highContrast || p.highContrast,
+    switchScan:
+      base.switchScan ||
+      (p.aacEnabled && (p.aacInputMethod === "switch_1" || p.aacInputMethod === "switch_2")),
+  };
+  const rawRecord =
+    extra?.rawPrefs && typeof extra.rawPrefs === "object" && !Array.isArray(extra.rawPrefs)
+      ? (extra.rawPrefs as Record<string, unknown>)
+      : {};
+  const mergedInput: Record<string, unknown> = {
+    ...rawRecord,
+    ...(p.dyslexiaFriendlyFont ? { dyslexiaFriendlyFont: true } : {}),
+    ...(p.hapticsEnabled ? { hapticsEnabled: true } : {}),
+    ...(p.extraHints ? { extraHints: true } : {}),
+  };
+  const settings = learnerRenderSettings(mergedInput, extra?.sensory ?? null);
+  return withLearnerRenderSettings(preMerged, settings);
 }

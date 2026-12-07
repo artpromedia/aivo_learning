@@ -25,6 +25,7 @@ import { useLearnerPresentationResolution } from "@mobile/presentationResolution
 import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
 import { availabilityKey, revalidateForStart, tutorAvailabilityState } from "@/lib/api/effective-availability";
 import { NativeTutorAvailability } from "@mobile/components/NativeTutorAvailability";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * Tutor preview + locked-tutor screen · Aivo redesign W1 §7.4/§7.5, the
@@ -216,7 +217,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
       <View style={{ gap: 14 }} testID="tutor-preview-locked" accessibilityValue={{ text: tutorId }}>
         <View style={s.headerRow}>
           <Pressable onPress={goTutors} accessibilityRole="button" accessibilityLabel={t("previewBackAria")} style={s.roundBtn}>
-            <Text style={s.roundBtnGlyph}>←</Text>
+            <Text style={s.roundBtnGlyph}><DirArrow dir="back" /></Text>
           </Pressable>
           <Text style={s.kicker}>{shell.name} · {subjectLabel}</Text>
         </View>
@@ -310,7 +311,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
     <View style={{ gap: 14 }} testID="tutor-preview-root" accessibilityValue={{ text: tutorId }}>
       <View style={s.headerRow}>
         <Pressable onPress={goTutors} accessibilityRole="button" accessibilityLabel={t("previewBackAria")} style={s.roundBtn}>
-          <Text style={s.roundBtnGlyph}>←</Text>
+          <Text style={s.roundBtnGlyph}><DirArrow dir="back" /></Text>
         </Pressable>
         <Text style={s.kicker}>{t("previewKicker")}</Text>
       </View>

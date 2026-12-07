@@ -54,6 +54,18 @@ export {
   type ResolvedAccessLevel,
 } from "./adaptive/access-plan.js";
 export {
+  supportPresentationFor,
+  presentationFor,
+  academicTargetFor,
+  UNREDUCED_PRESENTATION,
+  type SupportPresentation,
+  type SupportPresentationInput,
+  type SupportAcademicTargetKind,
+  type LearnerSupportProfile,
+  type LearnerPresentation,
+  type AcademicTarget,
+} from "./adaptive/support-presentation.js";
+export {
   resolveCurriculumTarget,
   objectiveBridgeGoal,
   TEACHER_OBJECTIVE_UNBOUND,

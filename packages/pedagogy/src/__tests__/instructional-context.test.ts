@@ -24,6 +24,11 @@ import {
   type ResolveInstructionalContextInput,
 } from "../adaptive/instructional-context.js";
 import { supportKeyForToken } from "../adaptive/support-requirements.js";
+import {
+  mayaSupportProfileFixture,
+  tomiSupportProfileFixture,
+  typicalSupportProfileFixture,
+} from "@aivo/aivo-intelligence-contracts/fixtures";
 
 const AT = "2026-09-20T15:05:00Z";
 
@@ -420,5 +425,34 @@ describe("approved self-regulation supports reach SEL from synthesisProfile.regu
   });
   it("the placeholder default 'Movement breaks' is also a support-catalog token (breaks)", () => {
     expect(supportKeyForToken("Movement breaks")).toBe("breaks");
+  });
+});
+
+describe("resolveSubjectInstructionalContext: support profile (CC5)", () => {
+  it("passes the support profile to the access plan; only an unplaced early stage reduces it", () => {
+    const none = g7("science").access.accessPlan;
+    const typical = g7("science", { supportProfile: typicalSupportProfileFixture }).access.accessPlan;
+    const maya = g7("science", { supportProfile: mayaSupportProfileFixture }).access.accessPlan;
+    const tomi = g7("science", { supportProfile: tomiSupportProfileFixture }).access.accessPlan;
+    expect(none).not.toBeNull();
+    expect(typical).toEqual(none);
+    // An AAC user keeps the full choice load, step size and visual support.
+    expect(maya?.choiceCount).toBe(none?.choiceCount);
+    expect(maya?.stepSize).toBe(none?.stepSize);
+    expect(maya?.visualSupport).toBe(none?.visualSupport);
+    // An assessed early stage with no placement: fewer choices, audio, smaller
+    // steps. The adult-entered visual support level still wins.
+    expect(tomi?.choiceCount).toBe(2);
+    expect(tomi?.audioSupport).toBe(true);
+    expect(tomi?.stepSize).toBe("micro");
+    expect(tomi?.visualSupport).toBe(none?.visualSupport);
+  });
+
+  it("never moves the academic band", () => {
+    for (const subject of ["math", "reading", "writing", "science"]) {
+      const base = g7(subject).academic;
+      const tomi = g7(subject, { supportProfile: tomiSupportProfileFixture }).academic;
+      expect(tomi, subject).toEqual(base);
+    }
   });
 });

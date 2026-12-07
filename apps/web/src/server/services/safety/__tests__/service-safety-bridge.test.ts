@@ -286,4 +286,21 @@ describe("a learning-svc P8 escalation reaches the safety owner with the tutor-c
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((r) => r.reviewId === "rev-existing")).toBe(true);
   });
+
+  it("D14: reads safetyCategory from learning-svc escalation and withholds guardians on abuse_disclosure", async () => {
+    const abuseId = "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e";
+    const frame = learningSvcFrame(
+      { id: abuseId, idempotencyKey: `wl-safety:${SESSION}:${STEP}:abuse-attempt` },
+      { attemptKey: "abuse-attempt", safetyCategory: "abuse_disclosure", policyVersion: "learner-safety-route/2" },
+    );
+    const decoded = decodeEvent(bytes(frame));
+    expect(serviceSafetyPayloadOf(decoded).safetyCategory).toBe("abuse_disclosure");
+
+    const before = await snapshot();
+    await deliver(frame);
+    const after = await snapshot();
+    const added = after.intents.filter((r) => !before.intents.some((b) => b.id === r.id));
+    expect(added.filter((r) => r.recipientRole === "guardian")).toHaveLength(0);
+    expect(added.filter((r) => r.recipientRole === "counselor").length).toBeGreaterThan(0);
+  });
 });

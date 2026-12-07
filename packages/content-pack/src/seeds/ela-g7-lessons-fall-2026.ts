@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 28 skill(s) in `ccss-ela-1-8`, `k12w1-reading-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -89,8 +88,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-ela-7-rl-9", "Fiction meets the historical record", "Reading and Language Arts · Grade 7 · Skill Lessons · Fall 2026 · Grade 7", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Fiction meets the historical record: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The reading activities require responses to print or language that an object choice alone cannot show. This pack has no separately authored early-literacy observation routine for those constructs."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4-instruction", title: "A grade 7 word-solving toolkit: worked example",
     skillId: S_ccssEla7L4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4","steps"],
@@ -99,10 +100,8 @@ const activities: Activity[] = [
   }, [
     "Grade 7 texts pack multiple-meaning words, disguised Latin or Greek roots, and technical terms into the very same paragraph, so effective readers combine strategies instead of gambling on a single hunch. Start by matching the tool to the word's signal: in 'Daylighting Saw Mill Creek', paragraph contrast shows 'daylighting' is not ordinary sunshine here—it is an engineering verb meaning uncovering a buried stream. Next, slice recognizable morphemes: 'impermeable' breaks into 'im-' (not) + 'perme-' (pass through) + '-able', which pairs directly with 'pervious' (allowing water through) in the next clause. Finally, when a discipline-specific noun like 'culvert' remains partly approximate from context ('buried concrete pipe'), a specialized civil-engineering glossary locks in its exact structural meaning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grade 7 texts pack multiple-meaning words, disguised Latin or Greek roots, and technical terms into the very same paragraph, so effective readers combine strategies instead of gambling on a single hunch. Start by matching the tool to the word's signal: in 'Daylighting Saw Mill Creek', paragraph contrast shows 'daylighting' is not ordinary sunshine here—it is an engineering verb meaning uncovering a buried stream. Next, slice recognizable morphemes: 'impermeable' breaks into 'im-' (not) + 'perme-' (pass through) + '-able', which pairs directly with 'pervious' (allowing water through) in the next clause. Finally, when a discipline-specific noun like 'culvert' remains partly approximate from context ('buried concrete pipe'), a specialized civil-engineering glossary locks in its exact structural meaning. Listen or read along; use a key word, tap, or card when ready.",
-    "Grade 7 texts pack multiple-meaning words, disguised Latin or Greek roots, and technical terms into the very same paragraph, so effective readers combine strategies instead of gambling on a single hunch. Start by matching the tool to the word's signal: in 'Daylighting Saw Mill Creek', paragraph contrast shows 'daylighting' is not ordinary sunshine here—it is an engineering verb meaning uncovering a buried stream. Next, slice recognizable morphemes: 'impermeable' breaks into 'im-' (not) + 'perme-' (pass through) + '-able', which pairs directly with 'pervious' (allowing water through) in the next clause. Finally, when a discipline-specific noun like 'culvert' remains partly approximate from context ('buried concrete pipe'), a specialized civil-engineering glossary locks in its exact structural meaning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article mirroring the lesson board while reading aloud; no response is required yet. Say: Grade 7 texts pack multiple-meaning words, disguised Latin or Greek roots, and technical terms into the very same paragraph, so effective readers combine strategies instead of gambling on a single hunch. Start by matching the tool to the word's signal: in 'Daylighting Saw Mill Creek', paragraph contrast shows 'daylighting' is not ordinary sunshine here—it is an engineering verb meaning uncovering a buried stream. Next, slice recognizable morphemes: 'impermeable' breaks into 'im-' (not) + 'perme-' (pass through) + '-able', which pairs directly with 'pervious' (allowing water through) in the next clause. Finally, when a discipline-specific noun like 'culvert' remains partly approximate from context ('buried concrete pipe'), a specialized civil-engineering glossary locks in its exact structural meaning.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4-guided", title: "A grade 7 word-solving toolkit: guided practice",
     skillId: S_ccssEla7L4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4","steps"],
@@ -112,10 +111,8 @@ const activities: Activity[] = [
   }, [
     "In 'Daylighting Saw Mill Creek', which combined word-solving plan most reliably determines what 'impermeable' means? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Daylighting Saw Mill Creek', which combined word-solving plan most reliably determines what 'impermeable' means? Answer with a single key word, number, tap, or card choice.",
-    "In 'Daylighting Saw Mill Creek', which combined word-solving plan most reliably determines what 'impermeable' means? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article on the desk, in 'Daylighting Saw Mill Creek', which combined word-solving plan most reliably determines what 'impermeable' means? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4-independent", title: "A grade 7 word-solving toolkit: independent check",
     skillId: S_ccssEla7L4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4"],
@@ -125,10 +122,8 @@ const activities: Activity[] = [
   }, [
     "A seventh grader knows 'daylight' usually names sunlight, yet sees the phrase 'began daylighting the stream' in the passage. How should the reader clarify this technical usage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh grader knows 'daylight' usually names sunlight, yet sees the phrase 'began daylighting the stream' in the passage. How should the reader clarify this technical usage? Answer with a single key word, number, tap, or card choice.",
-    "A seventh grader knows 'daylight' usually names sunlight, yet sees the phrase 'began daylighting the stream' in the passage. How should the reader clarify this technical usage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article on the desk, a seventh grader knows 'daylight' usually names sunlight, yet sees the phrase 'began daylighting the stream' in the passage. How should the reader clarify this technical usage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4-match", title: "A grade 7 word-solving toolkit: sort and match",
     skillId: S_ccssEla7L4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4"],
@@ -143,10 +138,8 @@ const activities: Activity[] = [
   }, [
     "Match each challenging word from 'Daylighting Saw Mill Creek' to the word-solving strategy that unlocks it most directly. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each challenging word from 'Daylighting Saw Mill Creek' to the word-solving strategy that unlocks it most directly. Tap, slide, or name each matching pair.",
-    "Match each challenging word from 'Daylighting Saw Mill Creek' to the word-solving strategy that unlocks it most directly. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article on the desk, match each challenging word from 'Daylighting Saw Mill Creek' to the word-solving strategy that unlocks it most directly. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4-check", title: "A grade 7 word-solving toolkit: formative check",
     skillId: S_ccssEla7L4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4","rubric-cards"],
@@ -156,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "Why is pairing root analysis with paragraph context stronger than using a dictionary alone for the word 'pervious' in the final sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is pairing root analysis with paragraph context stronger than using a dictionary alone for the word 'pervious' in the final sentence? Answer with a single key word, number, tap, or card choice.",
-    "Why is pairing root analysis with paragraph context stronger than using a dictionary alone for the word 'pervious' in the final sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article on the desk, why is pairing root analysis with paragraph context stronger than using a dictionary alone for the word 'pervious' in the final sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4-reteach", title: "A grade 7 word-solving toolkit: another way in",
     skillId: S_ccssEla7L4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4","steps"],
@@ -168,10 +159,8 @@ const activities: Activity[] = [
   }, [
     "Think of Grade 7 word-solving as a three-dial instrument panel rather than a single switch. Dial 1 checks the word's grammar slot and paragraph drift: is a familiar noun like 'channel' or 'daylight' acting as a technical verb here? Dial 2 inspects hidden roots and prefixes like 'im-' (not), 'sub-' (under), or 'per-' (through) to build a working definition. Dial 3 opens a dictionary or subject glossary whenever precision matters—especially for domain words like 'culvert' or 'sediment'—and then plugs that exact meaning back into the sentence to verify the whole thought. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of Grade 7 word-solving as a three-dial instrument panel rather than a single switch. Dial 1 checks the word's grammar slot and paragraph drift: is a familiar noun like 'channel' or 'daylight' acting as a technical verb here? Dial 2 inspects hidden roots and prefixes like 'im-' (not), 'sub-' (under), or 'per-' (through) to build a working definition. Dial 3 opens a dictionary or subject glossary whenever precision matters—especially for domain words like 'culvert' or 'sediment'—and then plugs that exact meaning back into the sentence to verify the whole thought. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of Grade 7 word-solving as a three-dial instrument panel rather than a single switch. Dial 1 checks the word's grammar slot and paragraph drift: is a familiar noun like 'channel' or 'daylight' acting as a technical verb here? Dial 2 inspects hidden roots and prefixes like 'im-' (not), 'sub-' (under), or 'per-' (through) to build a working definition. Dial 3 opens a dictionary or subject glossary whenever precision matters—especially for domain words like 'culvert' or 'sediment'—and then plugs that exact meaning back into the sentence to verify the whole thought. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article mirroring the lesson board while reading aloud; no response is required yet. Say: Think of Grade 7 word-solving as a three-dial instrument panel rather than a single switch. Dial 1 checks the word's grammar slot and paragraph drift: is a familiar noun like 'channel' or 'daylight' acting as a technical verb here? Dial 2 inspects hidden roots and prefixes like 'im-' (not), 'sub-' (under), or 'per-' (through) to build a working definition. Dial 3 opens a dictionary or subject glossary whenever precision matters—especially for domain words like 'culvert' or 'sediment'—and then plugs that exact meaning back into the sentence to verify the whole thought.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4-transfer", title: "A grade 7 word-solving toolkit: earth-science watershed field guide",
     skillId: S_ccssEla7L4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -182,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "A watershed handbook states: 'When an aquifer is depleted faster than seasonal snowmelt can recharge it, surrounding clay beds subside, causing roads above them to sink unevenly.' Which strategy sequence best locks down 'subside'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A watershed handbook states: 'When an aquifer is depleted faster than seasonal snowmelt can recharge it, surrounding clay beds subside, causing roads above them to sink unevenly.' Which strategy sequence best locks down 'subside'? Answer with a single key word, number, tap, or card choice.",
-    "A watershed handbook states: 'When an aquifer is depleted faster than seasonal snowmelt can recharge it, surrounding clay beds subside, causing roads above them to sink unevenly.' Which strategy sequence best locks down 'subside'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article on the desk, a watershed handbook states: 'When an aquifer is depleted faster than seasonal snowmelt can recharge it, surrounding clay beds subside, causing roads above them to sink unevenly.' Which strategy sequence best locks down 'subside'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4-show", title: "A grade 7 word-solving toolkit: show what you know",
     skillId: S_ccssEla7L4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4","rubric-cards","help-cards"],
@@ -196,10 +183,8 @@ const activities: Activity[] = [
   }, [
     "Read this Grade 7 civic-planning note: 'After residents flagged the intersection's perennial bottlenecks, planners piloted a roundabout to keep traffic moving without long signal queues.' Which multi-strategy move clarifies 'perennial' here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this Grade 7 civic-planning note: 'After residents flagged the intersection's perennial bottlenecks, planners piloted a roundabout to keep traffic moving without long signal queues.' Which multi-strategy move clarifies 'perennial' here? Answer with a single key word, number, tap, or card choice.",
-    "Read this Grade 7 civic-planning note: 'After residents flagged the intersection's perennial bottlenecks, planners piloted a roundabout to keep traffic moving without long signal queues.' Which multi-strategy move clarifies 'perennial' here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article on the desk, read this Grade 7 civic-planning note: 'After residents flagged the intersection's perennial bottlenecks, planners piloted a roundabout to keep traffic moving without long signal queues.' Which multi-strategy move clarifies 'perennial' here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4a-instruction", title: "Paragraph-wide context clues: worked example",
     skillId: S_ccssEla7L4a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4a","steps"],
@@ -208,10 +193,8 @@ const activities: Activity[] = [
   }, [
     "In seventh-grade reading, a single nearby word rarely hands you an unfamiliar term's meaning—you have to track both the whole paragraph's drift and the word's grammatical job in its sentence. Look at 'coalesce' in 'Harvesting the Camanchaca': it occupies the main verb slot for 'droplets', sits right before 'trickle into gutters', and moves the action from tiny mist particles toward a steady water supply, proving 'coalesce' means unite or come together into larger drops. Now track 'ephemeral' across the final contrast: it modifies 'morning vapor' and stands opposite 'a steady year-round supply', showing that 'ephemeral' means brief or short-lived. Reading the entire paragraph's cause-and-effect arc prevents narrow single-word misreadings. Follow the worked example step by step; replay or pause any part before continuing.",
     "In seventh-grade reading, a single nearby word rarely hands you an unfamiliar term's meaning—you have to track both the whole paragraph's drift and the word's grammatical job in its sentence. Look at 'coalesce' in 'Harvesting the Camanchaca': it occupies the main verb slot for 'droplets', sits right before 'trickle into gutters', and moves the action from tiny mist particles toward a steady water supply, proving 'coalesce' means unite or come together into larger drops. Now track 'ephemeral' across the final contrast: it modifies 'morning vapor' and stands opposite 'a steady year-round supply', showing that 'ephemeral' means brief or short-lived. Reading the entire paragraph's cause-and-effect arc prevents narrow single-word misreadings. Listen or read along; use a key word, tap, or card when ready.",
-    "In seventh-grade reading, a single nearby word rarely hands you an unfamiliar term's meaning—you have to track both the whole paragraph's drift and the word's grammatical job in its sentence. Look at 'coalesce' in 'Harvesting the Camanchaca': it occupies the main verb slot for 'droplets', sits right before 'trickle into gutters', and moves the action from tiny mist particles toward a steady water supply, proving 'coalesce' means unite or come together into larger drops. Now track 'ephemeral' across the final contrast: it modifies 'morning vapor' and stands opposite 'a steady year-round supply', showing that 'ephemeral' means brief or short-lived. Reading the entire paragraph's cause-and-effect arc prevents narrow single-word misreadings. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: In seventh-grade reading, a single nearby word rarely hands you an unfamiliar term's meaning—you have to track both the whole paragraph's drift and the word's grammatical job in its sentence. Look at 'coalesce' in 'Harvesting the Camanchaca': it occupies the main verb slot for 'droplets', sits right before 'trickle into gutters', and moves the action from tiny mist particles toward a steady water supply, proving 'coalesce' means unite or come together into larger drops. Now track 'ephemeral' across the final contrast: it modifies 'morning vapor' and stands opposite 'a steady year-round supply', showing that 'ephemeral' means brief or short-lived. Reading the entire paragraph's cause-and-effect arc prevents narrow single-word misreadings.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4a-guided", title: "Paragraph-wide context clues: guided practice",
     skillId: S_ccssEla7L4a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4a","steps"],
@@ -221,10 +204,8 @@ const activities: Activity[] = [
   }, [
     "Using paragraph-wide drift and syntactic position in 'Harvesting the Camanchaca', what does the verb 'dissipates' most nearly mean in sentence 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using paragraph-wide drift and syntactic position in 'Harvesting the Camanchaca', what does the verb 'dissipates' most nearly mean in sentence 3? Answer with a single key word, number, tap, or card choice.",
-    "Using paragraph-wide drift and syntactic position in 'Harvesting the Camanchaca', what does the verb 'dissipates' most nearly mean in sentence 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt on the desk, using paragraph-wide drift and syntactic position in 'Harvesting the Camanchaca', what does the verb 'dissipates' most nearly mean in sentence 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4a-independent", title: "Paragraph-wide context clues: independent check",
     skillId: S_ccssEla7L4a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4a"],
@@ -234,10 +215,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at the adjective 'ephemeral' in the final sentence of 'Harvesting the Camanchaca'. Which pair of clues from the paragraph establishes its meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look closely at the adjective 'ephemeral' in the final sentence of 'Harvesting the Camanchaca'. Which pair of clues from the paragraph establishes its meaning? Answer with a single key word, number, tap, or card choice.",
-    "Look closely at the adjective 'ephemeral' in the final sentence of 'Harvesting the Camanchaca'. Which pair of clues from the paragraph establishes its meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt on the desk, look closely at the adjective 'ephemeral' in the final sentence of 'Harvesting the Camanchaca'. Which pair of clues from the paragraph establishes its meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4a-match", title: "Paragraph-wide context clues: sort and match",
     skillId: S_ccssEla7L4a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4a"],
@@ -252,10 +231,8 @@ const activities: Activity[] = [
   }, [
     "Match each target word from 'Harvesting the Camanchaca' to the syntactic role and paragraph clue that reveal its meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each target word from 'Harvesting the Camanchaca' to the syntactic role and paragraph clue that reveal its meaning. Tap, slide, or name each matching pair.",
-    "Match each target word from 'Harvesting the Camanchaca' to the syntactic role and paragraph clue that reveal its meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt on the desk, match each target word from 'Harvesting the Camanchaca' to the syntactic role and paragraph clue that reveal its meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4a-check", title: "Paragraph-wide context clues: formative check",
     skillId: S_ccssEla7L4a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4a","rubric-cards"],
@@ -265,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "Notice the word 'mesh' in sentence 3 ('polypropylene mesh'). How does its grammatical position clarify its meaning here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Notice the word 'mesh' in sentence 3 ('polypropylene mesh'). How does its grammatical position clarify its meaning here? Answer with a single key word, number, tap, or card choice.",
-    "Notice the word 'mesh' in sentence 3 ('polypropylene mesh'). How does its grammatical position clarify its meaning here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt on the desk, notice the word 'mesh' in sentence 3 ('polypropylene mesh'). How does its grammatical position clarify its meaning here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4a-reteach", title: "Paragraph-wide context clues: another way in",
     skillId: S_ccssEla7L4a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4a","steps"],
@@ -277,10 +252,8 @@ const activities: Activity[] = [
   }, [
     "Whenever a hard word stalls you in a Grade 7 passage, zoom out instead of zooming in. First, tag the word's grammar slot: is it a thing (noun), an action (verb), or a quality (adjective)? Second, read two sentences before and one sentence after to map the paragraph's motion—problem to solution, cause to effect, or contrast A versus B. In the Chile fog passage, 'dissipates' happens to mist over a warm desert floor if nets fail to catch it, and 'ephemeral' stands across a seesaw from 'steady year-round'. Plugging a plain-English synonym into that exact grammar slot confirms whether the whole paragraph still flows cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever a hard word stalls you in a Grade 7 passage, zoom out instead of zooming in. First, tag the word's grammar slot: is it a thing (noun), an action (verb), or a quality (adjective)? Second, read two sentences before and one sentence after to map the paragraph's motion—problem to solution, cause to effect, or contrast A versus B. In the Chile fog passage, 'dissipates' happens to mist over a warm desert floor if nets fail to catch it, and 'ephemeral' stands across a seesaw from 'steady year-round'. Plugging a plain-English synonym into that exact grammar slot confirms whether the whole paragraph still flows cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever a hard word stalls you in a Grade 7 passage, zoom out instead of zooming in. First, tag the word's grammar slot: is it a thing (noun), an action (verb), or a quality (adjective)? Second, read two sentences before and one sentence after to map the paragraph's motion—problem to solution, cause to effect, or contrast A versus B. In the Chile fog passage, 'dissipates' happens to mist over a warm desert floor if nets fail to catch it, and 'ephemeral' stands across a seesaw from 'steady year-round'. Plugging a plain-English synonym into that exact grammar slot confirms whether the whole paragraph still flows cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever a hard word stalls you in a Grade 7 passage, zoom out instead of zooming in. First, tag the word's grammar slot: is it a thing (noun), an action (verb), or a quality (adjective)? Second, read two sentences before and one sentence after to map the paragraph's motion—problem to solution, cause to effect, or contrast A versus B. In the Chile fog passage, 'dissipates' happens to mist over a warm desert floor if nets fail to catch it, and 'ephemeral' stands across a seesaw from 'steady year-round'. Plugging a plain-English synonym into that exact grammar slot confirms whether the whole paragraph still flows cleanly.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4a-transfer", title: "Paragraph-wide context clues: middle-school archaeology magazine",
     skillId: S_ccssEla7L4a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -291,10 +264,8 @@ const activities: Activity[] = [
   }, [
     "An archaeology article reports: 'For decades, historians dismissed the mud-brick granary as peripheral to trade; however, newly unearthed bronze weights, imported cedar beams, and tax tallies prove the site stood at the region's economic hub.' What does 'peripheral' mean from paragraph drift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An archaeology article reports: 'For decades, historians dismissed the mud-brick granary as peripheral to trade; however, newly unearthed bronze weights, imported cedar beams, and tax tallies prove the site stood at the region's economic hub.' What does 'peripheral' mean from paragraph drift? Answer with a single key word, number, tap, or card choice.",
-    "An archaeology article reports: 'For decades, historians dismissed the mud-brick granary as peripheral to trade; however, newly unearthed bronze weights, imported cedar beams, and tax tallies prove the site stood at the region's economic hub.' What does 'peripheral' mean from paragraph drift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt on the desk, an archaeology article reports: 'For decades, historians dismissed the mud-brick granary as peripheral to trade; however, newly unearthed bronze weights, imported cedar beams, and tax tallies prove the site stood at the region's economic hub.' What does 'peripheral' mean from paragraph drift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4a-show", title: "Paragraph-wide context clues: show what you know",
     skillId: S_ccssEla7L4a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4a","rubric-cards","help-cards"],
@@ -305,10 +276,8 @@ const activities: Activity[] = [
   }, [
     "Read this paragraph from a marine-biology report: 'Unlike solitary octopuses that guard lone crevices, cuttlefish sometimes congregate along shallow reefs each spring. Hundreds gather over a single patch of seagrass, flashing striped skin patterns to signal mates and rivals alike.' Which analysis best explains 'congregate'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this paragraph from a marine-biology report: 'Unlike solitary octopuses that guard lone crevices, cuttlefish sometimes congregate along shallow reefs each spring. Hundreds gather over a single patch of seagrass, flashing striped skin patterns to signal mates and rivals alike.' Which analysis best explains 'congregate'? Answer with a single key word, number, tap, or card choice.",
-    "Read this paragraph from a marine-biology report: 'Unlike solitary octopuses that guard lone crevices, cuttlefish sometimes congregate along shallow reefs each spring. Hundreds gather over a single patch of seagrass, flashing striped skin patterns to signal mates and rivals alike.' Which analysis best explains 'congregate'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt on the desk, read this paragraph from a marine-biology report: 'Unlike solitary octopuses that guard lone crevices, cuttlefish sometimes congregate along shallow reefs each spring. Hundreds gather over a single patch of seagrass, flashing striped skin patterns to signal mates and rivals alike.' Which analysis best explains 'congregate'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4b-instruction", title: "Bellicose, belligerent, rebel: worked example",
     skillId: S_ccssEla7L4b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4b","steps"],
@@ -317,10 +286,8 @@ const activities: Activity[] = [
   }, [
     "Latin and Greek roots act like master keys that open whole word families across history, science, and literature. Look at the Latin root 'bell-' (war, fight) threading through 'Broadsides of 1775': 'bellicose' pairs 'bell-' with '-ose' (full of) to mean eager to fight; 'belligerent' joins 'bell-' with 'ger-' (wage or carry on) to describe an aggressively hostile attitude; 'rebel' combines 're-' (back/against) with 'bell-' (war) to mean rising up against authority; and 'antebellum' attaches 'ante-' (before) to 'bell-' to name the period before a war. Pair that same structural habit with other high-utility Grade 7 roots—'chron-' (time) in 'chronicler' and 'contra-' (against) + 'dict-' (speak) in 'contradict'—and dense academic prose turns transparent. Follow the worked example step by step; replay or pause any part before continuing.",
     "Latin and Greek roots act like master keys that open whole word families across history, science, and literature. Look at the Latin root 'bell-' (war, fight) threading through 'Broadsides of 1775': 'bellicose' pairs 'bell-' with '-ose' (full of) to mean eager to fight; 'belligerent' joins 'bell-' with 'ger-' (wage or carry on) to describe an aggressively hostile attitude; 'rebel' combines 're-' (back/against) with 'bell-' (war) to mean rising up against authority; and 'antebellum' attaches 'ante-' (before) to 'bell-' to name the period before a war. Pair that same structural habit with other high-utility Grade 7 roots—'chron-' (time) in 'chronicler' and 'contra-' (against) + 'dict-' (speak) in 'contradict'—and dense academic prose turns transparent. Listen or read along; use a key word, tap, or card when ready.",
-    "Latin and Greek roots act like master keys that open whole word families across history, science, and literature. Look at the Latin root 'bell-' (war, fight) threading through 'Broadsides of 1775': 'bellicose' pairs 'bell-' with '-ose' (full of) to mean eager to fight; 'belligerent' joins 'bell-' with 'ger-' (wage or carry on) to describe an aggressively hostile attitude; 'rebel' combines 're-' (back/against) with 'bell-' (war) to mean rising up against authority; and 'antebellum' attaches 'ante-' (before) to 'bell-' to name the period before a war. Pair that same structural habit with other high-utility Grade 7 roots—'chron-' (time) in 'chronicler' and 'contra-' (against) + 'dict-' (speak) in 'contradict'—and dense academic prose turns transparent. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Latin and Greek roots act like master keys that open whole word families across history, science, and literature. Look at the Latin root 'bell-' (war, fight) threading through 'Broadsides of 1775': 'bellicose' pairs 'bell-' with '-ose' (full of) to mean eager to fight; 'belligerent' joins 'bell-' with 'ger-' (wage or carry on) to describe an aggressively hostile attitude; 'rebel' combines 're-' (back/against) with 'bell-' (war) to mean rising up against authority; and 'antebellum' attaches 'ante-' (before) to 'bell-' to name the period before a war. Pair that same structural habit with other high-utility Grade 7 roots—'chron-' (time) in 'chronicler' and 'contra-' (against) + 'dict-' (speak) in 'contradict'—and dense academic prose turns transparent.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4b-guided", title: "Bellicose, belligerent, rebel: guided practice",
     skillId: S_ccssEla7L4b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4b","steps"],
@@ -330,10 +297,8 @@ const activities: Activity[] = [
   }, [
     "In 'Broadsides of 1775', how does the prefix 'ante-' combine with the Latin root 'bell-' to define 'antebellum'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Broadsides of 1775', how does the prefix 'ante-' combine with the Latin root 'bell-' to define 'antebellum'? Answer with a single key word, number, tap, or card choice.",
-    "In 'Broadsides of 1775', how does the prefix 'ante-' combine with the Latin root 'bell-' to define 'antebellum'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt on the desk, in 'Broadsides of 1775', how does the prefix 'ante-' combine with the Latin root 'bell-' to define 'antebellum'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4b-independent", title: "Bellicose, belligerent, rebel: independent check",
     skillId: S_ccssEla7L4b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4b"],
@@ -343,10 +308,8 @@ const activities: Activity[] = [
   }, [
     "Look at the two root parts inside 'contradict' ('contra-' + 'dict-') in sentence 4 of the excerpt. What action was Hannah Mercer recording? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the two root parts inside 'contradict' ('contra-' + 'dict-') in sentence 4 of the excerpt. What action was Hannah Mercer recording? Answer with a single key word, number, tap, or card choice.",
-    "Look at the two root parts inside 'contradict' ('contra-' + 'dict-') in sentence 4 of the excerpt. What action was Hannah Mercer recording? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt on the desk, look at the two root parts inside 'contradict' ('contra-' + 'dict-') in sentence 4 of the excerpt. What action was Hannah Mercer recording? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4b-match", title: "Bellicose, belligerent, rebel: sort and match",
     skillId: S_ccssEla7L4b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4b"],
@@ -361,10 +324,8 @@ const activities: Activity[] = [
   }, [
     "Match each classical-root word from 'Broadsides of 1775' to the root-plus-affix breakdown that unlocks its meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each classical-root word from 'Broadsides of 1775' to the root-plus-affix breakdown that unlocks its meaning. Tap, slide, or name each matching pair.",
-    "Match each classical-root word from 'Broadsides of 1775' to the root-plus-affix breakdown that unlocks its meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt on the desk, match each classical-root word from 'Broadsides of 1775' to the root-plus-affix breakdown that unlocks its meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4b-check", title: "Bellicose, belligerent, rebel: formative check",
     skillId: S_ccssEla7L4b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4b","rubric-cards"],
@@ -374,10 +335,8 @@ const activities: Activity[] = [
   }, [
     "Knowing that 'bell-' means war and 're-' means back or against, which sentence uses 'rebellion' with precision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Knowing that 'bell-' means war and 're-' means back or against, which sentence uses 'rebellion' with precision? Answer with a single key word, number, tap, or card choice.",
-    "Knowing that 'bell-' means war and 're-' means back or against, which sentence uses 'rebellion' with precision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt on the desk, knowing that 'bell-' means war and 're-' means back or against, which sentence uses 'rebellion' with precision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4b-reteach", title: "Bellicose, belligerent, rebel: another way in",
     skillId: S_ccssEla7L4b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4b","steps"],
@@ -386,10 +345,8 @@ const activities: Activity[] = [
   }, [
     "When a long Grade 7 word looks intimidating, separate its bones—prefix, root, and suffix—before looking anywhere else. Keep a small bank of high-mileage middle-school roots on your desk: 'bell-' (war: bellicose, belligerent, rebel, antebellum), 'chron-' (time: chronicle, synchronize, anachronism), 'dict-' (speak: contradict, edict, verdict), 'tract-' (pull: extract, retract, protracted), and 'bene-/mal-' (good/bad: benevolent, malicious). Remember that spelling shifts slightly when roots meet prefixes—'re- + bell-' drops nothing, while 'in- + legal' becomes 'illegal'—so listen for the shared core meaning as well as the letters, then confirm how the suffix sets the part of speech. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a long Grade 7 word looks intimidating, separate its bones—prefix, root, and suffix—before looking anywhere else. Keep a small bank of high-mileage middle-school roots on your desk: 'bell-' (war: bellicose, belligerent, rebel, antebellum), 'chron-' (time: chronicle, synchronize, anachronism), 'dict-' (speak: contradict, edict, verdict), 'tract-' (pull: extract, retract, protracted), and 'bene-/mal-' (good/bad: benevolent, malicious). Remember that spelling shifts slightly when roots meet prefixes—'re- + bell-' drops nothing, while 'in- + legal' becomes 'illegal'—so listen for the shared core meaning as well as the letters, then confirm how the suffix sets the part of speech. Listen or read along; use a key word, tap, or card when ready.",
-    "When a long Grade 7 word looks intimidating, separate its bones—prefix, root, and suffix—before looking anywhere else. Keep a small bank of high-mileage middle-school roots on your desk: 'bell-' (war: bellicose, belligerent, rebel, antebellum), 'chron-' (time: chronicle, synchronize, anachronism), 'dict-' (speak: contradict, edict, verdict), 'tract-' (pull: extract, retract, protracted), and 'bene-/mal-' (good/bad: benevolent, malicious). Remember that spelling shifts slightly when roots meet prefixes—'re- + bell-' drops nothing, while 'in- + legal' becomes 'illegal'—so listen for the shared core meaning as well as the letters, then confirm how the suffix sets the part of speech. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: When a long Grade 7 word looks intimidating, separate its bones—prefix, root, and suffix—before looking anywhere else. Keep a small bank of high-mileage middle-school roots on your desk: 'bell-' (war: bellicose, belligerent, rebel, antebellum), 'chron-' (time: chronicle, synchronize, anachronism), 'dict-' (speak: contradict, edict, verdict), 'tract-' (pull: extract, retract, protracted), and 'bene-/mal-' (good/bad: benevolent, malicious). Remember that spelling shifts slightly when roots meet prefixes—'re- + bell-' drops nothing, while 'in- + legal' becomes 'illegal'—so listen for the shared core meaning as well as the letters, then confirm how the suffix sets the part of speech.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4b-transfer", title: "Bellicose, belligerent, rebel: world-history museum exhibit label",
     skillId: S_ccssEla7L4b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -400,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "A museum caption reads: 'After a protracted border dispute, diplomats issued a benevolent treaty that extracted tariffs on grain shipments.' Using 'pro-' (forward/long), 'tract-' (pull/draw), and 'bene-' (good), what does the caption tell visitors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum caption reads: 'After a protracted border dispute, diplomats issued a benevolent treaty that extracted tariffs on grain shipments.' Using 'pro-' (forward/long), 'tract-' (pull/draw), and 'bene-' (good), what does the caption tell visitors? Answer with a single key word, number, tap, or card choice.",
-    "A museum caption reads: 'After a protracted border dispute, diplomats issued a benevolent treaty that extracted tariffs on grain shipments.' Using 'pro-' (forward/long), 'tract-' (pull/draw), and 'bene-' (good), what does the caption tell visitors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt on the desk, a museum caption reads: 'After a protracted border dispute, diplomats issued a benevolent treaty that extracted tariffs on grain shipments.' Using 'pro-' (forward/long), 'tract-' (pull/draw), and 'bene-' (good), what does the caption tell visitors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4b-show", title: "Bellicose, belligerent, rebel: show what you know",
     skillId: S_ccssEla7L4b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4b","rubric-cards","help-cards"],
@@ -414,10 +369,8 @@ const activities: Activity[] = [
   }, [
     "A seventh-grade literary essay says: 'The character's bellicose speech reveals a deeply entrenched skepticism, yet a single chronological error in his timeline exposes his claim as an anachronism.' Using 'bell-' (war), 'chron-' (time), and 'ana-' (back/out of place), what does the essayist mean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh-grade literary essay says: 'The character's bellicose speech reveals a deeply entrenched skepticism, yet a single chronological error in his timeline exposes his claim as an anachronism.' Using 'bell-' (war), 'chron-' (time), and 'ana-' (back/out of place), what does the essayist mean? Answer with a single key word, number, tap, or card choice.",
-    "A seventh-grade literary essay says: 'The character's bellicose speech reveals a deeply entrenched skepticism, yet a single chronological error in his timeline exposes his claim as an anachronism.' Using 'bell-' (war), 'chron-' (time), and 'ana-' (back/out of place), what does the essayist mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt on the desk, a seventh-grade literary essay says: 'The character's bellicose speech reveals a deeply entrenched skepticism, yet a single chronological error in his timeline exposes his claim as an anachronism.' Using 'bell-' (war), 'chron-' (time), and 'ana-' (back/out of place), what does the essayist mean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4c-instruction", title: "Reach for the specialized reference: worked example",
     skillId: S_ccssEla7L4c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4c","steps"],
@@ -426,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Middle-school readers encounter words that require different kinds of reference tools depending on what is still fuzzy: pronunciation, exact part of speech, specialized technical sense, word origin, or stylistic alternatives. A general classroom dictionary gives broad definitions, syllable stress, and parts of speech—for example, distinguishing 'pitch' as a noun (musical frequency) from 'pitch' as a verb (throw or slant). Yet when 'timbre' looks like 'timber' (wood) or 'subito piano' appears in a musical score, a specialized music dictionary or pronunciation guide is far sharper: it shows '/ˈtæmbər/' (tone color, not '/ˈtɪmbər/' lumber) and translates Italian score dynamics accurately. Picking the right reference first saves time and eliminates textbook-style misreadings. Follow the worked example step by step; replay or pause any part before continuing.",
     "Middle-school readers encounter words that require different kinds of reference tools depending on what is still fuzzy: pronunciation, exact part of speech, specialized technical sense, word origin, or stylistic alternatives. A general classroom dictionary gives broad definitions, syllable stress, and parts of speech—for example, distinguishing 'pitch' as a noun (musical frequency) from 'pitch' as a verb (throw or slant). Yet when 'timbre' looks like 'timber' (wood) or 'subito piano' appears in a musical score, a specialized music dictionary or pronunciation guide is far sharper: it shows '/ˈtæmbər/' (tone color, not '/ˈtɪmbər/' lumber) and translates Italian score dynamics accurately. Picking the right reference first saves time and eliminates textbook-style misreadings. Listen or read along; use a key word, tap, or card when ready.",
-    "Middle-school readers encounter words that require different kinds of reference tools depending on what is still fuzzy: pronunciation, exact part of speech, specialized technical sense, word origin, or stylistic alternatives. A general classroom dictionary gives broad definitions, syllable stress, and parts of speech—for example, distinguishing 'pitch' as a noun (musical frequency) from 'pitch' as a verb (throw or slant). Yet when 'timbre' looks like 'timber' (wood) or 'subito piano' appears in a musical score, a specialized music dictionary or pronunciation guide is far sharper: it shows '/ˈtæmbər/' (tone color, not '/ˈtɪmbər/' lumber) and translates Italian score dynamics accurately. Picking the right reference first saves time and eliminates textbook-style misreadings. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Reference Selector Chart (General Dictionary | Pronouncing Guide | Subject Glossary | Etymology Reference | Thesaurus) and a symphony acoustics brief mirroring the lesson board while reading aloud; no response is required yet. Say: Middle-school readers encounter words that require different kinds of reference tools depending on what is still fuzzy: pronunciation, exact part of speech, specialized technical sense, word origin, or stylistic alternatives. A general classroom dictionary gives broad definitions, syllable stress, and parts of speech—for example, distinguishing 'pitch' as a noun (musical frequency) from 'pitch' as a verb (throw or slant). Yet when 'timbre' looks like 'timber' (wood) or 'subito piano' appears in a musical score, a specialized music dictionary or pronunciation guide is far sharper: it shows '/ˈtæmbər/' (tone color, not '/ˈtɪmbər/' lumber) and translates Italian score dynamics accurately. Picking the right reference first saves time and eliminates textbook-style misreadings.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4c-guided", title: "Reach for the specialized reference: guided practice",
     skillId: S_ccssEla7L4c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4c","steps"],
@@ -439,10 +390,8 @@ const activities: Activity[] = [
   }, [
     "A seventh grader reading 'Rehearsal Notes from Hall B' wants to know how to pronounce 'timbre' aloud and confirm its exact acoustic definition. Which reference tool fits this task best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh grader reading 'Rehearsal Notes from Hall B' wants to know how to pronounce 'timbre' aloud and confirm its exact acoustic definition. Which reference tool fits this task best? Answer with a single key word, number, tap, or card choice.",
-    "A seventh grader reading 'Rehearsal Notes from Hall B' wants to know how to pronounce 'timbre' aloud and confirm its exact acoustic definition. Which reference tool fits this task best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reference Selector Chart (General Dictionary | Pronouncing Guide | Subject Glossary | Etymology Reference | Thesaurus) and a symphony acoustics brief on the desk, a seventh grader reading 'Rehearsal Notes from Hall B' wants to know how to pronounce 'timbre' aloud and confirm its exact acoustic definition. Which reference tool fits this task best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4c-independent", title: "Reach for the specialized reference: independent check",
     skillId: S_ccssEla7L4c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4c"],
@@ -452,10 +401,8 @@ const activities: Activity[] = [
   }, [
     "In the excerpt, the bassoonist encounters 'subito piano' at measure 42 and knows 'piano' is a keyboard instrument in everyday English. Which reference clarifies this score direction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the excerpt, the bassoonist encounters 'subito piano' at measure 42 and knows 'piano' is a keyboard instrument in everyday English. Which reference clarifies this score direction? Answer with a single key word, number, tap, or card choice.",
-    "In the excerpt, the bassoonist encounters 'subito piano' at measure 42 and knows 'piano' is a keyboard instrument in everyday English. Which reference clarifies this score direction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reference Selector Chart (General Dictionary | Pronouncing Guide | Subject Glossary | Etymology Reference | Thesaurus) and a symphony acoustics brief on the desk, in the excerpt, the bassoonist encounters 'subito piano' at measure 42 and knows 'piano' is a keyboard instrument in everyday English. Which reference clarifies this score direction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4c-match", title: "Reach for the specialized reference: sort and match",
     skillId: S_ccssEla7L4c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4c"],
@@ -470,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "Match each student lookup question from 'Rehearsal Notes from Hall B' to the specialized or general reference designed to answer it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each student lookup question from 'Rehearsal Notes from Hall B' to the specialized or general reference designed to answer it. Tap, slide, or name each matching pair.",
-    "Match each student lookup question from 'Rehearsal Notes from Hall B' to the specialized or general reference designed to answer it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Reference Selector Chart (General Dictionary | Pronouncing Guide | Subject Glossary | Etymology Reference | Thesaurus) and a symphony acoustics brief on the desk, match each student lookup question from 'Rehearsal Notes from Hall B' to the specialized or general reference designed to answer it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4c-check", title: "Reach for the specialized reference: formative check",
     skillId: S_ccssEla7L4c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4c","rubric-cards"],
@@ -483,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a dictionary entry for 'pitch' lists four noun senses (musical frequency, sticky tar, sales appeal, sports field) and two verb senses. How should a reader use the entry for the final sentence of Hall B's notes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a dictionary entry for 'pitch' lists four noun senses (musical frequency, sticky tar, sales appeal, sports field) and two verb senses. How should a reader use the entry for the final sentence of Hall B's notes? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a dictionary entry for 'pitch' lists four noun senses (musical frequency, sticky tar, sales appeal, sports field) and two verb senses. How should a reader use the entry for the final sentence of Hall B's notes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reference Selector Chart (General Dictionary | Pronouncing Guide | Subject Glossary | Etymology Reference | Thesaurus) and a symphony acoustics brief on the desk, suppose a dictionary entry for 'pitch' lists four noun senses (musical frequency, sticky tar, sales appeal, sports field) and two verb senses. How should a reader use the entry for the final sentence of Hall B's notes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4c-reteach", title: "Reach for the specialized reference: another way in",
     skillId: S_ccssEla7L4c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4c","steps"],
@@ -495,10 +438,8 @@ const activities: Activity[] = [
   }, [
     "Treat reference tools like specialized wrenches in a workshop rather than treating every lookup the same. Need exact spelling, syllable stress, pronunciation symbols, or part of speech? Open a reliable print or digital general dictionary and read ALL the numbered senses plus domain tags like '(Music)' or '(Law)'. Need an exact discipline term such as 'subito piano', 'habeas corpus', or 'mitosis'? Go straight to a subject glossary or specialized encyclopedia. Need to trace how a word shifted across centuries? Consult an etymology dictionary. Need a sharper synonym after you already understand the word? Only then reach for a thesaurus—and verify the new word's nuance back in a dictionary. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat reference tools like specialized wrenches in a workshop rather than treating every lookup the same. Need exact spelling, syllable stress, pronunciation symbols, or part of speech? Open a reliable print or digital general dictionary and read ALL the numbered senses plus domain tags like '(Music)' or '(Law)'. Need an exact discipline term such as 'subito piano', 'habeas corpus', or 'mitosis'? Go straight to a subject glossary or specialized encyclopedia. Need to trace how a word shifted across centuries? Consult an etymology dictionary. Need a sharper synonym after you already understand the word? Only then reach for a thesaurus—and verify the new word's nuance back in a dictionary. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat reference tools like specialized wrenches in a workshop rather than treating every lookup the same. Need exact spelling, syllable stress, pronunciation symbols, or part of speech? Open a reliable print or digital general dictionary and read ALL the numbered senses plus domain tags like '(Music)' or '(Law)'. Need an exact discipline term such as 'subito piano', 'habeas corpus', or 'mitosis'? Go straight to a subject glossary or specialized encyclopedia. Need to trace how a word shifted across centuries? Consult an etymology dictionary. Need a sharper synonym after you already understand the word? Only then reach for a thesaurus—and verify the new word's nuance back in a dictionary. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Reference Selector Chart (General Dictionary | Pronouncing Guide | Subject Glossary | Etymology Reference | Thesaurus) and a symphony acoustics brief mirroring the lesson board while reading aloud; no response is required yet. Say: Treat reference tools like specialized wrenches in a workshop rather than treating every lookup the same. Need exact spelling, syllable stress, pronunciation symbols, or part of speech? Open a reliable print or digital general dictionary and read ALL the numbered senses plus domain tags like '(Music)' or '(Law)'. Need an exact discipline term such as 'subito piano', 'habeas corpus', or 'mitosis'? Go straight to a subject glossary or specialized encyclopedia. Need to trace how a word shifted across centuries? Consult an etymology dictionary. Need a sharper synonym after you already understand the word? Only then reach for a thesaurus—and verify the new word's nuance back in a dictionary.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4c-transfer", title: "Reach for the specialized reference: civics mock-trial preparation",
     skillId: S_ccssEla7L4c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -509,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "While preparing a mock-trial brief, a student sees the Latin legal phrase 'pro bono' and the verb 'sustain' in 'The judge will sustain the objection.' Which reference strategy resolves both accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While preparing a mock-trial brief, a student sees the Latin legal phrase 'pro bono' and the verb 'sustain' in 'The judge will sustain the objection.' Which reference strategy resolves both accurately? Answer with a single key word, number, tap, or card choice.",
-    "While preparing a mock-trial brief, a student sees the Latin legal phrase 'pro bono' and the verb 'sustain' in 'The judge will sustain the objection.' Which reference strategy resolves both accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reference Selector Chart (General Dictionary | Pronouncing Guide | Subject Glossary | Etymology Reference | Thesaurus) and a symphony acoustics brief on the desk, while preparing a mock-trial brief, a student sees the Latin legal phrase 'pro bono' and the verb 'sustain' in 'The judge will sustain the objection.' Which reference strategy resolves both accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4c-show", title: "Reach for the specialized reference: show what you know",
     skillId: S_ccssEla7L4c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4c","rubric-cards","help-cards"],
@@ -523,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "A seventh-grade science-fair student reads: 'The botanist examined the lichen's thallus under a dissecting scope and noted its symbiotic algae.' The student needs both the pronunciation of 'lichen' and the exact botanical meaning of 'thallus'. Which reference plan works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh-grade science-fair student reads: 'The botanist examined the lichen's thallus under a dissecting scope and noted its symbiotic algae.' The student needs both the pronunciation of 'lichen' and the exact botanical meaning of 'thallus'. Which reference plan works best? Answer with a single key word, number, tap, or card choice.",
-    "A seventh-grade science-fair student reads: 'The botanist examined the lichen's thallus under a dissecting scope and noted its symbiotic algae.' The student needs both the pronunciation of 'lichen' and the exact botanical meaning of 'thallus'. Which reference plan works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reference Selector Chart (General Dictionary | Pronouncing Guide | Subject Glossary | Etymology Reference | Thesaurus) and a symphony acoustics brief on the desk, a seventh-grade science-fair student reads: 'The botanist examined the lichen's thallus under a dissecting scope and noted its symbiotic algae.' The student needs both the pronunciation of 'lichen' and the exact botanical meaning of 'thallus'. Which reference plan works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4d-instruction", title: "Verification as a reflex: worked example",
     skillId: S_ccssEla7L4d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4d","steps"],
@@ -535,10 +472,8 @@ const activities: Activity[] = [
   }, [
     "A first guess about an unknown or multiple-meaning word is a hypothesis, not a final verdict—strong Grade 7 readers verify it automatically before building comprehension on top of it. Watch what happens in 'Inside Waitomo's Limestone Vault' if you stop at your first hunch: someone who knows 'sanction' from the news as 'impose a penalty' would misread 'rangers also sanction quiet boardwalk tours' as a ban! Stress-testing that working meaning against the contrast 'while strictly prohibiting flash photography' exposes the contradiction immediately, and a quick dictionary check confirms that 'sanction' is a contranym meaning 'officially approve' here. The same reflex catches 'tempering' (moderating, not losing one's temper) and separates chemical 'precipitate' (form a solid from solution) from everyday 'precipitate' (trigger suddenly). Follow the worked example step by step; replay or pause any part before continuing.",
     "A first guess about an unknown or multiple-meaning word is a hypothesis, not a final verdict—strong Grade 7 readers verify it automatically before building comprehension on top of it. Watch what happens in 'Inside Waitomo's Limestone Vault' if you stop at your first hunch: someone who knows 'sanction' from the news as 'impose a penalty' would misread 'rangers also sanction quiet boardwalk tours' as a ban! Stress-testing that working meaning against the contrast 'while strictly prohibiting flash photography' exposes the contradiction immediately, and a quick dictionary check confirms that 'sanction' is a contranym meaning 'officially approve' here. The same reflex catches 'tempering' (moderating, not losing one's temper) and separates chemical 'precipitate' (form a solid from solution) from everyday 'precipitate' (trigger suddenly). Listen or read along; use a key word, tap, or card when ready.",
-    "A first guess about an unknown or multiple-meaning word is a hypothesis, not a final verdict—strong Grade 7 readers verify it automatically before building comprehension on top of it. Watch what happens in 'Inside Waitomo's Limestone Vault' if you stop at your first hunch: someone who knows 'sanction' from the news as 'impose a penalty' would misread 'rangers also sanction quiet boardwalk tours' as a ban! Stress-testing that working meaning against the contrast 'while strictly prohibiting flash photography' exposes the contradiction immediately, and a quick dictionary check confirms that 'sanction' is a contranym meaning 'officially approve' here. The same reflex catches 'tempering' (moderating, not losing one's temper) and separates chemical 'precipitate' (form a solid from solution) from everyday 'precipitate' (trigger suddenly). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Two-Column Verification Log (Working Guess | Stress-Test Evidence & Revised Meaning) and a limestone-cave science passage mirroring the lesson board while reading aloud; no response is required yet. Say: A first guess about an unknown or multiple-meaning word is a hypothesis, not a final verdict—strong Grade 7 readers verify it automatically before building comprehension on top of it. Watch what happens in 'Inside Waitomo's Limestone Vault' if you stop at your first hunch: someone who knows 'sanction' from the news as 'impose a penalty' would misread 'rangers also sanction quiet boardwalk tours' as a ban! Stress-testing that working meaning against the contrast 'while strictly prohibiting flash photography' exposes the contradiction immediately, and a quick dictionary check confirms that 'sanction' is a contranym meaning 'officially approve' here. The same reflex catches 'tempering' (moderating, not losing one's temper) and separates chemical 'precipitate' (form a solid from solution) from everyday 'precipitate' (trigger suddenly).",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4d-guided", title: "Verification as a reflex: guided practice",
     skillId: S_ccssEla7L4d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4d","steps"],
@@ -548,10 +483,8 @@ const activities: Activity[] = [
   }, [
     "A student initially guesses that 'sanction' in the final sentence means 'punish or ban'. What happens when the student stress-tests that guess against the rest of the sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student initially guesses that 'sanction' in the final sentence means 'punish or ban'. What happens when the student stress-tests that guess against the rest of the sentence? Answer with a single key word, number, tap, or card choice.",
-    "A student initially guesses that 'sanction' in the final sentence means 'punish or ban'. What happens when the student stress-tests that guess against the rest of the sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Verification Log (Working Guess | Stress-Test Evidence & Revised Meaning) and a limestone-cave science passage on the desk, a student initially guesses that 'sanction' in the final sentence means 'punish or ban'. What happens when the student stress-tests that guess against the rest of the sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4d-independent", title: "Verification as a reflex: independent check",
     skillId: S_ccssEla7L4d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4d"],
@@ -561,10 +494,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a reader guesses 'tempering' in 'tempering visitor enthusiasm with firm conservation rules' means 'making visitors angry'. Which verification step catches and corrects that slip? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a reader guesses 'tempering' in 'tempering visitor enthusiasm with firm conservation rules' means 'making visitors angry'. Which verification step catches and corrects that slip? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a reader guesses 'tempering' in 'tempering visitor enthusiasm with firm conservation rules' means 'making visitors angry'. Which verification step catches and corrects that slip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Verification Log (Working Guess | Stress-Test Evidence & Revised Meaning) and a limestone-cave science passage on the desk, suppose a reader guesses 'tempering' in 'tempering visitor enthusiasm with firm conservation rules' means 'making visitors angry'. Which verification step catches and corrects that slip? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4d-match", title: "Verification as a reflex: sort and match",
     skillId: S_ccssEla7L4d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4d"],
@@ -579,10 +510,8 @@ const activities: Activity[] = [
   }, [
     "Match each preliminary word guess from 'Inside Waitomo's Limestone Vault' to the verification finding that confirms or revises it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each preliminary word guess from 'Inside Waitomo's Limestone Vault' to the verification finding that confirms or revises it. Tap, slide, or name each matching pair.",
-    "Match each preliminary word guess from 'Inside Waitomo's Limestone Vault' to the verification finding that confirms or revises it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Two-Column Verification Log (Working Guess | Stress-Test Evidence & Revised Meaning) and a limestone-cave science passage on the desk, match each preliminary word guess from 'Inside Waitomo's Limestone Vault' to the verification finding that confirms or revises it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4d-check", title: "Verification as a reflex: formative check",
     skillId: S_ccssEla7L4d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4d","rubric-cards"],
@@ -592,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Why does the author pair two different uses of 'precipitate' inside the same sentence of the cave passage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the author pair two different uses of 'precipitate' inside the same sentence of the cave passage? Answer with a single key word, number, tap, or card choice.",
-    "Why does the author pair two different uses of 'precipitate' inside the same sentence of the cave passage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Verification Log (Working Guess | Stress-Test Evidence & Revised Meaning) and a limestone-cave science passage on the desk, why does the author pair two different uses of 'precipitate' inside the same sentence of the cave passage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4d-reteach", title: "Verification as a reflex: another way in",
     skillId: S_ccssEla7L4d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-4d","steps"],
@@ -604,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Build a two-second verification reflex after every inferred word meaning: Test It, Don't Trust It. Step 1: Substitute your plain-English guess directly into the original sentence and read the entire sentence aloud in your head. Does the logic still agree with the surrounding contrasts, causes, and tone? Step 2: Watch especially for false friends and contranyms—words like 'sanction' (approve OR penalize), 'oversight' (watchful supervision OR accidental omission), and 'temper' (moderate OR angry mood). Whenever a substitution feels bumpy or contradicts the next clause, open a dictionary immediately to check numbered senses and confirm the exact match. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a two-second verification reflex after every inferred word meaning: Test It, Don't Trust It. Step 1: Substitute your plain-English guess directly into the original sentence and read the entire sentence aloud in your head. Does the logic still agree with the surrounding contrasts, causes, and tone? Step 2: Watch especially for false friends and contranyms—words like 'sanction' (approve OR penalize), 'oversight' (watchful supervision OR accidental omission), and 'temper' (moderate OR angry mood). Whenever a substitution feels bumpy or contradicts the next clause, open a dictionary immediately to check numbered senses and confirm the exact match. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a two-second verification reflex after every inferred word meaning: Test It, Don't Trust It. Step 1: Substitute your plain-English guess directly into the original sentence and read the entire sentence aloud in your head. Does the logic still agree with the surrounding contrasts, causes, and tone? Step 2: Watch especially for false friends and contranyms—words like 'sanction' (approve OR penalize), 'oversight' (watchful supervision OR accidental omission), and 'temper' (moderate OR angry mood). Whenever a substitution feels bumpy or contradicts the next clause, open a dictionary immediately to check numbered senses and confirm the exact match. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Two-Column Verification Log (Working Guess | Stress-Test Evidence & Revised Meaning) and a limestone-cave science passage mirroring the lesson board while reading aloud; no response is required yet. Say: Build a two-second verification reflex after every inferred word meaning: Test It, Don't Trust It. Step 1: Substitute your plain-English guess directly into the original sentence and read the entire sentence aloud in your head. Does the logic still agree with the surrounding contrasts, causes, and tone? Step 2: Watch especially for false friends and contranyms—words like 'sanction' (approve OR penalize), 'oversight' (watchful supervision OR accidental omission), and 'temper' (moderate OR angry mood). Whenever a substitution feels bumpy or contradicts the next clause, open a dictionary immediately to check numbered senses and confirm the exact match.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4d-transfer", title: "Verification as a reflex: school newspaper editorial review",
     skillId: S_ccssEla7L4d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -618,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "A student editorial states: 'Thanks to strict budget oversight by the student treasurer, every club receipt was logged on time.' A reader first guesses 'oversight' means 'a careless mistake'. What should the reader do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student editorial states: 'Thanks to strict budget oversight by the student treasurer, every club receipt was logged on time.' A reader first guesses 'oversight' means 'a careless mistake'. What should the reader do next? Answer with a single key word, number, tap, or card choice.",
-    "A student editorial states: 'Thanks to strict budget oversight by the student treasurer, every club receipt was logged on time.' A reader first guesses 'oversight' means 'a careless mistake'. What should the reader do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Verification Log (Working Guess | Stress-Test Evidence & Revised Meaning) and a limestone-cave science passage on the desk, a student editorial states: 'Thanks to strict budget oversight by the student treasurer, every club receipt was logged on time.' A reader first guesses 'oversight' means 'a careless mistake'. What should the reader do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-4d-show", title: "Verification as a reflex: show what you know",
     skillId: S_ccssEla7L4d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-4d","rubric-cards","help-cards"],
@@ -632,10 +555,8 @@ const activities: Activity[] = [
   }, [
     "Read this history excerpt: 'Though the envoy appeared impassive during the heated tariff talks, her private letters reveal sharp anxiety over the harbor blockade.' A student initially guesses 'impassive' means 'impassioned and furious'. Which verification response demonstrates Grade 7 mastery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this history excerpt: 'Though the envoy appeared impassive during the heated tariff talks, her private letters reveal sharp anxiety over the harbor blockade.' A student initially guesses 'impassive' means 'impassioned and furious'. Which verification response demonstrates Grade 7 mastery? Answer with a single key word, number, tap, or card choice.",
-    "Read this history excerpt: 'Though the envoy appeared impassive during the heated tariff talks, her private letters reveal sharp anxiety over the harbor blockade.' A student initially guesses 'impassive' means 'impassioned and furious'. Which verification response demonstrates Grade 7 mastery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Verification Log (Working Guess | Stress-Test Evidence & Revised Meaning) and a limestone-cave science passage on the desk, read this history excerpt: 'Though the envoy appeared impassive during the heated tariff talks, her private letters reveal sharp anxiety over the harbor blockade.' A student initially guesses 'impassive' means 'impassioned and furious'. Which verification response demonstrates Grade 7 mastery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5-instruction", title: "Allusion, analogy, and register together: worked example",
     skillId: S_ccssEla7L5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-5","steps"],
@@ -644,10 +565,8 @@ const activities: Activity[] = [
   }, [
     "Mature Grade 7 reading weaves three layers of figurative and lexical nuance together: allusions, analogies, and register shifts. First, an allusion borrows a compact story from mythology, literature, or history—calling a recurring glitch a 'Sisyphus loop' invokes the Greek myth of endlessly pushing a boulder uphill, while 'Achilles' heel' signals a single decisive vulnerability. Second, an analogy clarifies an unfamiliar process by mapping a structural relationship: debugging without a log relates to wandering an unlit basement without a map because both waste energy lacking orientation. Third, word nuance and register shift meaning to fit audience and tone—'intentional torque optimization' projects technical authority for judges, whereas 'scrappy uphill climber' radiates team pride among peers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Mature Grade 7 reading weaves three layers of figurative and lexical nuance together: allusions, analogies, and register shifts. First, an allusion borrows a compact story from mythology, literature, or history—calling a recurring glitch a 'Sisyphus loop' invokes the Greek myth of endlessly pushing a boulder uphill, while 'Achilles' heel' signals a single decisive vulnerability. Second, an analogy clarifies an unfamiliar process by mapping a structural relationship: debugging without a log relates to wandering an unlit basement without a map because both waste energy lacking orientation. Third, word nuance and register shift meaning to fit audience and tone—'intentional torque optimization' projects technical authority for judges, whereas 'scrappy uphill climber' radiates team pride among peers. Listen or read along; use a key word, tap, or card when ready.",
-    "Mature Grade 7 reading weaves three layers of figurative and lexical nuance together: allusions, analogies, and register shifts. First, an allusion borrows a compact story from mythology, literature, or history—calling a recurring glitch a 'Sisyphus loop' invokes the Greek myth of endlessly pushing a boulder uphill, while 'Achilles' heel' signals a single decisive vulnerability. Second, an analogy clarifies an unfamiliar process by mapping a structural relationship: debugging without a log relates to wandering an unlit basement without a map because both waste energy lacking orientation. Third, word nuance and register shift meaning to fit audience and tone—'intentional torque optimization' projects technical authority for judges, whereas 'scrappy uphill climber' radiates team pride among peers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Lens Nuance Card (Allusion | Logical Analogy | Register & Tone) and a robotics-competition feature article mirroring the lesson board while reading aloud; no response is required yet. Say: Mature Grade 7 reading weaves three layers of figurative and lexical nuance together: allusions, analogies, and register shifts. First, an allusion borrows a compact story from mythology, literature, or history—calling a recurring glitch a 'Sisyphus loop' invokes the Greek myth of endlessly pushing a boulder uphill, while 'Achilles' heel' signals a single decisive vulnerability. Second, an analogy clarifies an unfamiliar process by mapping a structural relationship: debugging without a log relates to wandering an unlit basement without a map because both waste energy lacking orientation. Third, word nuance and register shift meaning to fit audience and tone—'intentional torque optimization' projects technical authority for judges, whereas 'scrappy uphill climber' radiates team pride among peers.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5-guided", title: "Allusion, analogy, and register together: guided practice",
     skillId: S_ccssEla7L5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-5","steps"],
@@ -657,10 +576,8 @@ const activities: Activity[] = [
   }, [
     "In 'The Sisyphus Bug in Prototype Four', what does the mythological allusion 'Achilles' heel' communicate about the battery weight limit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'The Sisyphus Bug in Prototype Four', what does the mythological allusion 'Achilles' heel' communicate about the battery weight limit? Answer with a single key word, number, tap, or card choice.",
-    "In 'The Sisyphus Bug in Prototype Four', what does the mythological allusion 'Achilles' heel' communicate about the battery weight limit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Lens Nuance Card (Allusion | Logical Analogy | Register & Tone) and a robotics-competition feature article on the desk, in 'The Sisyphus Bug in Prototype Four', what does the mythological allusion 'Achilles' heel' communicate about the battery weight limit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5-independent", title: "Allusion, analogy, and register together: independent check",
     skillId: S_ccssEla7L5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5"],
@@ -670,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "How does Coach Patel's analogy—comparing debugging without an error log to searching an unlit basement without a map—deepen a reader's grasp of the team's problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does Coach Patel's analogy—comparing debugging without an error log to searching an unlit basement without a map—deepen a reader's grasp of the team's problem? Answer with a single key word, number, tap, or card choice.",
-    "How does Coach Patel's analogy—comparing debugging without an error log to searching an unlit basement without a map—deepen a reader's grasp of the team's problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Lens Nuance Card (Allusion | Logical Analogy | Register & Tone) and a robotics-competition feature article on the desk, how does Coach Patel's analogy—comparing debugging without an error log to searching an unlit basement without a map—deepen a reader's grasp of the team's problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5-match", title: "Allusion, analogy, and register together: sort and match",
     skillId: S_ccssEla7L5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5"],
@@ -688,10 +603,8 @@ const activities: Activity[] = [
   }, [
     "Sort each phrase from 'The Sisyphus Bug in Prototype Four' into the figurative or word-nuance device the author is deploying. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each phrase from 'The Sisyphus Bug in Prototype Four' into the figurative or word-nuance device the author is deploying. Tap, slide, or name each matching pair.",
-    "Sort each phrase from 'The Sisyphus Bug in Prototype Four' into the figurative or word-nuance device the author is deploying. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Three-Lens Nuance Card (Allusion | Logical Analogy | Register & Tone) and a robotics-competition feature article on the desk, sort each phrase from 'The Sisyphus Bug in Prototype Four' into the figurative or word-nuance device the author is deploying. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5-check", title: "Allusion, analogy, and register together: formative check",
     skillId: S_ccssEla7L5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5","rubric-cards"],
@@ -701,10 +614,8 @@ const activities: Activity[] = [
   }, [
     "Why does the author contrast the captain's judging-room phrasing ('intentional torque optimization') with her hallway phrasing ('scrappy uphill climber')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the author contrast the captain's judging-room phrasing ('intentional torque optimization') with her hallway phrasing ('scrappy uphill climber')? Answer with a single key word, number, tap, or card choice.",
-    "Why does the author contrast the captain's judging-room phrasing ('intentional torque optimization') with her hallway phrasing ('scrappy uphill climber')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Lens Nuance Card (Allusion | Logical Analogy | Register & Tone) and a robotics-competition feature article on the desk, why does the author contrast the captain's judging-room phrasing ('intentional torque optimization') with her hallway phrasing ('scrappy uphill climber')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5-reteach", title: "Allusion, analogy, and register together: another way in",
     skillId: S_ccssEla7L5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-5","steps"],
@@ -713,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "When you read a layered Grade 7 essay or story, ask three quick questions about standout expressions. Question 1 (Allusion): Does this phrase name a famous myth, historical figure, or literary work—like Sisyphus, Pandora's box, or a Trojan horse—to pack an entire storyline into two words? Question 2 (Analogy): Is the author lining up two situations that share the same hidden logic, even though the topics look totally different? Question 3 (Nuance & Register): Why did the speaker pick this specific phrasing for THIS audience instead of a casual or formal cousin? Answering all three unlocks both the literal message and the writer's craft. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you read a layered Grade 7 essay or story, ask three quick questions about standout expressions. Question 1 (Allusion): Does this phrase name a famous myth, historical figure, or literary work—like Sisyphus, Pandora's box, or a Trojan horse—to pack an entire storyline into two words? Question 2 (Analogy): Is the author lining up two situations that share the same hidden logic, even though the topics look totally different? Question 3 (Nuance & Register): Why did the speaker pick this specific phrasing for THIS audience instead of a casual or formal cousin? Answering all three unlocks both the literal message and the writer's craft. Listen or read along; use a key word, tap, or card when ready.",
-    "When you read a layered Grade 7 essay or story, ask three quick questions about standout expressions. Question 1 (Allusion): Does this phrase name a famous myth, historical figure, or literary work—like Sisyphus, Pandora's box, or a Trojan horse—to pack an entire storyline into two words? Question 2 (Analogy): Is the author lining up two situations that share the same hidden logic, even though the topics look totally different? Question 3 (Nuance & Register): Why did the speaker pick this specific phrasing for THIS audience instead of a casual or formal cousin? Answering all three unlocks both the literal message and the writer's craft. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Lens Nuance Card (Allusion | Logical Analogy | Register & Tone) and a robotics-competition feature article mirroring the lesson board while reading aloud; no response is required yet. Say: When you read a layered Grade 7 essay or story, ask three quick questions about standout expressions. Question 1 (Allusion): Does this phrase name a famous myth, historical figure, or literary work—like Sisyphus, Pandora's box, or a Trojan horse—to pack an entire storyline into two words? Question 2 (Analogy): Is the author lining up two situations that share the same hidden logic, even though the topics look totally different? Question 3 (Nuance & Register): Why did the speaker pick this specific phrasing for THIS audience instead of a casual or formal cousin? Answering all three unlocks both the literal message and the writer's craft.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5-transfer", title: "Allusion, analogy, and register together: civic environmental-policy podcast",
     skillId: S_ccssEla7L5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -727,10 +636,8 @@ const activities: Activity[] = [
   }, [
     "A host remarks: 'Opening the protected wetland to commercial paving could become a Pandora's box for coastal flooding; treating marshes like vacant lots is like pulling mortar out of a brick seawall.' Which analysis captures BOTH devices accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A host remarks: 'Opening the protected wetland to commercial paving could become a Pandora's box for coastal flooding; treating marshes like vacant lots is like pulling mortar out of a brick seawall.' Which analysis captures BOTH devices accurately? Answer with a single key word, number, tap, or card choice.",
-    "A host remarks: 'Opening the protected wetland to commercial paving could become a Pandora's box for coastal flooding; treating marshes like vacant lots is like pulling mortar out of a brick seawall.' Which analysis captures BOTH devices accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Lens Nuance Card (Allusion | Logical Analogy | Register & Tone) and a robotics-competition feature article on the desk, a host remarks: 'Opening the protected wetland to commercial paving could become a Pandora's box for coastal flooding; treating marshes like vacant lots is like pulling mortar out of a brick seawall.' Which analysis captures BOTH devices accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5-show", title: "Allusion, analogy, and register together: show what you know",
     skillId: S_ccssEla7L5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5","rubric-cards","help-cards"],
@@ -741,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "Read this literary-magazine review: 'In Chapter 6, Devon's generous gift of a free study guide proves to be a Trojan horse—packed with subtle errors meant to sink his rival. Yet while the principal's report labels the scheme \"academic misconduct,\" Devon's classmates whisper that it was \"cold-blooded sabotage.\"' What do the allusion and word-choice contrast accomplish together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this literary-magazine review: 'In Chapter 6, Devon's generous gift of a free study guide proves to be a Trojan horse—packed with subtle errors meant to sink his rival. Yet while the principal's report labels the scheme \"academic misconduct,\" Devon's classmates whisper that it was \"cold-blooded sabotage.\"' What do the allusion and word-choice contrast accomplish together? Answer with a single key word, number, tap, or card choice.",
-    "Read this literary-magazine review: 'In Chapter 6, Devon's generous gift of a free study guide proves to be a Trojan horse—packed with subtle errors meant to sink his rival. Yet while the principal's report labels the scheme \"academic misconduct,\" Devon's classmates whisper that it was \"cold-blooded sabotage.\"' What do the allusion and word-choice contrast accomplish together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Lens Nuance Card (Allusion | Logical Analogy | Register & Tone) and a robotics-competition feature article on the desk, read this literary-magazine review: 'In Chapter 6, Devon's generous gift of a free study guide proves to be a Trojan horse—packed with subtle errors meant to sink his rival. Yet while the principal's report labels the scheme \"academic misconduct,\" Devon's classmates whisper that it was \"cold-blooded sabotage.\"' What do the allusion and word-choice contrast accomplish together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5b-instruction", title: "Analogies: word pairs that rhyme in logic: worked example",
     skillId: S_ccssEla7L5b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-5b","steps"],
@@ -753,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "An analogy is a logical equation written in words—pair A relates to pair B in the exact same way, and naming that exact relationship unlocks unfamiliar words inside either pair. Before picking a match, build a tight bridge sentence for the first pair and test the second pair in the exact same direction. In 'From Sketchbook to Civic Mural', 'damp : saturated :: cool : frigid' is a degree-of-intensity bridge ('saturated' is an extreme level of 'damp', just as 'frigid' is an extreme level of 'cool'). Meanwhile, 'trowel : spread :: chisel : carve' maps tool-to-function, and 'tentative : bold' forms an antonym pair—so even if 'tentative' were new to you, its opposition to 'bold' immediately narrows its meaning to hesitant or uncertain. Follow the worked example step by step; replay or pause any part before continuing.",
     "An analogy is a logical equation written in words—pair A relates to pair B in the exact same way, and naming that exact relationship unlocks unfamiliar words inside either pair. Before picking a match, build a tight bridge sentence for the first pair and test the second pair in the exact same direction. In 'From Sketchbook to Civic Mural', 'damp : saturated :: cool : frigid' is a degree-of-intensity bridge ('saturated' is an extreme level of 'damp', just as 'frigid' is an extreme level of 'cool'). Meanwhile, 'trowel : spread :: chisel : carve' maps tool-to-function, and 'tentative : bold' forms an antonym pair—so even if 'tentative' were new to you, its opposition to 'bold' immediately narrows its meaning to hesitant or uncertain. Listen or read along; use a key word, tap, or card when ready.",
-    "An analogy is a logical equation written in words—pair A relates to pair B in the exact same way, and naming that exact relationship unlocks unfamiliar words inside either pair. Before picking a match, build a tight bridge sentence for the first pair and test the second pair in the exact same direction. In 'From Sketchbook to Civic Mural', 'damp : saturated :: cool : frigid' is a degree-of-intensity bridge ('saturated' is an extreme level of 'damp', just as 'frigid' is an extreme level of 'cool'). Meanwhile, 'trowel : spread :: chisel : carve' maps tool-to-function, and 'tentative : bold' forms an antonym pair—so even if 'tentative' were new to you, its opposition to 'bold' immediately narrows its meaning to hesitant or uncertain. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Analogy Relationship Bridge cards (Synonym | Antonym | Degree | Part-to-Whole | Cause-to-Effect | Tool-to-Function) and a studio-craft essay mirroring the lesson board while reading aloud; no response is required yet. Say: An analogy is a logical equation written in words—pair A relates to pair B in the exact same way, and naming that exact relationship unlocks unfamiliar words inside either pair. Before picking a match, build a tight bridge sentence for the first pair and test the second pair in the exact same direction. In 'From Sketchbook to Civic Mural', 'damp : saturated :: cool : frigid' is a degree-of-intensity bridge ('saturated' is an extreme level of 'damp', just as 'frigid' is an extreme level of 'cool'). Meanwhile, 'trowel : spread :: chisel : carve' maps tool-to-function, and 'tentative : bold' forms an antonym pair—so even if 'tentative' were new to you, its opposition to 'bold' immediately narrows its meaning to hesitant or uncertain.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5b-guided", title: "Analogies: word pairs that rhyme in logic: guided practice",
     skillId: S_ccssEla7L5b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-5b","steps"],
@@ -766,10 +669,8 @@ const activities: Activity[] = [
   }, [
     "Look at the intensity relationship in the mural essay: 'damp : saturated :: cool : frigid'. Which word pair follows the exact same bridge and order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the intensity relationship in the mural essay: 'damp : saturated :: cool : frigid'. Which word pair follows the exact same bridge and order? Answer with a single key word, number, tap, or card choice.",
-    "Look at the intensity relationship in the mural essay: 'damp : saturated :: cool : frigid'. Which word pair follows the exact same bridge and order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Analogy Relationship Bridge cards (Synonym | Antonym | Degree | Part-to-Whole | Cause-to-Effect | Tool-to-Function) and a studio-craft essay on the desk, look at the intensity relationship in the mural essay: 'damp : saturated :: cool : frigid'. Which word pair follows the exact same bridge and order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5b-independent", title: "Analogies: word pairs that rhyme in logic: independent check",
     skillId: S_ccssEla7L5b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5b"],
@@ -779,10 +680,8 @@ const activities: Activity[] = [
   }, [
     "In the essay's final sentence, the author contrasts 'tentative lines' with 'bold strokes'. How does recognizing that antonym relationship clarify 'tentative'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the essay's final sentence, the author contrasts 'tentative lines' with 'bold strokes'. How does recognizing that antonym relationship clarify 'tentative'? Answer with a single key word, number, tap, or card choice.",
-    "In the essay's final sentence, the author contrasts 'tentative lines' with 'bold strokes'. How does recognizing that antonym relationship clarify 'tentative'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Analogy Relationship Bridge cards (Synonym | Antonym | Degree | Part-to-Whole | Cause-to-Effect | Tool-to-Function) and a studio-craft essay on the desk, in the essay's final sentence, the author contrasts 'tentative lines' with 'bold strokes'. How does recognizing that antonym relationship clarify 'tentative'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5b-match", title: "Analogies: word pairs that rhyme in logic: sort and match",
     skillId: S_ccssEla7L5b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5b"],
@@ -797,10 +696,8 @@ const activities: Activity[] = [
   }, [
     "Match each Grade 7 word pair inspired by 'From Sketchbook to Civic Mural' to the exact logical relationship connecting its two terms. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Grade 7 word pair inspired by 'From Sketchbook to Civic Mural' to the exact logical relationship connecting its two terms. Tap, slide, or name each matching pair.",
-    "Match each Grade 7 word pair inspired by 'From Sketchbook to Civic Mural' to the exact logical relationship connecting its two terms. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Analogy Relationship Bridge cards (Synonym | Antonym | Degree | Part-to-Whole | Cause-to-Effect | Tool-to-Function) and a studio-craft essay on the desk, match each Grade 7 word pair inspired by 'From Sketchbook to Civic Mural' to the exact logical relationship connecting its two terms. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5b-check", title: "Analogies: word pairs that rhyme in logic: formative check",
     skillId: S_ccssEla7L5b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5b","rubric-cards"],
@@ -810,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "Complete the analogy using a precise bridge sentence: 'rehearsal : concert :: blueprint : ____'. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Complete the analogy using a precise bridge sentence: 'rehearsal : concert :: blueprint : ____'. Answer with a single key word, number, tap, or card choice.",
-    "Complete the analogy using a precise bridge sentence: 'rehearsal : concert :: blueprint : ____'. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Analogy Relationship Bridge cards (Synonym | Antonym | Degree | Part-to-Whole | Cause-to-Effect | Tool-to-Function) and a studio-craft essay on the desk, complete the analogy using a precise bridge sentence: 'rehearsal : concert :: blueprint : ____'. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5b-reteach", title: "Analogies: word pairs that rhyme in logic: another way in",
     skillId: S_ccssEla7L5b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-5b","steps"],
@@ -822,10 +717,8 @@ const activities: Activity[] = [
   }, [
     "Two classic traps trip middle-school readers on analogies: naming a vague connection ('they go together') and flipping the order of the pair. Fix both with the Bridge-Sentence Rule. Write one sharp sentence linking Word 1 to Word 2—for example, 'A [stanza] is a structural section of a [poem].' Now test each candidate pair in that EXACT left-to-right frame: 'A [chapter] is a structural section of a [novel]' fits perfectly, whereas '[novel] : [chapter]' runs backward and '[author] : [novel]' swaps part-to-whole for creator-to-product. That same relationship lens helps you decode hard vocabulary whenever a text pairs an unknown word with a familiar synonym, antonym, or parallel process. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two classic traps trip middle-school readers on analogies: naming a vague connection ('they go together') and flipping the order of the pair. Fix both with the Bridge-Sentence Rule. Write one sharp sentence linking Word 1 to Word 2—for example, 'A [stanza] is a structural section of a [poem].' Now test each candidate pair in that EXACT left-to-right frame: 'A [chapter] is a structural section of a [novel]' fits perfectly, whereas '[novel] : [chapter]' runs backward and '[author] : [novel]' swaps part-to-whole for creator-to-product. That same relationship lens helps you decode hard vocabulary whenever a text pairs an unknown word with a familiar synonym, antonym, or parallel process. Listen or read along; use a key word, tap, or card when ready.",
-    "Two classic traps trip middle-school readers on analogies: naming a vague connection ('they go together') and flipping the order of the pair. Fix both with the Bridge-Sentence Rule. Write one sharp sentence linking Word 1 to Word 2—for example, 'A [stanza] is a structural section of a [poem].' Now test each candidate pair in that EXACT left-to-right frame: 'A [chapter] is a structural section of a [novel]' fits perfectly, whereas '[novel] : [chapter]' runs backward and '[author] : [novel]' swaps part-to-whole for creator-to-product. That same relationship lens helps you decode hard vocabulary whenever a text pairs an unknown word with a familiar synonym, antonym, or parallel process. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Analogy Relationship Bridge cards (Synonym | Antonym | Degree | Part-to-Whole | Cause-to-Effect | Tool-to-Function) and a studio-craft essay mirroring the lesson board while reading aloud; no response is required yet. Say: Two classic traps trip middle-school readers on analogies: naming a vague connection ('they go together') and flipping the order of the pair. Fix both with the Bridge-Sentence Rule. Write one sharp sentence linking Word 1 to Word 2—for example, 'A [stanza] is a structural section of a [poem].' Now test each candidate pair in that EXACT left-to-right frame: 'A [chapter] is a structural section of a [novel]' fits perfectly, whereas '[novel] : [chapter]' runs backward and '[author] : [novel]' swaps part-to-whole for creator-to-product. That same relationship lens helps you decode hard vocabulary whenever a text pairs an unknown word with a familiar synonym, antonym, or parallel process.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5b-transfer", title: "Analogies: word pairs that rhyme in logic: biology lab study guide",
     skillId: S_ccssEla7L5b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -836,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "A life-science review sheet states: 'Mitochondria : cell :: power plant : city.' If a student adds a second analogy—'vaccine : immunity :: brake : ____'—which word preserves the cause-to-effect relationship? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A life-science review sheet states: 'Mitochondria : cell :: power plant : city.' If a student adds a second analogy—'vaccine : immunity :: brake : ____'—which word preserves the cause-to-effect relationship? Answer with a single key word, number, tap, or card choice.",
-    "A life-science review sheet states: 'Mitochondria : cell :: power plant : city.' If a student adds a second analogy—'vaccine : immunity :: brake : ____'—which word preserves the cause-to-effect relationship? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Analogy Relationship Bridge cards (Synonym | Antonym | Degree | Part-to-Whole | Cause-to-Effect | Tool-to-Function) and a studio-craft essay on the desk, a life-science review sheet states: 'Mitochondria : cell :: power plant : city.' If a student adds a second analogy—'vaccine : immunity :: brake : ____'—which word preserves the cause-to-effect relationship? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5b-show", title: "Analogies: word pairs that rhyme in logic: show what you know",
     skillId: S_ccssEla7L5b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5b","rubric-cards","help-cards"],
@@ -850,10 +741,8 @@ const activities: Activity[] = [
   }, [
     "Read this literary-criticism note: 'Verbose : concise :: lethargic : energetic.' Even if a seventh grader has never seen 'verbose' before, what does the parallel antonym bridge reveal about its meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this literary-criticism note: 'Verbose : concise :: lethargic : energetic.' Even if a seventh grader has never seen 'verbose' before, what does the parallel antonym bridge reveal about its meaning? Answer with a single key word, number, tap, or card choice.",
-    "Read this literary-criticism note: 'Verbose : concise :: lethargic : energetic.' Even if a seventh grader has never seen 'verbose' before, what does the parallel antonym bridge reveal about its meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Analogy Relationship Bridge cards (Synonym | Antonym | Degree | Part-to-Whole | Cause-to-Effect | Tool-to-Function) and a studio-craft essay on the desk, read this literary-criticism note: 'Verbose : concise :: lethargic : energetic.' Even if a seventh grader has never seen 'verbose' before, what does the parallel antonym bridge reveal about its meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5c-instruction", title: "Polite, diplomatic, or condescending?: worked example",
     skillId: S_ccssEla7L5c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-5c","steps"],
@@ -862,10 +751,8 @@ const activities: Activity[] = [
   }, [
     "Words can share nearly the same dictionary definition (denotation) while radiating totally different social attitudes (connotations). Look at the five manner-words clustered in 'Town Hall Minutes': 'polite', 'respectful', 'refined', 'diplomatic', and 'condescending' can all describe calm, courteous-sounding speech on the surface. Yet their social charge splits sharply: 'respectful' signals genuine regard for someone's dignity; 'diplomatic' implies tactful skill in navigating conflicting viewpoints; 'refined' suggests polished elegance; and 'condescending' exposes a patronizing attitude—acting superior while pretending to be pleasant. Tuning your ear to those subtle differences lets you judge both a character's hidden bias and an informational writer's slant. Follow the worked example step by step; replay or pause any part before continuing.",
     "Words can share nearly the same dictionary definition (denotation) while radiating totally different social attitudes (connotations). Look at the five manner-words clustered in 'Town Hall Minutes': 'polite', 'respectful', 'refined', 'diplomatic', and 'condescending' can all describe calm, courteous-sounding speech on the surface. Yet their social charge splits sharply: 'respectful' signals genuine regard for someone's dignity; 'diplomatic' implies tactful skill in navigating conflicting viewpoints; 'refined' suggests polished elegance; and 'condescending' exposes a patronizing attitude—acting superior while pretending to be pleasant. Tuning your ear to those subtle differences lets you judge both a character's hidden bias and an informational writer's slant. Listen or read along; use a key word, tap, or card when ready.",
-    "Words can share nearly the same dictionary definition (denotation) while radiating totally different social attitudes (connotations). Look at the five manner-words clustered in 'Town Hall Minutes': 'polite', 'respectful', 'refined', 'diplomatic', and 'condescending' can all describe calm, courteous-sounding speech on the surface. Yet their social charge splits sharply: 'respectful' signals genuine regard for someone's dignity; 'diplomatic' implies tactful skill in navigating conflicting viewpoints; 'refined' suggests polished elegance; and 'condescending' exposes a patronizing attitude—acting superior while pretending to be pleasant. Tuning your ear to those subtle differences lets you judge both a character's hidden bias and an informational writer's slant. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Connotation Spectrum Strip (Warm/Respectful <-> Neutral <-> Critical/Dismissive) and a student-council transcript excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Words can share nearly the same dictionary definition (denotation) while radiating totally different social attitudes (connotations). Look at the five manner-words clustered in 'Town Hall Minutes': 'polite', 'respectful', 'refined', 'diplomatic', and 'condescending' can all describe calm, courteous-sounding speech on the surface. Yet their social charge splits sharply: 'respectful' signals genuine regard for someone's dignity; 'diplomatic' implies tactful skill in navigating conflicting viewpoints; 'refined' suggests polished elegance; and 'condescending' exposes a patronizing attitude—acting superior while pretending to be pleasant. Tuning your ear to those subtle differences lets you judge both a character's hidden bias and an informational writer's slant.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5c-guided", title: "Polite, diplomatic, or condescending?: guided practice",
     skillId: S_ccssEla7L5c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-5c","steps"],
@@ -875,10 +762,8 @@ const activities: Activity[] = [
   }, [
     "In 'Town Hall Minutes', why does Priya choose 'condescending' rather than 'polite' to describe the remark about seventh-grade math? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Town Hall Minutes', why does Priya choose 'condescending' rather than 'polite' to describe the remark about seventh-grade math? Answer with a single key word, number, tap, or card choice.",
-    "In 'Town Hall Minutes', why does Priya choose 'condescending' rather than 'polite' to describe the remark about seventh-grade math? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Connotation Spectrum Strip (Warm/Respectful <-> Neutral <-> Critical/Dismissive) and a student-council transcript excerpt on the desk, in 'Town Hall Minutes', why does Priya choose 'condescending' rather than 'polite' to describe the remark about seventh-grade math? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5c-independent", title: "Polite, diplomatic, or condescending?: independent check",
     skillId: S_ccssEla7L5c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5c"],
@@ -888,10 +773,8 @@ const activities: Activity[] = [
   }, [
     "Compare Maya's choice of 'diplomatic' with Devon's choice of 'respectful' in the passage. What specific nuance distinguishes 'diplomatic'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Maya's choice of 'diplomatic' with Devon's choice of 'respectful' in the passage. What specific nuance distinguishes 'diplomatic'? Answer with a single key word, number, tap, or card choice.",
-    "Compare Maya's choice of 'diplomatic' with Devon's choice of 'respectful' in the passage. What specific nuance distinguishes 'diplomatic'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Connotation Spectrum Strip (Warm/Respectful <-> Neutral <-> Critical/Dismissive) and a student-council transcript excerpt on the desk, compare Maya's choice of 'diplomatic' with Devon's choice of 'respectful' in the passage. What specific nuance distinguishes 'diplomatic'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5c-match", title: "Polite, diplomatic, or condescending?: sort and match",
     skillId: S_ccssEla7L5c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5c"],
@@ -906,10 +789,8 @@ const activities: Activity[] = [
   }, [
     "Match each closely related manner-word from 'Town Hall Minutes' to the precise connotative shade it carries. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each closely related manner-word from 'Town Hall Minutes' to the precise connotative shade it carries. Tap, slide, or name each matching pair.",
-    "Match each closely related manner-word from 'Town Hall Minutes' to the precise connotative shade it carries. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Connotation Spectrum Strip (Warm/Respectful <-> Neutral <-> Critical/Dismissive) and a student-council transcript excerpt on the desk, match each closely related manner-word from 'Town Hall Minutes' to the precise connotative shade it carries. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5c-check", title: "Polite, diplomatic, or condescending?: formative check",
     skillId: S_ccssEla7L5c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5c","rubric-cards"],
@@ -919,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "A science teacher praises a lab partner who asks detailed follow-up questions before accepting a claim. Which adjective carries the most favorable, intellectually honest connotation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science teacher praises a lab partner who asks detailed follow-up questions before accepting a claim. Which adjective carries the most favorable, intellectually honest connotation? Answer with a single key word, number, tap, or card choice.",
-    "A science teacher praises a lab partner who asks detailed follow-up questions before accepting a claim. Which adjective carries the most favorable, intellectually honest connotation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Connotation Spectrum Strip (Warm/Respectful <-> Neutral <-> Critical/Dismissive) and a student-council transcript excerpt on the desk, a science teacher praises a lab partner who asks detailed follow-up questions before accepting a claim. Which adjective carries the most favorable, intellectually honest connotation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5c-reteach", title: "Polite, diplomatic, or condescending?: another way in",
     skillId: S_ccssEla7L5c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-5c","steps"],
@@ -931,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "When two words share a dictionary core—like 'thrifty' and 'stingy', or 'candid' and 'blunt'—place them on a Social-Charge Thermometer before choosing or interpreting one. Ask two questions: (1) Would the person being described feel honored, neutral, or stung by this label? (2) What hidden motive does the word assign? 'Diplomatic' credits someone with peacekeeping skill; 'calculating' suggests manipulative scheming; 'condescending' accuses someone of looking down from a pedestal even while smiling. Checking both feeling and motive lets you read between the lines in editorials, dialogue, and peer feedback. Follow the worked example step by step; replay or pause any part before continuing.",
     "When two words share a dictionary core—like 'thrifty' and 'stingy', or 'candid' and 'blunt'—place them on a Social-Charge Thermometer before choosing or interpreting one. Ask two questions: (1) Would the person being described feel honored, neutral, or stung by this label? (2) What hidden motive does the word assign? 'Diplomatic' credits someone with peacekeeping skill; 'calculating' suggests manipulative scheming; 'condescending' accuses someone of looking down from a pedestal even while smiling. Checking both feeling and motive lets you read between the lines in editorials, dialogue, and peer feedback. Listen or read along; use a key word, tap, or card when ready.",
-    "When two words share a dictionary core—like 'thrifty' and 'stingy', or 'candid' and 'blunt'—place them on a Social-Charge Thermometer before choosing or interpreting one. Ask two questions: (1) Would the person being described feel honored, neutral, or stung by this label? (2) What hidden motive does the word assign? 'Diplomatic' credits someone with peacekeeping skill; 'calculating' suggests manipulative scheming; 'condescending' accuses someone of looking down from a pedestal even while smiling. Checking both feeling and motive lets you read between the lines in editorials, dialogue, and peer feedback. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Connotation Spectrum Strip (Warm/Respectful <-> Neutral <-> Critical/Dismissive) and a student-council transcript excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: When two words share a dictionary core—like 'thrifty' and 'stingy', or 'candid' and 'blunt'—place them on a Social-Charge Thermometer before choosing or interpreting one. Ask two questions: (1) Would the person being described feel honored, neutral, or stung by this label? (2) What hidden motive does the word assign? 'Diplomatic' credits someone with peacekeeping skill; 'calculating' suggests manipulative scheming; 'condescending' accuses someone of looking down from a pedestal even while smiling. Checking both feeling and motive lets you read between the lines in editorials, dialogue, and peer feedback.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5c-transfer", title: "Polite, diplomatic, or condescending?: book-club character discussion",
     skillId: S_ccssEla7L5c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -945,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "In a novel, an older sibling carefully double-checks every bus timetable and packs backup rain gear before a class trip. One reader calls him 'meticulous'; another calls him 'obsessive'. How do those two synonyms shift a listener's view of the character? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a novel, an older sibling carefully double-checks every bus timetable and packs backup rain gear before a class trip. One reader calls him 'meticulous'; another calls him 'obsessive'. How do those two synonyms shift a listener's view of the character? Answer with a single key word, number, tap, or card choice.",
-    "In a novel, an older sibling carefully double-checks every bus timetable and packs backup rain gear before a class trip. One reader calls him 'meticulous'; another calls him 'obsessive'. How do those two synonyms shift a listener's view of the character? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Connotation Spectrum Strip (Warm/Respectful <-> Neutral <-> Critical/Dismissive) and a student-council transcript excerpt on the desk, in a novel, an older sibling carefully double-checks every bus timetable and packs backup rain gear before a class trip. One reader calls him 'meticulous'; another calls him 'obsessive'. How do those two synonyms shift a listener's view of the character? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-5c-show", title: "Polite, diplomatic, or condescending?: show what you know",
     skillId: S_ccssEla7L5c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-5c","rubric-cards","help-cards"],
@@ -959,10 +834,8 @@ const activities: Activity[] = [
   }, [
     "Read these three news leads reporting the exact same school-board debate over dress codes. Which sentence uses words whose connotations remain balanced and respectful rather than dismissive or loaded? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read these three news leads reporting the exact same school-board debate over dress codes. Which sentence uses words whose connotations remain balanced and respectful rather than dismissive or loaded? Answer with a single key word, number, tap, or card choice.",
-    "Read these three news leads reporting the exact same school-board debate over dress codes. Which sentence uses words whose connotations remain balanced and respectful rather than dismissive or loaded? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Connotation Spectrum Strip (Warm/Respectful <-> Neutral <-> Critical/Dismissive) and a student-council transcript excerpt on the desk, read these three news leads reporting the exact same school-board debate over dress codes. Which sentence uses words whose connotations remain balanced and respectful rather than dismissive or loaded? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-6-instruction", title: "Own the words your subjects use: worked example",
     skillId: S_ccssEla7L6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-6","steps"],
@@ -971,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "Every seventh-grade subject relies on two interlocking vocabularies that you must both decode while reading and deploy accurately in your own explanations. Tier 2 academic words—like 'fluctuate' (rise and fall irregularly), 'corroborate' (confirm with independent evidence), and 'criteria' (standards used to judge something)—travel across ELA, science, math, and history because they name how thinkers reason. Tier 3 domain words—like 'monsoon', 'caravanserai', and 'tariff'—carry the exact concepts of a single discipline. Notice how 'Monsoons, Tariffs, and Caravanserais' hinges on those precise terms: replacing 'corroborate' with 'agree with' or 'tariff' with 'money' blurs the entire historical method and economic mechanism. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every seventh-grade subject relies on two interlocking vocabularies that you must both decode while reading and deploy accurately in your own explanations. Tier 2 academic words—like 'fluctuate' (rise and fall irregularly), 'corroborate' (confirm with independent evidence), and 'criteria' (standards used to judge something)—travel across ELA, science, math, and history because they name how thinkers reason. Tier 3 domain words—like 'monsoon', 'caravanserai', and 'tariff'—carry the exact concepts of a single discipline. Notice how 'Monsoons, Tariffs, and Caravanserais' hinges on those precise terms: replacing 'corroborate' with 'agree with' or 'tariff' with 'money' blurs the entire historical method and economic mechanism. Listen or read along; use a key word, tap, or card when ready.",
-    "Every seventh-grade subject relies on two interlocking vocabularies that you must both decode while reading and deploy accurately in your own explanations. Tier 2 academic words—like 'fluctuate' (rise and fall irregularly), 'corroborate' (confirm with independent evidence), and 'criteria' (standards used to judge something)—travel across ELA, science, math, and history because they name how thinkers reason. Tier 3 domain words—like 'monsoon', 'caravanserai', and 'tariff'—carry the exact concepts of a single discipline. Notice how 'Monsoons, Tariffs, and Caravanserais' hinges on those precise terms: replacing 'corroborate' with 'agree with' or 'tariff' with 'money' blurs the entire historical method and economic mechanism. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Tier 2 Academic & Tier 3 Discipline Word Bank cards and a Grade 7 Silk Road history-economics passage mirroring the lesson board while reading aloud; no response is required yet. Say: Every seventh-grade subject relies on two interlocking vocabularies that you must both decode while reading and deploy accurately in your own explanations. Tier 2 academic words—like 'fluctuate' (rise and fall irregularly), 'corroborate' (confirm with independent evidence), and 'criteria' (standards used to judge something)—travel across ELA, science, math, and history because they name how thinkers reason. Tier 3 domain words—like 'monsoon', 'caravanserai', and 'tariff'—carry the exact concepts of a single discipline. Notice how 'Monsoons, Tariffs, and Caravanserais' hinges on those precise terms: replacing 'corroborate' with 'agree with' or 'tariff' with 'money' blurs the entire historical method and economic mechanism.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-6-guided", title: "Own the words your subjects use: guided practice",
     skillId: S_ccssEla7L6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-6","steps"],
@@ -984,10 +855,8 @@ const activities: Activity[] = [
   }, [
     "In 'Monsoons, Tariffs, and Caravanserais', why is the academic verb 'corroborate' more exact than 'copy' in the final sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Monsoons, Tariffs, and Caravanserais', why is the academic verb 'corroborate' more exact than 'copy' in the final sentence? Answer with a single key word, number, tap, or card choice.",
-    "In 'Monsoons, Tariffs, and Caravanserais', why is the academic verb 'corroborate' more exact than 'copy' in the final sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tier 2 Academic & Tier 3 Discipline Word Bank cards and a Grade 7 Silk Road history-economics passage on the desk, in 'Monsoons, Tariffs, and Caravanserais', why is the academic verb 'corroborate' more exact than 'copy' in the final sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-6-independent", title: "Own the words your subjects use: independent check",
     skillId: S_ccssEla7L6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-6"],
@@ -997,10 +866,8 @@ const activities: Activity[] = [
   }, [
     "In the passage, freight prices 'fluctuate sharply' when storms delay fleets. Which Grade 7 science or social-studies sentence uses 'fluctuate' with equal accuracy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the passage, freight prices 'fluctuate sharply' when storms delay fleets. Which Grade 7 science or social-studies sentence uses 'fluctuate' with equal accuracy? Answer with a single key word, number, tap, or card choice.",
-    "In the passage, freight prices 'fluctuate sharply' when storms delay fleets. Which Grade 7 science or social-studies sentence uses 'fluctuate' with equal accuracy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tier 2 Academic & Tier 3 Discipline Word Bank cards and a Grade 7 Silk Road history-economics passage on the desk, in the passage, freight prices 'fluctuate sharply' when storms delay fleets. Which Grade 7 science or social-studies sentence uses 'fluctuate' with equal accuracy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-6-match", title: "Own the words your subjects use: sort and match",
     skillId: S_ccssEla7L6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-6"],
@@ -1015,10 +882,8 @@ const activities: Activity[] = [
   }, [
     "Classify each key term from 'Monsoons, Tariffs, and Caravanserais' as either a cross-subject academic word (Tier 2) or a history/geography domain term (Tier 3) with its core role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each key term from 'Monsoons, Tariffs, and Caravanserais' as either a cross-subject academic word (Tier 2) or a history/geography domain term (Tier 3) with its core role. Tap, slide, or name each matching pair.",
-    "Classify each key term from 'Monsoons, Tariffs, and Caravanserais' as either a cross-subject academic word (Tier 2) or a history/geography domain term (Tier 3) with its core role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Tier 2 Academic & Tier 3 Discipline Word Bank cards and a Grade 7 Silk Road history-economics passage on the desk, classify each key term from 'Monsoons, Tariffs, and Caravanserais' as either a cross-subject academic word (Tier 2) or a history/geography domain term (Tier 3) with its core role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-6-check", title: "Own the words your subjects use: formative check",
     skillId: S_ccssEla7L6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-6","rubric-cards"],
@@ -1028,10 +893,8 @@ const activities: Activity[] = [
   }, [
     "A seventh grader writes an essay about Silk Road markets and wants to specify the standards historians use to decide whether a chronicle is trustworthy. Which academic word completes this sentence accurately: 'Archaeologists apply strict ____ before accepting an ancient merchant's claims'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh grader writes an essay about Silk Road markets and wants to specify the standards historians use to decide whether a chronicle is trustworthy. Which academic word completes this sentence accurately: 'Archaeologists apply strict ____ before accepting an ancient merchant's claims'? Answer with a single key word, number, tap, or card choice.",
-    "A seventh grader writes an essay about Silk Road markets and wants to specify the standards historians use to decide whether a chronicle is trustworthy. Which academic word completes this sentence accurately: 'Archaeologists apply strict ____ before accepting an ancient merchant's claims'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tier 2 Academic & Tier 3 Discipline Word Bank cards and a Grade 7 Silk Road history-economics passage on the desk, a seventh grader writes an essay about Silk Road markets and wants to specify the standards historians use to decide whether a chronicle is trustworthy. Which academic word completes this sentence accurately: 'Archaeologists apply strict ____ before accepting an ancient merchant's claims'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-6-reteach", title: "Own the words your subjects use: another way in",
     skillId: S_ccssEla7L6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-l-6","steps"],
@@ -1040,10 +903,8 @@ const activities: Activity[] = [
   }, [
     "Owning Grade 7 academic and subject vocabulary takes more than memorizing a Friday quiz card—you own a word when you spot when a text hinges on it and place it cleanly inside a new sentence. Sort new subject words into two pockets in your notebook: Pocket A holds cross-discipline power tools ('corroborate', 'fluctuate', 'implication', 'criteria', 'plausible') that sharpen arguments in every class; Pocket B holds discipline specialists ('tariff', 'monsoon', 'photosynthesis', 'soliloquy') that carry exact content. Whenever you meet a hinge word in reading, jot both its precise definition AND one real example from your own subject work. Follow the worked example step by step; replay or pause any part before continuing.",
     "Owning Grade 7 academic and subject vocabulary takes more than memorizing a Friday quiz card—you own a word when you spot when a text hinges on it and place it cleanly inside a new sentence. Sort new subject words into two pockets in your notebook: Pocket A holds cross-discipline power tools ('corroborate', 'fluctuate', 'implication', 'criteria', 'plausible') that sharpen arguments in every class; Pocket B holds discipline specialists ('tariff', 'monsoon', 'photosynthesis', 'soliloquy') that carry exact content. Whenever you meet a hinge word in reading, jot both its precise definition AND one real example from your own subject work. Listen or read along; use a key word, tap, or card when ready.",
-    "Owning Grade 7 academic and subject vocabulary takes more than memorizing a Friday quiz card—you own a word when you spot when a text hinges on it and place it cleanly inside a new sentence. Sort new subject words into two pockets in your notebook: Pocket A holds cross-discipline power tools ('corroborate', 'fluctuate', 'implication', 'criteria', 'plausible') that sharpen arguments in every class; Pocket B holds discipline specialists ('tariff', 'monsoon', 'photosynthesis', 'soliloquy') that carry exact content. Whenever you meet a hinge word in reading, jot both its precise definition AND one real example from your own subject work. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Tier 2 Academic & Tier 3 Discipline Word Bank cards and a Grade 7 Silk Road history-economics passage mirroring the lesson board while reading aloud; no response is required yet. Say: Owning Grade 7 academic and subject vocabulary takes more than memorizing a Friday quiz card—you own a word when you spot when a text hinges on it and place it cleanly inside a new sentence. Sort new subject words into two pockets in your notebook: Pocket A holds cross-discipline power tools ('corroborate', 'fluctuate', 'implication', 'criteria', 'plausible') that sharpen arguments in every class; Pocket B holds discipline specialists ('tariff', 'monsoon', 'photosynthesis', 'soliloquy') that carry exact content. Whenever you meet a hinge word in reading, jot both its precise definition AND one real example from your own subject work.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-6-transfer", title: "Own the words your subjects use: middle-school science lab conclusion",
     skillId: S_ccssEla7L6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -1054,10 +915,8 @@ const activities: Activity[] = [
   }, [
     "During a water-quality investigation, two lab tables got slightly different dissolved-oxygen readings from the same creek. Which lab conclusion uses Grade 7 academic vocabulary accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a water-quality investigation, two lab tables got slightly different dissolved-oxygen readings from the same creek. Which lab conclusion uses Grade 7 academic vocabulary accurately? Answer with a single key word, number, tap, or card choice.",
-    "During a water-quality investigation, two lab tables got slightly different dissolved-oxygen readings from the same creek. Which lab conclusion uses Grade 7 academic vocabulary accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tier 2 Academic & Tier 3 Discipline Word Bank cards and a Grade 7 Silk Road history-economics passage on the desk, during a water-quality investigation, two lab tables got slightly different dissolved-oxygen readings from the same creek. Which lab conclusion uses Grade 7 academic vocabulary accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-l-6-show", title: "Own the words your subjects use: show what you know",
     skillId: S_ccssEla7L6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-l-6","rubric-cards","help-cards"],
@@ -1068,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "A civics brief states: 'City planners weighed three ____—commute length, wetland impact, and construction cost—before evaluating the ____ of closing a downtown bridge.' Which pair of Grade 7 academic nouns fits both blanks accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A civics brief states: 'City planners weighed three ____—commute length, wetland impact, and construction cost—before evaluating the ____ of closing a downtown bridge.' Which pair of Grade 7 academic nouns fits both blanks accurately? Answer with a single key word, number, tap, or card choice.",
-    "A civics brief states: 'City planners weighed three ____—commute length, wetland impact, and construction cost—before evaluating the ____ of closing a downtown bridge.' Which pair of Grade 7 academic nouns fits both blanks accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tier 2 Academic & Tier 3 Discipline Word Bank cards and a Grade 7 Silk Road history-economics passage on the desk, a civics brief states: 'City planners weighed three ____—commute length, wetland impact, and construction cost—before evaluating the ____ of closing a downtown bridge.' Which pair of Grade 7 academic nouns fits both blanks accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-1-instruction", title: "Stack the evidence for your reading: worked example",
     skillId: S_ccssEla7Ri1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-1","steps"],
@@ -1080,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Grade 7 informational reading steps beyond finding one matching sentence: strong analysis stacks SEVERAL pieces of textual evidence to prove both explicit facts and deeper inferences. In 'Cooling Asphalt', suppose you argue that cool roofs cut indoor energy stress without solving outdoor heat on their own. One fact is not enough; you cite at least two or three converging proofs—peak rooftop surfaces dropped 42°F, cooling utility bills fell 18 percent, AND thermal maps showed unshaded sidewalks stayed hot until street trees were added. Notice how explicit details (exact temperatures and percentages) combine to lock in an inference (cities need multi-layered heat strategies, not roofs alone) that a single quote could never carry by itself. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grade 7 informational reading steps beyond finding one matching sentence: strong analysis stacks SEVERAL pieces of textual evidence to prove both explicit facts and deeper inferences. In 'Cooling Asphalt', suppose you argue that cool roofs cut indoor energy stress without solving outdoor heat on their own. One fact is not enough; you cite at least two or three converging proofs—peak rooftop surfaces dropped 42°F, cooling utility bills fell 18 percent, AND thermal maps showed unshaded sidewalks stayed hot until street trees were added. Notice how explicit details (exact temperatures and percentages) combine to lock in an inference (cities need multi-layered heat strategies, not roofs alone) that a single quote could never carry by itself. Listen or read along; use a key word, tap, or card when ready.",
-    "Grade 7 informational reading steps beyond finding one matching sentence: strong analysis stacks SEVERAL pieces of textual evidence to prove both explicit facts and deeper inferences. In 'Cooling Asphalt', suppose you argue that cool roofs cut indoor energy stress without solving outdoor heat on their own. One fact is not enough; you cite at least two or three converging proofs—peak rooftop surfaces dropped 42°F, cooling utility bills fell 18 percent, AND thermal maps showed unshaded sidewalks stayed hot until street trees were added. Notice how explicit details (exact temperatures and percentages) combine to lock in an inference (cities need multi-layered heat strategies, not roofs alone) that a single quote could never carry by itself. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Multi-Proof Evidence Stacker card (Claim -> Proof 1 -> Proof 2 -> Inference Link) and a municipal climate-engineering report mirroring the lesson board while reading aloud; no response is required yet. Say: Grade 7 informational reading steps beyond finding one matching sentence: strong analysis stacks SEVERAL pieces of textual evidence to prove both explicit facts and deeper inferences. In 'Cooling Asphalt', suppose you argue that cool roofs cut indoor energy stress without solving outdoor heat on their own. One fact is not enough; you cite at least two or three converging proofs—peak rooftop surfaces dropped 42°F, cooling utility bills fell 18 percent, AND thermal maps showed unshaded sidewalks stayed hot until street trees were added. Notice how explicit details (exact temperatures and percentages) combine to lock in an inference (cities need multi-layered heat strategies, not roofs alone) that a single quote could never carry by itself.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-1-guided", title: "Stack the evidence for your reading: guided practice",
     skillId: S_ccssEla7Ri1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-1","steps"],
@@ -1093,10 +948,8 @@ const activities: Activity[] = [
   }, [
     "Which pair of textual details from 'Cooling Asphalt' best supports the inference that reflective roofs help buildings directly yet require complementary street-level shade? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair of textual details from 'Cooling Asphalt' best supports the inference that reflective roofs help buildings directly yet require complementary street-level shade? Answer with a single key word, number, tap, or card choice.",
-    "Which pair of textual details from 'Cooling Asphalt' best supports the inference that reflective roofs help buildings directly yet require complementary street-level shade? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Multi-Proof Evidence Stacker card (Claim -> Proof 1 -> Proof 2 -> Inference Link) and a municipal climate-engineering report on the desk, which pair of textual details from 'Cooling Asphalt' best supports the inference that reflective roofs help buildings directly yet require complementary street-level shade? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-1-independent", title: "Stack the evidence for your reading: independent check",
     skillId: S_ccssEla7Ri1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-1"],
@@ -1106,10 +959,8 @@ const activities: Activity[] = [
   }, [
     "Based on 'Cooling Asphalt', which inference is most thoroughly backed by multiple details in the report? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on 'Cooling Asphalt', which inference is most thoroughly backed by multiple details in the report? Answer with a single key word, number, tap, or card choice.",
-    "Based on 'Cooling Asphalt', which inference is most thoroughly backed by multiple details in the report? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Multi-Proof Evidence Stacker card (Claim -> Proof 1 -> Proof 2 -> Inference Link) and a municipal climate-engineering report on the desk, based on 'Cooling Asphalt', which inference is most thoroughly backed by multiple details in the report? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-1-match", title: "Stack the evidence for your reading: sort and match",
     skillId: S_ccssEla7Ri1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-1"],
@@ -1124,10 +975,8 @@ const activities: Activity[] = [
   }, [
     "Match each reading claim about 'Cooling Asphalt' to the multi-detail textual evidence that backs it up. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each reading claim about 'Cooling Asphalt' to the multi-detail textual evidence that backs it up. Tap, slide, or name each matching pair.",
-    "Match each reading claim about 'Cooling Asphalt' to the multi-detail textual evidence that backs it up. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Multi-Proof Evidence Stacker card (Claim -> Proof 1 -> Proof 2 -> Inference Link) and a municipal climate-engineering report on the desk, match each reading claim about 'Cooling Asphalt' to the multi-detail textual evidence that backs it up. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-1-check", title: "Stack the evidence for your reading: formative check",
     skillId: S_ccssEla7Ri1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-1","rubric-cards"],
@@ -1137,10 +986,8 @@ const activities: Activity[] = [
   }, [
     "A student writes: 'Reflective roofs completely eliminated summer heat discomfort across both cities.' Why does the text's combined evidence refute that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes: 'Reflective roofs completely eliminated summer heat discomfort across both cities.' Why does the text's combined evidence refute that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student writes: 'Reflective roofs completely eliminated summer heat discomfort across both cities.' Why does the text's combined evidence refute that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Multi-Proof Evidence Stacker card (Claim -> Proof 1 -> Proof 2 -> Inference Link) and a municipal climate-engineering report on the desk, a student writes: 'Reflective roofs completely eliminated summer heat discomfort across both cities.' Why does the text's combined evidence refute that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-1-reteach", title: "Stack the evidence for your reading: another way in",
     skillId: S_ccssEla7Ri1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-1","steps"],
@@ -1149,10 +996,8 @@ const activities: Activity[] = [
   }, [
     "Picture a tripod holding up a heavy camera: one leg wobbles, two legs tilt, and three legs stand rock solid. Whenever you make an analytical claim or inference about an informational article, build an Evidence Tripod before moving on. Leg 1 quotes or paraphrases a direct fact or measurement from the text; Leg 2 pulls a second confirming detail from a different sentence or section; Leg 3 states clearly how those details lock together to support your conclusion—and checks whether any sentence in the text qualifies or limits that conclusion. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a tripod holding up a heavy camera: one leg wobbles, two legs tilt, and three legs stand rock solid. Whenever you make an analytical claim or inference about an informational article, build an Evidence Tripod before moving on. Leg 1 quotes or paraphrases a direct fact or measurement from the text; Leg 2 pulls a second confirming detail from a different sentence or section; Leg 3 states clearly how those details lock together to support your conclusion—and checks whether any sentence in the text qualifies or limits that conclusion. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a tripod holding up a heavy camera: one leg wobbles, two legs tilt, and three legs stand rock solid. Whenever you make an analytical claim or inference about an informational article, build an Evidence Tripod before moving on. Leg 1 quotes or paraphrases a direct fact or measurement from the text; Leg 2 pulls a second confirming detail from a different sentence or section; Leg 3 states clearly how those details lock together to support your conclusion—and checks whether any sentence in the text qualifies or limits that conclusion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Multi-Proof Evidence Stacker card (Claim -> Proof 1 -> Proof 2 -> Inference Link) and a municipal climate-engineering report mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a tripod holding up a heavy camera: one leg wobbles, two legs tilt, and three legs stand rock solid. Whenever you make an analytical claim or inference about an informational article, build an Evidence Tripod before moving on. Leg 1 quotes or paraphrases a direct fact or measurement from the text; Leg 2 pulls a second confirming detail from a different sentence or section; Leg 3 states clearly how those details lock together to support your conclusion—and checks whether any sentence in the text qualifies or limits that conclusion.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-1-transfer", title: "Stack the evidence for your reading: school nutrition committee briefing",
     skillId: S_ccssEla7Ri1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -1163,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "A cafeteria study reports: 'After middle schools moved fruit bowls to eye level beside registers and sliced apples into wedges, fruit selection rose 34 percent and lunchtime plate waste dropped by one-fifth; however, whole unpeeled oranges remained largely untouched.' Which conclusion uses multiple pieces of evidence responsibly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cafeteria study reports: 'After middle schools moved fruit bowls to eye level beside registers and sliced apples into wedges, fruit selection rose 34 percent and lunchtime plate waste dropped by one-fifth; however, whole unpeeled oranges remained largely untouched.' Which conclusion uses multiple pieces of evidence responsibly? Answer with a single key word, number, tap, or card choice.",
-    "A cafeteria study reports: 'After middle schools moved fruit bowls to eye level beside registers and sliced apples into wedges, fruit selection rose 34 percent and lunchtime plate waste dropped by one-fifth; however, whole unpeeled oranges remained largely untouched.' Which conclusion uses multiple pieces of evidence responsibly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Multi-Proof Evidence Stacker card (Claim -> Proof 1 -> Proof 2 -> Inference Link) and a municipal climate-engineering report on the desk, a cafeteria study reports: 'After middle schools moved fruit bowls to eye level beside registers and sliced apples into wedges, fruit selection rose 34 percent and lunchtime plate waste dropped by one-fifth; however, whole unpeeled oranges remained largely untouched.' Which conclusion uses multiple pieces of evidence responsibly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-1-show", title: "Stack the evidence for your reading: show what you know",
     skillId: S_ccssEla7Ri1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-1","rubric-cards","help-cards"],
@@ -1177,10 +1020,8 @@ const activities: Activity[] = [
   }, [
     "Read this urban-wildlife brief: 'Peregrine falcons once vanished from eastern rivers due to pesticide thinning of eggshells. After DDT was banned in 1972 and wildlife agencies installed gravel-lined nest boxes on skyscraper ledges, urban breeding pairs rebounded to over 200 cities—yet collision trackers still flag mirrored glass towers as a leading hazard for fledglings.' Which analysis stacks several textual proofs accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this urban-wildlife brief: 'Peregrine falcons once vanished from eastern rivers due to pesticide thinning of eggshells. After DDT was banned in 1972 and wildlife agencies installed gravel-lined nest boxes on skyscraper ledges, urban breeding pairs rebounded to over 200 cities—yet collision trackers still flag mirrored glass towers as a leading hazard for fledglings.' Which analysis stacks several textual proofs accurately? Answer with a single key word, number, tap, or card choice.",
-    "Read this urban-wildlife brief: 'Peregrine falcons once vanished from eastern rivers due to pesticide thinning of eggshells. After DDT was banned in 1972 and wildlife agencies installed gravel-lined nest boxes on skyscraper ledges, urban breeding pairs rebounded to over 200 cities—yet collision trackers still flag mirrored glass towers as a leading hazard for fledglings.' Which analysis stacks several textual proofs accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Multi-Proof Evidence Stacker card (Claim -> Proof 1 -> Proof 2 -> Inference Link) and a municipal climate-engineering report on the desk, read this urban-wildlife brief: 'Peregrine falcons once vanished from eastern rivers due to pesticide thinning of eggshells. After DDT was banned in 1972 and wildlife agencies installed gravel-lined nest boxes on skyscraper ledges, urban breeding pairs rebounded to over 200 cities—yet collision trackers still flag mirrored glass towers as a leading hazard for fledglings.' Which analysis stacks several textual proofs accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-10-instruction", title: "Nonfiction with a literary spine: worked example",
     skillId: S_ccssEla7Ri10, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-10","steps"],
@@ -1189,10 +1030,8 @@ const activities: Activity[] = [
   }, [
     "Grade 7 literary nonfiction—essays, memoirs, and speeches—asks you to run two reading tracks at the exact same time: the informational track and the literary-craft track. On the content track of 'Counting Stars from Fire Escape 4B', you unpack technical astronomy ideas like 'limiting magnitude', 'skyglow', and shielded downward-aimed LEDs using context and self-monitoring. On the craft track, you watch how the author shapes emotion and theme through vivid images—comparing city glare to an 'urban floodlight' and returning stars to 'quiet witnesses returning to a courtroom'. Reading independently in the upper 6–8 band means pausing to untangle unfamiliar concepts while savoring the personal voice and figurative spine holding the essay together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grade 7 literary nonfiction—essays, memoirs, and speeches—asks you to run two reading tracks at the exact same time: the informational track and the literary-craft track. On the content track of 'Counting Stars from Fire Escape 4B', you unpack technical astronomy ideas like 'limiting magnitude', 'skyglow', and shielded downward-aimed LEDs using context and self-monitoring. On the craft track, you watch how the author shapes emotion and theme through vivid images—comparing city glare to an 'urban floodlight' and returning stars to 'quiet witnesses returning to a courtroom'. Reading independently in the upper 6–8 band means pausing to untangle unfamiliar concepts while savoring the personal voice and figurative spine holding the essay together. Listen or read along; use a key word, tap, or card when ready.",
-    "Grade 7 literary nonfiction—essays, memoirs, and speeches—asks you to run two reading tracks at the exact same time: the informational track and the literary-craft track. On the content track of 'Counting Stars from Fire Escape 4B', you unpack technical astronomy ideas like 'limiting magnitude', 'skyglow', and shielded downward-aimed LEDs using context and self-monitoring. On the craft track, you watch how the author shapes emotion and theme through vivid images—comparing city glare to an 'urban floodlight' and returning stars to 'quiet witnesses returning to a courtroom'. Reading independently in the upper 6–8 band means pausing to untangle unfamiliar concepts while savoring the personal voice and figurative spine holding the essay together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Literary-Nonfiction Reading Notebook (Content Track | Craft Track | Clarify & Reread Checklist) and a personal science essay mirroring the lesson board while reading aloud; no response is required yet. Say: Grade 7 literary nonfiction—essays, memoirs, and speeches—asks you to run two reading tracks at the exact same time: the informational track and the literary-craft track. On the content track of 'Counting Stars from Fire Escape 4B', you unpack technical astronomy ideas like 'limiting magnitude', 'skyglow', and shielded downward-aimed LEDs using context and self-monitoring. On the craft track, you watch how the author shapes emotion and theme through vivid images—comparing city glare to an 'urban floodlight' and returning stars to 'quiet witnesses returning to a courtroom'. Reading independently in the upper 6–8 band means pausing to untangle unfamiliar concepts while savoring the personal voice and figurative spine holding the essay together.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-10-guided", title: "Nonfiction with a literary spine: guided practice",
     skillId: S_ccssEla7Ri10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-10","steps"],
@@ -1202,10 +1041,8 @@ const activities: Activity[] = [
   }, [
     "In 'Counting Stars from Fire Escape 4B', how do the technical concept of 'limiting magnitude' and the concluding simile about 'quiet witnesses returning to a courtroom' work together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Counting Stars from Fire Escape 4B', how do the technical concept of 'limiting magnitude' and the concluding simile about 'quiet witnesses returning to a courtroom' work together? Answer with a single key word, number, tap, or card choice.",
-    "In 'Counting Stars from Fire Escape 4B', how do the technical concept of 'limiting magnitude' and the concluding simile about 'quiet witnesses returning to a courtroom' work together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Literary-Nonfiction Reading Notebook (Content Track | Craft Track | Clarify & Reread Checklist) and a personal science essay on the desk, in 'Counting Stars from Fire Escape 4B', how do the technical concept of 'limiting magnitude' and the concluding simile about 'quiet witnesses returning to a courtroom' work together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-10-independent", title: "Nonfiction with a literary spine: independent check",
     skillId: S_ccssEla7Ri10, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-10"],
@@ -1215,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "When a seventh grader encounters the dense sentence explaining 'limiting magnitude' and 'magnitude 2.5', which independent reading strategy best supports comprehension without skipping the craft? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When a seventh grader encounters the dense sentence explaining 'limiting magnitude' and 'magnitude 2.5', which independent reading strategy best supports comprehension without skipping the craft? Answer with a single key word, number, tap, or card choice.",
-    "When a seventh grader encounters the dense sentence explaining 'limiting magnitude' and 'magnitude 2.5', which independent reading strategy best supports comprehension without skipping the craft? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Literary-Nonfiction Reading Notebook (Content Track | Craft Track | Clarify & Reread Checklist) and a personal science essay on the desk, when a seventh grader encounters the dense sentence explaining 'limiting magnitude' and 'magnitude 2.5', which independent reading strategy best supports comprehension without skipping the craft? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-10-match", title: "Nonfiction with a literary spine: sort and match",
     skillId: S_ccssEla7Ri10, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-10"],
@@ -1233,10 +1068,8 @@ const activities: Activity[] = [
   }, [
     "Sort each element of 'Counting Stars from Fire Escape 4B' according to whether it primarily advances the factual/technical track or the literary-craft track. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each element of 'Counting Stars from Fire Escape 4B' according to whether it primarily advances the factual/technical track or the literary-craft track. Tap, slide, or name each matching pair.",
-    "Sort each element of 'Counting Stars from Fire Escape 4B' according to whether it primarily advances the factual/technical track or the literary-craft track. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Literary-Nonfiction Reading Notebook (Content Track | Craft Track | Clarify & Reread Checklist) and a personal science essay on the desk, sort each element of 'Counting Stars from Fire Escape 4B' according to whether it primarily advances the factual/technical track or the literary-craft track. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-10-check", title: "Nonfiction with a literary spine: formative check",
     skillId: S_ccssEla7Ri10, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-10","rubric-cards"],
@@ -1246,10 +1079,8 @@ const activities: Activity[] = [
   }, [
     "Why does the narrator mention her grandfather's 1968 rural star charts rather than relying solely on her own Friday logs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the narrator mention her grandfather's 1968 rural star charts rather than relying solely on her own Friday logs? Answer with a single key word, number, tap, or card choice.",
-    "Why does the narrator mention her grandfather's 1968 rural star charts rather than relying solely on her own Friday logs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Literary-Nonfiction Reading Notebook (Content Track | Craft Track | Clarify & Reread Checklist) and a personal science essay on the desk, why does the narrator mention her grandfather's 1968 rural star charts rather than relying solely on her own Friday logs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-10-reteach", title: "Nonfiction with a literary spine: another way in",
     skillId: S_ccssEla7Ri10, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-10","steps"],
@@ -1258,10 +1089,8 @@ const activities: Activity[] = [
   }, [
     "When tackling a challenging Grade 7 essay, memoir, or historical speech, split your margin notes into two quick symbols: a gear icon for Facts & Structure (what real-world problem, data, or claim is explained here?) and a pen icon for Craft & Voice (why did the writer choose that memory, metaphor, or contrast right here?). Whenever a paragraph gets dense—like technical astronomy figures inside a personal story—slow down, re-read the exact sentence holding the definition or contrast, paraphrase it in ten plain words, and then notice how the author's personal voice makes those facts matter. Follow the worked example step by step; replay or pause any part before continuing.",
     "When tackling a challenging Grade 7 essay, memoir, or historical speech, split your margin notes into two quick symbols: a gear icon for Facts & Structure (what real-world problem, data, or claim is explained here?) and a pen icon for Craft & Voice (why did the writer choose that memory, metaphor, or contrast right here?). Whenever a paragraph gets dense—like technical astronomy figures inside a personal story—slow down, re-read the exact sentence holding the definition or contrast, paraphrase it in ten plain words, and then notice how the author's personal voice makes those facts matter. Listen or read along; use a key word, tap, or card when ready.",
-    "When tackling a challenging Grade 7 essay, memoir, or historical speech, split your margin notes into two quick symbols: a gear icon for Facts & Structure (what real-world problem, data, or claim is explained here?) and a pen icon for Craft & Voice (why did the writer choose that memory, metaphor, or contrast right here?). Whenever a paragraph gets dense—like technical astronomy figures inside a personal story—slow down, re-read the exact sentence holding the definition or contrast, paraphrase it in ten plain words, and then notice how the author's personal voice makes those facts matter. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Literary-Nonfiction Reading Notebook (Content Track | Craft Track | Clarify & Reread Checklist) and a personal science essay mirroring the lesson board while reading aloud; no response is required yet. Say: When tackling a challenging Grade 7 essay, memoir, or historical speech, split your margin notes into two quick symbols: a gear icon for Facts & Structure (what real-world problem, data, or claim is explained here?) and a pen icon for Craft & Voice (why did the writer choose that memory, metaphor, or contrast right here?). Whenever a paragraph gets dense—like technical astronomy figures inside a personal story—slow down, re-read the exact sentence holding the definition or contrast, paraphrase it in ten plain words, and then notice how the author's personal voice makes those facts matter.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-10-transfer", title: "Nonfiction with a literary spine: biographical science essay seminar",
     skillId: S_ccssEla7Ri10, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -1272,10 +1101,8 @@ const activities: Activity[] = [
   }, [
     "A literary essay about marine biologist Rachel Carson blends tide-pool field observations with poetic lines describing waves as 'the pulse of a restless archive.' What dual lens helps a seventh grader read this essay effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A literary essay about marine biologist Rachel Carson blends tide-pool field observations with poetic lines describing waves as 'the pulse of a restless archive.' What dual lens helps a seventh grader read this essay effectively? Answer with a single key word, number, tap, or card choice.",
-    "A literary essay about marine biologist Rachel Carson blends tide-pool field observations with poetic lines describing waves as 'the pulse of a restless archive.' What dual lens helps a seventh grader read this essay effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Literary-Nonfiction Reading Notebook (Content Track | Craft Track | Clarify & Reread Checklist) and a personal science essay on the desk, a literary essay about marine biologist Rachel Carson blends tide-pool field observations with poetic lines describing waves as 'the pulse of a restless archive.' What dual lens helps a seventh grader read this essay effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-10-show", title: "Nonfiction with a literary spine: show what you know",
     skillId: S_ccssEla7Ri10, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-10","rubric-cards","help-cards"],
@@ -1286,10 +1113,8 @@ const activities: Activity[] = [
   }, [
     "Read this excerpt from a Grade 7 memoir-speech on public libraries: 'Before our neighborhood branch installed ramps and quiet acoustic booths, the marble stairs felt like a polite locked gate. Last year alone, wheelchair-accessible study tables and evening tutoring doubled seventh-grade homework visits—proof that architecture speaks louder than welcome posters.' Which response shows full Grades 6–8 literary-nonfiction comprehension? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this excerpt from a Grade 7 memoir-speech on public libraries: 'Before our neighborhood branch installed ramps and quiet acoustic booths, the marble stairs felt like a polite locked gate. Last year alone, wheelchair-accessible study tables and evening tutoring doubled seventh-grade homework visits—proof that architecture speaks louder than welcome posters.' Which response shows full Grades 6–8 literary-nonfiction comprehension? Answer with a single key word, number, tap, or card choice.",
-    "Read this excerpt from a Grade 7 memoir-speech on public libraries: 'Before our neighborhood branch installed ramps and quiet acoustic booths, the marble stairs felt like a polite locked gate. Last year alone, wheelchair-accessible study tables and evening tutoring doubled seventh-grade homework visits—proof that architecture speaks louder than welcome posters.' Which response shows full Grades 6–8 literary-nonfiction comprehension? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Literary-Nonfiction Reading Notebook (Content Track | Craft Track | Clarify & Reread Checklist) and a personal science essay on the desk, read this excerpt from a Grade 7 memoir-speech on public libraries: 'Before our neighborhood branch installed ramps and quiet acoustic booths, the marble stairs felt like a polite locked gate. Last year alone, wheelchair-accessible study tables and evening tutoring doubled seventh-grade homework visits—proof that architecture speaks louder than welcome posters.' Which response shows full Grades 6–8 literary-nonfiction comprehension? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-2-instruction", title: "Two ideas developing at once: worked example",
     skillId: S_ccssEla7Ri2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-2","steps"],
@@ -1298,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "Unlike shorter elementary articles built around one main idea, Grade 7 informational texts frequently weave TWO OR MORE central ideas together and show how they reshape each other across sections. Watch 'Corridors and Compromises': Central Idea A traces how returning an apex predator triggers broader ecological recovery along rivers; Central Idea B traces how wildlife recovery outside park borders requires collaborative economic tools for local ranchers. Section 3 explicitly fuses both threads: lasting restoration depends on pairing ecological science with community stewardship. Finally, an objective summary captures BOTH developing central ideas in neutral, concise third-person prose—strictly excluding personal opinions ('wolves are awesome' or 'ranchers are unfair'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Unlike shorter elementary articles built around one main idea, Grade 7 informational texts frequently weave TWO OR MORE central ideas together and show how they reshape each other across sections. Watch 'Corridors and Compromises': Central Idea A traces how returning an apex predator triggers broader ecological recovery along rivers; Central Idea B traces how wildlife recovery outside park borders requires collaborative economic tools for local ranchers. Section 3 explicitly fuses both threads: lasting restoration depends on pairing ecological science with community stewardship. Finally, an objective summary captures BOTH developing central ideas in neutral, concise third-person prose—strictly excluding personal opinions ('wolves are awesome' or 'ranchers are unfair'). Listen or read along; use a key word, tap, or card when ready.",
-    "Unlike shorter elementary articles built around one main idea, Grade 7 informational texts frequently weave TWO OR MORE central ideas together and show how they reshape each other across sections. Watch 'Corridors and Compromises': Central Idea A traces how returning an apex predator triggers broader ecological recovery along rivers; Central Idea B traces how wildlife recovery outside park borders requires collaborative economic tools for local ranchers. Section 3 explicitly fuses both threads: lasting restoration depends on pairing ecological science with community stewardship. Finally, an objective summary captures BOTH developing central ideas in neutral, concise third-person prose—strictly excluding personal opinions ('wolves are awesome' or 'ranchers are unfair'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Dual-Thread Central-Idea Tracker (Thread A | Thread B | Intersection) and an Objective-Summary Filter card mirroring the lesson board while reading aloud; no response is required yet. Say: Unlike shorter elementary articles built around one main idea, Grade 7 informational texts frequently weave TWO OR MORE central ideas together and show how they reshape each other across sections. Watch 'Corridors and Compromises': Central Idea A traces how returning an apex predator triggers broader ecological recovery along rivers; Central Idea B traces how wildlife recovery outside park borders requires collaborative economic tools for local ranchers. Section 3 explicitly fuses both threads: lasting restoration depends on pairing ecological science with community stewardship. Finally, an objective summary captures BOTH developing central ideas in neutral, concise third-person prose—strictly excluding personal opinions ('wolves are awesome' or 'ranchers are unfair').",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-2-guided", title: "Two ideas developing at once: guided practice",
     skillId: S_ccssEla7Ri2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-2","steps"],
@@ -1311,10 +1134,8 @@ const activities: Activity[] = [
   }, [
     "Which pair accurately states the TWO central ideas developing across 'Corridors and Compromises'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair accurately states the TWO central ideas developing across 'Corridors and Compromises'? Answer with a single key word, number, tap, or card choice.",
-    "Which pair accurately states the TWO central ideas developing across 'Corridors and Compromises'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Thread Central-Idea Tracker (Thread A | Thread B | Intersection) and an Objective-Summary Filter card on the desk, which pair accurately states the TWO central ideas developing across 'Corridors and Compromises'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-2-independent", title: "Two ideas developing at once: independent check",
     skillId: S_ccssEla7Ri2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-2"],
@@ -1324,10 +1145,8 @@ const activities: Activity[] = [
   }, [
     "How does Section 2 advance the development of the article's central ideas rather than repeating Section 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does Section 2 advance the development of the article's central ideas rather than repeating Section 1? Answer with a single key word, number, tap, or card choice.",
-    "How does Section 2 advance the development of the article's central ideas rather than repeating Section 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Thread Central-Idea Tracker (Thread A | Thread B | Intersection) and an Objective-Summary Filter card on the desk, how does Section 2 advance the development of the article's central ideas rather than repeating Section 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-2-match", title: "Two ideas developing at once: sort and match",
     skillId: S_ccssEla7Ri2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-2"],
@@ -1342,10 +1161,8 @@ const activities: Activity[] = [
   }, [
     "Match each detail from 'Corridors and Compromises' to the central-idea thread it primarily develops. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each detail from 'Corridors and Compromises' to the central-idea thread it primarily develops. Tap, slide, or name each matching pair.",
-    "Match each detail from 'Corridors and Compromises' to the central-idea thread it primarily develops. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Dual-Thread Central-Idea Tracker (Thread A | Thread B | Intersection) and an Objective-Summary Filter card on the desk, match each detail from 'Corridors and Compromises' to the central-idea thread it primarily develops. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-2-check", title: "Two ideas developing at once: formative check",
     skillId: S_ccssEla7Ri2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-2","rubric-cards"],
@@ -1355,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "Which option is the strongest OBJECTIVE summary of 'Corridors and Compromises'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which option is the strongest OBJECTIVE summary of 'Corridors and Compromises'? Answer with a single key word, number, tap, or card choice.",
-    "Which option is the strongest OBJECTIVE summary of 'Corridors and Compromises'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Thread Central-Idea Tracker (Thread A | Thread B | Intersection) and an Objective-Summary Filter card on the desk, which option is the strongest OBJECTIVE summary of 'Corridors and Compromises'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-2-reteach", title: "Two ideas developing at once: another way in",
     skillId: S_ccssEla7Ri2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-2","steps"],
@@ -1367,10 +1182,8 @@ const activities: Activity[] = [
   }, [
     "To track two central ideas in a multi-section article, draw a two-lane highway down your notes page. Label Lane 1 with the opening section's big idea and Lane 2 with the second major concept that enters midway through the piece. Under each section heading, jot one crisp verb showing how that lane moves—introduces, complicates, proves with data, or merges. When writing or selecting an objective summary, run the 'Two-Lane + No-Opinion Check': (1) Are BOTH major ideas represented proportionally? (2) Does it trace their arc from opening to conclusion? (3) Are all value judgments ('amazing', 'terrible', 'obviously should') stripped completely out? Follow the worked example step by step; replay or pause any part before continuing.",
     "To track two central ideas in a multi-section article, draw a two-lane highway down your notes page. Label Lane 1 with the opening section's big idea and Lane 2 with the second major concept that enters midway through the piece. Under each section heading, jot one crisp verb showing how that lane moves—introduces, complicates, proves with data, or merges. When writing or selecting an objective summary, run the 'Two-Lane + No-Opinion Check': (1) Are BOTH major ideas represented proportionally? (2) Does it trace their arc from opening to conclusion? (3) Are all value judgments ('amazing', 'terrible', 'obviously should') stripped completely out? Listen or read along; use a key word, tap, or card when ready.",
-    "To track two central ideas in a multi-section article, draw a two-lane highway down your notes page. Label Lane 1 with the opening section's big idea and Lane 2 with the second major concept that enters midway through the piece. Under each section heading, jot one crisp verb showing how that lane moves—introduces, complicates, proves with data, or merges. When writing or selecting an objective summary, run the 'Two-Lane + No-Opinion Check': (1) Are BOTH major ideas represented proportionally? (2) Does it trace their arc from opening to conclusion? (3) Are all value judgments ('amazing', 'terrible', 'obviously should') stripped completely out? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Dual-Thread Central-Idea Tracker (Thread A | Thread B | Intersection) and an Objective-Summary Filter card mirroring the lesson board while reading aloud; no response is required yet. Say: To track two central ideas in a multi-section article, draw a two-lane highway down your notes page. Label Lane 1 with the opening section's big idea and Lane 2 with the second major concept that enters midway through the piece. Under each section heading, jot one crisp verb showing how that lane moves—introduces, complicates, proves with data, or merges. When writing or selecting an objective summary, run the 'Two-Lane + No-Opinion Check': (1) Are BOTH major ideas represented proportionally? (2) Does it trace their arc from opening to conclusion? (3) Are all value judgments ('amazing', 'terrible', 'obviously should') stripped completely out?",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-2-transfer", title: "Two ideas developing at once: public-transit policy digest",
     skillId: S_ccssEla7Ri2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -1381,10 +1194,8 @@ const activities: Activity[] = [
   }, [
     "A magazine feature explains (1) how electric city buses slash diesel particulate pollution along dense corridors and (2) how depot charging upgrades strain municipal grids unless utilities stagger overnight charging. Which summary objectively captures both developing central ideas? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A magazine feature explains (1) how electric city buses slash diesel particulate pollution along dense corridors and (2) how depot charging upgrades strain municipal grids unless utilities stagger overnight charging. Which summary objectively captures both developing central ideas? Answer with a single key word, number, tap, or card choice.",
-    "A magazine feature explains (1) how electric city buses slash diesel particulate pollution along dense corridors and (2) how depot charging upgrades strain municipal grids unless utilities stagger overnight charging. Which summary objectively captures both developing central ideas? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Thread Central-Idea Tracker (Thread A | Thread B | Intersection) and an Objective-Summary Filter card on the desk, a magazine feature explains (1) how electric city buses slash diesel particulate pollution along dense corridors and (2) how depot charging upgrades strain municipal grids unless utilities stagger overnight charging. Which summary objectively captures both developing central ideas? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-2-show", title: "Two ideas developing at once: show what you know",
     skillId: S_ccssEla7Ri2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-2","rubric-cards","help-cards"],
@@ -1395,10 +1206,8 @@ const activities: Activity[] = [
   }, [
     "Read this two-part technology brief: 'Part 1: Automated captioning software now transcribes live lectures in seconds, expanding real-time access for deaf, hard-of-hearing, and multilingual students. Part 2: However, classroom audits show error rates climb sharply on technical STEM vocabulary and regional accents, prompting schools to train student editors and build custom subject glossaries so automated tools deliver dependable equity.' Which analysis accurately traces BOTH central ideas and stays strictly objective? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this two-part technology brief: 'Part 1: Automated captioning software now transcribes live lectures in seconds, expanding real-time access for deaf, hard-of-hearing, and multilingual students. Part 2: However, classroom audits show error rates climb sharply on technical STEM vocabulary and regional accents, prompting schools to train student editors and build custom subject glossaries so automated tools deliver dependable equity.' Which analysis accurately traces BOTH central ideas and stays strictly objective? Answer with a single key word, number, tap, or card choice.",
-    "Read this two-part technology brief: 'Part 1: Automated captioning software now transcribes live lectures in seconds, expanding real-time access for deaf, hard-of-hearing, and multilingual students. Part 2: However, classroom audits show error rates climb sharply on technical STEM vocabulary and regional accents, prompting schools to train student editors and build custom subject glossaries so automated tools deliver dependable equity.' Which analysis accurately traces BOTH central ideas and stays strictly objective? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Thread Central-Idea Tracker (Thread A | Thread B | Intersection) and an Objective-Summary Filter card on the desk, read this two-part technology brief: 'Part 1: Automated captioning software now transcribes live lectures in seconds, expanding real-time access for deaf, hard-of-hearing, and multilingual students. Part 2: However, classroom audits show error rates climb sharply on technical STEM vocabulary and regional accents, prompting schools to train student editors and build custom subject glossaries so automated tools deliver dependable equity.' Which analysis accurately traces BOTH central ideas and stays strictly objective? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-3-instruction", title: "People, events, and ideas collide: worked example",
     skillId: S_ccssEla7Ri3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-3","steps"],
@@ -1407,10 +1216,8 @@ const activities: Activity[] = [
   }, [
     "Informational texts rarely present people, events, and ideas in sealed jars—they collide and push one another forward in chains of cause and response. Use the Interaction Triangle on 'Checking the Machine': an IDEA (automating orbital math on new IBM mainframes) creates tension around a high-stakes EVENT (John Glenn's 1962 orbital launch). That tension moves an INDIVIDUAL (Glenn) to act—demanding human verification—which brings another INDIVIDUAL (Katherine Johnson) to the center of the event. Her accurate hand calculations then shape BOTH the historical event (a confident, successful launch) and a durable engineering IDEA (human verification must audit automated code). Analyzing RI.7.3 means tracing the exact direction of those arrows rather than listing biography facts separately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Informational texts rarely present people, events, and ideas in sealed jars—they collide and push one another forward in chains of cause and response. Use the Interaction Triangle on 'Checking the Machine': an IDEA (automating orbital math on new IBM mainframes) creates tension around a high-stakes EVENT (John Glenn's 1962 orbital launch). That tension moves an INDIVIDUAL (Glenn) to act—demanding human verification—which brings another INDIVIDUAL (Katherine Johnson) to the center of the event. Her accurate hand calculations then shape BOTH the historical event (a confident, successful launch) and a durable engineering IDEA (human verification must audit automated code). Analyzing RI.7.3 means tracing the exact direction of those arrows rather than listing biography facts separately. Listen or read along; use a key word, tap, or card when ready.",
-    "Informational texts rarely present people, events, and ideas in sealed jars—they collide and push one another forward in chains of cause and response. Use the Interaction Triangle on 'Checking the Machine': an IDEA (automating orbital math on new IBM mainframes) creates tension around a high-stakes EVENT (John Glenn's 1962 orbital launch). That tension moves an INDIVIDUAL (Glenn) to act—demanding human verification—which brings another INDIVIDUAL (Katherine Johnson) to the center of the event. Her accurate hand calculations then shape BOTH the historical event (a confident, successful launch) and a durable engineering IDEA (human verification must audit automated code). Analyzing RI.7.3 means tracing the exact direction of those arrows rather than listing biography facts separately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Node Interaction Triangle (Individuals <-> Events <-> Ideas) with directional arrows and a NASA spaceflight history excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Informational texts rarely present people, events, and ideas in sealed jars—they collide and push one another forward in chains of cause and response. Use the Interaction Triangle on 'Checking the Machine': an IDEA (automating orbital math on new IBM mainframes) creates tension around a high-stakes EVENT (John Glenn's 1962 orbital launch). That tension moves an INDIVIDUAL (Glenn) to act—demanding human verification—which brings another INDIVIDUAL (Katherine Johnson) to the center of the event. Her accurate hand calculations then shape BOTH the historical event (a confident, successful launch) and a durable engineering IDEA (human verification must audit automated code). Analyzing RI.7.3 means tracing the exact direction of those arrows rather than listing biography facts separately.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-3-guided", title: "People, events, and ideas collide: guided practice",
     skillId: S_ccssEla7Ri3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-3","steps"],
@@ -1420,10 +1227,8 @@ const activities: Activity[] = [
   }, [
     "In 'Checking the Machine', how did the emerging idea of electronic mainframe computing directly influence John Glenn's actions before the Friendship 7 launch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Checking the Machine', how did the emerging idea of electronic mainframe computing directly influence John Glenn's actions before the Friendship 7 launch? Answer with a single key word, number, tap, or card choice.",
-    "In 'Checking the Machine', how did the emerging idea of electronic mainframe computing directly influence John Glenn's actions before the Friendship 7 launch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Node Interaction Triangle (Individuals <-> Events <-> Ideas) with directional arrows and a NASA spaceflight history excerpt on the desk, in 'Checking the Machine', how did the emerging idea of electronic mainframe computing directly influence John Glenn's actions before the Friendship 7 launch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-3-independent", title: "People, events, and ideas collide: independent check",
     skillId: S_ccssEla7Ri3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-3"],
@@ -1433,10 +1238,8 @@ const activities: Activity[] = [
   }, [
     "How did Katherine Johnson's individual work on Friendship 7 influence a broader engineering idea beyond that single 1962 mission? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How did Katherine Johnson's individual work on Friendship 7 influence a broader engineering idea beyond that single 1962 mission? Answer with a single key word, number, tap, or card choice.",
-    "How did Katherine Johnson's individual work on Friendship 7 influence a broader engineering idea beyond that single 1962 mission? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Node Interaction Triangle (Individuals <-> Events <-> Ideas) with directional arrows and a NASA spaceflight history excerpt on the desk, how did Katherine Johnson's individual work on Friendship 7 influence a broader engineering idea beyond that single 1962 mission? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-3-match", title: "People, events, and ideas collide: sort and match",
     skillId: S_ccssEla7Ri3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-3"],
@@ -1451,10 +1254,8 @@ const activities: Activity[] = [
   }, [
     "Match each causal arrow from 'Checking the Machine' to the exact pair of interacting text elements it illustrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each causal arrow from 'Checking the Machine' to the exact pair of interacting text elements it illustrates. Tap, slide, or name each matching pair.",
-    "Match each causal arrow from 'Checking the Machine' to the exact pair of interacting text elements it illustrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Three-Node Interaction Triangle (Individuals <-> Events <-> Ideas) with directional arrows and a NASA spaceflight history excerpt on the desk, match each causal arrow from 'Checking the Machine' to the exact pair of interacting text elements it illustrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-3-check", title: "People, events, and ideas collide: formative check",
     skillId: S_ccssEla7Ri3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-3","rubric-cards"],
@@ -1464,10 +1265,8 @@ const activities: Activity[] = [
   }, [
     "Why would a reader miss the core logic of 'Checking the Machine' by treating the passage solely as a list of Katherine Johnson's personal traits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why would a reader miss the core logic of 'Checking the Machine' by treating the passage solely as a list of Katherine Johnson's personal traits? Answer with a single key word, number, tap, or card choice.",
-    "Why would a reader miss the core logic of 'Checking the Machine' by treating the passage solely as a list of Katherine Johnson's personal traits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Node Interaction Triangle (Individuals <-> Events <-> Ideas) with directional arrows and a NASA spaceflight history excerpt on the desk, why would a reader miss the core logic of 'Checking the Machine' by treating the passage solely as a list of Katherine Johnson's personal traits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-3-reteach", title: "People, events, and ideas collide: another way in",
     skillId: S_ccssEla7Ri3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-3","steps"],
@@ -1476,10 +1275,8 @@ const activities: Activity[] = [
   }, [
     "Think of individuals, events, and ideas like dominoes standing in a triangle—pushing one tips another. When a Grade 7 question asks how elements interact, write a simple three-part sentence: '[Element X] caused/pressured/inspired [Element Y] to [specific change], which led to [Result Z].' For instance: 'Early mainframe glitches [Idea] pushed John Glenn [Individual] to request Katherine Johnson's manual verification before Friendship 7 [Event].' Naming the exact verb of influence—triggered, challenged, verified, reshaped—keeps your analysis sharp and text-grounded. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of individuals, events, and ideas like dominoes standing in a triangle—pushing one tips another. When a Grade 7 question asks how elements interact, write a simple three-part sentence: '[Element X] caused/pressured/inspired [Element Y] to [specific change], which led to [Result Z].' For instance: 'Early mainframe glitches [Idea] pushed John Glenn [Individual] to request Katherine Johnson's manual verification before Friendship 7 [Event].' Naming the exact verb of influence—triggered, challenged, verified, reshaped—keeps your analysis sharp and text-grounded. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of individuals, events, and ideas like dominoes standing in a triangle—pushing one tips another. When a Grade 7 question asks how elements interact, write a simple three-part sentence: '[Element X] caused/pressured/inspired [Element Y] to [specific change], which led to [Result Z].' For instance: 'Early mainframe glitches [Idea] pushed John Glenn [Individual] to request Katherine Johnson's manual verification before Friendship 7 [Event].' Naming the exact verb of influence—triggered, challenged, verified, reshaped—keeps your analysis sharp and text-grounded. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Node Interaction Triangle (Individuals <-> Events <-> Ideas) with directional arrows and a NASA spaceflight history excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Think of individuals, events, and ideas like dominoes standing in a triangle—pushing one tips another. When a Grade 7 question asks how elements interact, write a simple three-part sentence: '[Element X] caused/pressured/inspired [Element Y] to [specific change], which led to [Result Z].' For instance: 'Early mainframe glitches [Idea] pushed John Glenn [Individual] to request Katherine Johnson's manual verification before Friendship 7 [Event].' Naming the exact verb of influence—triggered, challenged, verified, reshaped—keeps your analysis sharp and text-grounded.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-3-transfer", title: "People, events, and ideas collide: public-health history seminar",
     skillId: S_ccssEla7Ri3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -1490,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "A history passage explains how an 1854 London cholera outbreak (event) led physician John Snow (individual) to map neighborhood water pumps, challenging the prevailing 'bad air' theory (idea) and convincing officials to remove the Broad Street pump handle. Which statement best analyzes the interaction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A history passage explains how an 1854 London cholera outbreak (event) led physician John Snow (individual) to map neighborhood water pumps, challenging the prevailing 'bad air' theory (idea) and convincing officials to remove the Broad Street pump handle. Which statement best analyzes the interaction? Answer with a single key word, number, tap, or card choice.",
-    "A history passage explains how an 1854 London cholera outbreak (event) led physician John Snow (individual) to map neighborhood water pumps, challenging the prevailing 'bad air' theory (idea) and convincing officials to remove the Broad Street pump handle. Which statement best analyzes the interaction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Node Interaction Triangle (Individuals <-> Events <-> Ideas) with directional arrows and a NASA spaceflight history excerpt on the desk, a history passage explains how an 1854 London cholera outbreak (event) led physician John Snow (individual) to map neighborhood water pumps, challenging the prevailing 'bad air' theory (idea) and convincing officials to remove the Broad Street pump handle. Which statement best analyzes the interaction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-3-show", title: "People, events, and ideas collide: show what you know",
     skillId: S_ccssEla7Ri3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-3","rubric-cards","help-cards"],
@@ -1504,10 +1299,8 @@ const activities: Activity[] = [
   }, [
     "Read this civics-history excerpt: 'After the 1911 Triangle Shirtwaist factory fire exposed locked stairwell exits, organizer Frances Perkins—who witnessed the tragedy—championed the idea of legally enforceable workplace safety codes. Her investigative commission's testimony pushed New York legislators to enact thirty-six new factory-safety laws within four years.' Which analysis accurately traces how individuals, events, and ideas interact here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this civics-history excerpt: 'After the 1911 Triangle Shirtwaist factory fire exposed locked stairwell exits, organizer Frances Perkins—who witnessed the tragedy—championed the idea of legally enforceable workplace safety codes. Her investigative commission's testimony pushed New York legislators to enact thirty-six new factory-safety laws within four years.' Which analysis accurately traces how individuals, events, and ideas interact here? Answer with a single key word, number, tap, or card choice.",
-    "Read this civics-history excerpt: 'After the 1911 Triangle Shirtwaist factory fire exposed locked stairwell exits, organizer Frances Perkins—who witnessed the tragedy—championed the idea of legally enforceable workplace safety codes. Her investigative commission's testimony pushed New York legislators to enact thirty-six new factory-safety laws within four years.' Which analysis accurately traces how individuals, events, and ideas interact here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Node Interaction Triangle (Individuals <-> Events <-> Ideas) with directional arrows and a NASA spaceflight history excerpt on the desk, read this civics-history excerpt: 'After the 1911 Triangle Shirtwaist factory fire exposed locked stairwell exits, organizer Frances Perkins—who witnessed the tragedy—championed the idea of legally enforceable workplace safety codes. Her investigative commission's testimony pushed New York legislators to enact thirty-six new factory-safety laws within four years.' Which analysis accurately traces how individuals, events, and ideas interact here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-4-instruction", title: "Word choice in the service of a point: worked example",
     skillId: S_ccssEla7Ri4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-4","steps"],
@@ -1516,10 +1309,8 @@ const activities: Activity[] = [
   }, [
     "In Grade 7 informational text, word choice is never merely decorative—it does persuasive and tonal work across three layers: technical, figurative, and connotative. Technical terms in 'Polyester Dunes'—like 'petrochemical polymers', 'biodegradable', and 'microscopic plastic fibers'—build scientific precision and authority. Figurative phrases—calling trash mounds 'polyester dunes' and contrasting them with 'the glossy sheen' of fashion ads—fuse an unnatural industrial material with a natural desert landscape to jolt the reader's imagination. Connotative choices drive the critical, urgent tone: notice how the author sets corporate euphemism ('surplus inventory') beside stark verbs ('dumped', 'leaching') and the residents' charged label ('sacrifice zone') to expose the hidden environmental cost. Follow the worked example step by step; replay or pause any part before continuing.",
     "In Grade 7 informational text, word choice is never merely decorative—it does persuasive and tonal work across three layers: technical, figurative, and connotative. Technical terms in 'Polyester Dunes'—like 'petrochemical polymers', 'biodegradable', and 'microscopic plastic fibers'—build scientific precision and authority. Figurative phrases—calling trash mounds 'polyester dunes' and contrasting them with 'the glossy sheen' of fashion ads—fuse an unnatural industrial material with a natural desert landscape to jolt the reader's imagination. Connotative choices drive the critical, urgent tone: notice how the author sets corporate euphemism ('surplus inventory') beside stark verbs ('dumped', 'leaching') and the residents' charged label ('sacrifice zone') to expose the hidden environmental cost. Listen or read along; use a key word, tap, or card when ready.",
-    "In Grade 7 informational text, word choice is never merely decorative—it does persuasive and tonal work across three layers: technical, figurative, and connotative. Technical terms in 'Polyester Dunes'—like 'petrochemical polymers', 'biodegradable', and 'microscopic plastic fibers'—build scientific precision and authority. Figurative phrases—calling trash mounds 'polyester dunes' and contrasting them with 'the glossy sheen' of fashion ads—fuse an unnatural industrial material with a natural desert landscape to jolt the reader's imagination. Connotative choices drive the critical, urgent tone: notice how the author sets corporate euphemism ('surplus inventory') beside stark verbs ('dumped', 'leaching') and the residents' charged label ('sacrifice zone') to expose the hidden environmental cost. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Word-Type Lens (Figurative | Connotative | Technical) + Tone-Shift Tracker and an investigative environmental excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: In Grade 7 informational text, word choice is never merely decorative—it does persuasive and tonal work across three layers: technical, figurative, and connotative. Technical terms in 'Polyester Dunes'—like 'petrochemical polymers', 'biodegradable', and 'microscopic plastic fibers'—build scientific precision and authority. Figurative phrases—calling trash mounds 'polyester dunes' and contrasting them with 'the glossy sheen' of fashion ads—fuse an unnatural industrial material with a natural desert landscape to jolt the reader's imagination. Connotative choices drive the critical, urgent tone: notice how the author sets corporate euphemism ('surplus inventory') beside stark verbs ('dumped', 'leaching') and the residents' charged label ('sacrifice zone') to expose the hidden environmental cost.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-4-guided", title: "Word choice in the service of a point: guided practice",
     skillId: S_ccssEla7Ri4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-4","steps"],
@@ -1529,10 +1320,8 @@ const activities: Activity[] = [
   }, [
     "In 'Polyester Dunes', why does the author place the corporate phrase 'surplus inventory' in quotation marks right before stating it 'morphs into towering polyester dunes'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Polyester Dunes', why does the author place the corporate phrase 'surplus inventory' in quotation marks right before stating it 'morphs into towering polyester dunes'? Answer with a single key word, number, tap, or card choice.",
-    "In 'Polyester Dunes', why does the author place the corporate phrase 'surplus inventory' in quotation marks right before stating it 'morphs into towering polyester dunes'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Word-Type Lens (Figurative | Connotative | Technical) + Tone-Shift Tracker and an investigative environmental excerpt on the desk, in 'Polyester Dunes', why does the author place the corporate phrase 'surplus inventory' in quotation marks right before stating it 'morphs into towering polyester dunes'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-4-independent", title: "Word choice in the service of a point: independent check",
     skillId: S_ccssEla7Ri4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-4"],
@@ -1542,10 +1331,8 @@ const activities: Activity[] = [
   }, [
     "What specific effect do the technical terms 'petrochemical polymers' and 'biodegradable plant fibers' produce in sentence 3 of the article? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What specific effect do the technical terms 'petrochemical polymers' and 'biodegradable plant fibers' produce in sentence 3 of the article? Answer with a single key word, number, tap, or card choice.",
-    "What specific effect do the technical terms 'petrochemical polymers' and 'biodegradable plant fibers' produce in sentence 3 of the article? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Word-Type Lens (Figurative | Connotative | Technical) + Tone-Shift Tracker and an investigative environmental excerpt on the desk, what specific effect do the technical terms 'petrochemical polymers' and 'biodegradable plant fibers' produce in sentence 3 of the article? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-4-match", title: "Word choice in the service of a point: sort and match",
     skillId: S_ccssEla7Ri4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-4"],
@@ -1560,10 +1347,8 @@ const activities: Activity[] = [
   }, [
     "Classify each expression from 'Polyester Dunes' by the type of word meaning it uses and how it serves the author's tone. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each expression from 'Polyester Dunes' by the type of word meaning it uses and how it serves the author's tone. Tap, slide, or name each matching pair.",
-    "Classify each expression from 'Polyester Dunes' by the type of word meaning it uses and how it serves the author's tone. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Three-Word-Type Lens (Figurative | Connotative | Technical) + Tone-Shift Tracker and an investigative environmental excerpt on the desk, classify each expression from 'Polyester Dunes' by the type of word meaning it uses and how it serves the author's tone. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-4-check", title: "Word choice in the service of a point: formative check",
     skillId: S_ccssEla7Ri4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-4","rubric-cards"],
@@ -1573,10 +1358,8 @@ const activities: Activity[] = [
   }, [
     "Suppose an editor replaced the verb 'dumped' in sentence 1 with 'relocated' and cut the residents' term 'sacrifice zone'. How would that edit change the passage's tone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose an editor replaced the verb 'dumped' in sentence 1 with 'relocated' and cut the residents' term 'sacrifice zone'. How would that edit change the passage's tone? Answer with a single key word, number, tap, or card choice.",
-    "Suppose an editor replaced the verb 'dumped' in sentence 1 with 'relocated' and cut the residents' term 'sacrifice zone'. How would that edit change the passage's tone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Word-Type Lens (Figurative | Connotative | Technical) + Tone-Shift Tracker and an investigative environmental excerpt on the desk, suppose an editor replaced the verb 'dumped' in sentence 1 with 'relocated' and cut the residents' term 'sacrifice zone'. How would that edit change the passage's tone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-4-reteach", title: "Word choice in the service of a point: another way in",
     skillId: S_ccssEla7Ri4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-4","steps"],
@@ -1585,10 +1368,8 @@ const activities: Activity[] = [
   }, [
     "When analyzing RI.7.4 word choice, run a three-step Swap Test on any standout phrase. Step 1: Identify whether the phrase is technical (domain precision), figurative (metaphor/imagery), or connotative (emotionally charged synonym). Step 2: Mentally swap it for a plain neutral cousin—for example, swap 'dumped' for 'placed', or 'polyester dunes' for 'piles of shirts'. Step 3: Name what disappears after the swap! When 'dumped' becomes 'placed', the accusation of careless disposal vanishes; when 'polyester dunes' becomes 'piles of shirts', the eerie scale of waste swallowing a desert disappears. Naming what the swap destroys reveals the exact impact on meaning and tone. Follow the worked example step by step; replay or pause any part before continuing.",
     "When analyzing RI.7.4 word choice, run a three-step Swap Test on any standout phrase. Step 1: Identify whether the phrase is technical (domain precision), figurative (metaphor/imagery), or connotative (emotionally charged synonym). Step 2: Mentally swap it for a plain neutral cousin—for example, swap 'dumped' for 'placed', or 'polyester dunes' for 'piles of shirts'. Step 3: Name what disappears after the swap! When 'dumped' becomes 'placed', the accusation of careless disposal vanishes; when 'polyester dunes' becomes 'piles of shirts', the eerie scale of waste swallowing a desert disappears. Naming what the swap destroys reveals the exact impact on meaning and tone. Listen or read along; use a key word, tap, or card when ready.",
-    "When analyzing RI.7.4 word choice, run a three-step Swap Test on any standout phrase. Step 1: Identify whether the phrase is technical (domain precision), figurative (metaphor/imagery), or connotative (emotionally charged synonym). Step 2: Mentally swap it for a plain neutral cousin—for example, swap 'dumped' for 'placed', or 'polyester dunes' for 'piles of shirts'. Step 3: Name what disappears after the swap! When 'dumped' becomes 'placed', the accusation of careless disposal vanishes; when 'polyester dunes' becomes 'piles of shirts', the eerie scale of waste swallowing a desert disappears. Naming what the swap destroys reveals the exact impact on meaning and tone. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Word-Type Lens (Figurative | Connotative | Technical) + Tone-Shift Tracker and an investigative environmental excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: When analyzing RI.7.4 word choice, run a three-step Swap Test on any standout phrase. Step 1: Identify whether the phrase is technical (domain precision), figurative (metaphor/imagery), or connotative (emotionally charged synonym). Step 2: Mentally swap it for a plain neutral cousin—for example, swap 'dumped' for 'placed', or 'polyester dunes' for 'piles of shirts'. Step 3: Name what disappears after the swap! When 'dumped' becomes 'placed', the accusation of careless disposal vanishes; when 'polyester dunes' becomes 'piles of shirts', the eerie scale of waste swallowing a desert disappears. Naming what the swap destroys reveals the exact impact on meaning and tone.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-4-transfer", title: "Word choice in the service of a point: tech-journalism consumer report",
     skillId: S_ccssEla7Ri4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -1599,10 +1380,8 @@ const activities: Activity[] = [
   }, [
     "An article on smartphone apps states: 'Engineers design infinite scroll feeds to trap attention, using variable-reward notifications that keep thumbs tapping long past midnight.' How do the word choices 'trap attention' and 'variable-reward notifications' shape meaning and tone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An article on smartphone apps states: 'Engineers design infinite scroll feeds to trap attention, using variable-reward notifications that keep thumbs tapping long past midnight.' How do the word choices 'trap attention' and 'variable-reward notifications' shape meaning and tone? Answer with a single key word, number, tap, or card choice.",
-    "An article on smartphone apps states: 'Engineers design infinite scroll feeds to trap attention, using variable-reward notifications that keep thumbs tapping long past midnight.' How do the word choices 'trap attention' and 'variable-reward notifications' shape meaning and tone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Word-Type Lens (Figurative | Connotative | Technical) + Tone-Shift Tracker and an investigative environmental excerpt on the desk, an article on smartphone apps states: 'Engineers design infinite scroll feeds to trap attention, using variable-reward notifications that keep thumbs tapping long past midnight.' How do the word choices 'trap attention' and 'variable-reward notifications' shape meaning and tone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-4-show", title: "Word choice in the service of a point: show what you know",
     skillId: S_ccssEla7Ri4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-4","rubric-cards","help-cards"],
@@ -1613,10 +1392,8 @@ const activities: Activity[] = [
   }, [
     "Read this oceanography report: 'When agricultural fertilizer washes downriver, nitrogen spikes trigger algal blooms that choke coastal waters into oxygen-starved \"dead zones,\" suffocating bottom-dwelling crabs and oysters.' How do the author's figurative, connotative, and technical word choices work together here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this oceanography report: 'When agricultural fertilizer washes downriver, nitrogen spikes trigger algal blooms that choke coastal waters into oxygen-starved \"dead zones,\" suffocating bottom-dwelling crabs and oysters.' How do the author's figurative, connotative, and technical word choices work together here? Answer with a single key word, number, tap, or card choice.",
-    "Read this oceanography report: 'When agricultural fertilizer washes downriver, nitrogen spikes trigger algal blooms that choke coastal waters into oxygen-starved \"dead zones,\" suffocating bottom-dwelling crabs and oysters.' How do the author's figurative, connotative, and technical word choices work together here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Word-Type Lens (Figurative | Connotative | Technical) + Tone-Shift Tracker and an investigative environmental excerpt on the desk, read this oceanography report: 'When agricultural fertilizer washes downriver, nitrogen spikes trigger algal blooms that choke coastal waters into oxygen-starved \"dead zones,\" suffocating bottom-dwelling crabs and oysters.' How do the author's figurative, connotative, and technical word choices work together here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-5-instruction", title: "Majors sections and their work: worked example",
     skillId: S_ccssEla7Ri5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-5","steps"],
@@ -1625,10 +1402,8 @@ const activities: Activity[] = [
   }, [
     "Middle-school informational authors engineer text structure deliberately so every major section performs a distinct job for the overall thesis. Map the architecture of 'Skyscraper Lettuces': Section 1 opens with a concrete winter-blizzard anecdote to hook readers and establish the real-world benefit (supply resilience). Section 2 shifts to process explanation, equipping readers with the mechanics (hydroponics, LEDs, 95% water recycling). Section 3 introduces a pivotal counter-constraint—the 'Kilowatt Catch'—preventing the piece from reading like one-sided hype. Finally, Section 4 synthesizes Sections 1–3 into a nuanced conclusion: warehouse farms complement rural agriculture rather than replacing it. Analyzing RI.7.5 means explaining what would break in the whole argument if any major section were cut or reordered. Follow the worked example step by step; replay or pause any part before continuing.",
     "Middle-school informational authors engineer text structure deliberately so every major section performs a distinct job for the overall thesis. Map the architecture of 'Skyscraper Lettuces': Section 1 opens with a concrete winter-blizzard anecdote to hook readers and establish the real-world benefit (supply resilience). Section 2 shifts to process explanation, equipping readers with the mechanics (hydroponics, LEDs, 95% water recycling). Section 3 introduces a pivotal counter-constraint—the 'Kilowatt Catch'—preventing the piece from reading like one-sided hype. Finally, Section 4 synthesizes Sections 1–3 into a nuanced conclusion: warehouse farms complement rural agriculture rather than replacing it. Analyzing RI.7.5 means explaining what would break in the whole argument if any major section were cut or reordered. Listen or read along; use a key word, tap, or card when ready.",
-    "Middle-school informational authors engineer text structure deliberately so every major section performs a distinct job for the overall thesis. Map the architecture of 'Skyscraper Lettuces': Section 1 opens with a concrete winter-blizzard anecdote to hook readers and establish the real-world benefit (supply resilience). Section 2 shifts to process explanation, equipping readers with the mechanics (hydroponics, LEDs, 95% water recycling). Section 3 introduces a pivotal counter-constraint—the 'Kilowatt Catch'—preventing the piece from reading like one-sided hype. Finally, Section 4 synthesizes Sections 1–3 into a nuanced conclusion: warehouse farms complement rural agriculture rather than replacing it. Analyzing RI.7.5 means explaining what would break in the whole argument if any major section were cut or reordered. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Text-Architecture Blueprint card (Section Purpose -> Logical Link -> Contribution to Whole) and a structured indoor-farming article mirroring the lesson board while reading aloud; no response is required yet. Say: Middle-school informational authors engineer text structure deliberately so every major section performs a distinct job for the overall thesis. Map the architecture of 'Skyscraper Lettuces': Section 1 opens with a concrete winter-blizzard anecdote to hook readers and establish the real-world benefit (supply resilience). Section 2 shifts to process explanation, equipping readers with the mechanics (hydroponics, LEDs, 95% water recycling). Section 3 introduces a pivotal counter-constraint—the 'Kilowatt Catch'—preventing the piece from reading like one-sided hype. Finally, Section 4 synthesizes Sections 1–3 into a nuanced conclusion: warehouse farms complement rural agriculture rather than replacing it. Analyzing RI.7.5 means explaining what would break in the whole argument if any major section were cut or reordered.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-5-guided", title: "Majors sections and their work: guided practice",
     skillId: S_ccssEla7Ri5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-5","steps"],
@@ -1638,10 +1413,8 @@ const activities: Activity[] = [
   }, [
     "In 'Skyscraper Lettuces', how does Section 3 ('The Kilowatt Catch') contribute to the overall development of the article's ideas? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Skyscraper Lettuces', how does Section 3 ('The Kilowatt Catch') contribute to the overall development of the article's ideas? Answer with a single key word, number, tap, or card choice.",
-    "In 'Skyscraper Lettuces', how does Section 3 ('The Kilowatt Catch') contribute to the overall development of the article's ideas? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Text-Architecture Blueprint card (Section Purpose -> Logical Link -> Contribution to Whole) and a structured indoor-farming article on the desk, in 'Skyscraper Lettuces', how does Section 3 ('The Kilowatt Catch') contribute to the overall development of the article's ideas? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-5-independent", title: "Majors sections and their work: independent check",
     skillId: S_ccssEla7Ri5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-5"],
@@ -1651,10 +1424,8 @@ const activities: Activity[] = [
   }, [
     "Why does the author place Section 1 ('A Storm-Proof Harvest') BEFORE Section 2 ('How Stacked Hydroponics Works')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the author place Section 1 ('A Storm-Proof Harvest') BEFORE Section 2 ('How Stacked Hydroponics Works')? Answer with a single key word, number, tap, or card choice.",
-    "Why does the author place Section 1 ('A Storm-Proof Harvest') BEFORE Section 2 ('How Stacked Hydroponics Works')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Text-Architecture Blueprint card (Section Purpose -> Logical Link -> Contribution to Whole) and a structured indoor-farming article on the desk, why does the author place Section 1 ('A Storm-Proof Harvest') BEFORE Section 2 ('How Stacked Hydroponics Works')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-5-match", title: "Majors sections and their work: sort and match",
     skillId: S_ccssEla7Ri5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-5"],
@@ -1669,10 +1440,8 @@ const activities: Activity[] = [
   }, [
     "Match each major section of 'Skyscraper Lettuces' to its structural function within the article as a whole. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each major section of 'Skyscraper Lettuces' to its structural function within the article as a whole. Tap, slide, or name each matching pair.",
-    "Match each major section of 'Skyscraper Lettuces' to its structural function within the article as a whole. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Text-Architecture Blueprint card (Section Purpose -> Logical Link -> Contribution to Whole) and a structured indoor-farming article on the desk, match each major section of 'Skyscraper Lettuces' to its structural function within the article as a whole. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-5-check", title: "Majors sections and their work: formative check",
     skillId: S_ccssEla7Ri5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-5","rubric-cards"],
@@ -1682,10 +1451,8 @@ const activities: Activity[] = [
   }, [
     "If an editor deleted Section 3 ('The Kilowatt Catch') before publication, how would the article's overall meaning change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If an editor deleted Section 3 ('The Kilowatt Catch') before publication, how would the article's overall meaning change? Answer with a single key word, number, tap, or card choice.",
-    "If an editor deleted Section 3 ('The Kilowatt Catch') before publication, how would the article's overall meaning change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Text-Architecture Blueprint card (Section Purpose -> Logical Link -> Contribution to Whole) and a structured indoor-farming article on the desk, if an editor deleted Section 3 ('The Kilowatt Catch') before publication, how would the article's overall meaning change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-5-reteach", title: "Majors sections and their work: another way in",
     skillId: S_ccssEla7Ri5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-5","steps"],
@@ -1694,10 +1461,8 @@ const activities: Activity[] = [
   }, [
     "Think of a well-structured informational text like a four-stage bridge—every span carries load for the next one. To analyze structure cleanly, write a one-line JOB TAG beside each section heading using an action verb: 'Illustrates the problem', 'Explains the mechanism', 'Tests a major drawback', or 'Weighs solutions'. Then run the Removal Test: ask 'What happens to the author's final claim if this section vanishes?' If deleting a section leaves the ending unsupported or unbalanced, you have just nailed exactly how that major section contributes to the whole text. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a well-structured informational text like a four-stage bridge—every span carries load for the next one. To analyze structure cleanly, write a one-line JOB TAG beside each section heading using an action verb: 'Illustrates the problem', 'Explains the mechanism', 'Tests a major drawback', or 'Weighs solutions'. Then run the Removal Test: ask 'What happens to the author's final claim if this section vanishes?' If deleting a section leaves the ending unsupported or unbalanced, you have just nailed exactly how that major section contributes to the whole text. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a well-structured informational text like a four-stage bridge—every span carries load for the next one. To analyze structure cleanly, write a one-line JOB TAG beside each section heading using an action verb: 'Illustrates the problem', 'Explains the mechanism', 'Tests a major drawback', or 'Weighs solutions'. Then run the Removal Test: ask 'What happens to the author's final claim if this section vanishes?' If deleting a section leaves the ending unsupported or unbalanced, you have just nailed exactly how that major section contributes to the whole text. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Text-Architecture Blueprint card (Section Purpose -> Logical Link -> Contribution to Whole) and a structured indoor-farming article mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a well-structured informational text like a four-stage bridge—every span carries load for the next one. To analyze structure cleanly, write a one-line JOB TAG beside each section heading using an action verb: 'Illustrates the problem', 'Explains the mechanism', 'Tests a major drawback', or 'Weighs solutions'. Then run the Removal Test: ask 'What happens to the author's final claim if this section vanishes?' If deleting a section leaves the ending unsupported or unbalanced, you have just nailed exactly how that major section contributes to the whole text.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-5-transfer", title: "Majors sections and their work: school science-magazine editing board",
     skillId: S_ccssEla7Ri5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -1708,10 +1473,8 @@ const activities: Activity[] = [
   }, [
     "An article on robotic surgical arms uses four headings: (1) A High-Precision Operating Room Scene, (2) How Surgeon-Guided Mechanical Wrists Move, (3) Training Costs and Rural Hospital Access Gaps, and (4) Hybrid Models Expanding Regional Care. What structural job does Section 3 perform? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An article on robotic surgical arms uses four headings: (1) A High-Precision Operating Room Scene, (2) How Surgeon-Guided Mechanical Wrists Move, (3) Training Costs and Rural Hospital Access Gaps, and (4) Hybrid Models Expanding Regional Care. What structural job does Section 3 perform? Answer with a single key word, number, tap, or card choice.",
-    "An article on robotic surgical arms uses four headings: (1) A High-Precision Operating Room Scene, (2) How Surgeon-Guided Mechanical Wrists Move, (3) Training Costs and Rural Hospital Access Gaps, and (4) Hybrid Models Expanding Regional Care. What structural job does Section 3 perform? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Text-Architecture Blueprint card (Section Purpose -> Logical Link -> Contribution to Whole) and a structured indoor-farming article on the desk, an article on robotic surgical arms uses four headings: (1) A High-Precision Operating Room Scene, (2) How Surgeon-Guided Mechanical Wrists Move, (3) Training Costs and Rural Hospital Access Gaps, and (4) Hybrid Models Expanding Regional Care. What structural job does Section 3 perform? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-5-show", title: "Majors sections and their work: show what you know",
     skillId: S_ccssEla7Ri5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-5","rubric-cards","help-cards"],
@@ -1722,10 +1485,8 @@ const activities: Activity[] = [
   }, [
     "A Grade 7 history article on the Erie Canal is structured into four major parts: Part 1 traces the slow, costly mountain wagon trails of 1815; Part 2 chronicles how engineers blasted locks through New York bedrock; Part 3 compares shipping prices before and after 1825; Part 4 examines how canal expansion displaced Haudenosaunee homelands and shifted Great Lakes trade. Which statement best analyzes how this organization develops the whole text? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Grade 7 history article on the Erie Canal is structured into four major parts: Part 1 traces the slow, costly mountain wagon trails of 1815; Part 2 chronicles how engineers blasted locks through New York bedrock; Part 3 compares shipping prices before and after 1825; Part 4 examines how canal expansion displaced Haudenosaunee homelands and shifted Great Lakes trade. Which statement best analyzes how this organization develops the whole text? Answer with a single key word, number, tap, or card choice.",
-    "A Grade 7 history article on the Erie Canal is structured into four major parts: Part 1 traces the slow, costly mountain wagon trails of 1815; Part 2 chronicles how engineers blasted locks through New York bedrock; Part 3 compares shipping prices before and after 1825; Part 4 examines how canal expansion displaced Haudenosaunee homelands and shifted Great Lakes trade. Which statement best analyzes how this organization develops the whole text? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Text-Architecture Blueprint card (Section Purpose -> Logical Link -> Contribution to Whole) and a structured indoor-farming article on the desk, a Grade 7 history article on the Erie Canal is structured into four major parts: Part 1 traces the slow, costly mountain wagon trails of 1815; Part 2 chronicles how engineers blasted locks through New York bedrock; Part 3 compares shipping prices before and after 1825; Part 4 examines how canal expansion displaced Haudenosaunee homelands and shifted Great Lakes trade. Which statement best analyzes how this organization develops the whole text? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-6-instruction", title: "A position set against others: worked example",
     skillId: S_ccssEla7Ri6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-6","steps"],
@@ -1734,10 +1495,8 @@ const activities: Activity[] = [
   }, [
     "In Grade 7 persuasive nonfiction, an author rarely argues in a vacuum; instead, they clarify their own point of view by deliberately contrasting it with rival positions. Watch Dr. Okafor's moves in 'Let Seventh Graders Sleep Past Sunrise': first, she names opposing concerns fairly—parent commutes and bus tiers—calling them 'real' so readers hear reasonableness rather than dismissal. Second, she draws a sharp dividing line ('yet treating them as permanent dealbreakers ignores biological reality'), grounding her stance in circadian-rhythm science. Third, she separates her structural proposal from a rival individual-blame view ('Unlike districts that simply lecture tired teens to put phones away earlier'), explaining exactly why biological melatonin timing renders lectures insufficient and pointing to real transit solutions. Follow the worked example step by step; replay or pause any part before continuing.",
     "In Grade 7 persuasive nonfiction, an author rarely argues in a vacuum; instead, they clarify their own point of view by deliberately contrasting it with rival positions. Watch Dr. Okafor's moves in 'Let Seventh Graders Sleep Past Sunrise': first, she names opposing concerns fairly—parent commutes and bus tiers—calling them 'real' so readers hear reasonableness rather than dismissal. Second, she draws a sharp dividing line ('yet treating them as permanent dealbreakers ignores biological reality'), grounding her stance in circadian-rhythm science. Third, she separates her structural proposal from a rival individual-blame view ('Unlike districts that simply lecture tired teens to put phones away earlier'), explaining exactly why biological melatonin timing renders lectures insufficient and pointing to real transit solutions. Listen or read along; use a key word, tap, or card when ready.",
-    "In Grade 7 persuasive nonfiction, an author rarely argues in a vacuum; instead, they clarify their own point of view by deliberately contrasting it with rival positions. Watch Dr. Okafor's moves in 'Let Seventh Graders Sleep Past Sunrise': first, she names opposing concerns fairly—parent commutes and bus tiers—calling them 'real' so readers hear reasonableness rather than dismissal. Second, she draws a sharp dividing line ('yet treating them as permanent dealbreakers ignores biological reality'), grounding her stance in circadian-rhythm science. Third, she separates her structural proposal from a rival individual-blame view ('Unlike districts that simply lecture tired teens to put phones away earlier'), explaining exactly why biological melatonin timing renders lectures insufficient and pointing to real transit solutions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Position-Distinction T-Chart (Rival Viewpoint Acknowledged | How the Author Distinguishes Their Stance) and a middle-school editorial mirroring the lesson board while reading aloud; no response is required yet. Say: In Grade 7 persuasive nonfiction, an author rarely argues in a vacuum; instead, they clarify their own point of view by deliberately contrasting it with rival positions. Watch Dr. Okafor's moves in 'Let Seventh Graders Sleep Past Sunrise': first, she names opposing concerns fairly—parent commutes and bus tiers—calling them 'real' so readers hear reasonableness rather than dismissal. Second, she draws a sharp dividing line ('yet treating them as permanent dealbreakers ignores biological reality'), grounding her stance in circadian-rhythm science. Third, she separates her structural proposal from a rival individual-blame view ('Unlike districts that simply lecture tired teens to put phones away earlier'), explaining exactly why biological melatonin timing renders lectures insufficient and pointing to real transit solutions.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-6-guided", title: "A position set against others: guided practice",
     skillId: S_ccssEla7Ri6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-6","steps"],
@@ -1747,10 +1506,8 @@ const activities: Activity[] = [
   }, [
     "How does Dr. Okafor distinguish her position from critics who worry about bus tiers and parent commutes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does Dr. Okafor distinguish her position from critics who worry about bus tiers and parent commutes? Answer with a single key word, number, tap, or card choice.",
-    "How does Dr. Okafor distinguish her position from critics who worry about bus tiers and parent commutes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Position-Distinction T-Chart (Rival Viewpoint Acknowledged | How the Author Distinguishes Their Stance) and a middle-school editorial on the desk, how does Dr. Okafor distinguish her position from critics who worry about bus tiers and parent commutes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-6-independent", title: "A position set against others: independent check",
     skillId: S_ccssEla7Ri6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-6"],
@@ -1760,10 +1517,8 @@ const activities: Activity[] = [
   }, [
     "Why does the author specifically mention districts that 'simply lecture tired teens to put phones away earlier'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the author specifically mention districts that 'simply lecture tired teens to put phones away earlier'? Answer with a single key word, number, tap, or card choice.",
-    "Why does the author specifically mention districts that 'simply lecture tired teens to put phones away earlier'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Position-Distinction T-Chart (Rival Viewpoint Acknowledged | How the Author Distinguishes Their Stance) and a middle-school editorial on the desk, why does the author specifically mention districts that 'simply lecture tired teens to put phones away earlier'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-6-match", title: "A position set against others: sort and match",
     skillId: S_ccssEla7Ri6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-6"],
@@ -1778,10 +1533,8 @@ const activities: Activity[] = [
   }, [
     "Match each rhetorical move in 'Let Seventh Graders Sleep Past Sunrise' to the way it establishes or differentiates the author's point of view. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each rhetorical move in 'Let Seventh Graders Sleep Past Sunrise' to the way it establishes or differentiates the author's point of view. Tap, slide, or name each matching pair.",
-    "Match each rhetorical move in 'Let Seventh Graders Sleep Past Sunrise' to the way it establishes or differentiates the author's point of view. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Position-Distinction T-Chart (Rival Viewpoint Acknowledged | How the Author Distinguishes Their Stance) and a middle-school editorial on the desk, match each rhetorical move in 'Let Seventh Graders Sleep Past Sunrise' to the way it establishes or differentiates the author's point of view. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-6-check", title: "A position set against others: formative check",
     skillId: S_ccssEla7Ri6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-6","rubric-cards"],
@@ -1791,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "What is Dr. Okafor's overarching purpose in this editorial? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is Dr. Okafor's overarching purpose in this editorial? Answer with a single key word, number, tap, or card choice.",
-    "What is Dr. Okafor's overarching purpose in this editorial? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Position-Distinction T-Chart (Rival Viewpoint Acknowledged | How the Author Distinguishes Their Stance) and a middle-school editorial on the desk, what is Dr. Okafor's overarching purpose in this editorial? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-6-reteach", title: "A position set against others: another way in",
     skillId: S_ccssEla7Ri6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-6","steps"],
@@ -1803,10 +1554,8 @@ const activities: Activity[] = [
   }, [
     "When an author sets their stance apart from others, look for three signature signposts—Concession, Pivot, and Contrast. Concession phrases ('Critics fairly note...', 'While cost matters...') show the rival view without straw-manning it. Pivot words ('yet', 'however', 'nevertheless') swing the spotlight back to the author's core priority. Contrast frames ('Unlike those who argue X, evidence shows Y...') draw the clean boundary between the author's reasoning and another group's. Highlighting those three signposts lets you state both the author's purpose AND exactly how they separate their view from competing voices. Follow the worked example step by step; replay or pause any part before continuing.",
     "When an author sets their stance apart from others, look for three signature signposts—Concession, Pivot, and Contrast. Concession phrases ('Critics fairly note...', 'While cost matters...') show the rival view without straw-manning it. Pivot words ('yet', 'however', 'nevertheless') swing the spotlight back to the author's core priority. Contrast frames ('Unlike those who argue X, evidence shows Y...') draw the clean boundary between the author's reasoning and another group's. Highlighting those three signposts lets you state both the author's purpose AND exactly how they separate their view from competing voices. Listen or read along; use a key word, tap, or card when ready.",
-    "When an author sets their stance apart from others, look for three signature signposts—Concession, Pivot, and Contrast. Concession phrases ('Critics fairly note...', 'While cost matters...') show the rival view without straw-manning it. Pivot words ('yet', 'however', 'nevertheless') swing the spotlight back to the author's core priority. Contrast frames ('Unlike those who argue X, evidence shows Y...') draw the clean boundary between the author's reasoning and another group's. Highlighting those three signposts lets you state both the author's purpose AND exactly how they separate their view from competing voices. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Position-Distinction T-Chart (Rival Viewpoint Acknowledged | How the Author Distinguishes Their Stance) and a middle-school editorial mirroring the lesson board while reading aloud; no response is required yet. Say: When an author sets their stance apart from others, look for three signature signposts—Concession, Pivot, and Contrast. Concession phrases ('Critics fairly note...', 'While cost matters...') show the rival view without straw-manning it. Pivot words ('yet', 'however', 'nevertheless') swing the spotlight back to the author's core priority. Contrast frames ('Unlike those who argue X, evidence shows Y...') draw the clean boundary between the author's reasoning and another group's. Highlighting those three signposts lets you state both the author's purpose AND exactly how they separate their view from competing voices.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-6-transfer", title: "A position set against others: city library board commentary",
     skillId: S_ccssEla7Ri6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -1817,10 +1566,8 @@ const activities: Activity[] = [
   }, [
     "A neighborhood columnist writes: 'Supporters of converting our branch library into a fully automated kiosk emphasize lower staffing bills. While trimming budgets matters to taxpayers, replacing librarians with touchscreens strips away the human homework help and senior tech workshops that make a branch a civic anchor.' How does the columnist set her stance apart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A neighborhood columnist writes: 'Supporters of converting our branch library into a fully automated kiosk emphasize lower staffing bills. While trimming budgets matters to taxpayers, replacing librarians with touchscreens strips away the human homework help and senior tech workshops that make a branch a civic anchor.' How does the columnist set her stance apart? Answer with a single key word, number, tap, or card choice.",
-    "A neighborhood columnist writes: 'Supporters of converting our branch library into a fully automated kiosk emphasize lower staffing bills. While trimming budgets matters to taxpayers, replacing librarians with touchscreens strips away the human homework help and senior tech workshops that make a branch a civic anchor.' How does the columnist set her stance apart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Position-Distinction T-Chart (Rival Viewpoint Acknowledged | How the Author Distinguishes Their Stance) and a middle-school editorial on the desk, a neighborhood columnist writes: 'Supporters of converting our branch library into a fully automated kiosk emphasize lower staffing bills. While trimming budgets matters to taxpayers, replacing librarians with touchscreens strips away the human homework help and senior tech workshops that make a branch a civic anchor.' How does the columnist set her stance apart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-6-show", title: "A position set against others: show what you know",
     skillId: S_ccssEla7Ri6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-6","rubric-cards","help-cards"],
@@ -1831,10 +1578,8 @@ const activities: Activity[] = [
   }, [
     "Read this op-ed excerpt on school grading policies: 'Some educators insist that assigning zeros for missed homework teaches real-world accountability. Accountability does matter, yet a single zero on a 100-point scale mathematically buries months of genuine mastery and often convinces struggling students to quit rather than redo the work. Rather than lowering standards, replacing automatic zeros with mandatory reassessment holds students to the tougher expectation of actually completing the learning.' Which analysis best captures the author's point of view and distinction strategy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this op-ed excerpt on school grading policies: 'Some educators insist that assigning zeros for missed homework teaches real-world accountability. Accountability does matter, yet a single zero on a 100-point scale mathematically buries months of genuine mastery and often convinces struggling students to quit rather than redo the work. Rather than lowering standards, replacing automatic zeros with mandatory reassessment holds students to the tougher expectation of actually completing the learning.' Which analysis best captures the author's point of view and distinction strategy? Answer with a single key word, number, tap, or card choice.",
-    "Read this op-ed excerpt on school grading policies: 'Some educators insist that assigning zeros for missed homework teaches real-world accountability. Accountability does matter, yet a single zero on a 100-point scale mathematically buries months of genuine mastery and often convinces struggling students to quit rather than redo the work. Rather than lowering standards, replacing automatic zeros with mandatory reassessment holds students to the tougher expectation of actually completing the learning.' Which analysis best captures the author's point of view and distinction strategy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Position-Distinction T-Chart (Rival Viewpoint Acknowledged | How the Author Distinguishes Their Stance) and a middle-school editorial on the desk, read this op-ed excerpt on school grading policies: 'Some educators insist that assigning zeros for missed homework teaches real-world accountability. Accountability does matter, yet a single zero on a 100-point scale mathematically buries months of genuine mastery and often convinces struggling students to quit rather than redo the work. Rather than lowering standards, replacing automatic zeros with mandatory reassessment holds students to the tougher expectation of actually completing the learning.' Which analysis best captures the author's point of view and distinction strategy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-7-instruction", title: "The speech and its delivery: worked example",
     skillId: S_ccssEla7Ri7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-7","steps"],
@@ -1843,10 +1588,8 @@ const activities: Activity[] = [
   }, [
     "Reading a speech on paper and experiencing its audio or video delivery give you the exact same words—yet each medium portrays the subject through radically different tools. The printed transcript lets you slow down, inspect exact facts ('Three bus routes', 'before 7:15 a.m.'), and study sentence structure ('not a luxury—it is a basic safety obligation') with cool analytical distance. By contrast, the video recording layers visual framing, vocal pacing, and room dynamics on top of the text: the rain-damp jacket, the silent classmates holding maps behind her, the deliberate three-second pause timed to a dim crosswalk photo, and the quiet vocal drop that makes council members stop typing. Comparing both versions shows how multimedia choices heighten immediacy and civic solidarity while text preserves precision for close scrutiny. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading a speech on paper and experiencing its audio or video delivery give you the exact same words—yet each medium portrays the subject through radically different tools. The printed transcript lets you slow down, inspect exact facts ('Three bus routes', 'before 7:15 a.m.'), and study sentence structure ('not a luxury—it is a basic safety obligation') with cool analytical distance. By contrast, the video recording layers visual framing, vocal pacing, and room dynamics on top of the text: the rain-damp jacket, the silent classmates holding maps behind her, the deliberate three-second pause timed to a dim crosswalk photo, and the quiet vocal drop that makes council members stop typing. Comparing both versions shows how multimedia choices heighten immediacy and civic solidarity while text preserves precision for close scrutiny. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading a speech on paper and experiencing its audio or video delivery give you the exact same words—yet each medium portrays the subject through radically different tools. The printed transcript lets you slow down, inspect exact facts ('Three bus routes', 'before 7:15 a.m.'), and study sentence structure ('not a luxury—it is a basic safety obligation') with cool analytical distance. By contrast, the video recording layers visual framing, vocal pacing, and room dynamics on top of the text: the rain-damp jacket, the silent classmates holding maps behind her, the deliberate three-second pause timed to a dim crosswalk photo, and the quiet vocal drop that makes council members stop typing. Comparing both versions shows how multimedia choices heighten immediacy and civic solidarity while text preserves precision for close scrutiny. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Cross-Media Comparison Matrix (Print Transcript | Audio/Video Delivery Elements | Portrayal Impact) and a civic-testimony packet mirroring the lesson board while reading aloud; no response is required yet. Say: Reading a speech on paper and experiencing its audio or video delivery give you the exact same words—yet each medium portrays the subject through radically different tools. The printed transcript lets you slow down, inspect exact facts ('Three bus routes', 'before 7:15 a.m.'), and study sentence structure ('not a luxury—it is a basic safety obligation') with cool analytical distance. By contrast, the video recording layers visual framing, vocal pacing, and room dynamics on top of the text: the rain-damp jacket, the silent classmates holding maps behind her, the deliberate three-second pause timed to a dim crosswalk photo, and the quiet vocal drop that makes council members stop typing. Comparing both versions shows how multimedia choices heighten immediacy and civic solidarity while text preserves precision for close scrutiny.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-7-guided", title: "The speech and its delivery: guided practice",
     skillId: S_ccssEla7Ri7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-7","steps"],
@@ -1856,10 +1599,8 @@ const activities: Activity[] = [
   }, [
     "How does the video broadcast's portrayal at timestamp [02:26] add meaning that the printed transcript alone cannot deliver? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does the video broadcast's portrayal at timestamp [02:26] add meaning that the printed transcript alone cannot deliver? Answer with a single key word, number, tap, or card choice.",
-    "How does the video broadcast's portrayal at timestamp [02:26] add meaning that the printed transcript alone cannot deliver? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Cross-Media Comparison Matrix (Print Transcript | Audio/Video Delivery Elements | Portrayal Impact) and a civic-testimony packet on the desk, how does the video broadcast's portrayal at timestamp [02:26] add meaning that the printed transcript alone cannot deliver? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-7-independent", title: "The speech and its delivery: independent check",
     skillId: S_ccssEla7Ri7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-7"],
@@ -1869,10 +1610,8 @@ const activities: Activity[] = [
   }, [
     "What distinct advantage does the PRINTED transcript offer a citizen or journalist analyzing Amara Bell's testimony compared with watching the broadcast once? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What distinct advantage does the PRINTED transcript offer a citizen or journalist analyzing Amara Bell's testimony compared with watching the broadcast once? Answer with a single key word, number, tap, or card choice.",
-    "What distinct advantage does the PRINTED transcript offer a citizen or journalist analyzing Amara Bell's testimony compared with watching the broadcast once? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Cross-Media Comparison Matrix (Print Transcript | Audio/Video Delivery Elements | Portrayal Impact) and a civic-testimony packet on the desk, what distinct advantage does the PRINTED transcript offer a citizen or journalist analyzing Amara Bell's testimony compared with watching the broadcast once? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-7-match", title: "The speech and its delivery: sort and match",
     skillId: S_ccssEla7Ri7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-7"],
@@ -1887,10 +1626,8 @@ const activities: Activity[] = [
   }, [
     "Match each element from the Eastside Bus Testimony packet to the medium and portrayal effect it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each element from the Eastside Bus Testimony packet to the medium and portrayal effect it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each element from the Eastside Bus Testimony packet to the medium and portrayal effect it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Cross-Media Comparison Matrix (Print Transcript | Audio/Video Delivery Elements | Portrayal Impact) and a civic-testimony packet on the desk, match each element from the Eastside Bus Testimony packet to the medium and portrayal effect it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-7-check", title: "The speech and its delivery: formative check",
     skillId: S_ccssEla7Ri7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-7","rubric-cards"],
@@ -1900,10 +1637,8 @@ const activities: Activity[] = [
   }, [
     "In the video log, why is Amara's decision to lower her voice—rather than shout—on 'basic safety obligation' significant to analyzing delivery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the video log, why is Amara's decision to lower her voice—rather than shout—on 'basic safety obligation' significant to analyzing delivery? Answer with a single key word, number, tap, or card choice.",
-    "In the video log, why is Amara's decision to lower her voice—rather than shout—on 'basic safety obligation' significant to analyzing delivery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Cross-Media Comparison Matrix (Print Transcript | Audio/Video Delivery Elements | Portrayal Impact) and a civic-testimony packet on the desk, in the video log, why is Amara's decision to lower her voice—rather than shout—on 'basic safety obligation' significant to analyzing delivery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-7-reteach", title: "The speech and its delivery: another way in",
     skillId: S_ccssEla7Ri7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-7","steps"],
@@ -1912,10 +1647,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you compare a printed informational text with its audio, video, or live-speech counterpart, never stop at saying 'the video was more exciting.' Instead, name the MEDIUM-SPECIFIC TOOL and its PORTRAYAL EFFECT. Print tools include paragraph architecture, exact figures, and re-readable logic. Audio tools include tempo, pauses, pitch, and emphasis. Video/multimedia tools add camera framing, projected graphics, lighting, and audience reaction shots. Asking 'What can the camera or microphone show that print hides—and what can print anchor that quick video blurs?' keeps your comparison analytical and balanced. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you compare a printed informational text with its audio, video, or live-speech counterpart, never stop at saying 'the video was more exciting.' Instead, name the MEDIUM-SPECIFIC TOOL and its PORTRAYAL EFFECT. Print tools include paragraph architecture, exact figures, and re-readable logic. Audio tools include tempo, pauses, pitch, and emphasis. Video/multimedia tools add camera framing, projected graphics, lighting, and audience reaction shots. Asking 'What can the camera or microphone show that print hides—and what can print anchor that quick video blurs?' keeps your comparison analytical and balanced. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you compare a printed informational text with its audio, video, or live-speech counterpart, never stop at saying 'the video was more exciting.' Instead, name the MEDIUM-SPECIFIC TOOL and its PORTRAYAL EFFECT. Print tools include paragraph architecture, exact figures, and re-readable logic. Audio tools include tempo, pauses, pitch, and emphasis. Video/multimedia tools add camera framing, projected graphics, lighting, and audience reaction shots. Asking 'What can the camera or microphone show that print hides—and what can print anchor that quick video blurs?' keeps your comparison analytical and balanced. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Cross-Media Comparison Matrix (Print Transcript | Audio/Video Delivery Elements | Portrayal Impact) and a civic-testimony packet mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you compare a printed informational text with its audio, video, or live-speech counterpart, never stop at saying 'the video was more exciting.' Instead, name the MEDIUM-SPECIFIC TOOL and its PORTRAYAL EFFECT. Print tools include paragraph architecture, exact figures, and re-readable logic. Audio tools include tempo, pauses, pitch, and emphasis. Video/multimedia tools add camera framing, projected graphics, lighting, and audience reaction shots. Asking 'What can the camera or microphone show that print hides—and what can print anchor that quick video blurs?' keeps your comparison analytical and balanced.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-7-transfer", title: "The speech and its delivery: documentary versus feature-article review",
     skillId: S_ccssEla7Ri7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -1926,10 +1659,8 @@ const activities: Activity[] = [
   }, [
     "A science magazine publishes a text profile of glacier melt packed with 40-year elevation charts; a companion 4-minute video cuts between booming thunder-like ice cracks, time-lapse retreat footage, and a hushed voiceover. How do the two mediums portray glacier change differently? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science magazine publishes a text profile of glacier melt packed with 40-year elevation charts; a companion 4-minute video cuts between booming thunder-like ice cracks, time-lapse retreat footage, and a hushed voiceover. How do the two mediums portray glacier change differently? Answer with a single key word, number, tap, or card choice.",
-    "A science magazine publishes a text profile of glacier melt packed with 40-year elevation charts; a companion 4-minute video cuts between booming thunder-like ice cracks, time-lapse retreat footage, and a hushed voiceover. How do the two mediums portray glacier change differently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Cross-Media Comparison Matrix (Print Transcript | Audio/Video Delivery Elements | Portrayal Impact) and a civic-testimony packet on the desk, a science magazine publishes a text profile of glacier melt packed with 40-year elevation charts; a companion 4-minute video cuts between booming thunder-like ice cracks, time-lapse retreat footage, and a hushed voiceover. How do the two mediums portray glacier change differently? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-7-show", title: "The speech and its delivery: show what you know",
     skillId: S_ccssEla7Ri7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-7","rubric-cards","help-cards"],
@@ -1940,10 +1671,8 @@ const activities: Activity[] = [
   }, [
     "Compare two versions of a historical-speech lesson on women's suffrage: Version A is the printed 1913 congressional speech transcript with footnotes explaining voting bills; Version B is a radio-style audio drama adding steady marching cadence in the background, rising vocal urgency on repeated refrains, and recorded crowd applause. Which comparison shows Grade 7 cross-media analysis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two versions of a historical-speech lesson on women's suffrage: Version A is the printed 1913 congressional speech transcript with footnotes explaining voting bills; Version B is a radio-style audio drama adding steady marching cadence in the background, rising vocal urgency on repeated refrains, and recorded crowd applause. Which comparison shows Grade 7 cross-media analysis? Answer with a single key word, number, tap, or card choice.",
-    "Compare two versions of a historical-speech lesson on women's suffrage: Version A is the printed 1913 congressional speech transcript with footnotes explaining voting bills; Version B is a radio-style audio drama adding steady marching cadence in the background, rising vocal urgency on repeated refrains, and recorded crowd applause. Which comparison shows Grade 7 cross-media analysis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Cross-Media Comparison Matrix (Print Transcript | Audio/Video Delivery Elements | Portrayal Impact) and a civic-testimony packet on the desk, compare two versions of a historical-speech lesson on women's suffrage: Version A is the printed 1913 congressional speech transcript with footnotes explaining voting bills; Version B is a radio-style audio drama adding steady marching cadence in the background, rising vocal urgency on repeated refrains, and recorded crowd applause. Which comparison shows Grade 7 cross-media analysis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-8-instruction", title: "Trace and evaluate an argument: worked example",
     skillId: S_ccssEla7Ri8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-8","steps"],
@@ -1952,10 +1681,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating a Grade 7 argument requires three sharp quality tests—not just agreeing or disagreeing with the author's opinion. Test 1 (Sound Reasoning): Does the logic actually follow without a leap or fallacy? In Support 1, jumping from ONE rude rider near a footbridge to 'e-bike riders refuse to obey trail courtesy' is a hasty generalization—unsound reasoning. Test 2 (Relevant Evidence): Does the fact actually bear on the claim? Support 2's $42,000 flood-repainting bill for lighting poles is completely irrelevant to e-bike safety. Test 3 (Sufficient Evidence): Even when Support 3 offers strong, relevant hospital data about bikes exceeding 20 mph on narrow bends, is it sufficient to justify banning EVERY class of e-bike across ALL twelve miles—including slow pedal-assist bikes on wide sections? Weighing soundness, relevance, and sufficiency exposes both solid ground and weak links. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating a Grade 7 argument requires three sharp quality tests—not just agreeing or disagreeing with the author's opinion. Test 1 (Sound Reasoning): Does the logic actually follow without a leap or fallacy? In Support 1, jumping from ONE rude rider near a footbridge to 'e-bike riders refuse to obey trail courtesy' is a hasty generalization—unsound reasoning. Test 2 (Relevant Evidence): Does the fact actually bear on the claim? Support 2's $42,000 flood-repainting bill for lighting poles is completely irrelevant to e-bike safety. Test 3 (Sufficient Evidence): Even when Support 3 offers strong, relevant hospital data about bikes exceeding 20 mph on narrow bends, is it sufficient to justify banning EVERY class of e-bike across ALL twelve miles—including slow pedal-assist bikes on wide sections? Weighing soundness, relevance, and sufficiency exposes both solid ground and weak links. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating a Grade 7 argument requires three sharp quality tests—not just agreeing or disagreeing with the author's opinion. Test 1 (Sound Reasoning): Does the logic actually follow without a leap or fallacy? In Support 1, jumping from ONE rude rider near a footbridge to 'e-bike riders refuse to obey trail courtesy' is a hasty generalization—unsound reasoning. Test 2 (Relevant Evidence): Does the fact actually bear on the claim? Support 2's $42,000 flood-repainting bill for lighting poles is completely irrelevant to e-bike safety. Test 3 (Sufficient Evidence): Even when Support 3 offers strong, relevant hospital data about bikes exceeding 20 mph on narrow bends, is it sufficient to justify banning EVERY class of e-bike across ALL twelve miles—including slow pedal-assist bikes on wide sections? Weighing soundness, relevance, and sufficiency exposes both solid ground and weak links. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Argument Audit Scorecard (Claim | Sound Reasoning? | Relevant Evidence? | Sufficient Evidence?) and a greenway e-bike proposal mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating a Grade 7 argument requires three sharp quality tests—not just agreeing or disagreeing with the author's opinion. Test 1 (Sound Reasoning): Does the logic actually follow without a leap or fallacy? In Support 1, jumping from ONE rude rider near a footbridge to 'e-bike riders refuse to obey trail courtesy' is a hasty generalization—unsound reasoning. Test 2 (Relevant Evidence): Does the fact actually bear on the claim? Support 2's $42,000 flood-repainting bill for lighting poles is completely irrelevant to e-bike safety. Test 3 (Sufficient Evidence): Even when Support 3 offers strong, relevant hospital data about bikes exceeding 20 mph on narrow bends, is it sufficient to justify banning EVERY class of e-bike across ALL twelve miles—including slow pedal-assist bikes on wide sections? Weighing soundness, relevance, and sufficiency exposes both solid ground and weak links.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-8-guided", title: "Trace and evaluate an argument: guided practice",
     skillId: S_ccssEla7Ri8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-8","steps"],
@@ -1965,10 +1692,8 @@ const activities: Activity[] = [
   }, [
     "Apply the Relevance Test to Support 2 in the Riverwalk Greenway letter ($42,000 to repaint flood-damaged lighting poles). How should a seventh-grade evaluator judge it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the Relevance Test to Support 2 in the Riverwalk Greenway letter ($42,000 to repaint flood-damaged lighting poles). How should a seventh-grade evaluator judge it? Answer with a single key word, number, tap, or card choice.",
-    "Apply the Relevance Test to Support 2 in the Riverwalk Greenway letter ($42,000 to repaint flood-damaged lighting poles). How should a seventh-grade evaluator judge it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Argument Audit Scorecard (Claim | Sound Reasoning? | Relevant Evidence? | Sufficient Evidence?) and a greenway e-bike proposal on the desk, apply the Relevance Test to Support 2 in the Riverwalk Greenway letter ($42,000 to repaint flood-damaged lighting poles). How should a seventh-grade evaluator judge it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-8-independent", title: "Trace and evaluate an argument: independent check",
     skillId: S_ccssEla7Ri8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-8"],
@@ -1978,10 +1703,8 @@ const activities: Activity[] = [
   }, [
     "Why does Support 1 (one rider passing a terrier without ringing a bell) fail the Sound Reasoning and Sufficiency checks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Support 1 (one rider passing a terrier without ringing a bell) fail the Sound Reasoning and Sufficiency checks? Answer with a single key word, number, tap, or card choice.",
-    "Why does Support 1 (one rider passing a terrier without ringing a bell) fail the Sound Reasoning and Sufficiency checks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Argument Audit Scorecard (Claim | Sound Reasoning? | Relevant Evidence? | Sufficient Evidence?) and a greenway e-bike proposal on the desk, why does Support 1 (one rider passing a terrier without ringing a bell) fail the Sound Reasoning and Sufficiency checks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-8-match", title: "Trace and evaluate an argument: sort and match",
     skillId: S_ccssEla7Ri8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-8"],
@@ -1996,10 +1719,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate each piece of support from the Riverwalk Greenway proposal against the three RI.7.8 argument criteria. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Evaluate each piece of support from the Riverwalk Greenway proposal against the three RI.7.8 argument criteria. Tap, slide, or name each matching pair.",
-    "Evaluate each piece of support from the Riverwalk Greenway proposal against the three RI.7.8 argument criteria. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Argument Audit Scorecard (Claim | Sound Reasoning? | Relevant Evidence? | Sufficient Evidence?) and a greenway e-bike proposal on the desk, evaluate each piece of support from the Riverwalk Greenway proposal against the three RI.7.8 argument criteria. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-8-check", title: "Trace and evaluate an argument: formative check",
     skillId: S_ccssEla7Ri8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-8","rubric-cards"],
@@ -2009,10 +1730,8 @@ const activities: Activity[] = [
   }, [
     "Looking closely at Support 3 (68 percent of high-speed collisions involved motor-assisted cycles exceeding 20 mph on narrow bends under eight feet wide), which claim WOULD that evidence solidly support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking closely at Support 3 (68 percent of high-speed collisions involved motor-assisted cycles exceeding 20 mph on narrow bends under eight feet wide), which claim WOULD that evidence solidly support? Answer with a single key word, number, tap, or card choice.",
-    "Looking closely at Support 3 (68 percent of high-speed collisions involved motor-assisted cycles exceeding 20 mph on narrow bends under eight feet wide), which claim WOULD that evidence solidly support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Argument Audit Scorecard (Claim | Sound Reasoning? | Relevant Evidence? | Sufficient Evidence?) and a greenway e-bike proposal on the desk, looking closely at Support 3 (68 percent of high-speed collisions involved motor-assisted cycles exceeding 20 mph on narrow bends under eight feet wide), which claim WOULD that evidence solidly support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-8-reteach", title: "Trace and evaluate an argument: another way in",
     skillId: S_ccssEla7Ri8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-8","steps"],
@@ -2021,10 +1740,8 @@ const activities: Activity[] = [
   }, [
     "Keep a three-stamp Inspector Kit on your desk whenever you read an editorial, ad, or debate brief. Stamp 1 — RELEVANT? Ask 'Does this fact actually connect to the claim, or is it a shiny distraction?' Stamp 2 — SOUND? Check for logical leaps like blaming a whole group from one story, attacking a person instead of an idea, or confusing coincidence with cause. Stamp 3 — SUFFICIENT? Ask 'Is there enough credible, representative evidence to justify the FULL size of the claim—especially extreme words like ALL, NEVER, or COMPLETE BAN?' Running all three stamps turns you into an alert critical reader. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep a three-stamp Inspector Kit on your desk whenever you read an editorial, ad, or debate brief. Stamp 1 — RELEVANT? Ask 'Does this fact actually connect to the claim, or is it a shiny distraction?' Stamp 2 — SOUND? Check for logical leaps like blaming a whole group from one story, attacking a person instead of an idea, or confusing coincidence with cause. Stamp 3 — SUFFICIENT? Ask 'Is there enough credible, representative evidence to justify the FULL size of the claim—especially extreme words like ALL, NEVER, or COMPLETE BAN?' Running all three stamps turns you into an alert critical reader. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep a three-stamp Inspector Kit on your desk whenever you read an editorial, ad, or debate brief. Stamp 1 — RELEVANT? Ask 'Does this fact actually connect to the claim, or is it a shiny distraction?' Stamp 2 — SOUND? Check for logical leaps like blaming a whole group from one story, attacking a person instead of an idea, or confusing coincidence with cause. Stamp 3 — SUFFICIENT? Ask 'Is there enough credible, representative evidence to justify the FULL size of the claim—especially extreme words like ALL, NEVER, or COMPLETE BAN?' Running all three stamps turns you into an alert critical reader. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Argument Audit Scorecard (Claim | Sound Reasoning? | Relevant Evidence? | Sufficient Evidence?) and a greenway e-bike proposal mirroring the lesson board while reading aloud; no response is required yet. Say: Keep a three-stamp Inspector Kit on your desk whenever you read an editorial, ad, or debate brief. Stamp 1 — RELEVANT? Ask 'Does this fact actually connect to the claim, or is it a shiny distraction?' Stamp 2 — SOUND? Check for logical leaps like blaming a whole group from one story, attacking a person instead of an idea, or confusing coincidence with cause. Stamp 3 — SUFFICIENT? Ask 'Is there enough credible, representative evidence to justify the FULL size of the claim—especially extreme words like ALL, NEVER, or COMPLETE BAN?' Running all three stamps turns you into an alert critical reader.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-8-transfer", title: "Trace and evaluate an argument: student-council technology hearing",
     skillId: S_ccssEla7Ri8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -2035,10 +1752,8 @@ const activities: Activity[] = [
   }, [
     "A speaker urges banning reusable metal water bottles in classrooms because (A) one seventh grader dropped a bottle during a quiet quiz last month, and (B) the school roof needed new gutters last autumn. How should the council evaluate this argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A speaker urges banning reusable metal water bottles in classrooms because (A) one seventh grader dropped a bottle during a quiet quiz last month, and (B) the school roof needed new gutters last autumn. How should the council evaluate this argument? Answer with a single key word, number, tap, or card choice.",
-    "A speaker urges banning reusable metal water bottles in classrooms because (A) one seventh grader dropped a bottle during a quiet quiz last month, and (B) the school roof needed new gutters last autumn. How should the council evaluate this argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Argument Audit Scorecard (Claim | Sound Reasoning? | Relevant Evidence? | Sufficient Evidence?) and a greenway e-bike proposal on the desk, a speaker urges banning reusable metal water bottles in classrooms because (A) one seventh grader dropped a bottle during a quiet quiz last month, and (B) the school roof needed new gutters last autumn. How should the council evaluate this argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-8-show", title: "Trace and evaluate an argument: show what you know",
     skillId: S_ccssEla7Ri8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-8","rubric-cards","help-cards"],
@@ -2049,10 +1764,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate this short argument: 'Our town should close the community skating rink permanently. First, ticket sales dipped 9 percent during two unusually warm January weeks this year. Second, my cousin prefers playing indoor basketball anyway. Third, the town's summer swimming pool recently hired four new lifeguards.' Which critique demonstrates complete RI.7.8 evaluation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate this short argument: 'Our town should close the community skating rink permanently. First, ticket sales dipped 9 percent during two unusually warm January weeks this year. Second, my cousin prefers playing indoor basketball anyway. Third, the town's summer swimming pool recently hired four new lifeguards.' Which critique demonstrates complete RI.7.8 evaluation? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate this short argument: 'Our town should close the community skating rink permanently. First, ticket sales dipped 9 percent during two unusually warm January weeks this year. Second, my cousin prefers playing indoor basketball anyway. Third, the town's summer swimming pool recently hired four new lifeguards.' Which critique demonstrates complete RI.7.8 evaluation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Argument Audit Scorecard (Claim | Sound Reasoning? | Relevant Evidence? | Sufficient Evidence?) and a greenway e-bike proposal on the desk, evaluate this short argument: 'Our town should close the community skating rink permanently. First, ticket sales dipped 9 percent during two unusually warm January weeks this year. Second, my cousin prefers playing indoor basketball anyway. Third, the town's summer swimming pool recently hired four new lifeguards.' Which critique demonstrates complete RI.7.8 evaluation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-9-instruction", title: "Same facts, different spins: worked example",
     skillId: S_ccssEla7Ri9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-9","steps"],
@@ -2061,10 +1774,8 @@ const activities: Activity[] = [
   }, [
     "When two reputable authors write on the exact same event using the exact same public data, they can still paint starkly different pictures by choosing WHICH evidence to spotlight and HOW to interpret shared numbers. Look at Author A and Author B on Maple Avenue: both rely on the same municipal report—a 41% injury decline and a 14% storefront turnover. Author A leads with safety gains (41% fewer injuries) and interprets the 14% turnover optimistically as vibrant renewal (three cafes, a bike co-op, +28% weekend walkers). Author B leads with that exact same 14% turnover framed as troubling loss ('longtime storefronts closed or relocated'), adds delivery-driver delays and mobility-aid access barriers, and tucks the injury drop into a brief closing concession. Comparing paired nonfiction trains you to ask not only 'Is this fact true?' but 'Which truths did each writer push to center stage—and which did they push to the margin?' Follow the worked example step by step; replay or pause any part before continuing.",
     "When two reputable authors write on the exact same event using the exact same public data, they can still paint starkly different pictures by choosing WHICH evidence to spotlight and HOW to interpret shared numbers. Look at Author A and Author B on Maple Avenue: both rely on the same municipal report—a 41% injury decline and a 14% storefront turnover. Author A leads with safety gains (41% fewer injuries) and interprets the 14% turnover optimistically as vibrant renewal (three cafes, a bike co-op, +28% weekend walkers). Author B leads with that exact same 14% turnover framed as troubling loss ('longtime storefronts closed or relocated'), adds delivery-driver delays and mobility-aid access barriers, and tucks the injury drop into a brief closing concession. Comparing paired nonfiction trains you to ask not only 'Is this fact true?' but 'Which truths did each writer push to center stage—and which did they push to the margin?' Listen or read along; use a key word, tap, or card when ready.",
-    "When two reputable authors write on the exact same event using the exact same public data, they can still paint starkly different pictures by choosing WHICH evidence to spotlight and HOW to interpret shared numbers. Look at Author A and Author B on Maple Avenue: both rely on the same municipal report—a 41% injury decline and a 14% storefront turnover. Author A leads with safety gains (41% fewer injuries) and interprets the 14% turnover optimistically as vibrant renewal (three cafes, a bike co-op, +28% weekend walkers). Author B leads with that exact same 14% turnover framed as troubling loss ('longtime storefronts closed or relocated'), adds delivery-driver delays and mobility-aid access barriers, and tucks the injury drop into a brief closing concession. Comparing paired nonfiction trains you to ask not only 'Is this fact true?' but 'Which truths did each writer push to center stage—and which did they push to the margin?' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Paired-Texts Comparison Grid (Shared Facts | Evidence Stressed by Author A | Evidence Stressed by Author B | Divergent Framing) and two civic downtown briefs mirroring the lesson board while reading aloud; no response is required yet. Say: When two reputable authors write on the exact same event using the exact same public data, they can still paint starkly different pictures by choosing WHICH evidence to spotlight and HOW to interpret shared numbers. Look at Author A and Author B on Maple Avenue: both rely on the same municipal report—a 41% injury decline and a 14% storefront turnover. Author A leads with safety gains (41% fewer injuries) and interprets the 14% turnover optimistically as vibrant renewal (three cafes, a bike co-op, +28% weekend walkers). Author B leads with that exact same 14% turnover framed as troubling loss ('longtime storefronts closed or relocated'), adds delivery-driver delays and mobility-aid access barriers, and tucks the injury drop into a brief closing concession. Comparing paired nonfiction trains you to ask not only 'Is this fact true?' but 'Which truths did each writer push to center stage—and which did they push to the margin?'",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-9-guided", title: "Same facts, different spins: guided practice",
     skillId: S_ccssEla7Ri9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-9","steps"],
@@ -2074,10 +1785,8 @@ const activities: Activity[] = [
   }, [
     "How do Author A and Author B interpret the exact same 14-percent storefront turnover statistic differently? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How do Author A and Author B interpret the exact same 14-percent storefront turnover statistic differently? Answer with a single key word, number, tap, or card choice.",
-    "How do Author A and Author B interpret the exact same 14-percent storefront turnover statistic differently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paired-Texts Comparison Grid (Shared Facts | Evidence Stressed by Author A | Evidence Stressed by Author B | Divergent Framing) and two civic downtown briefs on the desk, how do Author A and Author B interpret the exact same 14-percent storefront turnover statistic differently? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-9-independent", title: "Same facts, different spins: independent check",
     skillId: S_ccssEla7Ri9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-9"],
@@ -2087,10 +1796,8 @@ const activities: Activity[] = [
   }, [
     "Which key pieces of evidence does Author B stress that Author A leaves completely out of 'Safer Corridors, Steadier Foot Traffic'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which key pieces of evidence does Author B stress that Author A leaves completely out of 'Safer Corridors, Steadier Foot Traffic'? Answer with a single key word, number, tap, or card choice.",
-    "Which key pieces of evidence does Author B stress that Author A leaves completely out of 'Safer Corridors, Steadier Foot Traffic'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paired-Texts Comparison Grid (Shared Facts | Evidence Stressed by Author A | Evidence Stressed by Author B | Divergent Framing) and two civic downtown briefs on the desk, which key pieces of evidence does Author B stress that Author A leaves completely out of 'Safer Corridors, Steadier Foot Traffic'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-9-match", title: "Same facts, different spins: sort and match",
     skillId: S_ccssEla7Ri9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-9"],
@@ -2105,10 +1812,8 @@ const activities: Activity[] = [
   }, [
     "Match each reporting move in the Maple Avenue paired texts to how it shapes the reader's impression of the bikeway. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each reporting move in the Maple Avenue paired texts to how it shapes the reader's impression of the bikeway. Tap, slide, or name each matching pair.",
-    "Match each reporting move in the Maple Avenue paired texts to how it shapes the reader's impression of the bikeway. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Paired-Texts Comparison Grid (Shared Facts | Evidence Stressed by Author A | Evidence Stressed by Author B | Divergent Framing) and two civic downtown briefs on the desk, match each reporting move in the Maple Avenue paired texts to how it shapes the reader's impression of the bikeway. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-9-check", title: "Same facts, different spins: formative check",
     skillId: S_ccssEla7Ri9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-9","rubric-cards"],
@@ -2118,10 +1823,8 @@ const activities: Activity[] = [
   }, [
     "Notice that Author B DOES mention falling injuries ('even though injury tallies along the avenue fell'). How does placing that fact in a brief closing clause shape the presentation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Notice that Author B DOES mention falling injuries ('even though injury tallies along the avenue fell'). How does placing that fact in a brief closing clause shape the presentation? Answer with a single key word, number, tap, or card choice.",
-    "Notice that Author B DOES mention falling injuries ('even though injury tallies along the avenue fell'). How does placing that fact in a brief closing clause shape the presentation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paired-Texts Comparison Grid (Shared Facts | Evidence Stressed by Author A | Evidence Stressed by Author B | Divergent Framing) and two civic downtown briefs on the desk, notice that Author B DOES mention falling injuries ('even though injury tallies along the avenue fell'). How does placing that fact in a brief closing clause shape the presentation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-9-reteach", title: "Same facts, different spins: another way in",
     skillId: S_ccssEla7Ri9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-ri-9","steps"],
@@ -2130,10 +1833,8 @@ const activities: Activity[] = [
   }, [
     "When reading two authors covering the same topic, map a Spotlight vs. Shadow diagram. In the center box, list the SHARED FACTS both texts acknowledge—like Maple Avenue's 14% turnover and lower injuries. On Author A's side, ask: what gets the opening spotlight, exact numbers, and bright labels? On Author B's side, ask: what gets pushed into the spotlight there, what brand-new witnesses enter, and what rival fact shrinks into a quick shadow clause? That three-column habit reveals how two writers can cite truthful records yet steer audiences toward opposite conclusions. Follow the worked example step by step; replay or pause any part before continuing.",
     "When reading two authors covering the same topic, map a Spotlight vs. Shadow diagram. In the center box, list the SHARED FACTS both texts acknowledge—like Maple Avenue's 14% turnover and lower injuries. On Author A's side, ask: what gets the opening spotlight, exact numbers, and bright labels? On Author B's side, ask: what gets pushed into the spotlight there, what brand-new witnesses enter, and what rival fact shrinks into a quick shadow clause? That three-column habit reveals how two writers can cite truthful records yet steer audiences toward opposite conclusions. Listen or read along; use a key word, tap, or card when ready.",
-    "When reading two authors covering the same topic, map a Spotlight vs. Shadow diagram. In the center box, list the SHARED FACTS both texts acknowledge—like Maple Avenue's 14% turnover and lower injuries. On Author A's side, ask: what gets the opening spotlight, exact numbers, and bright labels? On Author B's side, ask: what gets pushed into the spotlight there, what brand-new witnesses enter, and what rival fact shrinks into a quick shadow clause? That three-column habit reveals how two writers can cite truthful records yet steer audiences toward opposite conclusions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Paired-Texts Comparison Grid (Shared Facts | Evidence Stressed by Author A | Evidence Stressed by Author B | Divergent Framing) and two civic downtown briefs mirroring the lesson board while reading aloud; no response is required yet. Say: When reading two authors covering the same topic, map a Spotlight vs. Shadow diagram. In the center box, list the SHARED FACTS both texts acknowledge—like Maple Avenue's 14% turnover and lower injuries. On Author A's side, ask: what gets the opening spotlight, exact numbers, and bright labels? On Author B's side, ask: what gets pushed into the spotlight there, what brand-new witnesses enter, and what rival fact shrinks into a quick shadow clause? That three-column habit reveals how two writers can cite truthful records yet steer audiences toward opposite conclusions.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-9-transfer", title: "Same facts, different spins: science-policy news comparison",
     skillId: S_ccssEla7Ri9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -2144,10 +1845,8 @@ const activities: Activity[] = [
   }, [
     "Two articles report the exact same study finding that artificial turf fields stay playable after heavy rain yet reach surface temperatures 35°F hotter than natural grass on sunny afternoons. Article 1 leads with zero rained-out youth tournaments and omits midday surface readings; Article 2 opens with heat-illness risks for summer athletes and relegates rain drainage to one line. How do the authors shape key information differently? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two articles report the exact same study finding that artificial turf fields stay playable after heavy rain yet reach surface temperatures 35°F hotter than natural grass on sunny afternoons. Article 1 leads with zero rained-out youth tournaments and omits midday surface readings; Article 2 opens with heat-illness risks for summer athletes and relegates rain drainage to one line. How do the authors shape key information differently? Answer with a single key word, number, tap, or card choice.",
-    "Two articles report the exact same study finding that artificial turf fields stay playable after heavy rain yet reach surface temperatures 35°F hotter than natural grass on sunny afternoons. Article 1 leads with zero rained-out youth tournaments and omits midday surface readings; Article 2 opens with heat-illness risks for summer athletes and relegates rain drainage to one line. How do the authors shape key information differently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paired-Texts Comparison Grid (Shared Facts | Evidence Stressed by Author A | Evidence Stressed by Author B | Divergent Framing) and two civic downtown briefs on the desk, two articles report the exact same study finding that artificial turf fields stay playable after heavy rain yet reach surface temperatures 35°F hotter than natural grass on sunny afternoons. Article 1 leads with zero rained-out youth tournaments and omits midday surface readings; Article 2 opens with heat-illness risks for summer athletes and relegates rain drainage to one line. How do the authors shape key information differently? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-ri-9-show", title: "Same facts, different spins: show what you know",
     skillId: S_ccssEla7Ri9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-ri-9","rubric-cards","help-cards"],
@@ -2158,10 +1857,8 @@ const activities: Activity[] = [
   }, [
     "Read two brief accounts of a regional dam removal: Account 1 ('River Reborn') emphasizes that Chinook salmon returned to thirty miles of upstream spawning gravel within eighteen months and cites tribal biologists celebrating restored river rapids. Account 2 ('Power and Irrigation Questions') highlights that the retired dam previously generated electricity for 4,000 homes and quotes farmers adjusting irrigation pumps during dry August weeks. Which analysis best explains how these two authors shape the same event? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read two brief accounts of a regional dam removal: Account 1 ('River Reborn') emphasizes that Chinook salmon returned to thirty miles of upstream spawning gravel within eighteen months and cites tribal biologists celebrating restored river rapids. Account 2 ('Power and Irrigation Questions') highlights that the retired dam previously generated electricity for 4,000 homes and quotes farmers adjusting irrigation pumps during dry August weeks. Which analysis best explains how these two authors shape the same event? Answer with a single key word, number, tap, or card choice.",
-    "Read two brief accounts of a regional dam removal: Account 1 ('River Reborn') emphasizes that Chinook salmon returned to thirty miles of upstream spawning gravel within eighteen months and cites tribal biologists celebrating restored river rapids. Account 2 ('Power and Irrigation Questions') highlights that the retired dam previously generated electricity for 4,000 homes and quotes farmers adjusting irrigation pumps during dry August weeks. Which analysis best explains how these two authors shape the same event? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Paired-Texts Comparison Grid (Shared Facts | Evidence Stressed by Author A | Evidence Stressed by Author B | Divergent Framing) and two civic downtown briefs on the desk, read two brief accounts of a regional dam removal: Account 1 ('River Reborn') emphasizes that Chinook salmon returned to thirty miles of upstream spawning gravel within eighteen months and cites tribal biologists celebrating restored river rapids. Account 2 ('Power and Irrigation Questions') highlights that the retired dam previously generated electricity for 4,000 homes and quotes farmers adjusting irrigation pumps during dry August weeks. Which analysis best explains how these two authors shape the same event? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-1-instruction", title: "Several proofs, not just one: worked example",
     skillId: S_ccssEla7Rl1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-1","steps"],
@@ -2170,10 +1867,8 @@ const activities: Activity[] = [
   }, [
     "In Grade 7 literature, skilled authors rarely announce a character's secret emotions directly; instead, they scatter several small behavioral details that point toward one conclusion. To prove an inference strongly under RL.7.1, you must cite SEVERAL converging pieces of textual evidence rather than leaning on a single line. In 'The Lantern on Pier Four', the narrator never writes 'Eli broke Grandfather's compass and feels guilty.' Instead, four concrete proofs stack together: (1) Eli refuses to meet Grandfather's eyes when the compass appears, (2) his thumb fingers a brass screw he secretly swept up Tuesday night, (3) Grandfather notes the bezel stuck right after Tuesday, and (4) Eli suddenly volunteers for distant chores right before Grandfather opens the hinge. Citing multiple clues turns a guess into an airtight literary analysis. Follow the worked example step by step; replay or pause any part before continuing.",
     "In Grade 7 literature, skilled authors rarely announce a character's secret emotions directly; instead, they scatter several small behavioral details that point toward one conclusion. To prove an inference strongly under RL.7.1, you must cite SEVERAL converging pieces of textual evidence rather than leaning on a single line. In 'The Lantern on Pier Four', the narrator never writes 'Eli broke Grandfather's compass and feels guilty.' Instead, four concrete proofs stack together: (1) Eli refuses to meet Grandfather's eyes when the compass appears, (2) his thumb fingers a brass screw he secretly swept up Tuesday night, (3) Grandfather notes the bezel stuck right after Tuesday, and (4) Eli suddenly volunteers for distant chores right before Grandfather opens the hinge. Citing multiple clues turns a guess into an airtight literary analysis. Listen or read along; use a key word, tap, or card when ready.",
-    "In Grade 7 literature, skilled authors rarely announce a character's secret emotions directly; instead, they scatter several small behavioral details that point toward one conclusion. To prove an inference strongly under RL.7.1, you must cite SEVERAL converging pieces of textual evidence rather than leaning on a single line. In 'The Lantern on Pier Four', the narrator never writes 'Eli broke Grandfather's compass and feels guilty.' Instead, four concrete proofs stack together: (1) Eli refuses to meet Grandfather's eyes when the compass appears, (2) his thumb fingers a brass screw he secretly swept up Tuesday night, (3) Grandfather notes the bezel stuck right after Tuesday, and (4) Eli suddenly volunteers for distant chores right before Grandfather opens the hinge. Citing multiple clues turns a guess into an airtight literary analysis. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Converging-Evidence Web (Character Inference -> Explicit Clue 1 -> Explicit Clue 2 -> Explicit Clue 3) and a realist short-story excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: In Grade 7 literature, skilled authors rarely announce a character's secret emotions directly; instead, they scatter several small behavioral details that point toward one conclusion. To prove an inference strongly under RL.7.1, you must cite SEVERAL converging pieces of textual evidence rather than leaning on a single line. In 'The Lantern on Pier Four', the narrator never writes 'Eli broke Grandfather's compass and feels guilty.' Instead, four concrete proofs stack together: (1) Eli refuses to meet Grandfather's eyes when the compass appears, (2) his thumb fingers a brass screw he secretly swept up Tuesday night, (3) Grandfather notes the bezel stuck right after Tuesday, and (4) Eli suddenly volunteers for distant chores right before Grandfather opens the hinge. Citing multiple clues turns a guess into an airtight literary analysis.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-1-guided", title: "Several proofs, not just one: guided practice",
     skillId: S_ccssEla7Rl1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-1","steps"],
@@ -2183,10 +1878,8 @@ const activities: Activity[] = [
   }, [
     "Which combination of textual clues from 'The Lantern on Pier Four' best proves the inference that Eli secretly damaged Grandfather's compass and is trying to delay discovery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which combination of textual clues from 'The Lantern on Pier Four' best proves the inference that Eli secretly damaged Grandfather's compass and is trying to delay discovery? Answer with a single key word, number, tap, or card choice.",
-    "Which combination of textual clues from 'The Lantern on Pier Four' best proves the inference that Eli secretly damaged Grandfather's compass and is trying to delay discovery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Converging-Evidence Web (Character Inference -> Explicit Clue 1 -> Explicit Clue 2 -> Explicit Clue 3) and a realist short-story excerpt on the desk, which combination of textual clues from 'The Lantern on Pier Four' best proves the inference that Eli secretly damaged Grandfather's compass and is trying to delay discovery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-1-independent", title: "Several proofs, not just one: independent check",
     skillId: S_ccssEla7Rl1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-1"],
@@ -2196,10 +1889,8 @@ const activities: Activity[] = [
   }, [
     "What does the text state EXPLICITLY about Eli's usual attitude toward coiling the mooring rope, and what inference does his sudden offer support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What does the text state EXPLICITLY about Eli's usual attitude toward coiling the mooring rope, and what inference does his sudden offer support? Answer with a single key word, number, tap, or card choice.",
-    "What does the text state EXPLICITLY about Eli's usual attitude toward coiling the mooring rope, and what inference does his sudden offer support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Converging-Evidence Web (Character Inference -> Explicit Clue 1 -> Explicit Clue 2 -> Explicit Clue 3) and a realist short-story excerpt on the desk, what does the text state EXPLICITLY about Eli's usual attitude toward coiling the mooring rope, and what inference does his sudden offer support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-1-match", title: "Several proofs, not just one: sort and match",
     skillId: S_ccssEla7Rl1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-1"],
@@ -2214,10 +1905,8 @@ const activities: Activity[] = [
   }, [
     "Match each specific textual detail from 'The Lantern on Pier Four' to the analytical role it plays in supporting an inference about Eli. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each specific textual detail from 'The Lantern on Pier Four' to the analytical role it plays in supporting an inference about Eli. Tap, slide, or name each matching pair.",
-    "Match each specific textual detail from 'The Lantern on Pier Four' to the analytical role it plays in supporting an inference about Eli. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Converging-Evidence Web (Character Inference -> Explicit Clue 1 -> Explicit Clue 2 -> Explicit Clue 3) and a realist short-story excerpt on the desk, match each specific textual detail from 'The Lantern on Pier Four' to the analytical role it plays in supporting an inference about Eli. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-1-check", title: "Several proofs, not just one: formative check",
     skillId: S_ccssEla7Rl1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-1","rubric-cards"],
@@ -2227,10 +1916,8 @@ const activities: Activity[] = [
   }, [
     "Why is citing ONLY the detail that 'Eli kept his gaze fixed on the tarred pilings' weaker than stacking multiple proofs from the scene? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is citing ONLY the detail that 'Eli kept his gaze fixed on the tarred pilings' weaker than stacking multiple proofs from the scene? Answer with a single key word, number, tap, or card choice.",
-    "Why is citing ONLY the detail that 'Eli kept his gaze fixed on the tarred pilings' weaker than stacking multiple proofs from the scene? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Converging-Evidence Web (Character Inference -> Explicit Clue 1 -> Explicit Clue 2 -> Explicit Clue 3) and a realist short-story excerpt on the desk, why is citing ONLY the detail that 'Eli kept his gaze fixed on the tarred pilings' weaker than stacking multiple proofs from the scene? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-1-reteach", title: "Several proofs, not just one: another way in",
     skillId: S_ccssEla7Rl1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-1","steps"],
@@ -2239,10 +1926,8 @@ const activities: Activity[] = [
   }, [
     "Treat every literary inference like a detective case board with string connecting at least three pins. Pin 1 is an EXPLICIT detail of action or gesture (what the character does with their hands or eyes). Pin 2 is an EXPLICIT object or dialogue clue (a specific prop or date mentioned aloud). Pin 3 is a pattern shift (doing something out of character, like volunteering for a hated chore). If all three pins point to the exact same unspoken motive—and nothing in the passage contradicts them—you have a rock-solid Grade 7 text-based analysis. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat every literary inference like a detective case board with string connecting at least three pins. Pin 1 is an EXPLICIT detail of action or gesture (what the character does with their hands or eyes). Pin 2 is an EXPLICIT object or dialogue clue (a specific prop or date mentioned aloud). Pin 3 is a pattern shift (doing something out of character, like volunteering for a hated chore). If all three pins point to the exact same unspoken motive—and nothing in the passage contradicts them—you have a rock-solid Grade 7 text-based analysis. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat every literary inference like a detective case board with string connecting at least three pins. Pin 1 is an EXPLICIT detail of action or gesture (what the character does with their hands or eyes). Pin 2 is an EXPLICIT object or dialogue clue (a specific prop or date mentioned aloud). Pin 3 is a pattern shift (doing something out of character, like volunteering for a hated chore). If all three pins point to the exact same unspoken motive—and nothing in the passage contradicts them—you have a rock-solid Grade 7 text-based analysis. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Converging-Evidence Web (Character Inference -> Explicit Clue 1 -> Explicit Clue 2 -> Explicit Clue 3) and a realist short-story excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Treat every literary inference like a detective case board with string connecting at least three pins. Pin 1 is an EXPLICIT detail of action or gesture (what the character does with their hands or eyes). Pin 2 is an EXPLICIT object or dialogue clue (a specific prop or date mentioned aloud). Pin 3 is a pattern shift (doing something out of character, like volunteering for a hated chore). If all three pins point to the exact same unspoken motive—and nothing in the passage contradicts them—you have a rock-solid Grade 7 text-based analysis.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-1-transfer", title: "Several proofs, not just one: literature circle seminar",
     skillId: S_ccssEla7Rl1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -2253,10 +1938,8 @@ const activities: Activity[] = [
   }, [
     "In a novel excerpt, Tessa folds an unsigned award certificate inside her binder whenever classmates approach, answers congratulations with a tight 'It was a group project,' and later leaves a thank-you note on her shy partner Ben's locker reading 'Half of this belongs to you.' Which inference is backed by several converging proofs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a novel excerpt, Tessa folds an unsigned award certificate inside her binder whenever classmates approach, answers congratulations with a tight 'It was a group project,' and later leaves a thank-you note on her shy partner Ben's locker reading 'Half of this belongs to you.' Which inference is backed by several converging proofs? Answer with a single key word, number, tap, or card choice.",
-    "In a novel excerpt, Tessa folds an unsigned award certificate inside her binder whenever classmates approach, answers congratulations with a tight 'It was a group project,' and later leaves a thank-you note on her shy partner Ben's locker reading 'Half of this belongs to you.' Which inference is backed by several converging proofs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Converging-Evidence Web (Character Inference -> Explicit Clue 1 -> Explicit Clue 2 -> Explicit Clue 3) and a realist short-story excerpt on the desk, in a novel excerpt, Tessa folds an unsigned award certificate inside her binder whenever classmates approach, answers congratulations with a tight 'It was a group project,' and later leaves a thank-you note on her shy partner Ben's locker reading 'Half of this belongs to you.' Which inference is backed by several converging proofs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-1-show", title: "Several proofs, not just one: show what you know",
     skillId: S_ccssEla7Rl1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-1","rubric-cards","help-cards"],
@@ -2267,10 +1950,8 @@ const activities: Activity[] = [
   }, [
     "Read this short-story moment: 'When the moving van's ramp clanged shut, Malik lingered on the empty porch steps, pressing his palm flat against the pencil height marks beside the doorframe. He slipped a loose cedar shingle from the planter into his backpack and walked to the car without turning around once.' Which analysis cites multiple textual proofs accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short-story moment: 'When the moving van's ramp clanged shut, Malik lingered on the empty porch steps, pressing his palm flat against the pencil height marks beside the doorframe. He slipped a loose cedar shingle from the planter into his backpack and walked to the car without turning around once.' Which analysis cites multiple textual proofs accurately? Answer with a single key word, number, tap, or card choice.",
-    "Read this short-story moment: 'When the moving van's ramp clanged shut, Malik lingered on the empty porch steps, pressing his palm flat against the pencil height marks beside the doorframe. He slipped a loose cedar shingle from the planter into his backpack and walked to the car without turning around once.' Which analysis cites multiple textual proofs accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Converging-Evidence Web (Character Inference -> Explicit Clue 1 -> Explicit Clue 2 -> Explicit Clue 3) and a realist short-story excerpt on the desk, read this short-story moment: 'When the moving van's ramp clanged shut, Malik lingered on the empty porch steps, pressing his palm flat against the pencil height marks beside the doorframe. He slipped a loose cedar shingle from the planter into his backpack and walked to the car without turning around once.' Which analysis cites multiple textual proofs accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-10-instruction", title: "Deeper into the 6-8 band: worked example",
     skillId: S_ccssEla7Rl10, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-10","steps"],
@@ -2279,10 +1960,8 @@ const activities: Activity[] = [
   }, [
     "Reading literature confidently in the Grades 6–8 complexity band means holding three layers in mind at once: literal action, symbolic subtext, and subtle emotional shifts. In 'After the Foundry Closed', nothing explosive happens on the surface—a father sets down boots, opens a catalog, and raises the kitchen blinds. Yet an attentive seventh-grade reader monitors dense syntax and figurative cues: the smokestack's 'afternoon blade' signals how the factory closure still cuts into family life; neat un-worn boots contrasted against 'nineteen winters' show a painful break with routine; and tapping the child's sharpened pencil before opening the blinds quietly signals renewed resolve. Independent upper-band reading relies on slowing down at figurative lines, tracking contrasts across time, and verifying subtext against concrete action. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading literature confidently in the Grades 6–8 complexity band means holding three layers in mind at once: literal action, symbolic subtext, and subtle emotional shifts. In 'After the Foundry Closed', nothing explosive happens on the surface—a father sets down boots, opens a catalog, and raises the kitchen blinds. Yet an attentive seventh-grade reader monitors dense syntax and figurative cues: the smokestack's 'afternoon blade' signals how the factory closure still cuts into family life; neat un-worn boots contrasted against 'nineteen winters' show a painful break with routine; and tapping the child's sharpened pencil before opening the blinds quietly signals renewed resolve. Independent upper-band reading relies on slowing down at figurative lines, tracking contrasts across time, and verifying subtext against concrete action. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading literature confidently in the Grades 6–8 complexity band means holding three layers in mind at once: literal action, symbolic subtext, and subtle emotional shifts. In 'After the Foundry Closed', nothing explosive happens on the surface—a father sets down boots, opens a catalog, and raises the kitchen blinds. Yet an attentive seventh-grade reader monitors dense syntax and figurative cues: the smokestack's 'afternoon blade' signals how the factory closure still cuts into family life; neat un-worn boots contrasted against 'nineteen winters' show a painful break with routine; and tapping the child's sharpened pencil before opening the blinds quietly signals renewed resolve. Independent upper-band reading relies on slowing down at figurative lines, tracking contrasts across time, and verifying subtext against concrete action. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Close-Reading Bookmark (Track Literal Scene | Unpack Subtext & Symbol | Clarify Shifts & Syntax) and a Grade 7 literary excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Reading literature confidently in the Grades 6–8 complexity band means holding three layers in mind at once: literal action, symbolic subtext, and subtle emotional shifts. In 'After the Foundry Closed', nothing explosive happens on the surface—a father sets down boots, opens a catalog, and raises the kitchen blinds. Yet an attentive seventh-grade reader monitors dense syntax and figurative cues: the smokestack's 'afternoon blade' signals how the factory closure still cuts into family life; neat un-worn boots contrasted against 'nineteen winters' show a painful break with routine; and tapping the child's sharpened pencil before opening the blinds quietly signals renewed resolve. Independent upper-band reading relies on slowing down at figurative lines, tracking contrasts across time, and verifying subtext against concrete action.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-10-guided", title: "Deeper into the 6-8 band: guided practice",
     skillId: S_ccssEla7Rl10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-10","steps"],
@@ -2292,10 +1971,8 @@ const activities: Activity[] = [
   }, [
     "In 'After the Foundry Closed', what does the contrast between Dad setting his boots neatly by the closet and tossing them near the radiator 'for nineteen winters' reveal without stating it directly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'After the Foundry Closed', what does the contrast between Dad setting his boots neatly by the closet and tossing them near the radiator 'for nineteen winters' reveal without stating it directly? Answer with a single key word, number, tap, or card choice.",
-    "In 'After the Foundry Closed', what does the contrast between Dad setting his boots neatly by the closet and tossing them near the radiator 'for nineteen winters' reveal without stating it directly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Close-Reading Bookmark (Track Literal Scene | Unpack Subtext & Symbol | Clarify Shifts & Syntax) and a Grade 7 literary excerpt on the desk, in 'After the Foundry Closed', what does the contrast between Dad setting his boots neatly by the closet and tossing them near the radiator 'for nineteen winters' reveal without stating it directly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-10-independent", title: "Deeper into the 6-8 band: independent check",
     skillId: S_ccssEla7Rl10, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-10"],
@@ -2305,10 +1982,8 @@ const activities: Activity[] = [
   }, [
     "When an upper-band story uses a dense metaphor like 'the brick smokestack still threw its afternoon blade across our kitchen linoleum', which independent comprehension move best unpacks it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When an upper-band story uses a dense metaphor like 'the brick smokestack still threw its afternoon blade across our kitchen linoleum', which independent comprehension move best unpacks it? Answer with a single key word, number, tap, or card choice.",
-    "When an upper-band story uses a dense metaphor like 'the brick smokestack still threw its afternoon blade across our kitchen linoleum', which independent comprehension move best unpacks it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Close-Reading Bookmark (Track Literal Scene | Unpack Subtext & Symbol | Clarify Shifts & Syntax) and a Grade 7 literary excerpt on the desk, when an upper-band story uses a dense metaphor like 'the brick smokestack still threw its afternoon blade across our kitchen linoleum', which independent comprehension move best unpacks it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-10-match", title: "Deeper into the 6-8 band: sort and match",
     skillId: S_ccssEla7Rl10, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-10"],
@@ -2323,10 +1998,8 @@ const activities: Activity[] = [
   }, [
     "Match each subtle literary cue in 'After the Foundry Closed' to the comprehension insight it unlocks for a Grade 7 reader. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each subtle literary cue in 'After the Foundry Closed' to the comprehension insight it unlocks for a Grade 7 reader. Tap, slide, or name each matching pair.",
-    "Match each subtle literary cue in 'After the Foundry Closed' to the comprehension insight it unlocks for a Grade 7 reader. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Close-Reading Bookmark (Track Literal Scene | Unpack Subtext & Symbol | Clarify Shifts & Syntax) and a Grade 7 literary excerpt on the desk, match each subtle literary cue in 'After the Foundry Closed' to the comprehension insight it unlocks for a Grade 7 reader. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-10-check", title: "Deeper into the 6-8 band: formative check",
     skillId: S_ccssEla7Rl10, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-10","rubric-cards"],
@@ -2336,10 +2009,8 @@ const activities: Activity[] = [
   }, [
     "Why is the narrator's silent action of sliding a sharpened pencil beside the course list particularly effective in this scene? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is the narrator's silent action of sliding a sharpened pencil beside the course list particularly effective in this scene? Answer with a single key word, number, tap, or card choice.",
-    "Why is the narrator's silent action of sliding a sharpened pencil beside the course list particularly effective in this scene? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Close-Reading Bookmark (Track Literal Scene | Unpack Subtext & Symbol | Clarify Shifts & Syntax) and a Grade 7 literary excerpt on the desk, why is the narrator's silent action of sliding a sharpened pencil beside the course list particularly effective in this scene? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-10-reteach", title: "Deeper into the 6-8 band: another way in",
     skillId: S_ccssEla7Rl10, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-10","steps"],
@@ -2348,10 +2019,8 @@ const activities: Activity[] = [
   }, [
     "When a Grade 7 story feels quiet, subtle, or syntactically tangled, run a three-step Close-Reading Checkpoint instead of skimming past. Checkpoint 1 (Anchor the Literal): Who is in the room, what physical objects move, and what time marker ('six months after', 'for nineteen winters') sets the backdrop? Checkpoint 2 (Read the Contrast): Notice what changed from 'before' to 'now'—old habit versus new habit, shadow versus sunlight. Checkpoint 3 (Decode the Quiet Action): In complex middle-school fiction, characters often speak through objects—placing boots, sliding a pencil, lifting blinds—so ask what unspoken feeling each gesture carries. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a Grade 7 story feels quiet, subtle, or syntactically tangled, run a three-step Close-Reading Checkpoint instead of skimming past. Checkpoint 1 (Anchor the Literal): Who is in the room, what physical objects move, and what time marker ('six months after', 'for nineteen winters') sets the backdrop? Checkpoint 2 (Read the Contrast): Notice what changed from 'before' to 'now'—old habit versus new habit, shadow versus sunlight. Checkpoint 3 (Decode the Quiet Action): In complex middle-school fiction, characters often speak through objects—placing boots, sliding a pencil, lifting blinds—so ask what unspoken feeling each gesture carries. Listen or read along; use a key word, tap, or card when ready.",
-    "When a Grade 7 story feels quiet, subtle, or syntactically tangled, run a three-step Close-Reading Checkpoint instead of skimming past. Checkpoint 1 (Anchor the Literal): Who is in the room, what physical objects move, and what time marker ('six months after', 'for nineteen winters') sets the backdrop? Checkpoint 2 (Read the Contrast): Notice what changed from 'before' to 'now'—old habit versus new habit, shadow versus sunlight. Checkpoint 3 (Decode the Quiet Action): In complex middle-school fiction, characters often speak through objects—placing boots, sliding a pencil, lifting blinds—so ask what unspoken feeling each gesture carries. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Close-Reading Bookmark (Track Literal Scene | Unpack Subtext & Symbol | Clarify Shifts & Syntax) and a Grade 7 literary excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: When a Grade 7 story feels quiet, subtle, or syntactically tangled, run a three-step Close-Reading Checkpoint instead of skimming past. Checkpoint 1 (Anchor the Literal): Who is in the room, what physical objects move, and what time marker ('six months after', 'for nineteen winters') sets the backdrop? Checkpoint 2 (Read the Contrast): Notice what changed from 'before' to 'now'—old habit versus new habit, shadow versus sunlight. Checkpoint 3 (Decode the Quiet Action): In complex middle-school fiction, characters often speak through objects—placing boots, sliding a pencil, lifting blinds—so ask what unspoken feeling each gesture carries.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-10-transfer", title: "Deeper into the 6-8 band: independent library novel journal",
     skillId: S_ccssEla7Rl10, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -2362,10 +2031,8 @@ const activities: Activity[] = [
   }, [
     "Near the end of a realistic novel, a teen whose older sister left for college stops setting an extra soup bowl at dinner, yet hangs her sister's faded rowing pennant straight above the study desk. Which journal reflection shows strong 6–8 band reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Near the end of a realistic novel, a teen whose older sister left for college stops setting an extra soup bowl at dinner, yet hangs her sister's faded rowing pennant straight above the study desk. Which journal reflection shows strong 6–8 band reading? Answer with a single key word, number, tap, or card choice.",
-    "Near the end of a realistic novel, a teen whose older sister left for college stops setting an extra soup bowl at dinner, yet hangs her sister's faded rowing pennant straight above the study desk. Which journal reflection shows strong 6–8 band reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Close-Reading Bookmark (Track Literal Scene | Unpack Subtext & Symbol | Clarify Shifts & Syntax) and a Grade 7 literary excerpt on the desk, near the end of a realistic novel, a teen whose older sister left for college stops setting an extra soup bowl at dinner, yet hangs her sister's faded rowing pennant straight above the study desk. Which journal reflection shows strong 6–8 band reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-10-show", title: "Deeper into the 6-8 band: show what you know",
     skillId: S_ccssEla7Rl10, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-10","rubric-cards","help-cards"],
@@ -2376,10 +2043,8 @@ const activities: Activity[] = [
   }, [
     "Read this literary excerpt: 'All summer, Grandma kept the orchard gate latched with rusted wire while drought cracked the clay beneath the peach trees. After September's first steady rain softened the furrows, she uncoiled the wire with bare hands, propped the gate wide with a river stone, and asked me to fetch the pruning shears.' Which interpretation reflects thorough Grade 7 independent literary comprehension? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this literary excerpt: 'All summer, Grandma kept the orchard gate latched with rusted wire while drought cracked the clay beneath the peach trees. After September's first steady rain softened the furrows, she uncoiled the wire with bare hands, propped the gate wide with a river stone, and asked me to fetch the pruning shears.' Which interpretation reflects thorough Grade 7 independent literary comprehension? Answer with a single key word, number, tap, or card choice.",
-    "Read this literary excerpt: 'All summer, Grandma kept the orchard gate latched with rusted wire while drought cracked the clay beneath the peach trees. After September's first steady rain softened the furrows, she uncoiled the wire with bare hands, propped the gate wide with a river stone, and asked me to fetch the pruning shears.' Which interpretation reflects thorough Grade 7 independent literary comprehension? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Close-Reading Bookmark (Track Literal Scene | Unpack Subtext & Symbol | Clarify Shifts & Syntax) and a Grade 7 literary excerpt on the desk, read this literary excerpt: 'All summer, Grandma kept the orchard gate latched with rusted wire while drought cracked the clay beneath the peach trees. After September's first steady rain softened the furrows, she uncoiled the wire with bare hands, propped the gate wide with a river stone, and asked me to fetch the pruning shears.' Which interpretation reflects thorough Grade 7 independent literary comprehension? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-2-instruction", title: "Watch the theme grow: worked example",
     skillId: S_ccssEla7Rl2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-2","steps"],
@@ -2388,10 +2053,8 @@ const activities: Activity[] = [
   }, [
     "A theme in Grade 7 literature is never a one-word label like 'music' or 'kindness'—it is a full insight about human experience that GROWS and deepens from beginning to end. Watch how the theme develops across 'The Borrowed Violin': in the Opening, Priya equates independence with winning and hides in a locked practice room out of pride. At the Turning Point, Jonah's generosity—and Priya's notice of their matching calluses—cracks her rivalry mindset. In the Resolution, her choice to skip the score sheet and wait in the wings completes the arc, developing the theme that honest generosity and shared craft carry deeper strength than guarded pride. Meanwhile, an objective summary recounts those exact story beats neutrally without judging Priya as 'silly' or adding personal opinions. Follow the worked example step by step; replay or pause any part before continuing.",
     "A theme in Grade 7 literature is never a one-word label like 'music' or 'kindness'—it is a full insight about human experience that GROWS and deepens from beginning to end. Watch how the theme develops across 'The Borrowed Violin': in the Opening, Priya equates independence with winning and hides in a locked practice room out of pride. At the Turning Point, Jonah's generosity—and Priya's notice of their matching calluses—cracks her rivalry mindset. In the Resolution, her choice to skip the score sheet and wait in the wings completes the arc, developing the theme that honest generosity and shared craft carry deeper strength than guarded pride. Meanwhile, an objective summary recounts those exact story beats neutrally without judging Priya as 'silly' or adding personal opinions. Listen or read along; use a key word, tap, or card when ready.",
-    "A theme in Grade 7 literature is never a one-word label like 'music' or 'kindness'—it is a full insight about human experience that GROWS and deepens from beginning to end. Watch how the theme develops across 'The Borrowed Violin': in the Opening, Priya equates independence with winning and hides in a locked practice room out of pride. At the Turning Point, Jonah's generosity—and Priya's notice of their matching calluses—cracks her rivalry mindset. In the Resolution, her choice to skip the score sheet and wait in the wings completes the arc, developing the theme that honest generosity and shared craft carry deeper strength than guarded pride. Meanwhile, an objective summary recounts those exact story beats neutrally without judging Priya as 'silly' or adding personal opinions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Theme-Evolution Arc card (Opening Tension -> Turning Point -> Closing Shift -> Universal Theme Statement) and an Objective Summary checklist mirroring the lesson board while reading aloud; no response is required yet. Say: A theme in Grade 7 literature is never a one-word label like 'music' or 'kindness'—it is a full insight about human experience that GROWS and deepens from beginning to end. Watch how the theme develops across 'The Borrowed Violin': in the Opening, Priya equates independence with winning and hides in a locked practice room out of pride. At the Turning Point, Jonah's generosity—and Priya's notice of their matching calluses—cracks her rivalry mindset. In the Resolution, her choice to skip the score sheet and wait in the wings completes the arc, developing the theme that honest generosity and shared craft carry deeper strength than guarded pride. Meanwhile, an objective summary recounts those exact story beats neutrally without judging Priya as 'silly' or adding personal opinions.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-2-guided", title: "Watch the theme grow: guided practice",
     skillId: S_ccssEla7Rl2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-2","steps"],
@@ -2401,10 +2064,8 @@ const activities: Activity[] = [
   }, [
     "Which statement expresses a well-developed THEME of 'The Borrowed Violin' rather than merely naming a topic or a plot event? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement expresses a well-developed THEME of 'The Borrowed Violin' rather than merely naming a topic or a plot event? Answer with a single key word, number, tap, or card choice.",
-    "Which statement expresses a well-developed THEME of 'The Borrowed Violin' rather than merely naming a topic or a plot event? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Theme-Evolution Arc card (Opening Tension -> Turning Point -> Closing Shift -> Universal Theme Statement) and an Objective Summary checklist on the desk, which statement expresses a well-developed THEME of 'The Borrowed Violin' rather than merely naming a topic or a plot event? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-2-independent", title: "Watch the theme grow: independent check",
     skillId: S_ccssEla7Rl2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-2"],
@@ -2414,10 +2075,8 @@ const activities: Activity[] = [
   }, [
     "How does the Turning Point moment—Priya noticing that Jonah's finger calluses match hers—advance the development of the story's theme? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does the Turning Point moment—Priya noticing that Jonah's finger calluses match hers—advance the development of the story's theme? Answer with a single key word, number, tap, or card choice.",
-    "How does the Turning Point moment—Priya noticing that Jonah's finger calluses match hers—advance the development of the story's theme? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Theme-Evolution Arc card (Opening Tension -> Turning Point -> Closing Shift -> Universal Theme Statement) and an Objective Summary checklist on the desk, how does the Turning Point moment—Priya noticing that Jonah's finger calluses match hers—advance the development of the story's theme? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-2-match", title: "Watch the theme grow: sort and match",
     skillId: S_ccssEla7Rl2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-2"],
@@ -2432,10 +2091,8 @@ const activities: Activity[] = [
   }, [
     "Match each stage of 'The Borrowed Violin' to its exact role in developing the theme across the narrative. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each stage of 'The Borrowed Violin' to its exact role in developing the theme across the narrative. Tap, slide, or name each matching pair.",
-    "Match each stage of 'The Borrowed Violin' to its exact role in developing the theme across the narrative. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Theme-Evolution Arc card (Opening Tension -> Turning Point -> Closing Shift -> Universal Theme Statement) and an Objective Summary checklist on the desk, match each stage of 'The Borrowed Violin' to its exact role in developing the theme across the narrative. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-2-check", title: "Watch the theme grow: formative check",
     skillId: S_ccssEla7Rl2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-2","rubric-cards"],
@@ -2445,10 +2102,8 @@ const activities: Activity[] = [
   }, [
     "Which summary of 'The Borrowed Violin' is completely OBJECTIVE and covers the full arc? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which summary of 'The Borrowed Violin' is completely OBJECTIVE and covers the full arc? Answer with a single key word, number, tap, or card choice.",
-    "Which summary of 'The Borrowed Violin' is completely OBJECTIVE and covers the full arc? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Theme-Evolution Arc card (Opening Tension -> Turning Point -> Closing Shift -> Universal Theme Statement) and an Objective Summary checklist on the desk, which summary of 'The Borrowed Violin' is completely OBJECTIVE and covers the full arc? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-2-reteach", title: "Watch the theme grow: another way in",
     skillId: S_ccssEla7Rl2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-2","steps"],
@@ -2457,10 +2112,8 @@ const activities: Activity[] = [
   }, [
     "Keep two separate checklists on your desk for RL.7.2: one for Theme Development and one for Objective Summary. For Theme Development, trace three checkpoints—How does the character think at the START? What event cracks that assumption in the MIDDLE? What different choice proves the lesson at the END? Then write the theme as a complete insight that could apply beyond these characters' names. For Objective Summary, keep the character names and key beats from start to finish, cut minor props, and scrub out every opinion adjective like 'amazing', 'selfish', or 'annoying'. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep two separate checklists on your desk for RL.7.2: one for Theme Development and one for Objective Summary. For Theme Development, trace three checkpoints—How does the character think at the START? What event cracks that assumption in the MIDDLE? What different choice proves the lesson at the END? Then write the theme as a complete insight that could apply beyond these characters' names. For Objective Summary, keep the character names and key beats from start to finish, cut minor props, and scrub out every opinion adjective like 'amazing', 'selfish', or 'annoying'. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep two separate checklists on your desk for RL.7.2: one for Theme Development and one for Objective Summary. For Theme Development, trace three checkpoints—How does the character think at the START? What event cracks that assumption in the MIDDLE? What different choice proves the lesson at the END? Then write the theme as a complete insight that could apply beyond these characters' names. For Objective Summary, keep the character names and key beats from start to finish, cut minor props, and scrub out every opinion adjective like 'amazing', 'selfish', or 'annoying'. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Theme-Evolution Arc card (Opening Tension -> Turning Point -> Closing Shift -> Universal Theme Statement) and an Objective Summary checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Keep two separate checklists on your desk for RL.7.2: one for Theme Development and one for Objective Summary. For Theme Development, trace three checkpoints—How does the character think at the START? What event cracks that assumption in the MIDDLE? What different choice proves the lesson at the END? Then write the theme as a complete insight that could apply beyond these characters' names. For Objective Summary, keep the character names and key beats from start to finish, cut minor props, and scrub out every opinion adjective like 'amazing', 'selfish', or 'annoying'.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-2-transfer", title: "Watch the theme grow: short-story anthology club",
     skillId: S_ccssEla7Rl2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -2471,10 +2124,8 @@ const activities: Activity[] = [
   }, [
     "In a short story, a skateboarder hides his bruised knees and skips community park lessons so older riders will think he is fearless; after a veteran skater openly laughs off her own missed trick and asks him to film her landing angle, he joins the group clinic and asks for footwork tips. How does the theme develop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a short story, a skateboarder hides his bruised knees and skips community park lessons so older riders will think he is fearless; after a veteran skater openly laughs off her own missed trick and asks him to film her landing angle, he joins the group clinic and asks for footwork tips. How does the theme develop? Answer with a single key word, number, tap, or card choice.",
-    "In a short story, a skateboarder hides his bruised knees and skips community park lessons so older riders will think he is fearless; after a veteran skater openly laughs off her own missed trick and asks him to film her landing angle, he joins the group clinic and asks for footwork tips. How does the theme develop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Theme-Evolution Arc card (Opening Tension -> Turning Point -> Closing Shift -> Universal Theme Statement) and an Objective Summary checklist on the desk, in a short story, a skateboarder hides his bruised knees and skips community park lessons so older riders will think he is fearless; after a veteran skater openly laughs off her own missed trick and asks him to film her landing angle, he joins the group clinic and asks for footwork tips. How does the theme develop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-2-show", title: "Watch the theme grow: show what you know",
     skillId: S_ccssEla7Rl2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-2","rubric-cards","help-cards"],
@@ -2485,10 +2136,8 @@ const activities: Activity[] = [
   }, [
     "Read this three-beat story summary: 'Beat 1: Hoping to impress neighbors, Leo strips wild milkweed from his grandmother's fence line to plant uniform ornamental turf. Beat 2: Weeks later, migrating monarch butterflies pass right over his bare yard without stopping, while his grandmother's unmowed back corner hums with caterpillars. Beat 3: Leo digs out half the turf border and replants native milkweed pods alongside his grandmother.' Which statement BOTH analyzes theme development AND preserves objectivity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this three-beat story summary: 'Beat 1: Hoping to impress neighbors, Leo strips wild milkweed from his grandmother's fence line to plant uniform ornamental turf. Beat 2: Weeks later, migrating monarch butterflies pass right over his bare yard without stopping, while his grandmother's unmowed back corner hums with caterpillars. Beat 3: Leo digs out half the turf border and replants native milkweed pods alongside his grandmother.' Which statement BOTH analyzes theme development AND preserves objectivity? Answer with a single key word, number, tap, or card choice.",
-    "Read this three-beat story summary: 'Beat 1: Hoping to impress neighbors, Leo strips wild milkweed from his grandmother's fence line to plant uniform ornamental turf. Beat 2: Weeks later, migrating monarch butterflies pass right over his bare yard without stopping, while his grandmother's unmowed back corner hums with caterpillars. Beat 3: Leo digs out half the turf border and replants native milkweed pods alongside his grandmother.' Which statement BOTH analyzes theme development AND preserves objectivity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Theme-Evolution Arc card (Opening Tension -> Turning Point -> Closing Shift -> Universal Theme Statement) and an Objective Summary checklist on the desk, read this three-beat story summary: 'Beat 1: Hoping to impress neighbors, Leo strips wild milkweed from his grandmother's fence line to plant uniform ornamental turf. Beat 2: Weeks later, migrating monarch butterflies pass right over his bare yard without stopping, while his grandmother's unmowed back corner hums with caterpillars. Beat 3: Leo digs out half the turf border and replants native milkweed pods alongside his grandmother.' Which statement BOTH analyzes theme development AND preserves objectivity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-3-instruction", title: "Story elements push on each other: worked example",
     skillId: S_ccssEla7Rl3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-3","steps"],
@@ -2497,10 +2146,8 @@ const activities: Activity[] = [
   }, [
     "In Grade 7 fiction and drama, setting, character, and plot never sit side by side passively—they actively PUSH on one another. Watch the chain reaction in 'Snowbound at Signal Box 9': first, the brutal SETTING (a blizzard-buried mountain tower with a dead telegraph wire and twenty minutes before Express 14 climbs the pass) creates an urgent PLOT crisis that forces two alienated characters to act. Second, that exact setting collides with each CHARACTER'S contrasting traits: Owen's restlessness makes him grab a coat for a risky outdoor climb, while Clara's rule-bound mastery of the manual semaphore linkage sparks a safer mechanical plan. Third, the crisis reshapes their RELATIONSHIP and steers the PLOT—turning silent resentment into coordinated teamwork ('Count to three—together'). Follow the worked example step by step; replay or pause any part before continuing.",
     "In Grade 7 fiction and drama, setting, character, and plot never sit side by side passively—they actively PUSH on one another. Watch the chain reaction in 'Snowbound at Signal Box 9': first, the brutal SETTING (a blizzard-buried mountain tower with a dead telegraph wire and twenty minutes before Express 14 climbs the pass) creates an urgent PLOT crisis that forces two alienated characters to act. Second, that exact setting collides with each CHARACTER'S contrasting traits: Owen's restlessness makes him grab a coat for a risky outdoor climb, while Clara's rule-bound mastery of the manual semaphore linkage sparks a safer mechanical plan. Third, the crisis reshapes their RELATIONSHIP and steers the PLOT—turning silent resentment into coordinated teamwork ('Count to three—together'). Listen or read along; use a key word, tap, or card when ready.",
-    "In Grade 7 fiction and drama, setting, character, and plot never sit side by side passively—they actively PUSH on one another. Watch the chain reaction in 'Snowbound at Signal Box 9': first, the brutal SETTING (a blizzard-buried mountain tower with a dead telegraph wire and twenty minutes before Express 14 climbs the pass) creates an urgent PLOT crisis that forces two alienated characters to act. Second, that exact setting collides with each CHARACTER'S contrasting traits: Owen's restlessness makes him grab a coat for a risky outdoor climb, while Clara's rule-bound mastery of the manual semaphore linkage sparks a safer mechanical plan. Third, the crisis reshapes their RELATIONSHIP and steers the PLOT—turning silent resentment into coordinated teamwork ('Count to three—together'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Story-Element Pressure Grid (Setting -> Pressures Character -> Triggers Plot Decision -> Shifts Conflict) and a one-act drama excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: In Grade 7 fiction and drama, setting, character, and plot never sit side by side passively—they actively PUSH on one another. Watch the chain reaction in 'Snowbound at Signal Box 9': first, the brutal SETTING (a blizzard-buried mountain tower with a dead telegraph wire and twenty minutes before Express 14 climbs the pass) creates an urgent PLOT crisis that forces two alienated characters to act. Second, that exact setting collides with each CHARACTER'S contrasting traits: Owen's restlessness makes him grab a coat for a risky outdoor climb, while Clara's rule-bound mastery of the manual semaphore linkage sparks a safer mechanical plan. Third, the crisis reshapes their RELATIONSHIP and steers the PLOT—turning silent resentment into coordinated teamwork ('Count to three—together').",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-3-guided", title: "Story elements push on each other: guided practice",
     skillId: S_ccssEla7Rl3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-3","steps"],
@@ -2510,10 +2157,8 @@ const activities: Activity[] = [
   }, [
     "In 'Snowbound at Signal Box 9', how does the setting directly trigger both the central plot crisis AND a shift in Clara and Owen's relationship? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Snowbound at Signal Box 9', how does the setting directly trigger both the central plot crisis AND a shift in Clara and Owen's relationship? Answer with a single key word, number, tap, or card choice.",
-    "In 'Snowbound at Signal Box 9', how does the setting directly trigger both the central plot crisis AND a shift in Clara and Owen's relationship? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Story-Element Pressure Grid (Setting -> Pressures Character -> Triggers Plot Decision -> Shifts Conflict) and a one-act drama excerpt on the desk, in 'Snowbound at Signal Box 9', how does the setting directly trigger both the central plot crisis AND a shift in Clara and Owen's relationship? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-3-independent", title: "Story elements push on each other: independent check",
     skillId: S_ccssEla7Rl3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-3"],
@@ -2523,10 +2168,8 @@ const activities: Activity[] = [
   }, [
     "How do Clara's and Owen's contrasting character traits interact to shape the plot decision in this scene? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How do Clara's and Owen's contrasting character traits interact to shape the plot decision in this scene? Answer with a single key word, number, tap, or card choice.",
-    "How do Clara's and Owen's contrasting character traits interact to shape the plot decision in this scene? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Story-Element Pressure Grid (Setting -> Pressures Character -> Triggers Plot Decision -> Shifts Conflict) and a one-act drama excerpt on the desk, how do Clara's and Owen's contrasting character traits interact to shape the plot decision in this scene? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-3-match", title: "Story elements push on each other: sort and match",
     skillId: S_ccssEla7Rl3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-3"],
@@ -2541,10 +2184,8 @@ const activities: Activity[] = [
   }, [
     "Match each specific moment in 'Snowbound at Signal Box 9' to the exact story-element interaction it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each specific moment in 'Snowbound at Signal Box 9' to the exact story-element interaction it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each specific moment in 'Snowbound at Signal Box 9' to the exact story-element interaction it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Story-Element Pressure Grid (Setting -> Pressures Character -> Triggers Plot Decision -> Shifts Conflict) and a one-act drama excerpt on the desk, match each specific moment in 'Snowbound at Signal Box 9' to the exact story-element interaction it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-3-check", title: "Story elements push on each other: formative check",
     skillId: S_ccssEla7Rl3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-3","rubric-cards"],
@@ -2554,10 +2195,8 @@ const activities: Activity[] = [
   }, [
     "Suppose the playwright moved this exact conversation to a sunny afternoon with a working telegraph line and two hours before the next train. What would happen to the scene's character interaction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose the playwright moved this exact conversation to a sunny afternoon with a working telegraph line and two hours before the next train. What would happen to the scene's character interaction? Answer with a single key word, number, tap, or card choice.",
-    "Suppose the playwright moved this exact conversation to a sunny afternoon with a working telegraph line and two hours before the next train. What would happen to the scene's character interaction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Story-Element Pressure Grid (Setting -> Pressures Character -> Triggers Plot Decision -> Shifts Conflict) and a one-act drama excerpt on the desk, suppose the playwright moved this exact conversation to a sunny afternoon with a working telegraph line and two hours before the next train. What would happen to the scene's character interaction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-3-reteach", title: "Story elements push on each other: another way in",
     skillId: S_ccssEla7Rl3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-3","steps"],
@@ -2566,10 +2205,8 @@ const activities: Activity[] = [
   }, [
     "When analyzing how story or drama elements interact, run the 'Change-One-Dial' thought experiment. Pick one major dial—Setting, Character Trait, or Plot Event—and ask: 'If I turned this dial down, what would change in the other two?' In 'Signal Box 9', turning off the blizzard removes the jammed switch emergency (Setting -> Plot); swapping Clara's methodical knowledge for impatience means Owen jumps into zero visibility (Character -> Plot); and keeping the emergency forces enemies to count 'together' (Plot -> Character). Naming the arrow between two specific elements is the core of RL.7.3. Follow the worked example step by step; replay or pause any part before continuing.",
     "When analyzing how story or drama elements interact, run the 'Change-One-Dial' thought experiment. Pick one major dial—Setting, Character Trait, or Plot Event—and ask: 'If I turned this dial down, what would change in the other two?' In 'Signal Box 9', turning off the blizzard removes the jammed switch emergency (Setting -> Plot); swapping Clara's methodical knowledge for impatience means Owen jumps into zero visibility (Character -> Plot); and keeping the emergency forces enemies to count 'together' (Plot -> Character). Naming the arrow between two specific elements is the core of RL.7.3. Listen or read along; use a key word, tap, or card when ready.",
-    "When analyzing how story or drama elements interact, run the 'Change-One-Dial' thought experiment. Pick one major dial—Setting, Character Trait, or Plot Event—and ask: 'If I turned this dial down, what would change in the other two?' In 'Signal Box 9', turning off the blizzard removes the jammed switch emergency (Setting -> Plot); swapping Clara's methodical knowledge for impatience means Owen jumps into zero visibility (Character -> Plot); and keeping the emergency forces enemies to count 'together' (Plot -> Character). Naming the arrow between two specific elements is the core of RL.7.3. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Story-Element Pressure Grid (Setting -> Pressures Character -> Triggers Plot Decision -> Shifts Conflict) and a one-act drama excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: When analyzing how story or drama elements interact, run the 'Change-One-Dial' thought experiment. Pick one major dial—Setting, Character Trait, or Plot Event—and ask: 'If I turned this dial down, what would change in the other two?' In 'Signal Box 9', turning off the blizzard removes the jammed switch emergency (Setting -> Plot); swapping Clara's methodical knowledge for impatience means Owen jumps into zero visibility (Character -> Plot); and keeping the emergency forces enemies to count 'together' (Plot -> Character). Naming the arrow between two specific elements is the core of RL.7.3.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-3-transfer", title: "Story elements push on each other: middle-school playwriting workshop",
     skillId: S_ccssEla7Rl3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -2580,10 +2217,8 @@ const activities: Activity[] = [
   }, [
     "In a historical novel set during a 1930s Dust Bowl blackout, a stubborn teenager who normally refuses help from her new stepbrother must share one damp scarf and follow his whistle along a fence line to reach the cellar safely. Which analysis explains how story elements interact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a historical novel set during a 1930s Dust Bowl blackout, a stubborn teenager who normally refuses help from her new stepbrother must share one damp scarf and follow his whistle along a fence line to reach the cellar safely. Which analysis explains how story elements interact? Answer with a single key word, number, tap, or card choice.",
-    "In a historical novel set during a 1930s Dust Bowl blackout, a stubborn teenager who normally refuses help from her new stepbrother must share one damp scarf and follow his whistle along a fence line to reach the cellar safely. Which analysis explains how story elements interact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Story-Element Pressure Grid (Setting -> Pressures Character -> Triggers Plot Decision -> Shifts Conflict) and a one-act drama excerpt on the desk, in a historical novel set during a 1930s Dust Bowl blackout, a stubborn teenager who normally refuses help from her new stepbrother must share one damp scarf and follow his whistle along a fence line to reach the cellar safely. Which analysis explains how story elements interact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-3-show", title: "Story elements push on each other: show what you know",
     skillId: S_ccssEla7Rl3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-3","rubric-cards","help-cards"],
@@ -2594,10 +2229,8 @@ const activities: Activity[] = [
   }, [
     "Read this short narrative excerpt: 'At low tide, the narrow causeway connecting Heron Island to the mainland gleams bare for only ninety minutes before surging currents swallow the gravel road. Because Maya is fiercely protective of her elderly dog's pace, she turns back halfway across the tidal flats instead of chasing the museum bus—giving up the city art contest yet discovering the stranded kayak paddler signaling behind the sea wall.' Which analysis accurately explains the interaction of setting, character, and plot? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short narrative excerpt: 'At low tide, the narrow causeway connecting Heron Island to the mainland gleams bare for only ninety minutes before surging currents swallow the gravel road. Because Maya is fiercely protective of her elderly dog's pace, she turns back halfway across the tidal flats instead of chasing the museum bus—giving up the city art contest yet discovering the stranded kayak paddler signaling behind the sea wall.' Which analysis accurately explains the interaction of setting, character, and plot? Answer with a single key word, number, tap, or card choice.",
-    "Read this short narrative excerpt: 'At low tide, the narrow causeway connecting Heron Island to the mainland gleams bare for only ninety minutes before surging currents swallow the gravel road. Because Maya is fiercely protective of her elderly dog's pace, she turns back halfway across the tidal flats instead of chasing the museum bus—giving up the city art contest yet discovering the stranded kayak paddler signaling behind the sea wall.' Which analysis accurately explains the interaction of setting, character, and plot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Story-Element Pressure Grid (Setting -> Pressures Character -> Triggers Plot Decision -> Shifts Conflict) and a one-act drama excerpt on the desk, read this short narrative excerpt: 'At low tide, the narrow causeway connecting Heron Island to the mainland gleams bare for only ninety minutes before surging currents swallow the gravel road. Because Maya is fiercely protective of her elderly dog's pace, she turns back halfway across the tidal flats instead of chasing the museum bus—giving up the city art contest yet discovering the stranded kayak paddler signaling behind the sea wall.' Which analysis accurately explains the interaction of setting, character, and plot? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-4-instruction", title: "Sound effects on the page: worked example",
     skillId: S_ccssEla7Rl4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-4","steps"],
@@ -2606,10 +2239,8 @@ const activities: Activity[] = [
   }, [
     "Poets build meaning through your ears as much as through definitions—rhyme, repeated consonants, vowel echo, and figurative word choices physically shape pace and mood. Listen closely to 'Night Freight Through Cedar Gorge': Stanzas 1 and 2 hammer brisk rhyming couplets ('dark/spark', 'grind/behind', 'creak/creek') packed with hard 'k', 't', and 'g' alliteration and consonance ('clatter and clank', 'groan and grind', 'timber trestles tremble'). Those percussive sounds mimic iron wheels hammering rails, while figurative verbs ('slices', 'groan') charge the train with metallic weight. Then Stanza 3 transforms the acoustic texture completely: soft 's' and 'h' sounds ('silver sigh', 'silver smoke', 'hush... hemlock... hush') slow the rhythm and restore canyon calm. Follow the worked example step by step; replay or pause any part before continuing.",
     "Poets build meaning through your ears as much as through definitions—rhyme, repeated consonants, vowel echo, and figurative word choices physically shape pace and mood. Listen closely to 'Night Freight Through Cedar Gorge': Stanzas 1 and 2 hammer brisk rhyming couplets ('dark/spark', 'grind/behind', 'creak/creek') packed with hard 'k', 't', and 'g' alliteration and consonance ('clatter and clank', 'groan and grind', 'timber trestles tremble'). Those percussive sounds mimic iron wheels hammering rails, while figurative verbs ('slices', 'groan') charge the train with metallic weight. Then Stanza 3 transforms the acoustic texture completely: soft 's' and 'h' sounds ('silver sigh', 'silver smoke', 'hush... hemlock... hush') slow the rhythm and restore canyon calm. Listen or read along; use a key word, tap, or card when ready.",
-    "Poets build meaning through your ears as much as through definitions—rhyme, repeated consonants, vowel echo, and figurative word choices physically shape pace and mood. Listen closely to 'Night Freight Through Cedar Gorge': Stanzas 1 and 2 hammer brisk rhyming couplets ('dark/spark', 'grind/behind', 'creak/creek') packed with hard 'k', 't', and 'g' alliteration and consonance ('clatter and clank', 'groan and grind', 'timber trestles tremble'). Those percussive sounds mimic iron wheels hammering rails, while figurative verbs ('slices', 'groan') charge the train with metallic weight. Then Stanza 3 transforms the acoustic texture completely: soft 's' and 'h' sounds ('silver sigh', 'silver smoke', 'hush... hemlock... hush') slow the rhythm and restore canyon calm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Sound & Sense Poetry Analyzer (Rhyme Pattern | Alliteration & Consonance | Figurative/Connotative Tone) and an original Grade 7 poem mirroring the lesson board while reading aloud; no response is required yet. Say: Poets build meaning through your ears as much as through definitions—rhyme, repeated consonants, vowel echo, and figurative word choices physically shape pace and mood. Listen closely to 'Night Freight Through Cedar Gorge': Stanzas 1 and 2 hammer brisk rhyming couplets ('dark/spark', 'grind/behind', 'creak/creek') packed with hard 'k', 't', and 'g' alliteration and consonance ('clatter and clank', 'groan and grind', 'timber trestles tremble'). Those percussive sounds mimic iron wheels hammering rails, while figurative verbs ('slices', 'groan') charge the train with metallic weight. Then Stanza 3 transforms the acoustic texture completely: soft 's' and 'h' sounds ('silver sigh', 'silver smoke', 'hush... hemlock... hush') slow the rhythm and restore canyon calm.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-4-guided", title: "Sound effects on the page: guided practice",
     skillId: S_ccssEla7Rl4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-4","steps"],
@@ -2619,10 +2250,8 @@ const activities: Activity[] = [
   }, [
     "In Stanzas 1 and 2 of 'Night Freight Through Cedar Gorge', what primary effect do the repeated hard consonant sounds ('clatter and clank', 'groan and grind', 'timber trestles tremble') create? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Stanzas 1 and 2 of 'Night Freight Through Cedar Gorge', what primary effect do the repeated hard consonant sounds ('clatter and clank', 'groan and grind', 'timber trestles tremble') create? Answer with a single key word, number, tap, or card choice.",
-    "In Stanzas 1 and 2 of 'Night Freight Through Cedar Gorge', what primary effect do the repeated hard consonant sounds ('clatter and clank', 'groan and grind', 'timber trestles tremble') create? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Sound & Sense Poetry Analyzer (Rhyme Pattern | Alliteration & Consonance | Figurative/Connotative Tone) and an original Grade 7 poem on the desk, in Stanzas 1 and 2 of 'Night Freight Through Cedar Gorge', what primary effect do the repeated hard consonant sounds ('clatter and clank', 'groan and grind', 'timber trestles tremble') create? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-4-independent", title: "Sound effects on the page: independent check",
     skillId: S_ccssEla7Rl4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-4"],
@@ -2632,10 +2261,8 @@ const activities: Activity[] = [
   }, [
     "How does the shift to repeated 's' and 'h' sounds in Stanza 3 ('silver sigh', 'silver smoke', 'hush returns to the hemlock trees') reshape the poem's tone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does the shift to repeated 's' and 'h' sounds in Stanza 3 ('silver sigh', 'silver smoke', 'hush returns to the hemlock trees') reshape the poem's tone? Answer with a single key word, number, tap, or card choice.",
-    "How does the shift to repeated 's' and 'h' sounds in Stanza 3 ('silver sigh', 'silver smoke', 'hush returns to the hemlock trees') reshape the poem's tone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Sound & Sense Poetry Analyzer (Rhyme Pattern | Alliteration & Consonance | Figurative/Connotative Tone) and an original Grade 7 poem on the desk, how does the shift to repeated 's' and 'h' sounds in Stanza 3 ('silver sigh', 'silver smoke', 'hush returns to the hemlock trees') reshape the poem's tone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-4-match", title: "Sound effects on the page: sort and match",
     skillId: S_ccssEla7Rl4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-4"],
@@ -2650,10 +2277,8 @@ const activities: Activity[] = [
   }, [
     "Match each craft detail from 'Night Freight Through Cedar Gorge' to the sound or figurative technique and effect it creates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each craft detail from 'Night Freight Through Cedar Gorge' to the sound or figurative technique and effect it creates. Tap, slide, or name each matching pair.",
-    "Match each craft detail from 'Night Freight Through Cedar Gorge' to the sound or figurative technique and effect it creates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Sound & Sense Poetry Analyzer (Rhyme Pattern | Alliteration & Consonance | Figurative/Connotative Tone) and an original Grade 7 poem on the desk, match each craft detail from 'Night Freight Through Cedar Gorge' to the sound or figurative technique and effect it creates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-4-check", title: "Sound effects on the page: formative check",
     skillId: S_ccssEla7Rl4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-4","rubric-cards"],
@@ -2663,10 +2288,8 @@ const activities: Activity[] = [
   }, [
     "Compare the connotative force of the verb 'slices' in line 4 ('The headlight slices the fog') with a neutral verb like 'touches'. What does 'slices' add? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the connotative force of the verb 'slices' in line 4 ('The headlight slices the fog') with a neutral verb like 'touches'. What does 'slices' add? Answer with a single key word, number, tap, or card choice.",
-    "Compare the connotative force of the verb 'slices' in line 4 ('The headlight slices the fog') with a neutral verb like 'touches'. What does 'slices' add? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Sound & Sense Poetry Analyzer (Rhyme Pattern | Alliteration & Consonance | Figurative/Connotative Tone) and an original Grade 7 poem on the desk, compare the connotative force of the verb 'slices' in line 4 ('The headlight slices the fog') with a neutral verb like 'touches'. What does 'slices' add? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-4-reteach", title: "Sound effects on the page: another way in",
     skillId: S_ccssEla7Rl4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-4","steps"],
@@ -2675,10 +2298,8 @@ const activities: Activity[] = [
   }, [
     "When analyzing sound devices and figurative diction in Grade 7 poetry, listen with a three-part Ear Check. First, tap the RHYME BEAT: do brisk end-rhyming couplets drive momentum forward, or do widely spaced rhymes slow the breath? Second, sort the CONSONANTS: hard stops ('k', 't', 'g', 'b', 'p') rattle, punch, and clatter; soft whispers ('s', 'sh', 'h', 'l', 'm') hush, glide, and soothe. Third, unpack the FIGURATIVE VERB: ask what hidden quality 'groan', 'slices', or 'silver sigh' assigns to an ordinary object. Linking the exact sound pattern to the scene's shifting tone nails RL.7.4 every time. Follow the worked example step by step; replay or pause any part before continuing.",
     "When analyzing sound devices and figurative diction in Grade 7 poetry, listen with a three-part Ear Check. First, tap the RHYME BEAT: do brisk end-rhyming couplets drive momentum forward, or do widely spaced rhymes slow the breath? Second, sort the CONSONANTS: hard stops ('k', 't', 'g', 'b', 'p') rattle, punch, and clatter; soft whispers ('s', 'sh', 'h', 'l', 'm') hush, glide, and soothe. Third, unpack the FIGURATIVE VERB: ask what hidden quality 'groan', 'slices', or 'silver sigh' assigns to an ordinary object. Linking the exact sound pattern to the scene's shifting tone nails RL.7.4 every time. Listen or read along; use a key word, tap, or card when ready.",
-    "When analyzing sound devices and figurative diction in Grade 7 poetry, listen with a three-part Ear Check. First, tap the RHYME BEAT: do brisk end-rhyming couplets drive momentum forward, or do widely spaced rhymes slow the breath? Second, sort the CONSONANTS: hard stops ('k', 't', 'g', 'b', 'p') rattle, punch, and clatter; soft whispers ('s', 'sh', 'h', 'l', 'm') hush, glide, and soothe. Third, unpack the FIGURATIVE VERB: ask what hidden quality 'groan', 'slices', or 'silver sigh' assigns to an ordinary object. Linking the exact sound pattern to the scene's shifting tone nails RL.7.4 every time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Sound & Sense Poetry Analyzer (Rhyme Pattern | Alliteration & Consonance | Figurative/Connotative Tone) and an original Grade 7 poem mirroring the lesson board while reading aloud; no response is required yet. Say: When analyzing sound devices and figurative diction in Grade 7 poetry, listen with a three-part Ear Check. First, tap the RHYME BEAT: do brisk end-rhyming couplets drive momentum forward, or do widely spaced rhymes slow the breath? Second, sort the CONSONANTS: hard stops ('k', 't', 'g', 'b', 'p') rattle, punch, and clatter; soft whispers ('s', 'sh', 'h', 'l', 'm') hush, glide, and soothe. Third, unpack the FIGURATIVE VERB: ask what hidden quality 'groan', 'slices', or 'silver sigh' assigns to an ordinary object. Linking the exact sound pattern to the scene's shifting tone nails RL.7.4 every time.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-4-transfer", title: "Sound effects on the page: spoken-word poetry critique",
     skillId: S_ccssEla7Rl4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -2689,10 +2310,8 @@ const activities: Activity[] = [
   }, [
     "A seventh-grade poet revises a basketball stanza to read: 'Sneakers squeak, the buzzer snaps / Palms slap leather, thunder claps / Silence hangs above the rim / Breathless gym, the court grows dim.' How do the repeated sounds and rhyme shifts affect the stanza? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh-grade poet revises a basketball stanza to read: 'Sneakers squeak, the buzzer snaps / Palms slap leather, thunder claps / Silence hangs above the rim / Breathless gym, the court grows dim.' How do the repeated sounds and rhyme shifts affect the stanza? Answer with a single key word, number, tap, or card choice.",
-    "A seventh-grade poet revises a basketball stanza to read: 'Sneakers squeak, the buzzer snaps / Palms slap leather, thunder claps / Silence hangs above the rim / Breathless gym, the court grows dim.' How do the repeated sounds and rhyme shifts affect the stanza? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Sound & Sense Poetry Analyzer (Rhyme Pattern | Alliteration & Consonance | Figurative/Connotative Tone) and an original Grade 7 poem on the desk, a seventh-grade poet revises a basketball stanza to read: 'Sneakers squeak, the buzzer snaps / Palms slap leather, thunder claps / Silence hangs above the rim / Breathless gym, the court grows dim.' How do the repeated sounds and rhyme shifts affect the stanza? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-4-show", title: "Sound effects on the page: show what you know",
     skillId: S_ccssEla7Rl4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-4","rubric-cards","help-cards"],
@@ -2703,10 +2322,8 @@ const activities: Activity[] = [
   }, [
     "Read this four-line sea stanza: 'Breakers batter the basalt wall / Booming loud where the sea birds call; / Then slow tide slips through silver sand / Smooth as silk across the strand.' Which analysis accurately explains how sound repetition and figurative language work together here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this four-line sea stanza: 'Breakers batter the basalt wall / Booming loud where the sea birds call; / Then slow tide slips through silver sand / Smooth as silk across the strand.' Which analysis accurately explains how sound repetition and figurative language work together here? Answer with a single key word, number, tap, or card choice.",
-    "Read this four-line sea stanza: 'Breakers batter the basalt wall / Booming loud where the sea birds call; / Then slow tide slips through silver sand / Smooth as silk across the strand.' Which analysis accurately explains how sound repetition and figurative language work together here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Sound & Sense Poetry Analyzer (Rhyme Pattern | Alliteration & Consonance | Figurative/Connotative Tone) and an original Grade 7 poem on the desk, read this four-line sea stanza: 'Breakers batter the basalt wall / Booming loud where the sea birds call; / Then slow tide slips through silver sand / Smooth as silk across the strand.' Which analysis accurately explains how sound repetition and figurative language work together here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-5-instruction", title: "What a sonnet's shape does: worked example",
     skillId: S_ccssEla7Rl5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-5","steps"],
@@ -2715,10 +2332,8 @@ const activities: Activity[] = [
   }, [
     "In poetry and drama, FORM is not merely a decorative container—the blueprint itself builds the meaning. Look at 'To an Unfinished Bridge', a classic 14-line Shakespearean sonnet built from three four-line quatrains (ABAB CDCD EFEF) plus a closing rhyming couplet (GG). Quatrains 1 and 2 lay out the problem of incompleteness: empty air still divides the bay, no train crosses, no lantern shines. Then line 9 launches the sonnet's VOLTA—its structural turn signaled by 'Yet look again'—reinterpreting unfinished steel as honest craft visible before pavement covers it. Finally, the tight rhyming couplet (lines 13–14) locks that insight into a memorable conclusion. Drama uses form with equal purpose: a SOLILOQUY leaves one character speaking private thoughts aloud alone onstage, letting the audience weigh inner doubt that public dialogue would hide. Follow the worked example step by step; replay or pause any part before continuing.",
     "In poetry and drama, FORM is not merely a decorative container—the blueprint itself builds the meaning. Look at 'To an Unfinished Bridge', a classic 14-line Shakespearean sonnet built from three four-line quatrains (ABAB CDCD EFEF) plus a closing rhyming couplet (GG). Quatrains 1 and 2 lay out the problem of incompleteness: empty air still divides the bay, no train crosses, no lantern shines. Then line 9 launches the sonnet's VOLTA—its structural turn signaled by 'Yet look again'—reinterpreting unfinished steel as honest craft visible before pavement covers it. Finally, the tight rhyming couplet (lines 13–14) locks that insight into a memorable conclusion. Drama uses form with equal purpose: a SOLILOQUY leaves one character speaking private thoughts aloud alone onstage, letting the audience weigh inner doubt that public dialogue would hide. Listen or read along; use a key word, tap, or card when ready.",
-    "In poetry and drama, FORM is not merely a decorative container—the blueprint itself builds the meaning. Look at 'To an Unfinished Bridge', a classic 14-line Shakespearean sonnet built from three four-line quatrains (ABAB CDCD EFEF) plus a closing rhyming couplet (GG). Quatrains 1 and 2 lay out the problem of incompleteness: empty air still divides the bay, no train crosses, no lantern shines. Then line 9 launches the sonnet's VOLTA—its structural turn signaled by 'Yet look again'—reinterpreting unfinished steel as honest craft visible before pavement covers it. Finally, the tight rhyming couplet (lines 13–14) locks that insight into a memorable conclusion. Drama uses form with equal purpose: a SOLILOQUY leaves one character speaking private thoughts aloud alone onstage, letting the audience weigh inner doubt that public dialogue would hide. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Poetic & Dramatic Form Blueprint (Sonnet Quatrains -> Volta -> Couplet | Soliloquy vs. Dialogue) and an original 14-line sonnet mirroring the lesson board while reading aloud; no response is required yet. Say: In poetry and drama, FORM is not merely a decorative container—the blueprint itself builds the meaning. Look at 'To an Unfinished Bridge', a classic 14-line Shakespearean sonnet built from three four-line quatrains (ABAB CDCD EFEF) plus a closing rhyming couplet (GG). Quatrains 1 and 2 lay out the problem of incompleteness: empty air still divides the bay, no train crosses, no lantern shines. Then line 9 launches the sonnet's VOLTA—its structural turn signaled by 'Yet look again'—reinterpreting unfinished steel as honest craft visible before pavement covers it. Finally, the tight rhyming couplet (lines 13–14) locks that insight into a memorable conclusion. Drama uses form with equal purpose: a SOLILOQUY leaves one character speaking private thoughts aloud alone onstage, letting the audience weigh inner doubt that public dialogue would hide.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-5-guided", title: "What a sonnet's shape does: guided practice",
     skillId: S_ccssEla7Rl5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-5","steps"],
@@ -2728,10 +2343,8 @@ const activities: Activity[] = [
   }, [
     "In the sonnet 'To an Unfinished Bridge', what exact structural job does line 9 ('Yet look again at every bolted beam—') perform? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the sonnet 'To an Unfinished Bridge', what exact structural job does line 9 ('Yet look again at every bolted beam—') perform? Answer with a single key word, number, tap, or card choice.",
-    "In the sonnet 'To an Unfinished Bridge', what exact structural job does line 9 ('Yet look again at every bolted beam—') perform? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Poetic & Dramatic Form Blueprint (Sonnet Quatrains -> Volta -> Couplet | Soliloquy vs. Dialogue) and an original 14-line sonnet on the desk, in the sonnet 'To an Unfinished Bridge', what exact structural job does line 9 ('Yet look again at every bolted beam—') perform? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-5-independent", title: "What a sonnet's shape does: independent check",
     skillId: S_ccssEla7Rl5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-5"],
@@ -2741,10 +2354,8 @@ const activities: Activity[] = [
   }, [
     "How does the final rhyming couplet (lines 13–14: 'undone / won') contribute differently to the poem's meaning than the three preceding quatrains? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does the final rhyming couplet (lines 13–14: 'undone / won') contribute differently to the poem's meaning than the three preceding quatrains? Answer with a single key word, number, tap, or card choice.",
-    "How does the final rhyming couplet (lines 13–14: 'undone / won') contribute differently to the poem's meaning than the three preceding quatrains? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Poetic & Dramatic Form Blueprint (Sonnet Quatrains -> Volta -> Couplet | Soliloquy vs. Dialogue) and an original 14-line sonnet on the desk, how does the final rhyming couplet (lines 13–14: 'undone / won') contribute differently to the poem's meaning than the three preceding quatrains? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-5-match", title: "What a sonnet's shape does: sort and match",
     skillId: S_ccssEla7Rl5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-5"],
@@ -2759,10 +2370,8 @@ const activities: Activity[] = [
   }, [
     "Match each structural component of poetry or drama to the way its form builds meaning for readers and audiences. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each structural component of poetry or drama to the way its form builds meaning for readers and audiences. Tap, slide, or name each matching pair.",
-    "Match each structural component of poetry or drama to the way its form builds meaning for readers and audiences. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Poetic & Dramatic Form Blueprint (Sonnet Quatrains -> Volta -> Couplet | Soliloquy vs. Dialogue) and an original 14-line sonnet on the desk, match each structural component of poetry or drama to the way its form builds meaning for readers and audiences. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-5-check", title: "What a sonnet's shape does: formative check",
     skillId: S_ccssEla7Rl5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-5","rubric-cards"],
@@ -2772,10 +2381,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a playwright wants the audience to see that a confident-sounding student council president secretly doubts whether she should resign, while keeping her rivals onstage unaware. Which dramatic form best achieves this meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a playwright wants the audience to see that a confident-sounding student council president secretly doubts whether she should resign, while keeping her rivals onstage unaware. Which dramatic form best achieves this meaning? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a playwright wants the audience to see that a confident-sounding student council president secretly doubts whether she should resign, while keeping her rivals onstage unaware. Which dramatic form best achieves this meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Poetic & Dramatic Form Blueprint (Sonnet Quatrains -> Volta -> Couplet | Soliloquy vs. Dialogue) and an original 14-line sonnet on the desk, suppose a playwright wants the audience to see that a confident-sounding student council president secretly doubts whether she should resign, while keeping her rivals onstage unaware. Which dramatic form best achieves this meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-5-reteach", title: "What a sonnet's shape does: another way in",
     skillId: S_ccssEla7Rl5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-5","steps"],
@@ -2784,10 +2391,8 @@ const activities: Activity[] = [
   }, [
     "Never ask 'What is the form called?' without immediately asking 'What does that SHAPE make the reader feel or notice?' For a Shakespearean SONNET, map 4 + 4 + 4 + 2: the first two blocks set up a tension or image, line 9 flips the lens (the volta), and the final rhyming pair clicks the argument shut like a latch. For a dramatic SOLILOQUY, ask why the playwright cleared the stage first—because solitude unlocks honesty that dialogue with rivals would censor, creating dramatic tension when other characters walk back in. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never ask 'What is the form called?' without immediately asking 'What does that SHAPE make the reader feel or notice?' For a Shakespearean SONNET, map 4 + 4 + 4 + 2: the first two blocks set up a tension or image, line 9 flips the lens (the volta), and the final rhyming pair clicks the argument shut like a latch. For a dramatic SOLILOQUY, ask why the playwright cleared the stage first—because solitude unlocks honesty that dialogue with rivals would censor, creating dramatic tension when other characters walk back in. Listen or read along; use a key word, tap, or card when ready.",
-    "Never ask 'What is the form called?' without immediately asking 'What does that SHAPE make the reader feel or notice?' For a Shakespearean SONNET, map 4 + 4 + 4 + 2: the first two blocks set up a tension or image, line 9 flips the lens (the volta), and the final rhyming pair clicks the argument shut like a latch. For a dramatic SOLILOQUY, ask why the playwright cleared the stage first—because solitude unlocks honesty that dialogue with rivals would censor, creating dramatic tension when other characters walk back in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Poetic & Dramatic Form Blueprint (Sonnet Quatrains -> Volta -> Couplet | Soliloquy vs. Dialogue) and an original 14-line sonnet mirroring the lesson board while reading aloud; no response is required yet. Say: Never ask 'What is the form called?' without immediately asking 'What does that SHAPE make the reader feel or notice?' For a Shakespearean SONNET, map 4 + 4 + 4 + 2: the first two blocks set up a tension or image, line 9 flips the lens (the volta), and the final rhyming pair clicks the argument shut like a latch. For a dramatic SOLILOQUY, ask why the playwright cleared the stage first—because solitude unlocks honesty that dialogue with rivals would censor, creating dramatic tension when other characters walk back in.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-5-transfer", title: "What a sonnet's shape does: middle-school theater director's notes",
     skillId: S_ccssEla7Rl5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -2798,10 +2403,8 @@ const activities: Activity[] = [
   }, [
     "In a one-act play about a disputed science trophy, Scene 1 shows Marco boldly insisting in group dialogue that his experiment worked flawlessly. In Scene 2, once the lab empties, Marco delivers a ten-line soliloquy staring at a smudged data notebook and admitting he skipped a control trial. How does shifting from dialogue to soliloquy build meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a one-act play about a disputed science trophy, Scene 1 shows Marco boldly insisting in group dialogue that his experiment worked flawlessly. In Scene 2, once the lab empties, Marco delivers a ten-line soliloquy staring at a smudged data notebook and admitting he skipped a control trial. How does shifting from dialogue to soliloquy build meaning? Answer with a single key word, number, tap, or card choice.",
-    "In a one-act play about a disputed science trophy, Scene 1 shows Marco boldly insisting in group dialogue that his experiment worked flawlessly. In Scene 2, once the lab empties, Marco delivers a ten-line soliloquy staring at a smudged data notebook and admitting he skipped a control trial. How does shifting from dialogue to soliloquy build meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Poetic & Dramatic Form Blueprint (Sonnet Quatrains -> Volta -> Couplet | Soliloquy vs. Dialogue) and an original 14-line sonnet on the desk, in a one-act play about a disputed science trophy, Scene 1 shows Marco boldly insisting in group dialogue that his experiment worked flawlessly. In Scene 2, once the lab empties, Marco delivers a ten-line soliloquy staring at a smudged data notebook and admitting he skipped a control trial. How does shifting from dialogue to soliloquy build meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-5-show", title: "What a sonnet's shape does: show what you know",
     skillId: S_ccssEla7Rl5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-5","rubric-cards","help-cards"],
@@ -2812,10 +2415,8 @@ const activities: Activity[] = [
   }, [
     "Compare two versions of the same idea: Version A is a flat paragraph stating 'Don't judge half-built projects too quickly because unfinished work shows effort.' Version B is the sonnet 'To an Unfinished Bridge' with eight lines lingering on empty steel, a line-9 turn, and a concluding rhyming couplet. Why does Version B's sonnet form add meaning Version A lacks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two versions of the same idea: Version A is a flat paragraph stating 'Don't judge half-built projects too quickly because unfinished work shows effort.' Version B is the sonnet 'To an Unfinished Bridge' with eight lines lingering on empty steel, a line-9 turn, and a concluding rhyming couplet. Why does Version B's sonnet form add meaning Version A lacks? Answer with a single key word, number, tap, or card choice.",
-    "Compare two versions of the same idea: Version A is a flat paragraph stating 'Don't judge half-built projects too quickly because unfinished work shows effort.' Version B is the sonnet 'To an Unfinished Bridge' with eight lines lingering on empty steel, a line-9 turn, and a concluding rhyming couplet. Why does Version B's sonnet form add meaning Version A lacks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Poetic & Dramatic Form Blueprint (Sonnet Quatrains -> Volta -> Couplet | Soliloquy vs. Dialogue) and an original 14-line sonnet on the desk, compare two versions of the same idea: Version A is a flat paragraph stating 'Don't judge half-built projects too quickly because unfinished work shows effort.' Version B is the sonnet 'To an Unfinished Bridge' with eight lines lingering on empty steel, a line-9 turn, and a concluding rhyming couplet. Why does Version B's sonnet form add meaning Version A lacks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-6-instruction", title: "Voices built to collide: worked example",
     skillId: S_ccssEla7Rl6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-6","steps"],
@@ -2824,10 +2425,8 @@ const activities: Activity[] = [
   }, [
     "Authors often place two characters inside the exact same scene yet filter it through contrasting points of view so readers see how personality, history, and assumptions bend reality. Look at 'Two Sides of the Chess Clock': both Nora and Mateo stare at the exact same board and the exact same stranded knight. Through Nora's anxious, perfectionist lens—shaped by last year's regional blunder—the clock sounds like a 'judge's gavel' and Mateo's smile looks like arrogant 'mocking'. Switching to Mateo's curious, self-deprecating lens flips the entire scene upside down: he is actually laughing at his own 'clumsy knight', admires Nora's 'stone castle wall', and feels intimidated by her sharp calculation. Comparing how an author builds and plays rival perspectives against each other reveals irony and empathy neither single voice could show alone. Follow the worked example step by step; replay or pause any part before continuing.",
     "Authors often place two characters inside the exact same scene yet filter it through contrasting points of view so readers see how personality, history, and assumptions bend reality. Look at 'Two Sides of the Chess Clock': both Nora and Mateo stare at the exact same board and the exact same stranded knight. Through Nora's anxious, perfectionist lens—shaped by last year's regional blunder—the clock sounds like a 'judge's gavel' and Mateo's smile looks like arrogant 'mocking'. Switching to Mateo's curious, self-deprecating lens flips the entire scene upside down: he is actually laughing at his own 'clumsy knight', admires Nora's 'stone castle wall', and feels intimidated by her sharp calculation. Comparing how an author builds and plays rival perspectives against each other reveals irony and empathy neither single voice could show alone. Listen or read along; use a key word, tap, or card when ready.",
-    "Authors often place two characters inside the exact same scene yet filter it through contrasting points of view so readers see how personality, history, and assumptions bend reality. Look at 'Two Sides of the Chess Clock': both Nora and Mateo stare at the exact same board and the exact same stranded knight. Through Nora's anxious, perfectionist lens—shaped by last year's regional blunder—the clock sounds like a 'judge's gavel' and Mateo's smile looks like arrogant 'mocking'. Switching to Mateo's curious, self-deprecating lens flips the entire scene upside down: he is actually laughing at his own 'clumsy knight', admires Nora's 'stone castle wall', and feels intimidated by her sharp calculation. Comparing how an author builds and plays rival perspectives against each other reveals irony and empathy neither single voice could show alone. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Dual-Perspective Split Board (Narrator/Character A Lens | Shared Moment | Narrator/Character B Lens) and a dual-POV story excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Authors often place two characters inside the exact same scene yet filter it through contrasting points of view so readers see how personality, history, and assumptions bend reality. Look at 'Two Sides of the Chess Clock': both Nora and Mateo stare at the exact same board and the exact same stranded knight. Through Nora's anxious, perfectionist lens—shaped by last year's regional blunder—the clock sounds like a 'judge's gavel' and Mateo's smile looks like arrogant 'mocking'. Switching to Mateo's curious, self-deprecating lens flips the entire scene upside down: he is actually laughing at his own 'clumsy knight', admires Nora's 'stone castle wall', and feels intimidated by her sharp calculation. Comparing how an author builds and plays rival perspectives against each other reveals irony and empathy neither single voice could show alone.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-6-guided", title: "Voices built to collide: guided practice",
     skillId: S_ccssEla7Rl6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-6","steps"],
@@ -2837,10 +2436,8 @@ const activities: Activity[] = [
   }, [
     "How does contrasting Nora's view of Mateo's smile with Mateo's own internal thoughts develop dramatic irony in 'Two Sides of the Chess Clock'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does contrasting Nora's view of Mateo's smile with Mateo's own internal thoughts develop dramatic irony in 'Two Sides of the Chess Clock'? Answer with a single key word, number, tap, or card choice.",
-    "How does contrasting Nora's view of Mateo's smile with Mateo's own internal thoughts develop dramatic irony in 'Two Sides of the Chess Clock'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Perspective Split Board (Narrator/Character A Lens | Shared Moment | Narrator/Character B Lens) and a dual-POV story excerpt on the desk, how does contrasting Nora's view of Mateo's smile with Mateo's own internal thoughts develop dramatic irony in 'Two Sides of the Chess Clock'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-6-independent", title: "Voices built to collide: independent check",
     skillId: S_ccssEla7Rl6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-6"],
@@ -2850,10 +2447,8 @@ const activities: Activity[] = [
   }, [
     "Which textual details show how the author builds two distinct character voices—not just two opinions—across the paired perspectives? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which textual details show how the author builds two distinct character voices—not just two opinions—across the paired perspectives? Answer with a single key word, number, tap, or card choice.",
-    "Which textual details show how the author builds two distinct character voices—not just two opinions—across the paired perspectives? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Perspective Split Board (Narrator/Character A Lens | Shared Moment | Narrator/Character B Lens) and a dual-POV story excerpt on the desk, which textual details show how the author builds two distinct character voices—not just two opinions—across the paired perspectives? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-6-match", title: "Voices built to collide: sort and match",
     skillId: S_ccssEla7Rl6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-6"],
@@ -2868,10 +2463,8 @@ const activities: Activity[] = [
   }, [
     "Match each shared detail from the chess match to how Nora's perspective and Mateo's perspective interpret it differently. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each shared detail from the chess match to how Nora's perspective and Mateo's perspective interpret it differently. Tap, slide, or name each matching pair.",
-    "Match each shared detail from the chess match to how Nora's perspective and Mateo's perspective interpret it differently. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Dual-Perspective Split Board (Narrator/Character A Lens | Shared Moment | Narrator/Character B Lens) and a dual-POV story excerpt on the desk, match each shared detail from the chess match to how Nora's perspective and Mateo's perspective interpret it differently. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-6-check", title: "Voices built to collide: formative check",
     skillId: S_ccssEla7Rl6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-6","rubric-cards"],
@@ -2881,10 +2474,8 @@ const activities: Activity[] = [
   }, [
     "What would disappear from the reader's experience if the author told 'Two Sides of the Chess Clock' strictly from Nora's first-person point of view? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What would disappear from the reader's experience if the author told 'Two Sides of the Chess Clock' strictly from Nora's first-person point of view? Answer with a single key word, number, tap, or card choice.",
-    "What would disappear from the reader's experience if the author told 'Two Sides of the Chess Clock' strictly from Nora's first-person point of view? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Perspective Split Board (Narrator/Character A Lens | Shared Moment | Narrator/Character B Lens) and a dual-POV story excerpt on the desk, what would disappear from the reader's experience if the author told 'Two Sides of the Chess Clock' strictly from Nora's first-person point of view? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-6-reteach", title: "Voices built to collide: another way in",
     skillId: S_ccssEla7Rl6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-6","steps"],
@@ -2893,10 +2484,8 @@ const activities: Activity[] = [
   }, [
     "To analyze contrasting points of view cleanly, build a Same-Event Split Mirror. In the narrow middle stripe, write ONE objective camera fact ('Mateo smiles at his knight'). On the left side, quote how Character A interprets that exact gesture AND note what past wound or goal colors their lens. On the right side, quote Character B's actual motive or diction. Comparing both sides of the mirror shows not just THAT two characters disagree, but HOW the author uses word choice, memory, and misinterpretation to make their viewpoints collide. Follow the worked example step by step; replay or pause any part before continuing.",
     "To analyze contrasting points of view cleanly, build a Same-Event Split Mirror. In the narrow middle stripe, write ONE objective camera fact ('Mateo smiles at his knight'). On the left side, quote how Character A interprets that exact gesture AND note what past wound or goal colors their lens. On the right side, quote Character B's actual motive or diction. Comparing both sides of the mirror shows not just THAT two characters disagree, but HOW the author uses word choice, memory, and misinterpretation to make their viewpoints collide. Listen or read along; use a key word, tap, or card when ready.",
-    "To analyze contrasting points of view cleanly, build a Same-Event Split Mirror. In the narrow middle stripe, write ONE objective camera fact ('Mateo smiles at his knight'). On the left side, quote how Character A interprets that exact gesture AND note what past wound or goal colors their lens. On the right side, quote Character B's actual motive or diction. Comparing both sides of the mirror shows not just THAT two characters disagree, but HOW the author uses word choice, memory, and misinterpretation to make their viewpoints collide. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Dual-Perspective Split Board (Narrator/Character A Lens | Shared Moment | Narrator/Character B Lens) and a dual-POV story excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: To analyze contrasting points of view cleanly, build a Same-Event Split Mirror. In the narrow middle stripe, write ONE objective camera fact ('Mateo smiles at his knight'). On the left side, quote how Character A interprets that exact gesture AND note what past wound or goal colors their lens. On the right side, quote Character B's actual motive or diction. Comparing both sides of the mirror shows not just THAT two characters disagree, but HOW the author uses word choice, memory, and misinterpretation to make their viewpoints collide.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-6-transfer", title: "Voices built to collide: dual-narrator middle-grade novel",
     skillId: S_ccssEla7Rl6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -2907,10 +2496,8 @@ const activities: Activity[] = [
   }, [
     "In a novel alternating between older brother Kai and younger sister Lin during a power outage, Kai narrates the darkness as a stressful checklist of spoiled groceries and dead phone batteries, while Lin narrates the exact same blackout as a candlelit campout where everyone finally stops scrolling. What does juxtaposing these perspectives achieve? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a novel alternating between older brother Kai and younger sister Lin during a power outage, Kai narrates the darkness as a stressful checklist of spoiled groceries and dead phone batteries, while Lin narrates the exact same blackout as a candlelit campout where everyone finally stops scrolling. What does juxtaposing these perspectives achieve? Answer with a single key word, number, tap, or card choice.",
-    "In a novel alternating between older brother Kai and younger sister Lin during a power outage, Kai narrates the darkness as a stressful checklist of spoiled groceries and dead phone batteries, while Lin narrates the exact same blackout as a candlelit campout where everyone finally stops scrolling. What does juxtaposing these perspectives achieve? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Perspective Split Board (Narrator/Character A Lens | Shared Moment | Narrator/Character B Lens) and a dual-POV story excerpt on the desk, in a novel alternating between older brother Kai and younger sister Lin during a power outage, Kai narrates the darkness as a stressful checklist of spoiled groceries and dead phone batteries, while Lin narrates the exact same blackout as a candlelit campout where everyone finally stops scrolling. What does juxtaposing these perspectives achieve? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-6-show", title: "Voices built to collide: show what you know",
     skillId: S_ccssEla7Rl6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-6","rubric-cards","help-cards"],
@@ -2921,10 +2508,8 @@ const activities: Activity[] = [
   }, [
     "Read these paired diary entries about the same seventh-grade group-project presentation: [Sam]: 'Devon grabbed the clicker halfway through slide four and rushed past my graph—classic spotlight stealing.' [Devon]: 'Sam froze staring at his shoe when slide four froze, and the timer hit two minutes left; I tapped the clicker to bridge the glitch before the class noticed—hope I didn't step on his toes.' Which analysis accurately explains how the author develops and contrasts these two points of view? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read these paired diary entries about the same seventh-grade group-project presentation: [Sam]: 'Devon grabbed the clicker halfway through slide four and rushed past my graph—classic spotlight stealing.' [Devon]: 'Sam froze staring at his shoe when slide four froze, and the timer hit two minutes left; I tapped the clicker to bridge the glitch before the class noticed—hope I didn't step on his toes.' Which analysis accurately explains how the author develops and contrasts these two points of view? Answer with a single key word, number, tap, or card choice.",
-    "Read these paired diary entries about the same seventh-grade group-project presentation: [Sam]: 'Devon grabbed the clicker halfway through slide four and rushed past my graph—classic spotlight stealing.' [Devon]: 'Sam froze staring at his shoe when slide four froze, and the timer hit two minutes left; I tapped the clicker to bridge the glitch before the class noticed—hope I didn't step on his toes.' Which analysis accurately explains how the author develops and contrasts these two points of view? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Dual-Perspective Split Board (Narrator/Character A Lens | Shared Moment | Narrator/Character B Lens) and a dual-POV story excerpt on the desk, read these paired diary entries about the same seventh-grade group-project presentation: [Sam]: 'Devon grabbed the clicker halfway through slide four and rushed past my graph—classic spotlight stealing.' [Devon]: 'Sam froze staring at his shoe when slide four froze, and the timer hit two minutes left; I tapped the clicker to bridge the glitch before the class noticed—hope I didn't step on his toes.' Which analysis accurately explains how the author develops and contrasts these two points of view? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-7-instruction", title: "What the camera adds: worked example",
     skillId: S_ccssEla7Rl7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-7","steps"],
@@ -2933,10 +2518,8 @@ const activities: Activity[] = [
   }, [
     "When a written story moves to film, stage, or audio, adapters do not merely copy prose—they translate interior words into medium-specific tools. Compare both versions of 'The Attic Key'. The WRITTEN TEXT has direct access to Jules's private thoughts: it lets us hear her rational argument ('just autumn wind loosening a shutter') battling her nervous pulse. The FILM ADAPTATION drops verbal narration completely and builds suspense through techniques unique to cinema: a high-angle wide shot makes her look vulnerable, a swaying bare bulb casts unstable shadows, cutting the musical score amplifies tiny scraping sounds, and an extreme close-up on trembling knuckles translates hidden fear visually. Weighing what each medium can and cannot do natively is the heart of RL.7.7. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a written story moves to film, stage, or audio, adapters do not merely copy prose—they translate interior words into medium-specific tools. Compare both versions of 'The Attic Key'. The WRITTEN TEXT has direct access to Jules's private thoughts: it lets us hear her rational argument ('just autumn wind loosening a shutter') battling her nervous pulse. The FILM ADAPTATION drops verbal narration completely and builds suspense through techniques unique to cinema: a high-angle wide shot makes her look vulnerable, a swaying bare bulb casts unstable shadows, cutting the musical score amplifies tiny scraping sounds, and an extreme close-up on trembling knuckles translates hidden fear visually. Weighing what each medium can and cannot do natively is the heart of RL.7.7. Listen or read along; use a key word, tap, or card when ready.",
-    "When a written story moves to film, stage, or audio, adapters do not merely copy prose—they translate interior words into medium-specific tools. Compare both versions of 'The Attic Key'. The WRITTEN TEXT has direct access to Jules's private thoughts: it lets us hear her rational argument ('just autumn wind loosening a shutter') battling her nervous pulse. The FILM ADAPTATION drops verbal narration completely and builds suspense through techniques unique to cinema: a high-angle wide shot makes her look vulnerable, a swaying bare bulb casts unstable shadows, cutting the musical score amplifies tiny scraping sounds, and an extreme close-up on trembling knuckles translates hidden fear visually. Weighing what each medium can and cannot do natively is the heart of RL.7.7. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Page-to-Screen Technique Matrix (Written Text Craft | Film/Stage/Audio Tools | Effect on Suspense & Meaning) and a paired mystery storyboard mirroring the lesson board while reading aloud; no response is required yet. Say: When a written story moves to film, stage, or audio, adapters do not merely copy prose—they translate interior words into medium-specific tools. Compare both versions of 'The Attic Key'. The WRITTEN TEXT has direct access to Jules's private thoughts: it lets us hear her rational argument ('just autumn wind loosening a shutter') battling her nervous pulse. The FILM ADAPTATION drops verbal narration completely and builds suspense through techniques unique to cinema: a high-angle wide shot makes her look vulnerable, a swaying bare bulb casts unstable shadows, cutting the musical score amplifies tiny scraping sounds, and an extreme close-up on trembling knuckles translates hidden fear visually. Weighing what each medium can and cannot do natively is the heart of RL.7.7.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-7-guided", title: "What the camera adds: guided practice",
     skillId: S_ccssEla7Rl7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-7","steps"],
@@ -2946,10 +2529,8 @@ const activities: Activity[] = [
   }, [
     "In the film adaptation of 'The Attic Key', how do the director and sound designer convey Jules's fear WITHOUT using the written story's sentence about her hammering pulse? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the film adaptation of 'The Attic Key', how do the director and sound designer convey Jules's fear WITHOUT using the written story's sentence about her hammering pulse? Answer with a single key word, number, tap, or card choice.",
-    "In the film adaptation of 'The Attic Key', how do the director and sound designer convey Jules's fear WITHOUT using the written story's sentence about her hammering pulse? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Page-to-Screen Technique Matrix (Written Text Craft | Film/Stage/Audio Tools | Effect on Suspense & Meaning) and a paired mystery storyboard on the desk, in the film adaptation of 'The Attic Key', how do the director and sound designer convey Jules's fear WITHOUT using the written story's sentence about her hammering pulse? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-7-independent", title: "What the camera adds: independent check",
     skillId: S_ccssEla7Rl7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-7"],
@@ -2959,10 +2540,8 @@ const activities: Activity[] = [
   }, [
     "What element of the WRITTEN excerpt is NOT directly expressed in the silent film storyboard sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What element of the WRITTEN excerpt is NOT directly expressed in the silent film storyboard sequence? Answer with a single key word, number, tap, or card choice.",
-    "What element of the WRITTEN excerpt is NOT directly expressed in the silent film storyboard sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Page-to-Screen Technique Matrix (Written Text Craft | Film/Stage/Audio Tools | Effect on Suspense & Meaning) and a paired mystery storyboard on the desk, what element of the WRITTEN excerpt is NOT directly expressed in the silent film storyboard sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-7-match", title: "What the camera adds: sort and match",
     skillId: S_ccssEla7Rl7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-7"],
@@ -2977,10 +2556,8 @@ const activities: Activity[] = [
   }, [
     "Match each creative technique from 'The Attic Key' packet to its medium and exact storytelling effect. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each creative technique from 'The Attic Key' packet to its medium and exact storytelling effect. Tap, slide, or name each matching pair.",
-    "Match each creative technique from 'The Attic Key' packet to its medium and exact storytelling effect. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Page-to-Screen Technique Matrix (Written Text Craft | Film/Stage/Audio Tools | Effect on Suspense & Meaning) and a paired mystery storyboard on the desk, match each creative technique from 'The Attic Key' packet to its medium and exact storytelling effect. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-7-check", title: "What the camera adds: formative check",
     skillId: S_ccssEla7Rl7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-7","rubric-cards"],
@@ -2990,10 +2567,8 @@ const activities: Activity[] = [
   }, [
     "Why does cutting the background musical score entirely right before Shot 2 heighten suspense more effectively than blasting loud drums? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does cutting the background musical score entirely right before Shot 2 heighten suspense more effectively than blasting loud drums? Answer with a single key word, number, tap, or card choice.",
-    "Why does cutting the background musical score entirely right before Shot 2 heighten suspense more effectively than blasting loud drums? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Page-to-Screen Technique Matrix (Written Text Craft | Film/Stage/Audio Tools | Effect on Suspense & Meaning) and a paired mystery storyboard on the desk, why does cutting the background musical score entirely right before Shot 2 heighten suspense more effectively than blasting loud drums? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-7-reteach", title: "What the camera adds: another way in",
     skillId: S_ccssEla7Rl7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-7","steps"],
@@ -3002,10 +2577,8 @@ const activities: Activity[] = [
   }, [
     "When comparing print with film, stage, or audio, sort techniques into Medium Toolboxes instead of simply asking 'Which one was better?' Print's superpower is interior access—sliding seamlessly inside thoughts, memories, and exact metaphors. Film's toolbox runs on camera angles, lighting, framing, editing cuts, and layered sound/silence. Live stage leans on actor blocking, spatial proximity, live lighting shifts, and audience presence. Audio drama relies entirely on vocal pacing, spatial sound effects, and listener imagination. Naming ONE native tool from each version and comparing what it adds or leaves out guarantees Grade 7 rigor. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing print with film, stage, or audio, sort techniques into Medium Toolboxes instead of simply asking 'Which one was better?' Print's superpower is interior access—sliding seamlessly inside thoughts, memories, and exact metaphors. Film's toolbox runs on camera angles, lighting, framing, editing cuts, and layered sound/silence. Live stage leans on actor blocking, spatial proximity, live lighting shifts, and audience presence. Audio drama relies entirely on vocal pacing, spatial sound effects, and listener imagination. Naming ONE native tool from each version and comparing what it adds or leaves out guarantees Grade 7 rigor. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing print with film, stage, or audio, sort techniques into Medium Toolboxes instead of simply asking 'Which one was better?' Print's superpower is interior access—sliding seamlessly inside thoughts, memories, and exact metaphors. Film's toolbox runs on camera angles, lighting, framing, editing cuts, and layered sound/silence. Live stage leans on actor blocking, spatial proximity, live lighting shifts, and audience presence. Audio drama relies entirely on vocal pacing, spatial sound effects, and listener imagination. Naming ONE native tool from each version and comparing what it adds or leaves out guarantees Grade 7 rigor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Page-to-Screen Technique Matrix (Written Text Craft | Film/Stage/Audio Tools | Effect on Suspense & Meaning) and a paired mystery storyboard mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing print with film, stage, or audio, sort techniques into Medium Toolboxes instead of simply asking 'Which one was better?' Print's superpower is interior access—sliding seamlessly inside thoughts, memories, and exact metaphors. Film's toolbox runs on camera angles, lighting, framing, editing cuts, and layered sound/silence. Live stage leans on actor blocking, spatial proximity, live lighting shifts, and audience presence. Audio drama relies entirely on vocal pacing, spatial sound effects, and listener imagination. Naming ONE native tool from each version and comparing what it adds or leaves out guarantees Grade 7 rigor.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-7-transfer", title: "What the camera adds: drama-club adaptation roundtable",
     skillId: S_ccssEla7Rl7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -3016,10 +2589,8 @@ const activities: Activity[] = [
   }, [
     "A short poem describes a runner's rising panic at the starting line through jagged broken line lengths and racing internal rhymes. An audio recording delivers the same poem over a faint accelerating heartbeat percussion track while the reader slows unexpectedly to a whisper on the final line. How does the audio version interpret the poem differently? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A short poem describes a runner's rising panic at the starting line through jagged broken line lengths and racing internal rhymes. An audio recording delivers the same poem over a faint accelerating heartbeat percussion track while the reader slows unexpectedly to a whisper on the final line. How does the audio version interpret the poem differently? Answer with a single key word, number, tap, or card choice.",
-    "A short poem describes a runner's rising panic at the starting line through jagged broken line lengths and racing internal rhymes. An audio recording delivers the same poem over a faint accelerating heartbeat percussion track while the reader slows unexpectedly to a whisper on the final line. How does the audio version interpret the poem differently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Page-to-Screen Technique Matrix (Written Text Craft | Film/Stage/Audio Tools | Effect on Suspense & Meaning) and a paired mystery storyboard on the desk, a short poem describes a runner's rising panic at the starting line through jagged broken line lengths and racing internal rhymes. An audio recording delivers the same poem over a faint accelerating heartbeat percussion track while the reader slows unexpectedly to a whisper on the final line. How does the audio version interpret the poem differently? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-7-show", title: "What the camera adds: show what you know",
     skillId: S_ccssEla7Rl7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-7","rubric-cards","help-cards"],
@@ -3030,10 +2601,8 @@ const activities: Activity[] = [
   }, [
     "Compare two versions of a dramatic farewell scene at a train platform: In the written novel, three pages unpack the narrator's childhood memories of his uncle while the train idles silently. In the live staged adaptation, no childhood memories are spoken; instead, the actor stands frozen under a narrow cool spotlight downstage while ensemble travelers rush past in warm amber light, leaving a single unpacked suitcase center stage as the whistle fades. Which analysis weighs each medium's unique techniques accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two versions of a dramatic farewell scene at a train platform: In the written novel, three pages unpack the narrator's childhood memories of his uncle while the train idles silently. In the live staged adaptation, no childhood memories are spoken; instead, the actor stands frozen under a narrow cool spotlight downstage while ensemble travelers rush past in warm amber light, leaving a single unpacked suitcase center stage as the whistle fades. Which analysis weighs each medium's unique techniques accurately? Answer with a single key word, number, tap, or card choice.",
-    "Compare two versions of a dramatic farewell scene at a train platform: In the written novel, three pages unpack the narrator's childhood memories of his uncle while the train idles silently. In the live staged adaptation, no childhood memories are spoken; instead, the actor stands frozen under a narrow cool spotlight downstage while ensemble travelers rush past in warm amber light, leaving a single unpacked suitcase center stage as the whistle fades. Which analysis weighs each medium's unique techniques accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Page-to-Screen Technique Matrix (Written Text Craft | Film/Stage/Audio Tools | Effect on Suspense & Meaning) and a paired mystery storyboard on the desk, compare two versions of a dramatic farewell scene at a train platform: In the written novel, three pages unpack the narrator's childhood memories of his uncle while the train idles silently. In the live staged adaptation, no childhood memories are spoken; instead, the actor stands frozen under a narrow cool spotlight downstage while ensemble travelers rush past in warm amber light, leaving a single unpacked suitcase center stage as the whistle fades. Which analysis weighs each medium's unique techniques accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-9-instruction", title: "Fiction meets the historical record: worked example",
     skillId: S_ccssEla7Rl9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-9","steps"],
@@ -3042,10 +2611,8 @@ const activities: Activity[] = [
   }, [
     "Historical fiction writers are neither inventing a fantasy planet nor filing a dry archival report—they stand with one foot in verifiable history and one foot in creative invention. Set Passage A beside Passage B to see ALL THREE moves RL.7.9 tracks: (1) WHAT FICTION BORROWS: the real date (June 21, 1893), real inventor (George Ferris), real 264-foot height, and real Chicago World's Fair setting anchor the story in authentic history. (2) WHAT FICTION INVENTS: Clara, a thirteen-year-old apprentice messenger in Car 12, is an imagined viewpoint character giving young readers an intimate human lens onto giant steel engineering. (3) WHAT FICTION ALTERS AND WHY: Passage A shifts July's real fierce gale backward onto opening day (June 21) and swaps festive band music for sudden pitch blackness—compressing two separate historical events into one dramatic scene to heighten suspense and test Clara's courage. Follow the worked example step by step; replay or pause any part before continuing.",
     "Historical fiction writers are neither inventing a fantasy planet nor filing a dry archival report—they stand with one foot in verifiable history and one foot in creative invention. Set Passage A beside Passage B to see ALL THREE moves RL.7.9 tracks: (1) WHAT FICTION BORROWS: the real date (June 21, 1893), real inventor (George Ferris), real 264-foot height, and real Chicago World's Fair setting anchor the story in authentic history. (2) WHAT FICTION INVENTS: Clara, a thirteen-year-old apprentice messenger in Car 12, is an imagined viewpoint character giving young readers an intimate human lens onto giant steel engineering. (3) WHAT FICTION ALTERS AND WHY: Passage A shifts July's real fierce gale backward onto opening day (June 21) and swaps festive band music for sudden pitch blackness—compressing two separate historical events into one dramatic scene to heighten suspense and test Clara's courage. Listen or read along; use a key word, tap, or card when ready.",
-    "Historical fiction writers are neither inventing a fantasy planet nor filing a dry archival report—they stand with one foot in verifiable history and one foot in creative invention. Set Passage A beside Passage B to see ALL THREE moves RL.7.9 tracks: (1) WHAT FICTION BORROWS: the real date (June 21, 1893), real inventor (George Ferris), real 264-foot height, and real Chicago World's Fair setting anchor the story in authentic history. (2) WHAT FICTION INVENTS: Clara, a thirteen-year-old apprentice messenger in Car 12, is an imagined viewpoint character giving young readers an intimate human lens onto giant steel engineering. (3) WHAT FICTION ALTERS AND WHY: Passage A shifts July's real fierce gale backward onto opening day (June 21) and swaps festive band music for sudden pitch blackness—compressing two separate historical events into one dramatic scene to heighten suspense and test Clara's courage. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful History-vs.-Fiction Venn Ledger (Historical Fact Preserved | Fictional Character/Detail Invented | Historical Element Altered & Why) and paired 1893 Chicago texts mirroring the lesson board while reading aloud; no response is required yet. Say: Historical fiction writers are neither inventing a fantasy planet nor filing a dry archival report—they stand with one foot in verifiable history and one foot in creative invention. Set Passage A beside Passage B to see ALL THREE moves RL.7.9 tracks: (1) WHAT FICTION BORROWS: the real date (June 21, 1893), real inventor (George Ferris), real 264-foot height, and real Chicago World's Fair setting anchor the story in authentic history. (2) WHAT FICTION INVENTS: Clara, a thirteen-year-old apprentice messenger in Car 12, is an imagined viewpoint character giving young readers an intimate human lens onto giant steel engineering. (3) WHAT FICTION ALTERS AND WHY: Passage A shifts July's real fierce gale backward onto opening day (June 21) and swaps festive band music for sudden pitch blackness—compressing two separate historical events into one dramatic scene to heighten suspense and test Clara's courage.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-9-guided", title: "Fiction meets the historical record: guided practice",
     skillId: S_ccssEla7Rl9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-9","steps"],
@@ -3055,10 +2622,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Passage A and Passage B, how does the historical-fiction author deliberately ALTER the historical record of June 21, 1893, and for what narrative purpose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing Passage A and Passage B, how does the historical-fiction author deliberately ALTER the historical record of June 21, 1893, and for what narrative purpose? Answer with a single key word, number, tap, or card choice.",
-    "Comparing Passage A and Passage B, how does the historical-fiction author deliberately ALTER the historical record of June 21, 1893, and for what narrative purpose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful History-vs.-Fiction Venn Ledger (Historical Fact Preserved | Fictional Character/Detail Invented | Historical Element Altered & Why) and paired 1893 Chicago texts on the desk, comparing Passage A and Passage B, how does the historical-fiction author deliberately ALTER the historical record of June 21, 1893, and for what narrative purpose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-9-independent", title: "Fiction meets the historical record: independent check",
     skillId: S_ccssEla7Rl9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-9"],
@@ -3068,10 +2633,8 @@ const activities: Activity[] = [
   }, [
     "Which historical details does the writer of 'High Above the Midway' faithfully PRESERVE from the historical record? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which historical details does the writer of 'High Above the Midway' faithfully PRESERVE from the historical record? Answer with a single key word, number, tap, or card choice.",
-    "Which historical details does the writer of 'High Above the Midway' faithfully PRESERVE from the historical record? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful History-vs.-Fiction Venn Ledger (Historical Fact Preserved | Fictional Character/Detail Invented | Historical Element Altered & Why) and paired 1893 Chicago texts on the desk, which historical details does the writer of 'High Above the Midway' faithfully PRESERVE from the historical record? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-9-match", title: "Fiction meets the historical record: sort and match",
     skillId: S_ccssEla7Rl9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-9"],
@@ -3086,10 +2649,8 @@ const activities: Activity[] = [
   }, [
     "Sort each element of 'High Above the Midway' according to how the historical-fiction author used, invented, or altered the historical record. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each element of 'High Above the Midway' according to how the historical-fiction author used, invented, or altered the historical record. Tap, slide, or name each matching pair.",
-    "Sort each element of 'High Above the Midway' according to how the historical-fiction author used, invented, or altered the historical record. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful History-vs.-Fiction Venn Ledger (Historical Fact Preserved | Fictional Character/Detail Invented | Historical Element Altered & Why) and paired 1893 Chicago texts on the desk, sort each element of 'High Above the Midway' according to how the historical-fiction author used, invented, or altered the historical record. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-9-check", title: "Fiction meets the historical record: formative check",
     skillId: S_ccssEla7Rl9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-9","rubric-cards"],
@@ -3099,10 +2660,8 @@ const activities: Activity[] = [
   }, [
     "Why might a seventh-grade reader studying the 1893 World's Fair need BOTH Passage A and Passage B rather than treating Passage A as a primary historical source? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why might a seventh-grade reader studying the 1893 World's Fair need BOTH Passage A and Passage B rather than treating Passage A as a primary historical source? Answer with a single key word, number, tap, or card choice.",
-    "Why might a seventh-grade reader studying the 1893 World's Fair need BOTH Passage A and Passage B rather than treating Passage A as a primary historical source? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful History-vs.-Fiction Venn Ledger (Historical Fact Preserved | Fictional Character/Detail Invented | Historical Element Altered & Why) and paired 1893 Chicago texts on the desk, why might a seventh-grade reader studying the 1893 World's Fair need BOTH Passage A and Passage B rather than treating Passage A as a primary historical source? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-9-reteach", title: "Fiction meets the historical record: another way in",
     skillId: S_ccssEla7Rl9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-7-rl-9","steps"],
@@ -3111,10 +2670,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you compare a fictional portrayal with a historical account of the same period, sort every detail into three clean buckets: KEPT (verifiable dates, places, technology, and public figures), CREATED (imagined everyday protagonists, private dialogue, and sensory inner thoughts not recorded in archives), and BENT (compressed timelines, merged storms, or simplified conflicts). Then ask the Grade 7 gold question: 'WHY did the fiction writer bend that exact detail?' Usually the answer is storytelling craft—raising tension, focusing empathy through a young witness, or tightening pace—never careless ignorance, yet readers still rely on history to separate fact from dramatization. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you compare a fictional portrayal with a historical account of the same period, sort every detail into three clean buckets: KEPT (verifiable dates, places, technology, and public figures), CREATED (imagined everyday protagonists, private dialogue, and sensory inner thoughts not recorded in archives), and BENT (compressed timelines, merged storms, or simplified conflicts). Then ask the Grade 7 gold question: 'WHY did the fiction writer bend that exact detail?' Usually the answer is storytelling craft—raising tension, focusing empathy through a young witness, or tightening pace—never careless ignorance, yet readers still rely on history to separate fact from dramatization. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you compare a fictional portrayal with a historical account of the same period, sort every detail into three clean buckets: KEPT (verifiable dates, places, technology, and public figures), CREATED (imagined everyday protagonists, private dialogue, and sensory inner thoughts not recorded in archives), and BENT (compressed timelines, merged storms, or simplified conflicts). Then ask the Grade 7 gold question: 'WHY did the fiction writer bend that exact detail?' Usually the answer is storytelling craft—raising tension, focusing empathy through a young witness, or tightening pace—never careless ignorance, yet readers still rely on history to separate fact from dramatization. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful History-vs.-Fiction Venn Ledger (Historical Fact Preserved | Fictional Character/Detail Invented | Historical Element Altered & Why) and paired 1893 Chicago texts mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you compare a fictional portrayal with a historical account of the same period, sort every detail into three clean buckets: KEPT (verifiable dates, places, technology, and public figures), CREATED (imagined everyday protagonists, private dialogue, and sensory inner thoughts not recorded in archives), and BENT (compressed timelines, merged storms, or simplified conflicts). Then ask the Grade 7 gold question: 'WHY did the fiction writer bend that exact detail?' Usually the answer is storytelling craft—raising tension, focusing empathy through a young witness, or tightening pace—never careless ignorance, yet readers still rely on history to separate fact from dramatization.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-9-transfer", title: "Fiction meets the historical record: social-studies and ELA paired seminar",
     skillId: S_ccssEla7Rl9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g7-transfer","band:6-8"],
@@ -3125,10 +2682,8 @@ const activities: Activity[] = [
   }, [
     "A historical novel about the 1869 completion of the Transcontinental Railroad invents two fictional teen telegraph clerks who ride on horseback to deliver the Golden Spike five minutes before the Promontory Summit ceremony, whereas historical records confirm the ceremonial spikes arrived safely days earlier by official railroad car. How does the novelist use and alter history? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A historical novel about the 1869 completion of the Transcontinental Railroad invents two fictional teen telegraph clerks who ride on horseback to deliver the Golden Spike five minutes before the Promontory Summit ceremony, whereas historical records confirm the ceremonial spikes arrived safely days earlier by official railroad car. How does the novelist use and alter history? Answer with a single key word, number, tap, or card choice.",
-    "A historical novel about the 1869 completion of the Transcontinental Railroad invents two fictional teen telegraph clerks who ride on horseback to deliver the Golden Spike five minutes before the Promontory Summit ceremony, whereas historical records confirm the ceremonial spikes arrived safely days earlier by official railroad car. How does the novelist use and alter history? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful History-vs.-Fiction Venn Ledger (Historical Fact Preserved | Fictional Character/Detail Invented | Historical Element Altered & Why) and paired 1893 Chicago texts on the desk, a historical novel about the 1869 completion of the Transcontinental Railroad invents two fictional teen telegraph clerks who ride on horseback to deliver the Golden Spike five minutes before the Promontory Summit ceremony, whereas historical records confirm the ceremonial spikes arrived safely days earlier by official railroad car. How does the novelist use and alter history? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
-  remActivity({
+  ], "6-8", "ela-g7", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g7-ccss-ela-7-rl-9-show", title: "Fiction meets the historical record: show what you know",
     skillId: S_ccssEla7Rl9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-7-rl-9","rubric-cards","help-cards"],
@@ -3139,9 +2694,7 @@ const activities: Activity[] = [
   }, [
     "Compare two short texts on the 1903 Wright Flyer: [Fiction]: 'Standing in shivering dusk on December 17, 1903, fictional fisherman's daughter Nora watches Orville Wright lift twelve seconds above Kitty Hawk dunes—and personally hands Wilbur a spare cedar strut she carved that morning to repair a cracked skid before flight four.' [History]: 'On the freezing morning of December 17, 1903, at Kill Devil Hills near Kitty Hawk, Orville flew 12 seconds on the first powered flight; five local lifesaving-station witnesses assisted the brothers across four flights, though the Flyer was severely damaged by a wind gust after the final 59-second flight and never repaired onscreen that day.' Which analysis thoroughly compares the fiction to the historical account? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two short texts on the 1903 Wright Flyer: [Fiction]: 'Standing in shivering dusk on December 17, 1903, fictional fisherman's daughter Nora watches Orville Wright lift twelve seconds above Kitty Hawk dunes—and personally hands Wilbur a spare cedar strut she carved that morning to repair a cracked skid before flight four.' [History]: 'On the freezing morning of December 17, 1903, at Kill Devil Hills near Kitty Hawk, Orville flew 12 seconds on the first powered flight; five local lifesaving-station witnesses assisted the brothers across four flights, though the Flyer was severely damaged by a wind gust after the final 59-second flight and never repaired onscreen that day.' Which analysis thoroughly compares the fiction to the historical account? Answer with a single key word, number, tap, or card choice.",
-    "Compare two short texts on the 1903 Wright Flyer: [Fiction]: 'Standing in shivering dusk on December 17, 1903, fictional fisherman's daughter Nora watches Orville Wright lift twelve seconds above Kitty Hawk dunes—and personally hands Wilbur a spare cedar strut she carved that morning to repair a cracked skid before flight four.' [History]: 'On the freezing morning of December 17, 1903, at Kill Devil Hills near Kitty Hawk, Orville flew 12 seconds on the first powered flight; five local lifesaving-station witnesses assisted the brothers across four flights, though the Flyer was severely damaged by a wind gust after the final 59-second flight and never repaired onscreen that day.' Which analysis thoroughly compares the fiction to the historical account? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful History-vs.-Fiction Venn Ledger (Historical Fact Preserved | Fictional Character/Detail Invented | Historical Element Altered & Why) and paired 1893 Chicago texts on the desk, compare two short texts on the 1903 Wright Flyer: [Fiction]: 'Standing in shivering dusk on December 17, 1903, fictional fisherman's daughter Nora watches Orville Wright lift twelve seconds above Kitty Hawk dunes—and personally hands Wilbur a spare cedar strut she carved that morning to repair a cracked skid before flight four.' [History]: 'On the freezing morning of December 17, 1903, at Kill Devil Hills near Kitty Hawk, Orville flew 12 seconds on the first powered flight; five local lifesaving-station witnesses assisted the brothers across four flights, though the Flyer was severely damaged by a wind gust after the final 59-second flight and never repaired onscreen that day.' Which analysis thoroughly compares the fiction to the historical account? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "ela-g7"),
+  ], "6-8", "ela-g7", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -3161,7 +2714,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Reading and Language Arts · Grade 7 · Skill Lessons · Fall 2026", "6-8", "three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article; Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt; Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt"),
+  levelAdaptations: remWaveLevelAdaptations("Reading and Language Arts · Grade 7 · Skill Lessons · Fall 2026", "6-8", "three-tool Word-Solving Matrix card (Context Drift | Classical Morphemes | Specialized Reference), color-coded sticky flags, and a Grade 7 urban-ecology article; Paragraph-Drift Flow Map (Opening Clue -> Syntactic Role -> Whole-Paragraph Meaning) and a coastal-geography excerpt; Classical Root Family Tree cards (bell- / war, chron- / time, dict- / speak, tract- / pull, fer- / carry) and an Early-Republic pamphlet excerpt", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

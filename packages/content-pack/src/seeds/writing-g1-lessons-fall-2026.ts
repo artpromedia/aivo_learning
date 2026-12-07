@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 23 skill(s) in `ccss-writing-k-8`, `k12w1-writing-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -79,8 +78,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-writing-1-w-8", "Collect answers and write them down", "Writing · Grade 1 · Skill Lessons · Fall 2026 · Grade 1", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Collect answers and write them down: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The writing activities call for spelling, composing or evaluating written language. Participation with objects can support later writing but cannot demonstrate these writing constructs."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-fix-wrong-letter-instruction", title: "Fix just the letter that went wrong: watch and learn",
     skillId: S_aivoWriting1FixWrongLetter, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-fix-wrong-letter","steps"],
@@ -89,10 +90,8 @@ const activities: Activity[] = [
   }, [
     "Every writer makes a slip now and then, and fixing one letter is much easier than starting all over. Look closely at the word 'dgo' on our draft board: the first letter 'd' is already right, while only the last two letters switched places. Instead of erasing the whole sentence or crumbling your paper, gently erase or backspace just the letters that need a change. Write the new letters in that spot, reread the word, and keep going with your story. One step at a time: we look at one example first, then review the key idea together.",
     "Every writer makes a slip now and then, and fixing one letter is much easier than starting all over. Look closely at the word 'dgo' on our draft board: the first letter 'd' is already right, while only the last two letters switched places. Instead of erasing the whole sentence or crumbling your paper, gently erase or backspace just the letters that need a change. Write the new letters in that spot, reread the word, and keep going with your story. Watch and listen; tap, point, or say one word when ready.",
-    "Every writer makes a slip now and then, and fixing one letter is much easier than starting all over. Look closely at the word 'dgo' on our draft board: the first letter 'd' is already right, while only the last two letters switched places. Instead of erasing the whole sentence or crumbling your paper, gently erase or backspace just the letters that need a change. Write the new letters in that spot, reread the word, and keep going with your story. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard mirroring the board while reading aloud one step at a time; no response required yet. Say: Every writer makes a slip now and then, and fixing one letter is much easier than starting all over. Look closely at the word 'dgo' on our draft board: the first letter 'd' is already right, while only the last two letters switched places. Instead of erasing the whole sentence or crumbling your paper, gently erase or backspace just the letters that need a change. Write the new letters in that spot, reread the word, and keep going with your story.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-fix-wrong-letter-guided", title: "Fix just the letter that went wrong: try it together",
     skillId: S_aivoWriting1FixWrongLetter, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-fix-wrong-letter","steps"],
@@ -102,10 +101,8 @@ const activities: Activity[] = [
   }, [
     "Look at the draft sentence \"I fed my dgo a warm bone.\" Which smart step fixes the word \"dgo\" without starting the whole sentence over? Take your time; one step at a time with read-aloud available.",
     "Look at the draft sentence \"I fed my dgo a warm bone.\" Which smart step fixes the word \"dgo\" without starting the whole sentence over? Point, tap, or say one word to answer.",
-    "Look at the draft sentence \"I fed my dgo a warm bone.\" Which smart step fixes the word \"dgo\" without starting the whole sentence over? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard on the table, look at the draft sentence \"I fed my dgo a warm bone.\" Which smart step fixes the word \"dgo\" without starting the whole sentence over? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-fix-wrong-letter-independent", title: "Fix just the letter that went wrong: your turn",
     skillId: S_aivoWriting1FixWrongLetter, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-fix-wrong-letter"],
@@ -116,10 +113,8 @@ const activities: Activity[] = [
   }, [
     "Maya meant to write the word \"sun\" on her weather chart, but she wrote \"sin\" instead. What should Maya do to fix her word neatly? Take your time; one step at a time with read-aloud available.",
     "Maya meant to write the word \"sun\" on her weather chart, but she wrote \"sin\" instead. What should Maya do to fix her word neatly? Point, tap, or say one word to answer.",
-    "Maya meant to write the word \"sun\" on her weather chart, but she wrote \"sin\" instead. What should Maya do to fix her word neatly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard on the table, maya meant to write the word \"sun\" on her weather chart, but she wrote \"sin\" instead. What should Maya do to fix her word neatly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-fix-wrong-letter-match", title: "Fix just the letter that went wrong: sort and match",
     skillId: S_aivoWriting1FixWrongLetter, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-fix-wrong-letter"],
@@ -135,10 +130,8 @@ const activities: Activity[] = [
   }, [
     "Match each student writing slip to the neat one-letter fix that keeps the rest of the word. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each student writing slip to the neat one-letter fix that keeps the rest of the word. Point, tap, or slide each card to its partner.",
-    "Match each student writing slip to the neat one-letter fix that keeps the rest of the word. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard on the table, match each student writing slip to the neat one-letter fix that keeps the rest of the word. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-fix-wrong-letter-check", title: "Fix just the letter that went wrong: quick check",
     skillId: S_aivoWriting1FixWrongLetter, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-fix-wrong-letter","rubric-cards"],
@@ -149,10 +142,8 @@ const activities: Activity[] = [
   }, [
     "Leo typed \"red hat\" as \"red hap\" on the tablet. Which key move fixes just the slipped letter? Take your time; one step at a time with read-aloud available.",
     "Leo typed \"red hat\" as \"red hap\" on the tablet. Which key move fixes just the slipped letter? Point, tap, or say one word to answer.",
-    "Leo typed \"red hat\" as \"red hap\" on the tablet. Which key move fixes just the slipped letter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard on the table, leo typed \"red hat\" as \"red hap\" on the tablet. Which key move fixes just the slipped letter? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-fix-wrong-letter-reteach", title: "Fix just the letter that went wrong: another way in",
     skillId: S_aivoWriting1FixWrongLetter, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-fix-wrong-letter","steps"],
@@ -161,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "Let's try a hands-on fix with letter tiles on the table. Build the word 'hat' as h-u-t, then slide out only the middle tile u and slide in a. Notice how the h and t stayed right in their seats the whole time! Whether you use a pencil eraser on paper, one tap of backspace on a keyboard, or a single letter tile swap, fixing one letter lets you stay proud of the rest of your work. One step at a time: we look at one example first, then review the key idea together.",
     "Let's try a hands-on fix with letter tiles on the table. Build the word 'hat' as h-u-t, then slide out only the middle tile u and slide in a. Notice how the h and t stayed right in their seats the whole time! Whether you use a pencil eraser on paper, one tap of backspace on a keyboard, or a single letter tile swap, fixing one letter lets you stay proud of the rest of your work. Watch and listen; tap, point, or say one word when ready.",
-    "Let's try a hands-on fix with letter tiles on the table. Build the word 'hat' as h-u-t, then slide out only the middle tile u and slide in a. Notice how the h and t stayed right in their seats the whole time! Whether you use a pencil eraser on paper, one tap of backspace on a keyboard, or a single letter tile swap, fixing one letter lets you stay proud of the rest of your work. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's try a hands-on fix with letter tiles on the table. Build the word 'hat' as h-u-t, then slide out only the middle tile u and slide in a. Notice how the h and t stayed right in their seats the whole time! Whether you use a pencil eraser on paper, one tap of backspace on a keyboard, or a single letter tile swap, fixing one letter lets you stay proud of the rest of your work.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-fix-wrong-letter-transfer", title: "Fix just the letter that went wrong: labeling a science drawing",
     skillId: S_aivoWriting1FixWrongLetter, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -176,10 +165,8 @@ const activities: Activity[] = [
   }, [
     "While labeling her plant picture, Nora wrote \"steb\" instead of \"stem.\" How can Nora keep her neat drawing and fix her label? Take your time; one step at a time with read-aloud available.",
     "While labeling her plant picture, Nora wrote \"steb\" instead of \"stem.\" How can Nora keep her neat drawing and fix her label? Point, tap, or say one word to answer.",
-    "While labeling her plant picture, Nora wrote \"steb\" instead of \"stem.\" How can Nora keep her neat drawing and fix her label? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard on the table, while labeling her plant picture, Nora wrote \"steb\" instead of \"stem.\" How can Nora keep her neat drawing and fix her label? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-fix-wrong-letter-show", title: "Fix just the letter that went wrong: show what you know",
     skillId: S_aivoWriting1FixWrongLetter, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-fix-wrong-letter","rubric-cards","help-cards"],
@@ -191,10 +178,8 @@ const activities: Activity[] = [
   }, [
     "Sam wrote \"My big bxg is blue\" when he meant \"bag.\" Which editing choice fixes the single slipped letter so Sam can keep writing? Take your time; one step at a time with read-aloud available.",
     "Sam wrote \"My big bxg is blue\" when he meant \"bag.\" Which editing choice fixes the single slipped letter so Sam can keep writing? Point, tap, or say one word to answer.",
-    "Sam wrote \"My big bxg is blue\" when he meant \"bag.\" Which editing choice fixes the single slipped letter so Sam can keep writing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard on the table, sam wrote \"My big bxg is blue\" when he meant \"bag.\" Which editing choice fixes the single slipped letter so Sam can keep writing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-print-letters-memory-instruction", title: "Print letters from memory, right on the lines: watch and learn",
     skillId: S_aivoWriting1PrintLettersMemory, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-print-letters-memory","steps"],
@@ -202,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "Our primary writing paper has three friendly landmarks: the top sky line, the dotted middle grass line, and the solid bottom ground line, with root space underneath. Tall lowercase letters like t, b, d, h, and l reach all the way up to the sky line, and every uppercase letter stands tall from sky to ground. Small letters like a, c, e, and m tuck neatly between the grass line and the ground line. Tail letters like g, j, p, q, and y sit on the grass-to-ground space and dip their tails down into the root space below. One step at a time: we look at one example first, then review the key idea together.",
     "Our primary writing paper has three friendly landmarks: the top sky line, the dotted middle grass line, and the solid bottom ground line, with root space underneath. Tall lowercase letters like t, b, d, h, and l reach all the way up to the sky line, and every uppercase letter stands tall from sky to ground. Small letters like a, c, e, and m tuck neatly between the grass line and the ground line. Tail letters like g, j, p, q, and y sit on the grass-to-ground space and dip their tails down into the root space below. Watch and listen; tap, point, or say one word when ready.",
-    "Our primary writing paper has three friendly landmarks: the top sky line, the dotted middle grass line, and the solid bottom ground line, with root space underneath. Tall lowercase letters like t, b, d, h, and l reach all the way up to the sky line, and every uppercase letter stands tall from sky to ground. Small letters like a, c, e, and m tuck neatly between the grass line and the ground line. Tail letters like g, j, p, q, and y sit on the grass-to-ground space and dip their tails down into the root space below. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Our primary writing paper has three friendly landmarks: the top sky line, the dotted middle grass line, and the solid bottom ground line, with root space underneath. Tall lowercase letters like t, b, d, h, and l reach all the way up to the sky line, and every uppercase letter stands tall from sky to ground. Small letters like a, c, e, and m tuck neatly between the grass line and the ground line. Tail letters like g, j, p, q, and y sit on the grass-to-ground space and dip their tails down into the root space below.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-print-letters-memory-guided", title: "Print letters from memory, right on the lines: try it together",
     skillId: S_aivoWriting1PrintLettersMemory, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-print-letters-memory","steps"],
@@ -214,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "You are printing the lowercase letter g from memory on three-line paper. Where should the round body and the curved tail go? Take your time; one step at a time with read-aloud available.",
     "You are printing the lowercase letter g from memory on three-line paper. Where should the round body and the curved tail go? Point, tap, or say one word to answer.",
-    "You are printing the lowercase letter g from memory on three-line paper. Where should the round body and the curved tail go? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards on the table, you are printing the lowercase letter g from memory on three-line paper. Where should the round body and the curved tail go? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-print-letters-memory-independent", title: "Print letters from memory, right on the lines: your turn",
     skillId: S_aivoWriting1PrintLettersMemory, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-print-letters-memory"],
@@ -227,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Which group holds ONLY tall lowercase letters that reach all the way up to the top sky line? Take your time; one step at a time with read-aloud available.",
     "Which group holds ONLY tall lowercase letters that reach all the way up to the top sky line? Point, tap, or say one word to answer.",
-    "Which group holds ONLY tall lowercase letters that reach all the way up to the top sky line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards on the table, which group holds ONLY tall lowercase letters that reach all the way up to the top sky line? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-print-letters-memory-match", title: "Print letters from memory, right on the lines: sort and match",
     skillId: S_aivoWriting1PrintLettersMemory, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-print-letters-memory"],
@@ -245,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "Sort each lowercase letter to the line house where it belongs on primary paper. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each lowercase letter to the line house where it belongs on primary paper. Point, tap, or slide each card to its partner.",
-    "Sort each lowercase letter to the line house where it belongs on primary paper. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards on the table, sort each lowercase letter to the line house where it belongs on primary paper. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-print-letters-memory-check", title: "Print letters from memory, right on the lines: quick check",
     skillId: S_aivoWriting1PrintLettersMemory, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-print-letters-memory","rubric-cards"],
@@ -258,10 +235,8 @@ const activities: Activity[] = [
   }, [
     "A student printed the word \"cat\" on three-line paper. Which line placement makes every letter sit in its true spot? Take your time; one step at a time with read-aloud available.",
     "A student printed the word \"cat\" on three-line paper. Which line placement makes every letter sit in its true spot? Point, tap, or say one word to answer.",
-    "A student printed the word \"cat\" on three-line paper. Which line placement makes every letter sit in its true spot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards on the table, a student printed the word \"cat\" on three-line paper. Which line placement makes every letter sit in its true spot? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-print-letters-memory-reteach", title: "Print letters from memory, right on the lines: another way in",
     skillId: S_aivoWriting1PrintLettersMemory, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-print-letters-memory","steps"],
@@ -269,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace the writing lines with a finger first: touch the top sky line, tap the dotted middle grass line, and slide along the solid ground line. Now picture a tall giraffe for tall letters like h and k, a cozy rabbit in the grass for small letters like e and s, and a digging mole for tail letters like j and y. If holding a pencil feels tricky today, you can trace each letter on a textured card or pick the matching line-placed letter tile to show where it sits. One step at a time: we look at one example first, then review the key idea together.",
     "Let's trace the writing lines with a finger first: touch the top sky line, tap the dotted middle grass line, and slide along the solid ground line. Now picture a tall giraffe for tall letters like h and k, a cozy rabbit in the grass for small letters like e and s, and a digging mole for tail letters like j and y. If holding a pencil feels tricky today, you can trace each letter on a textured card or pick the matching line-placed letter tile to show where it sits. Watch and listen; tap, point, or say one word when ready.",
-    "Let's trace the writing lines with a finger first: touch the top sky line, tap the dotted middle grass line, and slide along the solid ground line. Now picture a tall giraffe for tall letters like h and k, a cozy rabbit in the grass for small letters like e and s, and a digging mole for tail letters like j and y. If holding a pencil feels tricky today, you can trace each letter on a textured card or pick the matching line-placed letter tile to show where it sits. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's trace the writing lines with a finger first: touch the top sky line, tap the dotted middle grass line, and slide along the solid ground line. Now picture a tall giraffe for tall letters like h and k, a cozy rabbit in the grass for small letters like e and s, and a digging mole for tail letters like j and y. If holding a pencil feels tricky today, you can trace each letter on a textured card or pick the matching line-placed letter tile to show where it sits.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-print-letters-memory-transfer", title: "Print letters from memory, right on the lines: writing a name tag for art",
     skillId: S_aivoWriting1PrintLettersMemory, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -283,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "Owen is printing his friend's name \"Jay\" on a lined cubby tag without a model. How should the three letters line up? Take your time; one step at a time with read-aloud available.",
     "Owen is printing his friend's name \"Jay\" on a lined cubby tag without a model. How should the three letters line up? Point, tap, or say one word to answer.",
-    "Owen is printing his friend's name \"Jay\" on a lined cubby tag without a model. How should the three letters line up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards on the table, owen is printing his friend's name \"Jay\" on a lined cubby tag without a model. How should the three letters line up? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-print-letters-memory-show", title: "Print letters from memory, right on the lines: show what you know",
     skillId: S_aivoWriting1PrintLettersMemory, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-print-letters-memory","rubric-cards","help-cards"],
@@ -297,10 +268,8 @@ const activities: Activity[] = [
   }, [
     "You hear the word \"dog\" dictated with no letter chart visible. Which description matches correct line placement for every letter in \"dog\"? Take your time; one step at a time with read-aloud available.",
     "You hear the word \"dog\" dictated with no letter chart visible. Which description matches correct line placement for every letter in \"dog\"? Point, tap, or say one word to answer.",
-    "You hear the word \"dog\" dictated with no letter chart visible. Which description matches correct line placement for every letter in \"dog\"? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards on the table, you hear the word \"dog\" dictated with no letter chart visible. Which description matches correct line placement for every letter in \"dog\"? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-space-between-words-instruction", title: "Leave spaces between words: watch and learn",
     skillId: S_aivoWriting1SpaceBetweenWords, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-space-between-words","steps"],
@@ -309,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "Words need breathing room so readers can see where one word ends and the next word starts. Look at our journal draft 'Thebigdogran.'—without spaces, all four words bump into one giant train! When we write by hand, we can place one finger or a craft-stick spacer right after each word before starting the next word. Leaving one clear finger-width gap between every pair of words turns a mashed-up line into a sentence anyone can read easily. One step at a time: we look at one example first, then review the key idea together.",
     "Words need breathing room so readers can see where one word ends and the next word starts. Look at our journal draft 'Thebigdogran.'—without spaces, all four words bump into one giant train! When we write by hand, we can place one finger or a craft-stick spacer right after each word before starting the next word. Leaving one clear finger-width gap between every pair of words turns a mashed-up line into a sentence anyone can read easily. Watch and listen; tap, point, or say one word when ready.",
-    "Words need breathing room so readers can see where one word ends and the next word starts. Look at our journal draft 'Thebigdogran.'—without spaces, all four words bump into one giant train! When we write by hand, we can place one finger or a craft-stick spacer right after each word before starting the next word. Leaving one clear finger-width gap between every pair of words turns a mashed-up line into a sentence anyone can read easily. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real lined sentence strips, craft-stick spacer tools, word cards, and pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: Words need breathing room so readers can see where one word ends and the next word starts. Look at our journal draft 'Thebigdogran.'—without spaces, all four words bump into one giant train! When we write by hand, we can place one finger or a craft-stick spacer right after each word before starting the next word. Leaving one clear finger-width gap between every pair of words turns a mashed-up line into a sentence anyone can read easily.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-space-between-words-guided", title: "Leave spaces between words: try it together",
     skillId: S_aivoWriting1SpaceBetweenWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-space-between-words","steps"],
@@ -322,10 +289,8 @@ const activities: Activity[] = [
   }, [
     "Look at the run-together draft \"Thebigdogran.\" Which version puts a clear space between every pair of words? Take your time; one step at a time with read-aloud available.",
     "Look at the run-together draft \"Thebigdogran.\" Which version puts a clear space between every pair of words? Point, tap, or say one word to answer.",
-    "Look at the run-together draft \"Thebigdogran.\" Which version puts a clear space between every pair of words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined sentence strips, craft-stick spacer tools, word cards, and pencils on the table, look at the run-together draft \"Thebigdogran.\" Which version puts a clear space between every pair of words? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-space-between-words-independent", title: "Leave spaces between words: your turn",
     skillId: S_aivoWriting1SpaceBetweenWords, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-space-between-words"],
@@ -336,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "Find the sentence that leaves a clean space between every word and keeps the letters inside each word together. Take your time; one step at a time with read-aloud available.",
     "Find the sentence that leaves a clean space between every word and keeps the letters inside each word together. Point, tap, or say one word to answer.",
-    "Find the sentence that leaves a clean space between every word and keeps the letters inside each word together. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined sentence strips, craft-stick spacer tools, word cards, and pencils on the table, find the sentence that leaves a clean space between every word and keeps the letters inside each word together. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-space-between-words-match", title: "Leave spaces between words: sort and match",
     skillId: S_aivoWriting1SpaceBetweenWords, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-space-between-words"],
@@ -355,10 +318,8 @@ const activities: Activity[] = [
   }, [
     "Match each squished piece of writing to the exact spot where a word space is missing. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each squished piece of writing to the exact spot where a word space is missing. Point, tap, or slide each card to its partner.",
-    "Match each squished piece of writing to the exact spot where a word space is missing. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real lined sentence strips, craft-stick spacer tools, word cards, and pencils on the table, match each squished piece of writing to the exact spot where a word space is missing. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-space-between-words-check", title: "Leave spaces between words: quick check",
     skillId: S_aivoWriting1SpaceBetweenWords, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-space-between-words","rubric-cards"],
@@ -369,10 +330,8 @@ const activities: Activity[] = [
   }, [
     "Elena wrote \"Iplay in the park.\" Where does she need to add a finger-width space? Take your time; one step at a time with read-aloud available.",
     "Elena wrote \"Iplay in the park.\" Where does she need to add a finger-width space? Point, tap, or say one word to answer.",
-    "Elena wrote \"Iplay in the park.\" Where does she need to add a finger-width space? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined sentence strips, craft-stick spacer tools, word cards, and pencils on the table, elena wrote \"Iplay in the park.\" Where does she need to add a finger-width space? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-space-between-words-reteach", title: "Leave spaces between words: another way in",
     skillId: S_aivoWriting1SpaceBetweenWords, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-space-between-words","steps"],
@@ -381,10 +340,8 @@ const activities: Activity[] = [
   }, [
     "Let's build a sentence on the table with paper word cards first: set down 'I', put a wooden craft stick beside it, then set down 'see', put another stick, then 'frogs.' Notice that the letters inside 'frogs' stay cozy right next to each other, while the big gap sits ONLY between separate words. Touching your spacer stick after every finished word gives your hand a steady rhythm you can trust. One step at a time: we look at one example first, then review the key idea together.",
     "Let's build a sentence on the table with paper word cards first: set down 'I', put a wooden craft stick beside it, then set down 'see', put another stick, then 'frogs.' Notice that the letters inside 'frogs' stay cozy right next to each other, while the big gap sits ONLY between separate words. Touching your spacer stick after every finished word gives your hand a steady rhythm you can trust. Watch and listen; tap, point, or say one word when ready.",
-    "Let's build a sentence on the table with paper word cards first: set down 'I', put a wooden craft stick beside it, then set down 'see', put another stick, then 'frogs.' Notice that the letters inside 'frogs' stay cozy right next to each other, while the big gap sits ONLY between separate words. Touching your spacer stick after every finished word gives your hand a steady rhythm you can trust. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real lined sentence strips, craft-stick spacer tools, word cards, and pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's build a sentence on the table with paper word cards first: set down 'I', put a wooden craft stick beside it, then set down 'see', put another stick, then 'frogs.' Notice that the letters inside 'frogs' stay cozy right next to each other, while the big gap sits ONLY between separate words. Touching your spacer stick after every finished word gives your hand a steady rhythm you can trust.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-space-between-words-transfer", title: "Leave spaces between words: making a hallway cubby sign",
     skillId: S_aivoWriting1SpaceBetweenWords, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -396,10 +353,8 @@ const activities: Activity[] = [
   }, [
     "Devon wants to write a clear sign for the coat hooks that says \"Hang up coats.\" Which sign has neat spaces between every word? Take your time; one step at a time with read-aloud available.",
     "Devon wants to write a clear sign for the coat hooks that says \"Hang up coats.\" Which sign has neat spaces between every word? Point, tap, or say one word to answer.",
-    "Devon wants to write a clear sign for the coat hooks that says \"Hang up coats.\" Which sign has neat spaces between every word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined sentence strips, craft-stick spacer tools, word cards, and pencils on the table, devon wants to write a clear sign for the coat hooks that says \"Hang up coats.\" Which sign has neat spaces between every word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-space-between-words-show", title: "Leave spaces between words: show what you know",
     skillId: S_aivoWriting1SpaceBetweenWords, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-space-between-words","rubric-cards","help-cards"],
@@ -411,10 +366,8 @@ const activities: Activity[] = [
   }, [
     "Look at the draft line \"Mom madewarm soup.\" Which choice fixes the missing space so all three words read clearly? Take your time; one step at a time with read-aloud available.",
     "Look at the draft line \"Mom madewarm soup.\" Which choice fixes the missing space so all three words read clearly? Point, tap, or say one word to answer.",
-    "Look at the draft line \"Mom madewarm soup.\" Which choice fixes the missing space so all three words read clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real lined sentence strips, craft-stick spacer tools, word cards, and pencils on the table, look at the draft line \"Mom madewarm soup.\" Which choice fixes the missing space so all three words read clearly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-type-short-words-instruction", title: "Type short words with spaces: watch and learn",
     skillId: S_aivoWriting1TypeShortWords, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-type-short-words","steps"],
@@ -422,10 +375,8 @@ const activities: Activity[] = [
   }, [
     "Typing short words is just like spelling with letter tiles, except each letter has its own button on the keyboard. Say the word slowly—like 'cat'—then tap c, then a, then t in left-to-right order so the sounds match the screen. When a word finishes and you are ready for the next word, give the long space bar at the bottom ONE gentle press. Checking the screen after every short word helps you see clean letters and one neat space between words. One step at a time: we look at one example first, then review the key idea together.",
     "Typing short words is just like spelling with letter tiles, except each letter has its own button on the keyboard. Say the word slowly—like 'cat'—then tap c, then a, then t in left-to-right order so the sounds match the screen. When a word finishes and you are ready for the next word, give the long space bar at the bottom ONE gentle press. Checking the screen after every short word helps you see clean letters and one neat space between words. Watch and listen; tap, point, or say one word when ready.",
-    "Typing short words is just like spelling with letter tiles, except each letter has its own button on the keyboard. Say the word slowly—like 'cat'—then tap c, then a, then t in left-to-right order so the sounds match the screen. When a word finishes and you are ready for the next word, give the long space bar at the bottom ONE gentle press. Checking the screen after every short word helps you see clean letters and one neat space between words. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom keyboard or tablet on-screen keyboard, short CVC word cards, and letter mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Typing short words is just like spelling with letter tiles, except each letter has its own button on the keyboard. Say the word slowly—like 'cat'—then tap c, then a, then t in left-to-right order so the sounds match the screen. When a word finishes and you are ready for the next word, give the long space bar at the bottom ONE gentle press. Checking the screen after every short word helps you see clean letters and one neat space between words.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-type-short-words-guided", title: "Type short words with spaces: try it together",
     skillId: S_aivoWriting1TypeShortWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-type-short-words","steps"],
@@ -434,10 +385,8 @@ const activities: Activity[] = [
   }, [
     "You want to type the phrase \"red bus\" on a keyboard. Which key order makes both words with one clean space between them? Take your time; one step at a time with read-aloud available.",
     "You want to type the phrase \"red bus\" on a keyboard. Which key order makes both words with one clean space between them? Point, tap, or say one word to answer.",
-    "You want to type the phrase \"red bus\" on a keyboard. Which key order makes both words with one clean space between them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom keyboard or tablet on-screen keyboard, short CVC word cards, and letter mat on the table, you want to type the phrase \"red bus\" on a keyboard. Which key order makes both words with one clean space between them? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-type-short-words-independent", title: "Type short words with spaces: your turn",
     skillId: S_aivoWriting1TypeShortWords, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-type-short-words"],
@@ -447,10 +396,8 @@ const activities: Activity[] = [
   }, [
     "Kai typed the phrase \"big dog\" on a laptop and saw \"bigdog\" on the screen. Which single key did Kai forget to press between the two words? Take your time; one step at a time with read-aloud available.",
     "Kai typed the phrase \"big dog\" on a laptop and saw \"bigdog\" on the screen. Which single key did Kai forget to press between the two words? Point, tap, or say one word to answer.",
-    "Kai typed the phrase \"big dog\" on a laptop and saw \"bigdog\" on the screen. Which single key did Kai forget to press between the two words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom keyboard or tablet on-screen keyboard, short CVC word cards, and letter mat on the table, kai typed the phrase \"big dog\" on a laptop and saw \"bigdog\" on the screen. Which single key did Kai forget to press between the two words? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-type-short-words-match", title: "Type short words with spaces: sort and match",
     skillId: S_aivoWriting1TypeShortWords, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-type-short-words"],
@@ -465,10 +412,8 @@ const activities: Activity[] = [
   }, [
     "Match each short dictated phrase to the typed version that has letters in order and one space between words. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each short dictated phrase to the typed version that has letters in order and one space between words. Point, tap, or slide each card to its partner.",
-    "Match each short dictated phrase to the typed version that has letters in order and one space between words. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real classroom keyboard or tablet on-screen keyboard, short CVC word cards, and letter mat on the table, match each short dictated phrase to the typed version that has letters in order and one space between words. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-type-short-words-check", title: "Type short words with spaces: quick check",
     skillId: S_aivoWriting1TypeShortWords, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-type-short-words","rubric-cards"],
@@ -478,10 +423,8 @@ const activities: Activity[] = [
   }, [
     "Look at these three typed phrases for \"wet mop.\" Which one was typed with every letter in order and one space between words? Take your time; one step at a time with read-aloud available.",
     "Look at these three typed phrases for \"wet mop.\" Which one was typed with every letter in order and one space between words? Point, tap, or say one word to answer.",
-    "Look at these three typed phrases for \"wet mop.\" Which one was typed with every letter in order and one space between words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom keyboard or tablet on-screen keyboard, short CVC word cards, and letter mat on the table, look at these three typed phrases for \"wet mop.\" Which one was typed with every letter in order and one space between words? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-type-short-words-reteach", title: "Type short words with spaces: another way in",
     skillId: S_aivoWriting1TypeShortWords, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-writing-1-type-short-words","steps"],
@@ -489,10 +432,8 @@ const activities: Activity[] = [
   }, [
     "Let's slow down and tap the keys on a paper keyboard mat first. Point to each letter of 'top': first t, then o, then p. Now rest your thumb on the big wide bar at the bottom—that is the space bar! Give it one light tap, just like a quick drumbeat, before finding the letters for 'hat.' One tap makes one neat gap; tapping only once keeps your typed phrase tidy and easy to read. One step at a time: we look at one example first, then review the key idea together.",
     "Let's slow down and tap the keys on a paper keyboard mat first. Point to each letter of 'top': first t, then o, then p. Now rest your thumb on the big wide bar at the bottom—that is the space bar! Give it one light tap, just like a quick drumbeat, before finding the letters for 'hat.' One tap makes one neat gap; tapping only once keeps your typed phrase tidy and easy to read. Watch and listen; tap, point, or say one word when ready.",
-    "Let's slow down and tap the keys on a paper keyboard mat first. Point to each letter of 'top': first t, then o, then p. Now rest your thumb on the big wide bar at the bottom—that is the space bar! Give it one light tap, just like a quick drumbeat, before finding the letters for 'hat.' One tap makes one neat gap; tapping only once keeps your typed phrase tidy and easy to read. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom keyboard or tablet on-screen keyboard, short CVC word cards, and letter mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's slow down and tap the keys on a paper keyboard mat first. Point to each letter of 'top': first t, then o, then p. Now rest your thumb on the big wide bar at the bottom—that is the space bar! Give it one light tap, just like a quick drumbeat, before finding the letters for 'hat.' One tap makes one neat gap; tapping only once keeps your typed phrase tidy and easy to read.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-type-short-words-transfer", title: "Type short words with spaces: typing a picture caption on a tablet",
     skillId: S_aivoWriting1TypeShortWords, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -503,10 +444,8 @@ const activities: Activity[] = [
   }, [
     "You snapped a photo of a tin drum and want to type the caption \"my drum.\" Which key sequence puts the letters in order with one space? Take your time; one step at a time with read-aloud available.",
     "You snapped a photo of a tin drum and want to type the caption \"my drum.\" Which key sequence puts the letters in order with one space? Point, tap, or say one word to answer.",
-    "You snapped a photo of a tin drum and want to type the caption \"my drum.\" Which key sequence puts the letters in order with one space? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom keyboard or tablet on-screen keyboard, short CVC word cards, and letter mat on the table, you snapped a photo of a tin drum and want to type the caption \"my drum.\" Which key sequence puts the letters in order with one space? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-aivo-writing-1-type-short-words-show", title: "Type short words with spaces: show what you know",
     skillId: S_aivoWriting1TypeShortWords, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-writing-1-type-short-words","rubric-cards","help-cards"],
@@ -517,10 +456,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher dictates the short phrase \"ten bugs\" for you to type. Which screen display shows every letter in order with exactly one space between the words? Take your time; one step at a time with read-aloud available.",
     "Your teacher dictates the short phrase \"ten bugs\" for you to type. Which screen display shows every letter in order with exactly one space between the words? Point, tap, or say one word to answer.",
-    "Your teacher dictates the short phrase \"ten bugs\" for you to type. Which screen display shows every letter in order with exactly one space between the words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom keyboard or tablet on-screen keyboard, short CVC word cards, and letter mat on the table, your teacher dictates the short phrase \"ten bugs\" for you to type. Which screen display shows every letter in order with exactly one space between the words? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1a-instruction", title: "Print the whole alphabet: watch and learn",
     skillId: S_ccssWriting1L1a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1a","steps"],
@@ -528,10 +465,8 @@ const activities: Activity[] = [
   }, [
     "Every one of our 26 alphabet letters has a big uppercase partner and a smaller lowercase partner, and starting each stroke at the top keeps our printing neat. Some partners look almost like twins, such as C and c or S and s, while other partners look quite different, such as G and g, Q and q, or R and r. We also watch carefully for mirror-twin letters like b and d so our strokes face the right way: for lowercase b we pull down the bat first then add the ball, while for lowercase d we curve around the doughnut first then add the tall stick. One step at a time: we look at one example first, then review the key idea together.",
     "Every one of our 26 alphabet letters has a big uppercase partner and a smaller lowercase partner, and starting each stroke at the top keeps our printing neat. Some partners look almost like twins, such as C and c or S and s, while other partners look quite different, such as G and g, Q and q, or R and r. We also watch carefully for mirror-twin letters like b and d so our strokes face the right way: for lowercase b we pull down the bat first then add the ball, while for lowercase d we curve around the doughnut first then add the tall stick. Watch and listen; tap, point, or say one word when ready.",
-    "Every one of our 26 alphabet letters has a big uppercase partner and a smaller lowercase partner, and starting each stroke at the top keeps our printing neat. Some partners look almost like twins, such as C and c or S and s, while other partners look quite different, such as G and g, Q and q, or R and r. We also watch carefully for mirror-twin letters like b and d so our strokes face the right way: for lowercase b we pull down the bat first then add the ball, while for lowercase d we curve around the doughnut first then add the tall stick. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real alphabet tile tray, primary lined paper, pencils, and uppercase-lowercase partner cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Every one of our 26 alphabet letters has a big uppercase partner and a smaller lowercase partner, and starting each stroke at the top keeps our printing neat. Some partners look almost like twins, such as C and c or S and s, while other partners look quite different, such as G and g, Q and q, or R and r. We also watch carefully for mirror-twin letters like b and d so our strokes face the right way: for lowercase b we pull down the bat first then add the ball, while for lowercase d we curve around the doughnut first then add the tall stick.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1a-guided", title: "Print the whole alphabet: try it together",
     skillId: S_ccssWriting1L1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1a","steps"],
@@ -540,10 +475,8 @@ const activities: Activity[] = [
   }, [
     "Which pair matches an uppercase letter with its exact lowercase partner from the alphabet? Take your time; one step at a time with read-aloud available.",
     "Which pair matches an uppercase letter with its exact lowercase partner from the alphabet? Point, tap, or say one word to answer.",
-    "Which pair matches an uppercase letter with its exact lowercase partner from the alphabet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real alphabet tile tray, primary lined paper, pencils, and uppercase-lowercase partner cards on the table, which pair matches an uppercase letter with its exact lowercase partner from the alphabet? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1a-independent", title: "Print the whole alphabet: your turn",
     skillId: S_ccssWriting1L1a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1a"],
@@ -553,10 +486,8 @@ const activities: Activity[] = [
   }, [
     "You hear the lowercase letter \"d\" dictated in mixed order. Which printing order makes a clear lowercase d that does not turn into a b? Take your time; one step at a time with read-aloud available.",
     "You hear the lowercase letter \"d\" dictated in mixed order. Which printing order makes a clear lowercase d that does not turn into a b? Point, tap, or say one word to answer.",
-    "You hear the lowercase letter \"d\" dictated in mixed order. Which printing order makes a clear lowercase d that does not turn into a b? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real alphabet tile tray, primary lined paper, pencils, and uppercase-lowercase partner cards on the table, you hear the lowercase letter \"d\" dictated in mixed order. Which printing order makes a clear lowercase d that does not turn into a b? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1a-match", title: "Print the whole alphabet: sort and match",
     skillId: S_ccssWriting1L1a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1a"],
@@ -571,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Match each uppercase letter to its exact lowercase alphabet partner. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each uppercase letter to its exact lowercase alphabet partner. Point, tap, or slide each card to its partner.",
-    "Match each uppercase letter to its exact lowercase alphabet partner. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real alphabet tile tray, primary lined paper, pencils, and uppercase-lowercase partner cards on the table, match each uppercase letter to its exact lowercase alphabet partner. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1a-check", title: "Print the whole alphabet: quick check",
     skillId: S_ccssWriting1L1a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1a","rubric-cards"],
@@ -584,10 +513,8 @@ const activities: Activity[] = [
   }, [
     "Which row shows four uppercase letters printed legibly alongside their matching lowercase partners? Take your time; one step at a time with read-aloud available.",
     "Which row shows four uppercase letters printed legibly alongside their matching lowercase partners? Point, tap, or say one word to answer.",
-    "Which row shows four uppercase letters printed legibly alongside their matching lowercase partners? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real alphabet tile tray, primary lined paper, pencils, and uppercase-lowercase partner cards on the table, which row shows four uppercase letters printed legibly alongside their matching lowercase partners? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1a-reteach", title: "Print the whole alphabet: another way in",
     skillId: S_ccssWriting1L1a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1a","steps"],
@@ -595,10 +522,8 @@ const activities: Activity[] = [
   }, [
     "Let's sky-write tricky alphabet pairs big in the air with two fingers before using a pencil or tracing card! Watch lowercase b: make the straight line down first, then bounce forward to the right. Now try lowercase d: make the little c shape first, then slide up tall and straight down. If writing with a pencil is not comfortable today, selecting the dictated letter card from a mixed tray and tracing its path builds the exact same alphabet memory. One step at a time: we look at one example first, then review the key idea together.",
     "Let's sky-write tricky alphabet pairs big in the air with two fingers before using a pencil or tracing card! Watch lowercase b: make the straight line down first, then bounce forward to the right. Now try lowercase d: make the little c shape first, then slide up tall and straight down. If writing with a pencil is not comfortable today, selecting the dictated letter card from a mixed tray and tracing its path builds the exact same alphabet memory. Watch and listen; tap, point, or say one word when ready.",
-    "Let's sky-write tricky alphabet pairs big in the air with two fingers before using a pencil or tracing card! Watch lowercase b: make the straight line down first, then bounce forward to the right. Now try lowercase d: make the little c shape first, then slide up tall and straight down. If writing with a pencil is not comfortable today, selecting the dictated letter card from a mixed tray and tracing its path builds the exact same alphabet memory. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real alphabet tile tray, primary lined paper, pencils, and uppercase-lowercase partner cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's sky-write tricky alphabet pairs big in the air with two fingers before using a pencil or tracing card! Watch lowercase b: make the straight line down first, then bounce forward to the right. Now try lowercase d: make the little c shape first, then slide up tall and straight down. If writing with a pencil is not comfortable today, selecting the dictated letter card from a mixed tray and tracing its path builds the exact same alphabet memory.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1a-transfer", title: "Print the whole alphabet: making an alphabet book page",
     skillId: S_ccssWriting1L1a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -609,10 +534,8 @@ const activities: Activity[] = [
   }, [
     "Your class is making an alphabet wall and your page is for the letter Q. Which pair should go at the top of your page? Take your time; one step at a time with read-aloud available.",
     "Your class is making an alphabet wall and your page is for the letter Q. Which pair should go at the top of your page? Point, tap, or say one word to answer.",
-    "Your class is making an alphabet wall and your page is for the letter Q. Which pair should go at the top of your page? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real alphabet tile tray, primary lined paper, pencils, and uppercase-lowercase partner cards on the table, your class is making an alphabet wall and your page is for the letter Q. Which pair should go at the top of your page? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1a-show", title: "Print the whole alphabet: show what you know",
     skillId: S_ccssWriting1L1a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1a","rubric-cards","help-cards"],
@@ -623,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher calls out four mixed letters: uppercase N, lowercase b, uppercase E, and lowercase p. Which row matches all four dictated letters? Take your time; one step at a time with read-aloud available.",
     "Your teacher calls out four mixed letters: uppercase N, lowercase b, uppercase E, and lowercase p. Which row matches all four dictated letters? Point, tap, or say one word to answer.",
-    "Your teacher calls out four mixed letters: uppercase N, lowercase b, uppercase E, and lowercase p. Which row matches all four dictated letters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real alphabet tile tray, primary lined paper, pencils, and uppercase-lowercase partner cards on the table, your teacher calls out four mixed letters: uppercase N, lowercase b, uppercase E, and lowercase p. Which row matches all four dictated letters? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1b-instruction", title: "Use names, naming words, and owner words: watch and learn",
     skillId: S_ccssWriting1L1b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1b","steps"],
@@ -635,10 +556,8 @@ const activities: Activity[] = [
   }, [
     "Naming words—called nouns—come in three helpful kinds! Common nouns name any everyday person, place, or thing, like cat, school, or book, and start with a lowercase letter inside a sentence. Proper nouns name ONE special person, pet, day, or place, like Rosa, Monday, or Oak Park, so they always start with a capital letter. Possessive nouns add an apostrophe and s—like the cat's bowl or Rosa's hat—to tell who owns something. One step at a time: we look at one example first, then review the key idea together.",
     "Naming words—called nouns—come in three helpful kinds! Common nouns name any everyday person, place, or thing, like cat, school, or book, and start with a lowercase letter inside a sentence. Proper nouns name ONE special person, pet, day, or place, like Rosa, Monday, or Oak Park, so they always start with a capital letter. Possessive nouns add an apostrophe and s—like the cat's bowl or Rosa's hat—to tell who owns something. Watch and listen; tap, point, or say one word when ready.",
-    "Naming words—called nouns—come in three helpful kinds! Common nouns name any everyday person, place, or thing, like cat, school, or book, and start with a lowercase letter inside a sentence. Proper nouns name ONE special person, pet, day, or place, like Rosa, Monday, or Oak Park, so they always start with a capital letter. Possessive nouns add an apostrophe and s—like the cat's bowl or Rosa's hat—to tell who owns something. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real noun sorting mats, name cards, sticky-note apostrophes, and sentence strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Naming words—called nouns—come in three helpful kinds! Common nouns name any everyday person, place, or thing, like cat, school, or book, and start with a lowercase letter inside a sentence. Proper nouns name ONE special person, pet, day, or place, like Rosa, Monday, or Oak Park, so they always start with a capital letter. Possessive nouns add an apostrophe and s—like the cat's bowl or Rosa's hat—to tell who owns something.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1b-guided", title: "Use names, naming words, and owner words: try it together",
     skillId: S_ccssWriting1L1b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1b","steps"],
@@ -648,10 +567,8 @@ const activities: Activity[] = [
   }, [
     "Look at the class pet chart: \"rosa fed the cat. The cat's bowl is blue.\" Which word needs a capital letter because it is a special name? Take your time; one step at a time with read-aloud available.",
     "Look at the class pet chart: \"rosa fed the cat. The cat's bowl is blue.\" Which word needs a capital letter because it is a special name? Point, tap, or say one word to answer.",
-    "Look at the class pet chart: \"rosa fed the cat. The cat's bowl is blue.\" Which word needs a capital letter because it is a special name? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real noun sorting mats, name cards, sticky-note apostrophes, and sentence strips on the table, look at the class pet chart: \"rosa fed the cat. The cat's bowl is blue.\" Which word needs a capital letter because it is a special name? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1b-independent", title: "Use names, naming words, and owner words: your turn",
     skillId: S_ccssWriting1L1b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1b"],
@@ -662,10 +579,8 @@ const activities: Activity[] = [
   }, [
     "The red mittens belong to Tariq. Which phrase uses an owner word (possessive noun) correctly? Take your time; one step at a time with read-aloud available.",
     "The red mittens belong to Tariq. Which phrase uses an owner word (possessive noun) correctly? Point, tap, or say one word to answer.",
-    "The red mittens belong to Tariq. Which phrase uses an owner word (possessive noun) correctly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real noun sorting mats, name cards, sticky-note apostrophes, and sentence strips on the table, the red mittens belong to Tariq. Which phrase uses an owner word (possessive noun) correctly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1b-match", title: "Use names, naming words, and owner words: sort and match",
     skillId: S_ccssWriting1L1b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1b"],
@@ -681,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "Sort each word or phrase into everyday naming word, special name, or owner word. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each word or phrase into everyday naming word, special name, or owner word. Point, tap, or slide each card to its partner.",
-    "Sort each word or phrase into everyday naming word, special name, or owner word. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real noun sorting mats, name cards, sticky-note apostrophes, and sentence strips on the table, sort each word or phrase into everyday naming word, special name, or owner word. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1b-check", title: "Use names, naming words, and owner words: quick check",
     skillId: S_ccssWriting1L1b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1b","rubric-cards"],
@@ -695,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence uses a proper noun with a capital letter AND a possessive noun to show ownership? Take your time; one step at a time with read-aloud available.",
     "Which sentence uses a proper noun with a capital letter AND a possessive noun to show ownership? Point, tap, or say one word to answer.",
-    "Which sentence uses a proper noun with a capital letter AND a possessive noun to show ownership? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real noun sorting mats, name cards, sticky-note apostrophes, and sentence strips on the table, which sentence uses a proper noun with a capital letter AND a possessive noun to show ownership? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1b-reteach", title: "Use names, naming words, and owner words: another way in",
     skillId: S_ccssWriting1L1b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1b","steps"],
@@ -707,10 +618,8 @@ const activities: Activity[] = [
   }, [
     "Let's sort three picture cards on our desk: a plain drawing of a boy (common noun: boy), a photo of your friend Marco (proper noun: Marco, with a big capital M!), and a backpack with a tag that says Marco's backpack (possessive noun: the little hook 's points back to the owner). Whenever you can ask 'Whose is it?' and answer with one owner, add 's right after that owner's name. One step at a time: we look at one example first, then review the key idea together.",
     "Let's sort three picture cards on our desk: a plain drawing of a boy (common noun: boy), a photo of your friend Marco (proper noun: Marco, with a big capital M!), and a backpack with a tag that says Marco's backpack (possessive noun: the little hook 's points back to the owner). Whenever you can ask 'Whose is it?' and answer with one owner, add 's right after that owner's name. Watch and listen; tap, point, or say one word when ready.",
-    "Let's sort three picture cards on our desk: a plain drawing of a boy (common noun: boy), a photo of your friend Marco (proper noun: Marco, with a big capital M!), and a backpack with a tag that says Marco's backpack (possessive noun: the little hook 's points back to the owner). Whenever you can ask 'Whose is it?' and answer with one owner, add 's right after that owner's name. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real noun sorting mats, name cards, sticky-note apostrophes, and sentence strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's sort three picture cards on our desk: a plain drawing of a boy (common noun: boy), a photo of your friend Marco (proper noun: Marco, with a big capital M!), and a backpack with a tag that says Marco's backpack (possessive noun: the little hook 's points back to the owner). Whenever you can ask 'Whose is it?' and answer with one owner, add 's right after that owner's name.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1b-transfer", title: "Use names, naming words, and owner words: tagging lost-and-found items",
     skillId: S_ccssWriting1L1b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -722,10 +631,8 @@ const activities: Activity[] = [
   }, [
     "You found a shiny lunchbox that belongs to Priya in the cafeteria. Which note uses both a capital special name and an owner word? Take your time; one step at a time with read-aloud available.",
     "You found a shiny lunchbox that belongs to Priya in the cafeteria. Which note uses both a capital special name and an owner word? Point, tap, or say one word to answer.",
-    "You found a shiny lunchbox that belongs to Priya in the cafeteria. Which note uses both a capital special name and an owner word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real noun sorting mats, name cards, sticky-note apostrophes, and sentence strips on the table, you found a shiny lunchbox that belongs to Priya in the cafeteria. Which note uses both a capital special name and an owner word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1b-show", title: "Use names, naming words, and owner words: show what you know",
     skillId: S_ccssWriting1L1b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1b","rubric-cards","help-cards"],
@@ -737,10 +644,8 @@ const activities: Activity[] = [
   }, [
     "You want to write about a striped ball that belongs to a dog named Milo. Which sentence uses a proper noun, a common noun, and a possessive noun right? Take your time; one step at a time with read-aloud available.",
     "You want to write about a striped ball that belongs to a dog named Milo. Which sentence uses a proper noun, a common noun, and a possessive noun right? Point, tap, or say one word to answer.",
-    "You want to write about a striped ball that belongs to a dog named Milo. Which sentence uses a proper noun, a common noun, and a possessive noun right? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real noun sorting mats, name cards, sticky-note apostrophes, and sentence strips on the table, you want to write about a striped ball that belongs to a dog named Milo. Which sentence uses a proper noun, a common noun, and a possessive noun right? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1c-instruction", title: "Match the verb to one or many: watch and learn",
     skillId: S_ccssWriting1L1c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1c","steps"],
@@ -748,10 +653,8 @@ const activities: Activity[] = [
   }, [
     "In a sentence, the naming word and the action word are dance partners—they have to match! When our sentence talks about just ONE person, animal, or thing—like He, She, or The frog—the present-time action word usually wears an -s at the end: He hops. The frog jumps. When our sentence talks about MANY—like We, They, or The frogs—the action word takes the -s off: We hop. The frogs jump. Reading your sentence aloud helps your ears check whether one or many matches the verb. One step at a time: we look at one example first, then review the key idea together.",
     "In a sentence, the naming word and the action word are dance partners—they have to match! When our sentence talks about just ONE person, animal, or thing—like He, She, or The frog—the present-time action word usually wears an -s at the end: He hops. The frog jumps. When our sentence talks about MANY—like We, They, or The frogs—the action word takes the -s off: We hop. The frogs jump. Reading your sentence aloud helps your ears check whether one or many matches the verb. Watch and listen; tap, point, or say one word when ready.",
-    "In a sentence, the naming word and the action word are dance partners—they have to match! When our sentence talks about just ONE person, animal, or thing—like He, She, or The frog—the present-time action word usually wears an -s at the end: He hops. The frog jumps. When our sentence talks about MANY—like We, They, or The frogs—the action word takes the -s off: We hop. The frogs jump. Reading your sentence aloud helps your ears check whether one or many matches the verb. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real one-and-many picture cards, action-verb tiles with magnetic -s endings, and sentence pockets mirroring the board while reading aloud one step at a time; no response required yet. Say: In a sentence, the naming word and the action word are dance partners—they have to match! When our sentence talks about just ONE person, animal, or thing—like He, She, or The frog—the present-time action word usually wears an -s at the end: He hops. The frog jumps. When our sentence talks about MANY—like We, They, or The frogs—the action word takes the -s off: We hop. The frogs jump. Reading your sentence aloud helps your ears check whether one or many matches the verb.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1c-guided", title: "Match the verb to one or many: try it together",
     skillId: S_ccssWriting1L1c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1c","steps"],
@@ -760,10 +663,8 @@ const activities: Activity[] = [
   }, [
     "Look at the picture of one bright robin on a branch. Which sentence matches the verb to ONE bird? Take your time; one step at a time with read-aloud available.",
     "Look at the picture of one bright robin on a branch. Which sentence matches the verb to ONE bird? Point, tap, or say one word to answer.",
-    "Look at the picture of one bright robin on a branch. Which sentence matches the verb to ONE bird? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one-and-many picture cards, action-verb tiles with magnetic -s endings, and sentence pockets on the table, look at the picture of one bright robin on a branch. Which sentence matches the verb to ONE bird? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1c-independent", title: "Match the verb to one or many: your turn",
     skillId: S_ccssWriting1L1c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1c"],
@@ -773,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "Three little ducks waddle down to the pond. Which sentence matches the action word to MANY ducks? Take your time; one step at a time with read-aloud available.",
     "Three little ducks waddle down to the pond. Which sentence matches the action word to MANY ducks? Point, tap, or say one word to answer.",
-    "Three little ducks waddle down to the pond. Which sentence matches the action word to MANY ducks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one-and-many picture cards, action-verb tiles with magnetic -s endings, and sentence pockets on the table, three little ducks waddle down to the pond. Which sentence matches the action word to MANY ducks? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1c-match", title: "Match the verb to one or many: sort and match",
     skillId: S_ccssWriting1L1c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1c"],
@@ -791,10 +690,8 @@ const activities: Activity[] = [
   }, [
     "Match each subject card to the present-time verb that agrees with one or many. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each subject card to the present-time verb that agrees with one or many. Point, tap, or slide each card to its partner.",
-    "Match each subject card to the present-time verb that agrees with one or many. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real one-and-many picture cards, action-verb tiles with magnetic -s endings, and sentence pockets on the table, match each subject card to the present-time verb that agrees with one or many. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1c-check", title: "Match the verb to one or many: quick check",
     skillId: S_ccssWriting1L1c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1c","rubric-cards"],
@@ -804,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "Read this draft sentence carefully: \"The two puppies barks at the mail truck.\" How should we fix the verb so it matches the subject? Take your time; one step at a time with read-aloud available.",
     "Read this draft sentence carefully: \"The two puppies barks at the mail truck.\" How should we fix the verb so it matches the subject? Point, tap, or say one word to answer.",
-    "Read this draft sentence carefully: \"The two puppies barks at the mail truck.\" How should we fix the verb so it matches the subject? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one-and-many picture cards, action-verb tiles with magnetic -s endings, and sentence pockets on the table, read this draft sentence carefully: \"The two puppies barks at the mail truck.\" How should we fix the verb so it matches the subject? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1c-reteach", title: "Match the verb to one or many: another way in",
     skillId: S_ccssWriting1L1c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1c","steps"],
@@ -815,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "Hold up ONE finger on your left hand and place the magnetic -s tile on the verb: 'One frog jumps.' Now hold up TWO fingers for 'Two frogs'—the -s jumps onto 'frogs,' so the verb lets go of its -s: 'Two frogs jump!' Try that finger check with 'He claps' and 'We clap.' Only one partner wears the -s at a time in regular plural sentences! One step at a time: we look at one example first, then review the key idea together.",
     "Hold up ONE finger on your left hand and place the magnetic -s tile on the verb: 'One frog jumps.' Now hold up TWO fingers for 'Two frogs'—the -s jumps onto 'frogs,' so the verb lets go of its -s: 'Two frogs jump!' Try that finger check with 'He claps' and 'We clap.' Only one partner wears the -s at a time in regular plural sentences! Watch and listen; tap, point, or say one word when ready.",
-    "Hold up ONE finger on your left hand and place the magnetic -s tile on the verb: 'One frog jumps.' Now hold up TWO fingers for 'Two frogs'—the -s jumps onto 'frogs,' so the verb lets go of its -s: 'Two frogs jump!' Try that finger check with 'He claps' and 'We clap.' Only one partner wears the -s at a time in regular plural sentences! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real one-and-many picture cards, action-verb tiles with magnetic -s endings, and sentence pockets mirroring the board while reading aloud one step at a time; no response required yet. Say: Hold up ONE finger on your left hand and place the magnetic -s tile on the verb: 'One frog jumps.' Now hold up TWO fingers for 'Two frogs'—the -s jumps onto 'frogs,' so the verb lets go of its -s: 'Two frogs jump!' Try that finger check with 'He claps' and 'We clap.' Only one partner wears the -s at a time in regular plural sentences!",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1c-transfer", title: "Match the verb to one or many: writing a nature walk caption",
     skillId: S_ccssWriting1L1c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -829,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "On the class nature board, there is a photo of a single squirrel holding an acorn. Which caption matches the verb to ONE squirrel? Take your time; one step at a time with read-aloud available.",
     "On the class nature board, there is a photo of a single squirrel holding an acorn. Which caption matches the verb to ONE squirrel? Point, tap, or say one word to answer.",
-    "On the class nature board, there is a photo of a single squirrel holding an acorn. Which caption matches the verb to ONE squirrel? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one-and-many picture cards, action-verb tiles with magnetic -s endings, and sentence pockets on the table, on the class nature board, there is a photo of a single squirrel holding an acorn. Which caption matches the verb to ONE squirrel? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1c-show", title: "Match the verb to one or many: show what you know",
     skillId: S_ccssWriting1L1c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1c","rubric-cards","help-cards"],
@@ -843,10 +734,8 @@ const activities: Activity[] = [
   }, [
     "Look at this notebook sentence: \"My friends builds a tall block tower.\" Which corrected sentence matches the plural naming word with its verb? Take your time; one step at a time with read-aloud available.",
     "Look at this notebook sentence: \"My friends builds a tall block tower.\" Which corrected sentence matches the plural naming word with its verb? Point, tap, or say one word to answer.",
-    "Look at this notebook sentence: \"My friends builds a tall block tower.\" Which corrected sentence matches the plural naming word with its verb? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one-and-many picture cards, action-verb tiles with magnetic -s endings, and sentence pockets on the table, look at this notebook sentence: \"My friends builds a tall block tower.\" Which corrected sentence matches the plural naming word with its verb? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1d-instruction", title: "Stand in for names with pronouns: watch and learn",
     skillId: S_ccssWriting1L1d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1d","steps"],
@@ -855,10 +744,8 @@ const activities: Activity[] = [
   }, [
     "When we repeat the same name over and over, our story can sound choppy. Pronouns are helpful stand-in words that take the place of a naming word! Personal pronouns like I, me, he, she, they, and them stand in for people or things. Possessive pronouns like my, his, her, and their show who owns something, and indefinite pronouns like anyone, everyone, or everything stand in when we mean no single named person or all items together. One step at a time: we look at one example first, then review the key idea together.",
     "When we repeat the same name over and over, our story can sound choppy. Pronouns are helpful stand-in words that take the place of a naming word! Personal pronouns like I, me, he, she, they, and them stand in for people or things. Possessive pronouns like my, his, her, and their show who owns something, and indefinite pronouns like anyone, everyone, or everything stand in when we mean no single named person or all items together. Watch and listen; tap, point, or say one word when ready.",
-    "When we repeat the same name over and over, our story can sound choppy. Pronouns are helpful stand-in words that take the place of a naming word! Personal pronouns like I, me, he, she, they, and them stand in for people or things. Possessive pronouns like my, his, her, and their show who owns something, and indefinite pronouns like anyone, everyone, or everything stand in when we mean no single named person or all items together. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pronoun swap strips, class story chart, sticky notes, and pocket chart mirroring the board while reading aloud one step at a time; no response required yet. Say: When we repeat the same name over and over, our story can sound choppy. Pronouns are helpful stand-in words that take the place of a naming word! Personal pronouns like I, me, he, she, they, and them stand in for people or things. Possessive pronouns like my, his, her, and their show who owns something, and indefinite pronouns like anyone, everyone, or everything stand in when we mean no single named person or all items together.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1d-guided", title: "Stand in for names with pronouns: try it together",
     skillId: S_ccssWriting1L1d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1d","steps"],
@@ -868,10 +755,8 @@ const activities: Activity[] = [
   }, [
     "Look at our draft: \"Leo found a shiny rock. Leo put Leo's rock in a jar.\" Which second sentence swaps in pronouns smoothly? Take your time; one step at a time with read-aloud available.",
     "Look at our draft: \"Leo found a shiny rock. Leo put Leo's rock in a jar.\" Which second sentence swaps in pronouns smoothly? Point, tap, or say one word to answer.",
-    "Look at our draft: \"Leo found a shiny rock. Leo put Leo's rock in a jar.\" Which second sentence swaps in pronouns smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pronoun swap strips, class story chart, sticky notes, and pocket chart on the table, look at our draft: \"Leo found a shiny rock. Leo put Leo's rock in a jar.\" Which second sentence swaps in pronouns smoothly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1d-independent", title: "Stand in for names with pronouns: your turn",
     skillId: S_ccssWriting1L1d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1d"],
@@ -882,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "Read the first sentence: \"Tessa and Omar baked oatmeal muffins.\" Which next sentence uses pronouns to tell what happened next without repeating both names? Take your time; one step at a time with read-aloud available.",
     "Read the first sentence: \"Tessa and Omar baked oatmeal muffins.\" Which next sentence uses pronouns to tell what happened next without repeating both names? Point, tap, or say one word to answer.",
-    "Read the first sentence: \"Tessa and Omar baked oatmeal muffins.\" Which next sentence uses pronouns to tell what happened next without repeating both names? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pronoun swap strips, class story chart, sticky notes, and pocket chart on the table, read the first sentence: \"Tessa and Omar baked oatmeal muffins.\" Which next sentence uses pronouns to tell what happened next without repeating both names? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1d-match", title: "Stand in for names with pronouns: sort and match",
     skillId: S_ccssWriting1L1d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1d"],
@@ -901,10 +784,8 @@ const activities: Activity[] = [
   }, [
     "Match each pronoun job to the word that fits it best. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pronoun job to the word that fits it best. Point, tap, or slide each card to its partner.",
-    "Match each pronoun job to the word that fits it best. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real pronoun swap strips, class story chart, sticky notes, and pocket chart on the table, match each pronoun job to the word that fits it best. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1d-check", title: "Stand in for names with pronouns: quick check",
     skillId: S_ccssWriting1L1d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1d","rubric-cards"],
@@ -915,10 +796,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence uses the indefinite pronoun \"everything\" or \"anyone\" correctly? Take your time; one step at a time with read-aloud available.",
     "Which sentence uses the indefinite pronoun \"everything\" or \"anyone\" correctly? Point, tap, or say one word to answer.",
-    "Which sentence uses the indefinite pronoun \"everything\" or \"anyone\" correctly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pronoun swap strips, class story chart, sticky notes, and pocket chart on the table, which sentence uses the indefinite pronoun \"everything\" or \"anyone\" correctly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1d-reteach", title: "Stand in for names with pronouns: another way in",
     skillId: S_ccssWriting1L1d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1d","steps"],
@@ -927,10 +806,8 @@ const activities: Activity[] = [
   }, [
     "Put a sticky note right over the repeated name on a sentence strip! When the sentence says 'Amina drew a rocket. Amina showed Amina's rocket to Mom,' cover the second 'Amina' with 'She' and cover 'Amina's' with 'her.' Now read it aloud: 'Amina drew a rocket. She showed her rocket to Mom.' Remember to keep the real name in the first sentence so your reader always knows who 'she' or 'they' is! One step at a time: we look at one example first, then review the key idea together.",
     "Put a sticky note right over the repeated name on a sentence strip! When the sentence says 'Amina drew a rocket. Amina showed Amina's rocket to Mom,' cover the second 'Amina' with 'She' and cover 'Amina's' with 'her.' Now read it aloud: 'Amina drew a rocket. She showed her rocket to Mom.' Remember to keep the real name in the first sentence so your reader always knows who 'she' or 'they' is! Watch and listen; tap, point, or say one word when ready.",
-    "Put a sticky note right over the repeated name on a sentence strip! When the sentence says 'Amina drew a rocket. Amina showed Amina's rocket to Mom,' cover the second 'Amina' with 'She' and cover 'Amina's' with 'her.' Now read it aloud: 'Amina drew a rocket. She showed her rocket to Mom.' Remember to keep the real name in the first sentence so your reader always knows who 'she' or 'they' is! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pronoun swap strips, class story chart, sticky notes, and pocket chart mirroring the board while reading aloud one step at a time; no response required yet. Say: Put a sticky note right over the repeated name on a sentence strip! When the sentence says 'Amina drew a rocket. Amina showed Amina's rocket to Mom,' cover the second 'Amina' with 'She' and cover 'Amina's' with 'her.' Now read it aloud: 'Amina drew a rocket. She showed her rocket to Mom.' Remember to keep the real name in the first sentence so your reader always knows who 'she' or 'they' is!",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1d-transfer", title: "Stand in for names with pronouns: sharing weekend news at morning meeting",
     skillId: S_ccssWriting1L1d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -942,10 +819,8 @@ const activities: Activity[] = [
   }, [
     "You are telling the class: \"My sister and I went to the library. ___ checked out three dinosaur books.\" Which pronoun fills the blank smoothly? Take your time; one step at a time with read-aloud available.",
     "You are telling the class: \"My sister and I went to the library. ___ checked out three dinosaur books.\" Which pronoun fills the blank smoothly? Point, tap, or say one word to answer.",
-    "You are telling the class: \"My sister and I went to the library. ___ checked out three dinosaur books.\" Which pronoun fills the blank smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pronoun swap strips, class story chart, sticky notes, and pocket chart on the table, you are telling the class: \"My sister and I went to the library. ___ checked out three dinosaur books.\" Which pronoun fills the blank smoothly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1d-show", title: "Stand in for names with pronouns: show what you know",
     skillId: S_ccssWriting1L1d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1d","rubric-cards","help-cards"],
@@ -957,10 +832,8 @@ const activities: Activity[] = [
   }, [
     "Look at the pair of sentences: \"Grandpa made warm soup. Grandpa poured Grandpa's soup into mugs.\" Which rewrite replaces the repeated name with the right pronouns? Take your time; one step at a time with read-aloud available.",
     "Look at the pair of sentences: \"Grandpa made warm soup. Grandpa poured Grandpa's soup into mugs.\" Which rewrite replaces the repeated name with the right pronouns? Point, tap, or say one word to answer.",
-    "Look at the pair of sentences: \"Grandpa made warm soup. Grandpa poured Grandpa's soup into mugs.\" Which rewrite replaces the repeated name with the right pronouns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pronoun swap strips, class story chart, sticky notes, and pocket chart on the table, look at the pair of sentences: \"Grandpa made warm soup. Grandpa poured Grandpa's soup into mugs.\" Which rewrite replaces the repeated name with the right pronouns? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1e-instruction", title: "Tell when it happened with your verb: watch and learn",
     skillId: S_ccssWriting1L1e, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1e","steps"],
@@ -968,10 +841,8 @@ const activities: Activity[] = [
   }, [
     "Action words—verbs—are like little time machines that tell your reader WHEN something happened! When an action already happened yesterday, regular verbs often add -ed to the end, like walked, painted, or baked. When an action is happening right now today, we use the present verb, like walk or walks. When an action has not happened yet and will happen tomorrow, we add the helper word 'will' in front, like will walk or will paint. One step at a time: we look at one example first, then review the key idea together.",
     "Action words—verbs—are like little time machines that tell your reader WHEN something happened! When an action already happened yesterday, regular verbs often add -ed to the end, like walked, painted, or baked. When an action is happening right now today, we use the present verb, like walk or walks. When an action has not happened yet and will happen tomorrow, we add the helper word 'will' in front, like will walk or will paint. Watch and listen; tap, point, or say one word when ready.",
-    "Action words—verbs—are like little time machines that tell your reader WHEN something happened! When an action already happened yesterday, regular verbs often add -ed to the end, like walked, painted, or baked. When an action is happening right now today, we use the present verb, like walk or walks. When an action has not happened yet and will happen tomorrow, we add the helper word 'will' in front, like will walk or will paint. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real yesterday-today-tomorrow timeline mat, verb ending cards (-ed, -s, will), and picture sequences mirroring the board while reading aloud one step at a time; no response required yet. Say: Action words—verbs—are like little time machines that tell your reader WHEN something happened! When an action already happened yesterday, regular verbs often add -ed to the end, like walked, painted, or baked. When an action is happening right now today, we use the present verb, like walk or walks. When an action has not happened yet and will happen tomorrow, we add the helper word 'will' in front, like will walk or will paint.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1e-guided", title: "Tell when it happened with your verb: try it together",
     skillId: S_ccssWriting1L1e, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1e","steps"],
@@ -980,10 +851,8 @@ const activities: Activity[] = [
   }, [
     "Look at the time clue in this sentence: \"Yesterday, Ana ___ her bike to the park.\" Which verb matches a time that already happened? Take your time; one step at a time with read-aloud available.",
     "Look at the time clue in this sentence: \"Yesterday, Ana ___ her bike to the park.\" Which verb matches a time that already happened? Point, tap, or say one word to answer.",
-    "Look at the time clue in this sentence: \"Yesterday, Ana ___ her bike to the park.\" Which verb matches a time that already happened? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real yesterday-today-tomorrow timeline mat, verb ending cards (-ed, -s, will), and picture sequences on the table, look at the time clue in this sentence: \"Yesterday, Ana ___ her bike to the park.\" Which verb matches a time that already happened? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1e-independent", title: "Tell when it happened with your verb: your turn",
     skillId: S_ccssWriting1L1e, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1e"],
@@ -993,10 +862,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence uses a future verb to show an action that will happen tomorrow? Take your time; one step at a time with read-aloud available.",
     "Which sentence uses a future verb to show an action that will happen tomorrow? Point, tap, or say one word to answer.",
-    "Which sentence uses a future verb to show an action that will happen tomorrow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real yesterday-today-tomorrow timeline mat, verb ending cards (-ed, -s, will), and picture sequences on the table, which sentence uses a future verb to show an action that will happen tomorrow? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1e-match", title: "Tell when it happened with your verb: sort and match",
     skillId: S_ccssWriting1L1e, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1e"],
@@ -1011,10 +878,8 @@ const activities: Activity[] = [
   }, [
     "Match each verb form to the time it shows on the timeline. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each verb form to the time it shows on the timeline. Point, tap, or slide each card to its partner.",
-    "Match each verb form to the time it shows on the timeline. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real yesterday-today-tomorrow timeline mat, verb ending cards (-ed, -s, will), and picture sequences on the table, match each verb form to the time it shows on the timeline. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1e-check", title: "Tell when it happened with your verb: quick check",
     skillId: S_ccssWriting1L1e, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1e","rubric-cards"],
@@ -1024,10 +889,8 @@ const activities: Activity[] = [
   }, [
     "Right now in art class, Devon is working with clay. Which sentence uses a present-time verb that matches right now? Take your time; one step at a time with read-aloud available.",
     "Right now in art class, Devon is working with clay. Which sentence uses a present-time verb that matches right now? Point, tap, or say one word to answer.",
-    "Right now in art class, Devon is working with clay. Which sentence uses a present-time verb that matches right now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real yesterday-today-tomorrow timeline mat, verb ending cards (-ed, -s, will), and picture sequences on the table, right now in art class, Devon is working with clay. Which sentence uses a present-time verb that matches right now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1e-reteach", title: "Tell when it happened with your verb: another way in",
     skillId: S_ccssWriting1L1e, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1e","steps"],
@@ -1035,10 +898,8 @@ const activities: Activity[] = [
   }, [
     "Lay three colored cards on your desk: blue for Yesterday (Past), green for Today (Present), and yellow for Tomorrow (Future). Pick one action—like 'jump.' Touch blue and say 'Yesterday I jumped' (listen for that -ed ending!). Touch green and say 'Today I jump.' Touch yellow and say 'Tomorrow I will jump' (listen for the helper word 'will'!). Matching the verb to the timeline card keeps every sentence clear. One step at a time: we look at one example first, then review the key idea together.",
     "Lay three colored cards on your desk: blue for Yesterday (Past), green for Today (Present), and yellow for Tomorrow (Future). Pick one action—like 'jump.' Touch blue and say 'Yesterday I jumped' (listen for that -ed ending!). Touch green and say 'Today I jump.' Touch yellow and say 'Tomorrow I will jump' (listen for the helper word 'will'!). Matching the verb to the timeline card keeps every sentence clear. Watch and listen; tap, point, or say one word when ready.",
-    "Lay three colored cards on your desk: blue for Yesterday (Past), green for Today (Present), and yellow for Tomorrow (Future). Pick one action—like 'jump.' Touch blue and say 'Yesterday I jumped' (listen for that -ed ending!). Touch green and say 'Today I jump.' Touch yellow and say 'Tomorrow I will jump' (listen for the helper word 'will'!). Matching the verb to the timeline card keeps every sentence clear. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real yesterday-today-tomorrow timeline mat, verb ending cards (-ed, -s, will), and picture sequences mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay three colored cards on your desk: blue for Yesterday (Past), green for Today (Present), and yellow for Tomorrow (Future). Pick one action—like 'jump.' Touch blue and say 'Yesterday I jumped' (listen for that -ed ending!). Touch green and say 'Today I jump.' Touch yellow and say 'Tomorrow I will jump' (listen for the helper word 'will'!). Matching the verb to the timeline card keeps every sentence clear.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1e-transfer", title: "Tell when it happened with your verb: writing a weekend plan on the fridge",
     skillId: S_ccssWriting1L1e, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -1049,10 +910,8 @@ const activities: Activity[] = [
   }, [
     "Your family plans to bake banana bread on Saturday. Which sentence tells about this upcoming plan with a future verb? Take your time; one step at a time with read-aloud available.",
     "Your family plans to bake banana bread on Saturday. Which sentence tells about this upcoming plan with a future verb? Point, tap, or say one word to answer.",
-    "Your family plans to bake banana bread on Saturday. Which sentence tells about this upcoming plan with a future verb? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real yesterday-today-tomorrow timeline mat, verb ending cards (-ed, -s, will), and picture sequences on the table, your family plans to bake banana bread on Saturday. Which sentence tells about this upcoming plan with a future verb? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1e-show", title: "Tell when it happened with your verb: show what you know",
     skillId: S_ccssWriting1L1e, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1e","rubric-cards","help-cards"],
@@ -1063,10 +922,8 @@ const activities: Activity[] = [
   }, [
     "Look at the three picture steps: (1) Last night Ben washed the dishes. (2) Right now Ben dries a cup. (3) Next Ben ___ the cup on the shelf. Which verb completes step 3 in future time? Take your time; one step at a time with read-aloud available.",
     "Look at the three picture steps: (1) Last night Ben washed the dishes. (2) Right now Ben dries a cup. (3) Next Ben ___ the cup on the shelf. Which verb completes step 3 in future time? Point, tap, or say one word to answer.",
-    "Look at the three picture steps: (1) Last night Ben washed the dishes. (2) Right now Ben dries a cup. (3) Next Ben ___ the cup on the shelf. Which verb completes step 3 in future time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real yesterday-today-tomorrow timeline mat, verb ending cards (-ed, -s, will), and picture sequences on the table, look at the three picture steps: (1) Last night Ben washed the dishes. (2) Right now Ben dries a cup. (3) Next Ben ___ the cup on the shelf. Which verb completes step 3 in future time? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1f-instruction", title: "Add describing words: watch and learn",
     skillId: S_ccssWriting1L1f, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1f","steps"],
@@ -1074,10 +931,8 @@ const activities: Activity[] = [
   }, [
     "A plain sentence like 'I held a ball' tells what happened, yet your reader cannot picture it! Adjectives are describing words that tell what kind, what color, what size, how many, or how something feels or sounds. When we add describing words—like 'I held a bumpy orange ball'—a bright movie pops up inside the reader's mind. Putting a clear adjective right before a naming word makes our writing vivid and fun to read. One step at a time: we look at one example first, then review the key idea together.",
     "A plain sentence like 'I held a ball' tells what happened, yet your reader cannot picture it! Adjectives are describing words that tell what kind, what color, what size, how many, or how something feels or sounds. When we add describing words—like 'I held a bumpy orange ball'—a bright movie pops up inside the reader's mind. Putting a clear adjective right before a naming word makes our writing vivid and fun to read. Watch and listen; tap, point, or say one word when ready.",
-    "A plain sentence like 'I held a ball' tells what happened, yet your reader cannot picture it! Adjectives are describing words that tell what kind, what color, what size, how many, or how something feels or sounds. When we add describing words—like 'I held a bumpy orange ball'—a bright movie pops up inside the reader's mind. Putting a clear adjective right before a naming word makes our writing vivid and fun to read. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real mystery touch bag with classroom objects, adjective word cards, and plain sentence strips mirroring the board while reading aloud one step at a time; no response required yet. Say: A plain sentence like 'I held a ball' tells what happened, yet your reader cannot picture it! Adjectives are describing words that tell what kind, what color, what size, how many, or how something feels or sounds. When we add describing words—like 'I held a bumpy orange ball'—a bright movie pops up inside the reader's mind. Putting a clear adjective right before a naming word makes our writing vivid and fun to read.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1f-guided", title: "Add describing words: try it together",
     skillId: S_ccssWriting1L1f, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1f","steps"],
@@ -1086,10 +941,8 @@ const activities: Activity[] = [
   }, [
     "Look at the plain sentence: \"The bell rang.\" Which sentence adds a describing word that tells how the bell sounded? Take your time; one step at a time with read-aloud available.",
     "Look at the plain sentence: \"The bell rang.\" Which sentence adds a describing word that tells how the bell sounded? Point, tap, or say one word to answer.",
-    "Look at the plain sentence: \"The bell rang.\" Which sentence adds a describing word that tells how the bell sounded? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mystery touch bag with classroom objects, adjective word cards, and plain sentence strips on the table, look at the plain sentence: \"The bell rang.\" Which sentence adds a describing word that tells how the bell sounded? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1f-independent", title: "Add describing words: your turn",
     skillId: S_ccssWriting1L1f, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1f"],
@@ -1099,10 +952,8 @@ const activities: Activity[] = [
   }, [
     "You reach into the mystery bag and feel a pinecone that is prickly and dry. Which describing word matches what you felt? Take your time; one step at a time with read-aloud available.",
     "You reach into the mystery bag and feel a pinecone that is prickly and dry. Which describing word matches what you felt? Point, tap, or say one word to answer.",
-    "You reach into the mystery bag and feel a pinecone that is prickly and dry. Which describing word matches what you felt? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mystery touch bag with classroom objects, adjective word cards, and plain sentence strips on the table, you reach into the mystery bag and feel a pinecone that is prickly and dry. Which describing word matches what you felt? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1f-match", title: "Add describing words: sort and match",
     skillId: S_ccssWriting1L1f, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1f"],
@@ -1117,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "Match each describing word to what it tells about a naming word. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each describing word to what it tells about a naming word. Point, tap, or slide each card to its partner.",
-    "Match each describing word to what it tells about a naming word. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real mystery touch bag with classroom objects, adjective word cards, and plain sentence strips on the table, match each describing word to what it tells about a naming word. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1f-check", title: "Add describing words: quick check",
     skillId: S_ccssWriting1L1f, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1f","rubric-cards"],
@@ -1130,10 +979,8 @@ const activities: Activity[] = [
   }, [
     "In the sentence \"Three chilly penguins waddled on the white snow,\" which words are adjectives describing the naming words? Take your time; one step at a time with read-aloud available.",
     "In the sentence \"Three chilly penguins waddled on the white snow,\" which words are adjectives describing the naming words? Point, tap, or say one word to answer.",
-    "In the sentence \"Three chilly penguins waddled on the white snow,\" which words are adjectives describing the naming words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mystery touch bag with classroom objects, adjective word cards, and plain sentence strips on the table, in the sentence \"Three chilly penguins waddled on the white snow,\" which words are adjectives describing the naming words? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1f-reteach", title: "Add describing words: another way in",
     skillId: S_ccssWriting1L1f, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1f","steps"],
@@ -1141,10 +988,8 @@ const activities: Activity[] = [
   }, [
     "Pick up an everyday object on your desk, like a crayon or an apple. Ask yourself three quick questions: What color is it? What size is it? How does it feel? Every answer—like red, shiny, round, or smooth—is an adjective! Slip one of those describing words right in front of the naming word, turning 'an apple' into 'a crunchy apple.' One step at a time: we look at one example first, then review the key idea together.",
     "Pick up an everyday object on your desk, like a crayon or an apple. Ask yourself three quick questions: What color is it? What size is it? How does it feel? Every answer—like red, shiny, round, or smooth—is an adjective! Slip one of those describing words right in front of the naming word, turning 'an apple' into 'a crunchy apple.' Watch and listen; tap, point, or say one word when ready.",
-    "Pick up an everyday object on your desk, like a crayon or an apple. Ask yourself three quick questions: What color is it? What size is it? How does it feel? Every answer—like red, shiny, round, or smooth—is an adjective! Slip one of those describing words right in front of the naming word, turning 'an apple' into 'a crunchy apple.' Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real mystery touch bag with classroom objects, adjective word cards, and plain sentence strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Pick up an everyday object on your desk, like a crayon or an apple. Ask yourself three quick questions: What color is it? What size is it? How does it feel? Every answer—like red, shiny, round, or smooth—is an adjective! Slip one of those describing words right in front of the naming word, turning 'an apple' into 'a crunchy apple.'",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1f-transfer", title: "Add describing words: describing a lost mitten at school",
     skillId: S_ccssWriting1L1f, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -1155,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "You want to help a friend spot your missing mitten in the hallway bin. Which sentence adds helpful describing words so they find the right one? Take your time; one step at a time with read-aloud available.",
     "You want to help a friend spot your missing mitten in the hallway bin. Which sentence adds helpful describing words so they find the right one? Point, tap, or say one word to answer.",
-    "You want to help a friend spot your missing mitten in the hallway bin. Which sentence adds helpful describing words so they find the right one? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mystery touch bag with classroom objects, adjective word cards, and plain sentence strips on the table, you want to help a friend spot your missing mitten in the hallway bin. Which sentence adds helpful describing words so they find the right one? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1f-show", title: "Add describing words: show what you know",
     skillId: S_ccssWriting1L1f, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1f","rubric-cards","help-cards"],
@@ -1169,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "Read the plain draft: \"A kitten slept on a blanket.\" Which revised sentence adds clear describing words for BOTH the kitten and the blanket? Take your time; one step at a time with read-aloud available.",
     "Read the plain draft: \"A kitten slept on a blanket.\" Which revised sentence adds clear describing words for BOTH the kitten and the blanket? Point, tap, or say one word to answer.",
-    "Read the plain draft: \"A kitten slept on a blanket.\" Which revised sentence adds clear describing words for BOTH the kitten and the blanket? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mystery touch bag with classroom objects, adjective word cards, and plain sentence strips on the table, read the plain draft: \"A kitten slept on a blanket.\" Which revised sentence adds clear describing words for BOTH the kitten and the blanket? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1g-instruction", title: "Join ideas with connecting words: watch and learn",
     skillId: S_ccssWriting1L1g, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1g","steps"],
@@ -1180,10 +1021,8 @@ const activities: Activity[] = [
   }, [
     "Short sentences are great, and connecting words—called conjunctions—let us hook two ideas together like puzzle pieces! Each connecting word has its own special job: 'and' adds another idea, 'but' shows a surprise or twist, 'or' gives a choice, 'so' tells what happened next as a result, and 'because' explains why. Picking the connecting word that fits our meaning helps our reader understand how our two ideas belong together. One step at a time: we look at one example first, then review the key idea together.",
     "Short sentences are great, and connecting words—called conjunctions—let us hook two ideas together like puzzle pieces! Each connecting word has its own special job: 'and' adds another idea, 'but' shows a surprise or twist, 'or' gives a choice, 'so' tells what happened next as a result, and 'because' explains why. Picking the connecting word that fits our meaning helps our reader understand how our two ideas belong together. Watch and listen; tap, point, or say one word when ready.",
-    "Short sentences are great, and connecting words—called conjunctions—let us hook two ideas together like puzzle pieces! Each connecting word has its own special job: 'and' adds another idea, 'but' shows a surprise or twist, 'or' gives a choice, 'so' tells what happened next as a result, and 'because' explains why. Picking the connecting word that fits our meaning helps our reader understand how our two ideas belong together. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real paper link chains, connecting-word cards (and, but, or, so, because), and short sentence strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Short sentences are great, and connecting words—called conjunctions—let us hook two ideas together like puzzle pieces! Each connecting word has its own special job: 'and' adds another idea, 'but' shows a surprise or twist, 'or' gives a choice, 'so' tells what happened next as a result, and 'because' explains why. Picking the connecting word that fits our meaning helps our reader understand how our two ideas belong together.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1g-guided", title: "Join ideas with connecting words: try it together",
     skillId: S_ccssWriting1L1g, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1g","steps"],
@@ -1192,10 +1031,8 @@ const activities: Activity[] = [
   }, [
     "Which connecting word belongs in the blank to give a REASON? \"We stayed indoors ___ it started to pour rain.\" Take your time; one step at a time with read-aloud available.",
     "Which connecting word belongs in the blank to give a REASON? \"We stayed indoors ___ it started to pour rain.\" Point, tap, or say one word to answer.",
-    "Which connecting word belongs in the blank to give a REASON? \"We stayed indoors ___ it started to pour rain.\" Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper link chains, connecting-word cards (and, but, or, so, because), and short sentence strips on the table, which connecting word belongs in the blank to give a REASON? \"We stayed indoors ___ it started to pour rain.\" Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1g-independent", title: "Join ideas with connecting words: your turn",
     skillId: S_ccssWriting1L1g, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1g"],
@@ -1205,10 +1042,8 @@ const activities: Activity[] = [
   }, [
     "Combine these two ideas to show a CHOICE: \"Do you want pear slices? Do you want cheddar cubes?\" Take your time; one step at a time with read-aloud available.",
     "Combine these two ideas to show a CHOICE: \"Do you want pear slices? Do you want cheddar cubes?\" Point, tap, or say one word to answer.",
-    "Combine these two ideas to show a CHOICE: \"Do you want pear slices? Do you want cheddar cubes?\" Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper link chains, connecting-word cards (and, but, or, so, because), and short sentence strips on the table, combine these two ideas to show a CHOICE: \"Do you want pear slices? Do you want cheddar cubes?\" Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1g-match", title: "Join ideas with connecting words: sort and match",
     skillId: S_ccssWriting1L1g, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1g"],
@@ -1223,10 +1058,8 @@ const activities: Activity[] = [
   }, [
     "Match each connecting word to the job it does between two ideas. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each connecting word to the job it does between two ideas. Point, tap, or slide each card to its partner.",
-    "Match each connecting word to the job it does between two ideas. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real paper link chains, connecting-word cards (and, but, or, so, because), and short sentence strips on the table, match each connecting word to the job it does between two ideas. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1g-check", title: "Join ideas with connecting words: quick check",
     skillId: S_ccssWriting1L1g, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1g","rubric-cards"],
@@ -1236,10 +1069,8 @@ const activities: Activity[] = [
   }, [
     "Read the sentence: \"The mud was deep, ___ Malik wore his tall rain boots.\" Which completed sentence uses the connecting word that shows the result? Take your time; one step at a time with read-aloud available.",
     "Read the sentence: \"The mud was deep, ___ Malik wore his tall rain boots.\" Which completed sentence uses the connecting word that shows the result? Point, tap, or say one word to answer.",
-    "Read the sentence: \"The mud was deep, ___ Malik wore his tall rain boots.\" Which completed sentence uses the connecting word that shows the result? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper link chains, connecting-word cards (and, but, or, so, because), and short sentence strips on the table, read the sentence: \"The mud was deep, ___ Malik wore his tall rain boots.\" Which completed sentence uses the connecting word that shows the result? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1g-reteach", title: "Join ideas with connecting words: another way in",
     skillId: S_ccssWriting1L1g, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1g","steps"],
@@ -1247,10 +1078,8 @@ const activities: Activity[] = [
   }, [
     "Place two sentence strips side by side on the table with a little bridge card between them. Try swapping bridge cards and listening to how the meaning shifts! 'I like apples AND bananas' puts both in your bowl; 'I like apples BUT not bananas' shows a twist; 'I packed an apple BECAUSE I was hungry' explains why. Listening to both halves helps you pick the exact bridge word you need. One step at a time: we look at one example first, then review the key idea together.",
     "Place two sentence strips side by side on the table with a little bridge card between them. Try swapping bridge cards and listening to how the meaning shifts! 'I like apples AND bananas' puts both in your bowl; 'I like apples BUT not bananas' shows a twist; 'I packed an apple BECAUSE I was hungry' explains why. Listening to both halves helps you pick the exact bridge word you need. Watch and listen; tap, point, or say one word when ready.",
-    "Place two sentence strips side by side on the table with a little bridge card between them. Try swapping bridge cards and listening to how the meaning shifts! 'I like apples AND bananas' puts both in your bowl; 'I like apples BUT not bananas' shows a twist; 'I packed an apple BECAUSE I was hungry' explains why. Listening to both halves helps you pick the exact bridge word you need. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real paper link chains, connecting-word cards (and, but, or, so, because), and short sentence strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Place two sentence strips side by side on the table with a little bridge card between them. Try swapping bridge cards and listening to how the meaning shifts! 'I like apples AND bananas' puts both in your bowl; 'I like apples BUT not bananas' shows a twist; 'I packed an apple BECAUSE I was hungry' explains why. Listening to both halves helps you pick the exact bridge word you need.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1g-transfer", title: "Join ideas with connecting words: explaining a game rule at recess",
     skillId: S_ccssWriting1L1g, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -1261,10 +1090,8 @@ const activities: Activity[] = [
   }, [
     "You want to explain a twist in freeze tag: \"You can run across the grass, ___ you must freeze when tagged.\" Which connecting word fits the twist? Take your time; one step at a time with read-aloud available.",
     "You want to explain a twist in freeze tag: \"You can run across the grass, ___ you must freeze when tagged.\" Which connecting word fits the twist? Point, tap, or say one word to answer.",
-    "You want to explain a twist in freeze tag: \"You can run across the grass, ___ you must freeze when tagged.\" Which connecting word fits the twist? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper link chains, connecting-word cards (and, but, or, so, because), and short sentence strips on the table, you want to explain a twist in freeze tag: \"You can run across the grass, ___ you must freeze when tagged.\" Which connecting word fits the twist? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1g-show", title: "Join ideas with connecting words: show what you know",
     skillId: S_ccssWriting1L1g, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1g","rubric-cards","help-cards"],
@@ -1275,10 +1102,8 @@ const activities: Activity[] = [
   }, [
     "Combine these two short sentences into one smooth sentence showing a reason: \"Lina smiled wide. Her bean sprout finally popped up.\" Take your time; one step at a time with read-aloud available.",
     "Combine these two short sentences into one smooth sentence showing a reason: \"Lina smiled wide. Her bean sprout finally popped up.\" Point, tap, or say one word to answer.",
-    "Combine these two short sentences into one smooth sentence showing a reason: \"Lina smiled wide. Her bean sprout finally popped up.\" Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper link chains, connecting-word cards (and, but, or, so, because), and short sentence strips on the table, combine these two short sentences into one smooth sentence showing a reason: \"Lina smiled wide. Her bean sprout finally popped up.\" Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1h-instruction", title: "Pick the little pointer words: watch and learn",
     skillId: S_ccssWriting1L1h, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1h","steps"],
@@ -1286,10 +1111,8 @@ const activities: Activity[] = [
   }, [
     "Little pointer words sit right in front of naming words to help readers zoom in on the right thing. Use 'a' before a word that starts with a consonant sound, like 'a banana' or 'a wagon,' and use 'an' before a word that starts with a vowel sound (a, e, i, o, u), like 'an apple' or 'an umbrella.' Use 'this' (one) and 'these' (many) for things close enough to touch, and use 'that' (one) and 'those' (many) for things farther away across the room. One step at a time: we look at one example first, then review the key idea together.",
     "Little pointer words sit right in front of naming words to help readers zoom in on the right thing. Use 'a' before a word that starts with a consonant sound, like 'a banana' or 'a wagon,' and use 'an' before a word that starts with a vowel sound (a, e, i, o, u), like 'an apple' or 'an umbrella.' Use 'this' (one) and 'these' (many) for things close enough to touch, and use 'that' (one) and 'those' (many) for things farther away across the room. Watch and listen; tap, point, or say one word when ready.",
-    "Little pointer words sit right in front of naming words to help readers zoom in on the right thing. Use 'a' before a word that starts with a consonant sound, like 'a banana' or 'a wagon,' and use 'an' before a word that starts with a vowel sound (a, e, i, o, u), like 'an apple' or 'an umbrella.' Use 'this' (one) and 'these' (many) for things close enough to touch, and use 'that' (one) and 'those' (many) for things farther away across the room. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real near-and-far classroom objects, pointer-word cards (a, an, the, this, that, these, those), and snack pictures mirroring the board while reading aloud one step at a time; no response required yet. Say: Little pointer words sit right in front of naming words to help readers zoom in on the right thing. Use 'a' before a word that starts with a consonant sound, like 'a banana' or 'a wagon,' and use 'an' before a word that starts with a vowel sound (a, e, i, o, u), like 'an apple' or 'an umbrella.' Use 'this' (one) and 'these' (many) for things close enough to touch, and use 'that' (one) and 'those' (many) for things farther away across the room.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1h-guided", title: "Pick the little pointer words: try it together",
     skillId: S_ccssWriting1L1h, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1h","steps"],
@@ -1298,10 +1121,8 @@ const activities: Activity[] = [
   }, [
     "Look at the word \"orange,\" which starts with a vowel sound. Which little word belongs right in front of it? Take your time; one step at a time with read-aloud available.",
     "Look at the word \"orange,\" which starts with a vowel sound. Which little word belongs right in front of it? Point, tap, or say one word to answer.",
-    "Look at the word \"orange,\" which starts with a vowel sound. Which little word belongs right in front of it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real near-and-far classroom objects, pointer-word cards (a, an, the, this, that, these, those), and snack pictures on the table, look at the word \"orange,\" which starts with a vowel sound. Which little word belongs right in front of it? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1h-independent", title: "Pick the little pointer words: your turn",
     skillId: S_ccssWriting1L1h, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1h"],
@@ -1311,10 +1132,8 @@ const activities: Activity[] = [
   }, [
     "You are holding ONE shiny red crayon right in your hand. Which sentence points to it cleanly? Take your time; one step at a time with read-aloud available.",
     "You are holding ONE shiny red crayon right in your hand. Which sentence points to it cleanly? Point, tap, or say one word to answer.",
-    "You are holding ONE shiny red crayon right in your hand. Which sentence points to it cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real near-and-far classroom objects, pointer-word cards (a, an, the, this, that, these, those), and snack pictures on the table, you are holding ONE shiny red crayon right in your hand. Which sentence points to it cleanly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1h-match", title: "Pick the little pointer words: sort and match",
     skillId: S_ccssWriting1L1h, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1h"],
@@ -1329,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "Match each naming phrase to the pointer word that fits sound, distance, or number. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each naming phrase to the pointer word that fits sound, distance, or number. Point, tap, or slide each card to its partner.",
-    "Match each naming phrase to the pointer word that fits sound, distance, or number. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real near-and-far classroom objects, pointer-word cards (a, an, the, this, that, these, those), and snack pictures on the table, match each naming phrase to the pointer word that fits sound, distance, or number. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1h-check", title: "Pick the little pointer words: quick check",
     skillId: S_ccssWriting1L1h, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1h","rubric-cards"],
@@ -1342,10 +1159,8 @@ const activities: Activity[] = [
   }, [
     "Which snack list uses 'a' and 'an' correctly before every food word? Take your time; one step at a time with read-aloud available.",
     "Which snack list uses 'a' and 'an' correctly before every food word? Point, tap, or say one word to answer.",
-    "Which snack list uses 'a' and 'an' correctly before every food word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real near-and-far classroom objects, pointer-word cards (a, an, the, this, that, these, those), and snack pictures on the table, which snack list uses 'a' and 'an' correctly before every food word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1h-reteach", title: "Pick the little pointer words: another way in",
     skillId: S_ccssWriting1L1h, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1h","steps"],
@@ -1353,10 +1168,8 @@ const activities: Activity[] = [
   }, [
     "Test 'a' and 'an' with your ears: say 'a umbrella'—notice how your voice bumps in the middle! Now say 'an umbrella'—the n acts like a smooth stepping-stone into the vowel sound. Next, stretch your arms out for distance: pull your hands close to your chest for 'this' (one) and 'these' (many), then point across the room for 'that' (one) and 'those' (many). One step at a time: we look at one example first, then review the key idea together.",
     "Test 'a' and 'an' with your ears: say 'a umbrella'—notice how your voice bumps in the middle! Now say 'an umbrella'—the n acts like a smooth stepping-stone into the vowel sound. Next, stretch your arms out for distance: pull your hands close to your chest for 'this' (one) and 'these' (many), then point across the room for 'that' (one) and 'those' (many). Watch and listen; tap, point, or say one word when ready.",
-    "Test 'a' and 'an' with your ears: say 'a umbrella'—notice how your voice bumps in the middle! Now say 'an umbrella'—the n acts like a smooth stepping-stone into the vowel sound. Next, stretch your arms out for distance: pull your hands close to your chest for 'this' (one) and 'these' (many), then point across the room for 'that' (one) and 'those' (many). Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real near-and-far classroom objects, pointer-word cards (a, an, the, this, that, these, those), and snack pictures mirroring the board while reading aloud one step at a time; no response required yet. Say: Test 'a' and 'an' with your ears: say 'a umbrella'—notice how your voice bumps in the middle! Now say 'an umbrella'—the n acts like a smooth stepping-stone into the vowel sound. Next, stretch your arms out for distance: pull your hands close to your chest for 'this' (one) and 'these' (many), then point across the room for 'that' (one) and 'those' (many).",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1h-transfer", title: "Pick the little pointer words: helping at the classroom art shelf",
     skillId: S_ccssWriting1L1h, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -1367,10 +1180,8 @@ const activities: Activity[] = [
   }, [
     "You are pointing across the room toward a row of tall paintbrushes on the high counter. Which sentence points accurately to those far-away brushes? Take your time; one step at a time with read-aloud available.",
     "You are pointing across the room toward a row of tall paintbrushes on the high counter. Which sentence points accurately to those far-away brushes? Point, tap, or say one word to answer.",
-    "You are pointing across the room toward a row of tall paintbrushes on the high counter. Which sentence points accurately to those far-away brushes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real near-and-far classroom objects, pointer-word cards (a, an, the, this, that, these, those), and snack pictures on the table, you are pointing across the room toward a row of tall paintbrushes on the high counter. Which sentence points accurately to those far-away brushes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1h-show", title: "Pick the little pointer words: show what you know",
     skillId: S_ccssWriting1L1h, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1h","rubric-cards","help-cards"],
@@ -1381,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "Choose the sentence that uses BOTH \"an\" before a vowel sound and the right near pointer for one book in your lap. Take your time; one step at a time with read-aloud available.",
     "Choose the sentence that uses BOTH \"an\" before a vowel sound and the right near pointer for one book in your lap. Point, tap, or say one word to answer.",
-    "Choose the sentence that uses BOTH \"an\" before a vowel sound and the right near pointer for one book in your lap. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real near-and-far classroom objects, pointer-word cards (a, an, the, this, that, these, those), and snack pictures on the table, choose the sentence that uses BOTH \"an\" before a vowel sound and the right near pointer for one book in your lap. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1i-instruction", title: "Use position words that tell more: watch and learn",
     skillId: S_ccssWriting1L1i, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1i","steps"],
@@ -1392,10 +1201,8 @@ const activities: Activity[] = [
   }, [
     "Position and time words—called prepositions—tell readers exactly where something moves or when an event happens. You already know 'in' and 'on,' and first-grade writers also use richer words like 'toward,' 'during,' 'beyond,' 'between,' and 'through.' Saying 'The puppy trotted toward the gate' shows direction, 'during lunch' tells while lunch is happening, and 'beyond the fence' tells that something sits farther past the fence. One step at a time: we look at one example first, then review the key idea together.",
     "Position and time words—called prepositions—tell readers exactly where something moves or when an event happens. You already know 'in' and 'on,' and first-grade writers also use richer words like 'toward,' 'during,' 'beyond,' 'between,' and 'through.' Saying 'The puppy trotted toward the gate' shows direction, 'during lunch' tells while lunch is happening, and 'beyond the fence' tells that something sits farther past the fence. Watch and listen; tap, point, or say one word when ready.",
-    "Position and time words—called prepositions—tell readers exactly where something moves or when an event happens. You already know 'in' and 'on,' and first-grade writers also use richer words like 'toward,' 'during,' 'beyond,' 'between,' and 'through.' Saying 'The puppy trotted toward the gate' shows direction, 'during lunch' tells while lunch is happening, and 'beyond the fence' tells that something sits farther past the fence. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real toy animal figure, cardboard tunnel, schedule cards, and preposition word tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Position and time words—called prepositions—tell readers exactly where something moves or when an event happens. You already know 'in' and 'on,' and first-grade writers also use richer words like 'toward,' 'during,' 'beyond,' 'between,' and 'through.' Saying 'The puppy trotted toward the gate' shows direction, 'during lunch' tells while lunch is happening, and 'beyond the fence' tells that something sits farther past the fence.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1i-guided", title: "Use position words that tell more: try it together",
     skillId: S_ccssWriting1L1i, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1i","steps"],
@@ -1404,10 +1211,8 @@ const activities: Activity[] = [
   }, [
     "A paper boat floats closer and closer to the wooden bridge. Which word completes the sentence? \"The boat drifted ___ the bridge.\" Take your time; one step at a time with read-aloud available.",
     "A paper boat floats closer and closer to the wooden bridge. Which word completes the sentence? \"The boat drifted ___ the bridge.\" Point, tap, or say one word to answer.",
-    "A paper boat floats closer and closer to the wooden bridge. Which word completes the sentence? \"The boat drifted ___ the bridge.\" Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real toy animal figure, cardboard tunnel, schedule cards, and preposition word tiles on the table, a paper boat floats closer and closer to the wooden bridge. Which word completes the sentence? \"The boat drifted ___ the bridge.\" Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1i-independent", title: "Use position words that tell more: your turn",
     skillId: S_ccssWriting1L1i, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1i"],
@@ -1417,10 +1222,8 @@ const activities: Activity[] = [
   }, [
     "We read quietly while the afternoon rain falls outside. Which sentence uses \"during\" to tell WHEN we read? Take your time; one step at a time with read-aloud available.",
     "We read quietly while the afternoon rain falls outside. Which sentence uses \"during\" to tell WHEN we read? Point, tap, or say one word to answer.",
-    "We read quietly while the afternoon rain falls outside. Which sentence uses \"during\" to tell WHEN we read? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real toy animal figure, cardboard tunnel, schedule cards, and preposition word tiles on the table, we read quietly while the afternoon rain falls outside. Which sentence uses \"during\" to tell WHEN we read? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1i-match", title: "Use position words that tell more: sort and match",
     skillId: S_ccssWriting1L1i, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1i"],
@@ -1435,10 +1238,8 @@ const activities: Activity[] = [
   }, [
     "Match each position or time word to the picture clue it describes. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each position or time word to the picture clue it describes. Point, tap, or slide each card to its partner.",
-    "Match each position or time word to the picture clue it describes. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real toy animal figure, cardboard tunnel, schedule cards, and preposition word tiles on the table, match each position or time word to the picture clue it describes. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1i-check", title: "Use position words that tell more: quick check",
     skillId: S_ccssWriting1L1i, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1i","rubric-cards"],
@@ -1448,10 +1249,8 @@ const activities: Activity[] = [
   }, [
     "Look at the trail map: the stream is farther past the big pine tree. Which sentence describes where the stream is? Take your time; one step at a time with read-aloud available.",
     "Look at the trail map: the stream is farther past the big pine tree. Which sentence describes where the stream is? Point, tap, or say one word to answer.",
-    "Look at the trail map: the stream is farther past the big pine tree. Which sentence describes where the stream is? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real toy animal figure, cardboard tunnel, schedule cards, and preposition word tiles on the table, look at the trail map: the stream is farther past the big pine tree. Which sentence describes where the stream is? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1i-reteach", title: "Use position words that tell more: another way in",
     skillId: S_ccssWriting1L1i, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1i","steps"],
@@ -1459,10 +1258,8 @@ const activities: Activity[] = [
   }, [
     "Let's act out each word with a small toy fox and a shoebox! Walk the fox closer to the box—that is 'toward the box.' Tuck the fox farther past the box on the far side—that is 'beyond the box.' Now clap softly while I hum a short tune—you clapped 'during the song.' Acting or moving a figure makes every position word easy to picture before you write it. One step at a time: we look at one example first, then review the key idea together.",
     "Let's act out each word with a small toy fox and a shoebox! Walk the fox closer to the box—that is 'toward the box.' Tuck the fox farther past the box on the far side—that is 'beyond the box.' Now clap softly while I hum a short tune—you clapped 'during the song.' Acting or moving a figure makes every position word easy to picture before you write it. Watch and listen; tap, point, or say one word when ready.",
-    "Let's act out each word with a small toy fox and a shoebox! Walk the fox closer to the box—that is 'toward the box.' Tuck the fox farther past the box on the far side—that is 'beyond the box.' Now clap softly while I hum a short tune—you clapped 'during the song.' Acting or moving a figure makes every position word easy to picture before you write it. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real toy animal figure, cardboard tunnel, schedule cards, and preposition word tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's act out each word with a small toy fox and a shoebox! Walk the fox closer to the box—that is 'toward the box.' Tuck the fox farther past the box on the far side—that is 'beyond the box.' Now clap softly while I hum a short tune—you clapped 'during the song.' Acting or moving a figure makes every position word easy to picture before you write it.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1i-transfer", title: "Use position words that tell more: giving directions on a school map",
     skillId: S_ccssWriting1L1i, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -1473,10 +1270,8 @@ const activities: Activity[] = [
   }, [
     "A new student asks how to walk to the music room, which is past the gym. Which sentence uses a clear position word to help? Take your time; one step at a time with read-aloud available.",
     "A new student asks how to walk to the music room, which is past the gym. Which sentence uses a clear position word to help? Point, tap, or say one word to answer.",
-    "A new student asks how to walk to the music room, which is past the gym. Which sentence uses a clear position word to help? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real toy animal figure, cardboard tunnel, schedule cards, and preposition word tiles on the table, a new student asks how to walk to the music room, which is past the gym. Which sentence uses a clear position word to help? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1i-show", title: "Use position words that tell more: show what you know",
     skillId: S_ccssWriting1L1i, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1i","rubric-cards","help-cards"],
@@ -1487,10 +1282,8 @@ const activities: Activity[] = [
   }, [
     "Choose the sentence that uses BOTH a direction word and a time word correctly. Take your time; one step at a time with read-aloud available.",
     "Choose the sentence that uses BOTH a direction word and a time word correctly. Point, tap, or say one word to answer.",
-    "Choose the sentence that uses BOTH a direction word and a time word correctly. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real toy animal figure, cardboard tunnel, schedule cards, and preposition word tiles on the table, choose the sentence that uses BOTH a direction word and a time word correctly. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1j-instruction", title: "Build and grow four kinds of sentences: watch and learn",
     skillId: S_ccssWriting1L1j, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1j","steps"],
@@ -1498,10 +1291,8 @@ const activities: Activity[] = [
   }, [
     "Writers use four different kinds of sentences to share ideas clearly! A telling sentence shares a fact and ends with a period; an asking sentence asks a question and ends with a question mark; a command gives a polite direction and ends with a period; and an exclaiming sentence shows big excitement or surprise and ends with an exclamation point. We can also grow short sentences into compound sentences by hooking two complete ideas together with and, but, or so. One step at a time: we look at one example first, then review the key idea together.",
     "Writers use four different kinds of sentences to share ideas clearly! A telling sentence shares a fact and ends with a period; an asking sentence asks a question and ends with a question mark; a command gives a polite direction and ends with a period; and an exclaiming sentence shows big excitement or surprise and ends with an exclamation point. We can also grow short sentences into compound sentences by hooking two complete ideas together with and, but, or so. Watch and listen; tap, point, or say one word when ready.",
-    "Writers use four different kinds of sentences to share ideas clearly! A telling sentence shares a fact and ends with a period; an asking sentence asks a question and ends with a question mark; a command gives a polite direction and ends with a period; and an exclaiming sentence shows big excitement or surprise and ends with an exclamation point. We can also grow short sentences into compound sentences by hooking two complete ideas together with and, but, or so. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four-sentence-type cards (period, question mark, exclamation point), conjunction strips, and word tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Writers use four different kinds of sentences to share ideas clearly! A telling sentence shares a fact and ends with a period; an asking sentence asks a question and ends with a question mark; a command gives a polite direction and ends with a period; and an exclaiming sentence shows big excitement or surprise and ends with an exclamation point. We can also grow short sentences into compound sentences by hooking two complete ideas together with and, but, or so.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1j-guided", title: "Build and grow four kinds of sentences: try it together",
     skillId: S_ccssWriting1L1j, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1j","steps"],
@@ -1510,10 +1301,8 @@ const activities: Activity[] = [
   }, [
     "You want to write an ASKING sentence to find out what game your partner wants to play. Which sentence asks a complete question? Take your time; one step at a time with read-aloud available.",
     "You want to write an ASKING sentence to find out what game your partner wants to play. Which sentence asks a complete question? Point, tap, or say one word to answer.",
-    "You want to write an ASKING sentence to find out what game your partner wants to play. Which sentence asks a complete question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-sentence-type cards (period, question mark, exclamation point), conjunction strips, and word tiles on the table, you want to write an ASKING sentence to find out what game your partner wants to play. Which sentence asks a complete question? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1j-independent", title: "Build and grow four kinds of sentences: your turn",
     skillId: S_ccssWriting1L1j, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1j"],
@@ -1523,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence is a polite COMMAND telling someone what action to take in the classroom? Take your time; one step at a time with read-aloud available.",
     "Which sentence is a polite COMMAND telling someone what action to take in the classroom? Point, tap, or say one word to answer.",
-    "Which sentence is a polite COMMAND telling someone what action to take in the classroom? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-sentence-type cards (period, question mark, exclamation point), conjunction strips, and word tiles on the table, which sentence is a polite COMMAND telling someone what action to take in the classroom? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1j-match", title: "Build and grow four kinds of sentences: sort and match",
     skillId: S_ccssWriting1L1j, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1j"],
@@ -1541,10 +1328,8 @@ const activities: Activity[] = [
   }, [
     "Sort each complete sentence into the kind of sentence it is. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each complete sentence into the kind of sentence it is. Point, tap, or slide each card to its partner.",
-    "Sort each complete sentence into the kind of sentence it is. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real four-sentence-type cards (period, question mark, exclamation point), conjunction strips, and word tiles on the table, sort each complete sentence into the kind of sentence it is. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1j-check", title: "Build and grow four kinds of sentences: quick check",
     skillId: S_ccssWriting1L1j, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1j","rubric-cards"],
@@ -1554,10 +1339,8 @@ const activities: Activity[] = [
   }, [
     "Stretch these two simple sentences into one complete compound sentence: \"The bell rang. We lined up by the door.\" Take your time; one step at a time with read-aloud available.",
     "Stretch these two simple sentences into one complete compound sentence: \"The bell rang. We lined up by the door.\" Point, tap, or say one word to answer.",
-    "Stretch these two simple sentences into one complete compound sentence: \"The bell rang. We lined up by the door.\" Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-sentence-type cards (period, question mark, exclamation point), conjunction strips, and word tiles on the table, stretch these two simple sentences into one complete compound sentence: \"The bell rang. We lined up by the door.\" Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1j-reteach", title: "Build and grow four kinds of sentences: another way in",
     skillId: S_ccssWriting1L1j, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-1j","steps"],
@@ -1565,10 +1348,8 @@ const activities: Activity[] = [
   }, [
     "Let's match each sentence kind to a hand sign! Put a calm flat palm down for a telling sentence (.), cup your hand by your ear for an asking sentence (?), point politely toward a task for a command (.), and raise both hands high for an exclaiming sentence (!). Then take two short telling sentences and snap them together with a joining word card—and, but, or so—to hear how your sentence stretches without losing a complete thought. One step at a time: we look at one example first, then review the key idea together.",
     "Let's match each sentence kind to a hand sign! Put a calm flat palm down for a telling sentence (.), cup your hand by your ear for an asking sentence (?), point politely toward a task for a command (.), and raise both hands high for an exclaiming sentence (!). Then take two short telling sentences and snap them together with a joining word card—and, but, or so—to hear how your sentence stretches without losing a complete thought. Watch and listen; tap, point, or say one word when ready.",
-    "Let's match each sentence kind to a hand sign! Put a calm flat palm down for a telling sentence (.), cup your hand by your ear for an asking sentence (?), point politely toward a task for a command (.), and raise both hands high for an exclaiming sentence (!). Then take two short telling sentences and snap them together with a joining word card—and, but, or so—to hear how your sentence stretches without losing a complete thought. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four-sentence-type cards (period, question mark, exclamation point), conjunction strips, and word tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's match each sentence kind to a hand sign! Put a calm flat palm down for a telling sentence (.), cup your hand by your ear for an asking sentence (?), point politely toward a task for a command (.), and raise both hands high for an exclaiming sentence (!). Then take two short telling sentences and snap them together with a joining word card—and, but, or so—to hear how your sentence stretches without losing a complete thought.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1j-transfer", title: "Build and grow four kinds of sentences: writing a classroom pet care poster",
     skillId: S_ccssWriting1L1j, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -1579,10 +1360,8 @@ const activities: Activity[] = [
   }, [
     "You want to stretch a short sentence about feeding the class goldfish into a compound sentence. Which poster line combines two complete thoughts with 'and'? Take your time; one step at a time with read-aloud available.",
     "You want to stretch a short sentence about feeding the class goldfish into a compound sentence. Which poster line combines two complete thoughts with 'and'? Point, tap, or say one word to answer.",
-    "You want to stretch a short sentence about feeding the class goldfish into a compound sentence. Which poster line combines two complete thoughts with 'and'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-sentence-type cards (period, question mark, exclamation point), conjunction strips, and word tiles on the table, you want to stretch a short sentence about feeding the class goldfish into a compound sentence. Which poster line combines two complete thoughts with 'and'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-1j-show", title: "Build and grow four kinds of sentences: show what you know",
     skillId: S_ccssWriting1L1j, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-1j","rubric-cards","help-cards"],
@@ -1593,10 +1372,8 @@ const activities: Activity[] = [
   }, [
     "You just spotted a baby turtle hatching on the nature video and want to write an EXCLAIMING sentence. Which complete sentence fits best? Take your time; one step at a time with read-aloud available.",
     "You just spotted a baby turtle hatching on the nature video and want to write an EXCLAIMING sentence. Which complete sentence fits best? Point, tap, or say one word to answer.",
-    "You just spotted a baby turtle hatching on the nature video and want to write an EXCLAIMING sentence. Which complete sentence fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-sentence-type cards (period, question mark, exclamation point), conjunction strips, and word tiles on the table, you just spotted a baby turtle hatching on the nature video and want to write an EXCLAIMING sentence. Which complete sentence fits best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2-instruction", title: "Follow the writing rules all through a piece: watch and learn",
     skillId: S_ccssWriting1L2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2","steps"],
@@ -1605,10 +1382,8 @@ const activities: Activity[] = [
   }, [
     "After we finish writing our ideas, we put on our editor glasses and check the whole piece from start to finish! Our Grade 1 writing-rules checklist has three quick stops: (1) check capitals at the start of every sentence and on special names like people and days of the week; (2) check stop marks at the end of every sentence and commas in dates or lists; and (3) check the spelling of pattern words and sight words we know. Fixing those slips turns a rough draft into clean writing everyone enjoys reading. One step at a time: we look at one example first, then review the key idea together.",
     "After we finish writing our ideas, we put on our editor glasses and check the whole piece from start to finish! Our Grade 1 writing-rules checklist has three quick stops: (1) check capitals at the start of every sentence and on special names like people and days of the week; (2) check stop marks at the end of every sentence and commas in dates or lists; and (3) check the spelling of pattern words and sight words we know. Fixing those slips turns a rough draft into clean writing everyone enjoys reading. Watch and listen; tap, point, or say one word when ready.",
-    "After we finish writing our ideas, we put on our editor glasses and check the whole piece from start to finish! Our Grade 1 writing-rules checklist has three quick stops: (1) check capitals at the start of every sentence and on special names like people and days of the week; (2) check stop marks at the end of every sentence and commas in dates or lists; and (3) check the spelling of pattern words and sight words we know. Fixing those slips turns a rough draft into clean writing everyone enjoys reading. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-step editing checklist card, colored highlight strips, draft sentences, and pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: After we finish writing our ideas, we put on our editor glasses and check the whole piece from start to finish! Our Grade 1 writing-rules checklist has three quick stops: (1) check capitals at the start of every sentence and on special names like people and days of the week; (2) check stop marks at the end of every sentence and commas in dates or lists; and (3) check the spelling of pattern words and sight words we know. Fixing those slips turns a rough draft into clean writing everyone enjoys reading.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2-guided", title: "Follow the writing rules all through a piece: try it together",
     skillId: S_ccssWriting1L2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2","steps"],
@@ -1618,10 +1393,8 @@ const activities: Activity[] = [
   }, [
     "Look at the first sentence on our writing board: \"my friend sam has a red kite.\" Which two words need capital letters? Take your time; one step at a time with read-aloud available.",
     "Look at the first sentence on our writing board: \"my friend sam has a red kite.\" Which two words need capital letters? Point, tap, or say one word to answer.",
-    "Look at the first sentence on our writing board: \"my friend sam has a red kite.\" Which two words need capital letters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-step editing checklist card, colored highlight strips, draft sentences, and pencils on the table, look at the first sentence on our writing board: \"my friend sam has a red kite.\" Which two words need capital letters? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2-independent", title: "Follow the writing rules all through a piece: your turn",
     skillId: S_ccssWriting1L2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2"],
@@ -1632,10 +1405,8 @@ const activities: Activity[] = [
   }, [
     "Look at the second sentence on our writing board: \"we fly it on sunday\" Which editing plan follows every Grade 1 writing rule? Take your time; one step at a time with read-aloud available.",
     "Look at the second sentence on our writing board: \"we fly it on sunday\" Which editing plan follows every Grade 1 writing rule? Point, tap, or say one word to answer.",
-    "Look at the second sentence on our writing board: \"we fly it on sunday\" Which editing plan follows every Grade 1 writing rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-step editing checklist card, colored highlight strips, draft sentences, and pencils on the table, look at the second sentence on our writing board: \"we fly it on sunday\" Which editing plan follows every Grade 1 writing rule? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2-match", title: "Follow the writing rules all through a piece: sort and match",
     skillId: S_ccssWriting1L2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2"],
@@ -1651,10 +1422,8 @@ const activities: Activity[] = [
   }, [
     "Match each slip found in a student draft to the writing rule that fixes it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each slip found in a student draft to the writing rule that fixes it. Point, tap, or slide each card to its partner.",
-    "Match each slip found in a student draft to the writing rule that fixes it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three-step editing checklist card, colored highlight strips, draft sentences, and pencils on the table, match each slip found in a student draft to the writing rule that fixes it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2-check", title: "Follow the writing rules all through a piece: quick check",
     skillId: S_ccssWriting1L2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2","rubric-cards"],
@@ -1665,10 +1434,8 @@ const activities: Activity[] = [
   }, [
     "Read this short piece carefully: \"Today is Friday. i packed a plum, a roll, and milk. My teacher said we can eat outside.\" Which single fix makes the whole piece right? Take your time; one step at a time with read-aloud available.",
     "Read this short piece carefully: \"Today is Friday. i packed a plum, a roll, and milk. My teacher said we can eat outside.\" Which single fix makes the whole piece right? Point, tap, or say one word to answer.",
-    "Read this short piece carefully: \"Today is Friday. i packed a plum, a roll, and milk. My teacher said we can eat outside.\" Which single fix makes the whole piece right? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-step editing checklist card, colored highlight strips, draft sentences, and pencils on the table, read this short piece carefully: \"Today is Friday. i packed a plum, a roll, and milk. My teacher said we can eat outside.\" Which single fix makes the whole piece right? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2-reteach", title: "Follow the writing rules all through a piece: another way in",
     skillId: S_ccssWriting1L2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2","steps"],
@@ -1677,10 +1444,8 @@ const activities: Activity[] = [
   }, [
     "Trying to check every rule at once can feel like juggling, so let's read our piece three calm times with one job per pass! First pass: touch every sentence start, the word I, and every special name to check capitals. Second pass: touch the end of every sentence to make sure a period, question mark, or exclamation point is sitting there. Third pass: scan each word for spellings you know. One pass at a time catches slips gently and clearly. One step at a time: we look at one example first, then review the key idea together.",
     "Trying to check every rule at once can feel like juggling, so let's read our piece three calm times with one job per pass! First pass: touch every sentence start, the word I, and every special name to check capitals. Second pass: touch the end of every sentence to make sure a period, question mark, or exclamation point is sitting there. Third pass: scan each word for spellings you know. One pass at a time catches slips gently and clearly. Watch and listen; tap, point, or say one word when ready.",
-    "Trying to check every rule at once can feel like juggling, so let's read our piece three calm times with one job per pass! First pass: touch every sentence start, the word I, and every special name to check capitals. Second pass: touch the end of every sentence to make sure a period, question mark, or exclamation point is sitting there. Third pass: scan each word for spellings you know. One pass at a time catches slips gently and clearly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-step editing checklist card, colored highlight strips, draft sentences, and pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: Trying to check every rule at once can feel like juggling, so let's read our piece three calm times with one job per pass! First pass: touch every sentence start, the word I, and every special name to check capitals. Second pass: touch the end of every sentence to make sure a period, question mark, or exclamation point is sitting there. Third pass: scan each word for spellings you know. One pass at a time catches slips gently and clearly.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2-transfer", title: "Follow the writing rules all through a piece: editing a class thank-you note",
     skillId: S_ccssWriting1L2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -1692,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "Before mailing a thank-you note to the librarian, you read this draft: \"thank you for the frog book, ms. lee\" Which editing fix makes the note ready to send? Take your time; one step at a time with read-aloud available.",
     "Before mailing a thank-you note to the librarian, you read this draft: \"thank you for the frog book, ms. lee\" Which editing fix makes the note ready to send? Point, tap, or say one word to answer.",
-    "Before mailing a thank-you note to the librarian, you read this draft: \"thank you for the frog book, ms. lee\" Which editing fix makes the note ready to send? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-step editing checklist card, colored highlight strips, draft sentences, and pencils on the table, before mailing a thank-you note to the librarian, you read this draft: \"thank you for the frog book, ms. lee\" Which editing fix makes the note ready to send? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2-show", title: "Follow the writing rules all through a piece: show what you know",
     skillId: S_ccssWriting1L2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2","rubric-cards","help-cards"],
@@ -1707,10 +1470,8 @@ const activities: Activity[] = [
   }, [
     "Edit this two-sentence draft all the way through: \"on tuesday we went to the zoo. maya sed the seals were funny\" Take your time; one step at a time with read-aloud available.",
     "Edit this two-sentence draft all the way through: \"on tuesday we went to the zoo. maya sed the seals were funny\" Point, tap, or say one word to answer.",
-    "Edit this two-sentence draft all the way through: \"on tuesday we went to the zoo. maya sed the seals were funny\" Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-step editing checklist card, colored highlight strips, draft sentences, and pencils on the table, edit this two-sentence draft all the way through: \"on tuesday we went to the zoo. maya sed the seals were funny\" Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2c-instruction", title: "Put commas in dates and lists: watch and learn",
     skillId: S_ccssWriting1L2c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2c","steps"],
@@ -1719,10 +1480,8 @@ const activities: Activity[] = [
   }, [
     "A comma is a small curved mark that sits low on the writing line and gives your reader a tiny breath! In Grade 1, commas do two important jobs. First, in a date, a comma sits right between the day number and the year—like May 14, 2026—so the two numbers do not smash into one huge number. Second, in a list of three or more single words, commas separate each item so they stay tidy—like apples, crackers, and napkins. One step at a time: we look at one example first, then review the key idea together.",
     "A comma is a small curved mark that sits low on the writing line and gives your reader a tiny breath! In Grade 1, commas do two important jobs. First, in a date, a comma sits right between the day number and the year—like May 14, 2026—so the two numbers do not smash into one huge number. Second, in a list of three or more single words, commas separate each item so they stay tidy—like apples, crackers, and napkins. Watch and listen; tap, point, or say one word when ready.",
-    "A comma is a small curved mark that sits low on the writing line and gives your reader a tiny breath! In Grade 1, commas do two important jobs. First, in a date, a comma sits right between the day number and the year—like May 14, 2026—so the two numbers do not smash into one huge number. Second, in a list of three or more single words, commas separate each item so they stay tidy—like apples, crackers, and napkins. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real comma macaroni tiles or sticky-note commas, calendar strips, and three-item list cards mirroring the board while reading aloud one step at a time; no response required yet. Say: A comma is a small curved mark that sits low on the writing line and gives your reader a tiny breath! In Grade 1, commas do two important jobs. First, in a date, a comma sits right between the day number and the year—like May 14, 2026—so the two numbers do not smash into one huge number. Second, in a list of three or more single words, commas separate each item so they stay tidy—like apples, crackers, and napkins.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2c-guided", title: "Put commas in dates and lists: try it together",
     skillId: S_ccssWriting1L2c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2c","steps"],
@@ -1732,10 +1491,8 @@ const activities: Activity[] = [
   }, [
     "You are writing today's date at the top of your journal page: October 9 2026. Where does the comma belong? Take your time; one step at a time with read-aloud available.",
     "You are writing today's date at the top of your journal page: October 9 2026. Where does the comma belong? Point, tap, or say one word to answer.",
-    "You are writing today's date at the top of your journal page: October 9 2026. Where does the comma belong? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real comma macaroni tiles or sticky-note commas, calendar strips, and three-item list cards on the table, you are writing today's date at the top of your journal page: October 9 2026. Where does the comma belong? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2c-independent", title: "Put commas in dates and lists: your turn",
     skillId: S_ccssWriting1L2c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2c"],
@@ -1746,10 +1503,8 @@ const activities: Activity[] = [
   }, [
     "You packed three school supplies in your desk box: pencils, crayons, and glue. Which sentence puts commas in the list cleanly? Take your time; one step at a time with read-aloud available.",
     "You packed three school supplies in your desk box: pencils, crayons, and glue. Which sentence puts commas in the list cleanly? Point, tap, or say one word to answer.",
-    "You packed three school supplies in your desk box: pencils, crayons, and glue. Which sentence puts commas in the list cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real comma macaroni tiles or sticky-note commas, calendar strips, and three-item list cards on the table, you packed three school supplies in your desk box: pencils, crayons, and glue. Which sentence puts commas in the list cleanly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2c-match", title: "Put commas in dates and lists: sort and match",
     skillId: S_ccssWriting1L2c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2c"],
@@ -1765,10 +1520,8 @@ const activities: Activity[] = [
   }, [
     "Match each draft to whether its comma is placed right or still needs a comma. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each draft to whether its comma is placed right or still needs a comma. Point, tap, or slide each card to its partner.",
-    "Match each draft to whether its comma is placed right or still needs a comma. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real comma macaroni tiles or sticky-note commas, calendar strips, and three-item list cards on the table, match each draft to whether its comma is placed right or still needs a comma. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2c-check", title: "Put commas in dates and lists: quick check",
     skillId: S_ccssWriting1L2c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2c","rubric-cards"],
@@ -1779,10 +1532,8 @@ const activities: Activity[] = [
   }, [
     "Look at the draft list sentence: \"We saw lions zebras, and bears.\" Where is the missing comma? Take your time; one step at a time with read-aloud available.",
     "Look at the draft list sentence: \"We saw lions zebras, and bears.\" Where is the missing comma? Point, tap, or say one word to answer.",
-    "Look at the draft list sentence: \"We saw lions zebras, and bears.\" Where is the missing comma? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real comma macaroni tiles or sticky-note commas, calendar strips, and three-item list cards on the table, look at the draft list sentence: \"We saw lions zebras, and bears.\" Where is the missing comma? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2c-reteach", title: "Put commas in dates and lists: another way in",
     skillId: S_ccssWriting1L2c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2c","steps"],
@@ -1791,10 +1542,8 @@ const activities: Activity[] = [
   }, [
     "Place three real objects in a row on your desk—a block, a spoon, and a cup—and put a tiny yellow comma tile right after each item before the next one. Read it aloud with a tiny pause at every comma: 'block (pause), spoon (pause), and cup.' Now lay out a month card, a number card, and a year card: tuck one comma tile between the two numbers so 14 and 2026 never turn into 142026! One step at a time: we look at one example first, then review the key idea together.",
     "Place three real objects in a row on your desk—a block, a spoon, and a cup—and put a tiny yellow comma tile right after each item before the next one. Read it aloud with a tiny pause at every comma: 'block (pause), spoon (pause), and cup.' Now lay out a month card, a number card, and a year card: tuck one comma tile between the two numbers so 14 and 2026 never turn into 142026! Watch and listen; tap, point, or say one word when ready.",
-    "Place three real objects in a row on your desk—a block, a spoon, and a cup—and put a tiny yellow comma tile right after each item before the next one. Read it aloud with a tiny pause at every comma: 'block (pause), spoon (pause), and cup.' Now lay out a month card, a number card, and a year card: tuck one comma tile between the two numbers so 14 and 2026 never turn into 142026! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real comma macaroni tiles or sticky-note commas, calendar strips, and three-item list cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Place three real objects in a row on your desk—a block, a spoon, and a cup—and put a tiny yellow comma tile right after each item before the next one. Read it aloud with a tiny pause at every comma: 'block (pause), spoon (pause), and cup.' Now lay out a month card, a number card, and a year card: tuck one comma tile between the two numbers so 14 and 2026 never turn into 142026!",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2c-transfer", title: "Put commas in dates and lists: writing a birthday invitation date and menu",
     skillId: S_ccssWriting1L2c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -1806,10 +1555,8 @@ const activities: Activity[] = [
   }, [
     "You are writing your party date (July 3 2026) on an invitation card. Which date has the comma in the exact right spot? Take your time; one step at a time with read-aloud available.",
     "You are writing your party date (July 3 2026) on an invitation card. Which date has the comma in the exact right spot? Point, tap, or say one word to answer.",
-    "You are writing your party date (July 3 2026) on an invitation card. Which date has the comma in the exact right spot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real comma macaroni tiles or sticky-note commas, calendar strips, and three-item list cards on the table, you are writing your party date (July 3 2026) on an invitation card. Which date has the comma in the exact right spot? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2c-show", title: "Put commas in dates and lists: show what you know",
     skillId: S_ccssWriting1L2c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2c","rubric-cards","help-cards"],
@@ -1821,10 +1568,8 @@ const activities: Activity[] = [
   }, [
     "Which journal entry puts commas in BOTH the date and the three-word list accurately? Take your time; one step at a time with read-aloud available.",
     "Which journal entry puts commas in BOTH the date and the three-word list accurately? Point, tap, or say one word to answer.",
-    "Which journal entry puts commas in BOTH the date and the three-word list accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real comma macaroni tiles or sticky-note commas, calendar strips, and three-item list cards on the table, which journal entry puts commas in BOTH the date and the three-word list accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2d-instruction", title: "Spell pattern words and tricky words right: watch and learn",
     skillId: S_ccssWriting1L2d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2d","steps"],
@@ -1832,10 +1577,8 @@ const activities: Activity[] = [
   }, [
     "Strong spellers use two smart tools: pattern power and heart-word memory! Many words follow reliable spelling patterns we already know—if you can spell 'hop,' you can swap the first letter to spell 'mop,' 'top,' and 'shop,' and you can tap every sound in CVC words like 'pig' or 'sun.' Other common words—like 'said,' 'they,' 'was,' and 'come'—have a tricky part that breaks the usual sound rule, so we learn that tricky part by heart. One step at a time: we look at one example first, then review the key idea together.",
     "Strong spellers use two smart tools: pattern power and heart-word memory! Many words follow reliable spelling patterns we already know—if you can spell 'hop,' you can swap the first letter to spell 'mop,' 'top,' and 'shop,' and you can tap every sound in CVC words like 'pig' or 'sun.' Other common words—like 'said,' 'they,' 'was,' and 'come'—have a tricky part that breaks the usual sound rule, so we learn that tricky part by heart. Watch and listen; tap, point, or say one word when ready.",
-    "Strong spellers use two smart tools: pattern power and heart-word memory! Many words follow reliable spelling patterns we already know—if you can spell 'hop,' you can swap the first letter to spell 'mop,' 'top,' and 'shop,' and you can tap every sound in CVC words like 'pig' or 'sun.' Other common words—like 'said,' 'they,' 'was,' and 'come'—have a tricky part that breaks the usual sound rule, so we learn that tricky part by heart. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real word-family flip strips, heart-word sight cards, letter tiles, and whiteboards mirroring the board while reading aloud one step at a time; no response required yet. Say: Strong spellers use two smart tools: pattern power and heart-word memory! Many words follow reliable spelling patterns we already know—if you can spell 'hop,' you can swap the first letter to spell 'mop,' 'top,' and 'shop,' and you can tap every sound in CVC words like 'pig' or 'sun.' Other common words—like 'said,' 'they,' 'was,' and 'come'—have a tricky part that breaks the usual sound rule, so we learn that tricky part by heart.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2d-guided", title: "Spell pattern words and tricky words right: try it together",
     skillId: S_ccssWriting1L2d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2d","steps"],
@@ -1844,10 +1587,8 @@ const activities: Activity[] = [
   }, [
     "If you know how to spell \"cake,\" which word uses the exact same -ake pattern for a yard tool? Take your time; one step at a time with read-aloud available.",
     "If you know how to spell \"cake,\" which word uses the exact same -ake pattern for a yard tool? Point, tap, or say one word to answer.",
-    "If you know how to spell \"cake,\" which word uses the exact same -ake pattern for a yard tool? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real word-family flip strips, heart-word sight cards, letter tiles, and whiteboards on the table, if you know how to spell \"cake,\" which word uses the exact same -ake pattern for a yard tool? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2d-independent", title: "Spell pattern words and tricky words right: your turn",
     skillId: S_ccssWriting1L2d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2d"],
@@ -1857,10 +1598,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence spells the common tricky word \"said\" AND the pattern word \"ship\" right? Take your time; one step at a time with read-aloud available.",
     "Which sentence spells the common tricky word \"said\" AND the pattern word \"ship\" right? Point, tap, or say one word to answer.",
-    "Which sentence spells the common tricky word \"said\" AND the pattern word \"ship\" right? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real word-family flip strips, heart-word sight cards, letter tiles, and whiteboards on the table, which sentence spells the common tricky word \"said\" AND the pattern word \"ship\" right? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2d-match", title: "Spell pattern words and tricky words right: sort and match",
     skillId: S_ccssWriting1L2d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2d"],
@@ -1875,10 +1614,8 @@ const activities: Activity[] = [
   }, [
     "Sort each word into Pattern Word (follows sounds or a word family) or Tricky Heart Word. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each word into Pattern Word (follows sounds or a word family) or Tricky Heart Word. Point, tap, or slide each card to its partner.",
-    "Sort each word into Pattern Word (follows sounds or a word family) or Tricky Heart Word. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real word-family flip strips, heart-word sight cards, letter tiles, and whiteboards on the table, sort each word into Pattern Word (follows sounds or a word family) or Tricky Heart Word. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2d-check", title: "Spell pattern words and tricky words right: quick check",
     skillId: S_ccssWriting1L2d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2d","rubric-cards"],
@@ -1888,10 +1625,8 @@ const activities: Activity[] = [
   }, [
     "Look at the draft sentence: \"Thay wuz at the pond.\" Which version fixes BOTH tricky irregular words? Take your time; one step at a time with read-aloud available.",
     "Look at the draft sentence: \"Thay wuz at the pond.\" Which version fixes BOTH tricky irregular words? Point, tap, or say one word to answer.",
-    "Look at the draft sentence: \"Thay wuz at the pond.\" Which version fixes BOTH tricky irregular words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real word-family flip strips, heart-word sight cards, letter tiles, and whiteboards on the table, look at the draft sentence: \"Thay wuz at the pond.\" Which version fixes BOTH tricky irregular words? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2d-reteach", title: "Spell pattern words and tricky words right: another way in",
     skillId: S_ccssWriting1L2d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2d","steps"],
@@ -1899,10 +1634,8 @@ const activities: Activity[] = [
   }, [
     "Let's map a tricky word together with sound boxes! Say 'said': three sounds—/s/, /e/, /d/. Put s in the first box and d in the last box—those two play fair! Now draw a tiny heart above the middle box and write 'ai' inside it, because 'ai' is the special heart part that says /e/ in 'said.' For pattern words like 'flag' or 'shed,' tap one finger per sound and match each sound straight to its letter or digraph. One step at a time: we look at one example first, then review the key idea together.",
     "Let's map a tricky word together with sound boxes! Say 'said': three sounds—/s/, /e/, /d/. Put s in the first box and d in the last box—those two play fair! Now draw a tiny heart above the middle box and write 'ai' inside it, because 'ai' is the special heart part that says /e/ in 'said.' For pattern words like 'flag' or 'shed,' tap one finger per sound and match each sound straight to its letter or digraph. Watch and listen; tap, point, or say one word when ready.",
-    "Let's map a tricky word together with sound boxes! Say 'said': three sounds—/s/, /e/, /d/. Put s in the first box and d in the last box—those two play fair! Now draw a tiny heart above the middle box and write 'ai' inside it, because 'ai' is the special heart part that says /e/ in 'said.' For pattern words like 'flag' or 'shed,' tap one finger per sound and match each sound straight to its letter or digraph. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real word-family flip strips, heart-word sight cards, letter tiles, and whiteboards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's map a tricky word together with sound boxes! Say 'said': three sounds—/s/, /e/, /d/. Put s in the first box and d in the last box—those two play fair! Now draw a tiny heart above the middle box and write 'ai' inside it, because 'ai' is the special heart part that says /e/ in 'said.' For pattern words like 'flag' or 'shed,' tap one finger per sound and match each sound straight to its letter or digraph.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2d-transfer", title: "Spell pattern words and tricky words right: writing a speech bubble in a comic",
     skillId: S_ccssWriting1L2d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -1913,10 +1646,8 @@ const activities: Activity[] = [
   }, [
     "You are writing a comic panel where a puppy talks to a duck. Which speech bubble spells both the tricky word and the pattern words right? Take your time; one step at a time with read-aloud available.",
     "You are writing a comic panel where a puppy talks to a duck. Which speech bubble spells both the tricky word and the pattern words right? Point, tap, or say one word to answer.",
-    "You are writing a comic panel where a puppy talks to a duck. Which speech bubble spells both the tricky word and the pattern words right? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real word-family flip strips, heart-word sight cards, letter tiles, and whiteboards on the table, you are writing a comic panel where a puppy talks to a duck. Which speech bubble spells both the tricky word and the pattern words right? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2d-show", title: "Spell pattern words and tricky words right: show what you know",
     skillId: S_ccssWriting1L2d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2d","rubric-cards","help-cards"],
@@ -1927,10 +1658,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher dictates: \"They made a red sled.\" Which choice spells every pattern word and tricky word accurately? Take your time; one step at a time with read-aloud available.",
     "Your teacher dictates: \"They made a red sled.\" Which choice spells every pattern word and tricky word accurately? Point, tap, or say one word to answer.",
-    "Your teacher dictates: \"They made a red sled.\" Which choice spells every pattern word and tricky word accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real word-family flip strips, heart-word sight cards, letter tiles, and whiteboards on the table, your teacher dictates: \"They made a red sled.\" Which choice spells every pattern word and tricky word accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2e-instruction", title: "Spell new words by their sounds: watch and learn",
     skillId: S_ccssWriting1L2e, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2e","steps"],
@@ -1938,10 +1667,8 @@ const activities: Activity[] = [
   }, [
     "What can you do when you want to write an exciting new word nobody has taught you yet—like 'dolphin,' 'pretzel,' or 'thunder'? Never get stuck or trade it for a boring word! Stretch the word out slowly like a rubber band, count each sound on your fingers from start to finish, and write a sensible letter or letter team for EVERY sound you hear. Even if the dictionary spells a tricky part differently later, showing every sound in order lets both you and your reader read your word back proudly. One step at a time: we look at one example first, then review the key idea together.",
     "What can you do when you want to write an exciting new word nobody has taught you yet—like 'dolphin,' 'pretzel,' or 'thunder'? Never get stuck or trade it for a boring word! Stretch the word out slowly like a rubber band, count each sound on your fingers from start to finish, and write a sensible letter or letter team for EVERY sound you hear. Even if the dictionary spells a tricky part differently later, showing every sound in order lets both you and your reader read your word back proudly. Watch and listen; tap, point, or say one word when ready.",
-    "What can you do when you want to write an exciting new word nobody has taught you yet—like 'dolphin,' 'pretzel,' or 'thunder'? Never get stuck or trade it for a boring word! Stretch the word out slowly like a rubber band, count each sound on your fingers from start to finish, and write a sensible letter or letter team for EVERY sound you hear. Even if the dictionary spells a tricky part differently later, showing every sound in order lets both you and your reader read your word back proudly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sound-stretching elastic band, Elkonin sound boxes, alphabet sound chart, and letter tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: What can you do when you want to write an exciting new word nobody has taught you yet—like 'dolphin,' 'pretzel,' or 'thunder'? Never get stuck or trade it for a boring word! Stretch the word out slowly like a rubber band, count each sound on your fingers from start to finish, and write a sensible letter or letter team for EVERY sound you hear. Even if the dictionary spells a tricky part differently later, showing every sound in order lets both you and your reader read your word back proudly.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2e-guided", title: "Spell new words by their sounds: try it together",
     skillId: S_ccssWriting1L2e, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2e","steps"],
@@ -1950,10 +1677,8 @@ const activities: Activity[] = [
   }, [
     "You want to write the untaught word \"blanket\" by stretching its sounds. Which attempt shows a sensible letter for every sound in order? Take your time; one step at a time with read-aloud available.",
     "You want to write the untaught word \"blanket\" by stretching its sounds. Which attempt shows a sensible letter for every sound in order? Point, tap, or say one word to answer.",
-    "You want to write the untaught word \"blanket\" by stretching its sounds. Which attempt shows a sensible letter for every sound in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sound-stretching elastic band, Elkonin sound boxes, alphabet sound chart, and letter tiles on the table, you want to write the untaught word \"blanket\" by stretching its sounds. Which attempt shows a sensible letter for every sound in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2e-independent", title: "Spell new words by their sounds: your turn",
     skillId: S_ccssWriting1L2e, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2e"],
@@ -1963,10 +1688,8 @@ const activities: Activity[] = [
   }, [
     "A first grader wants to write the word \"tiger\" in a jungle story and has not studied it yet. Which sound-based spelling shows EVERY sound in order so a reader can recognize it? Take your time; one step at a time with read-aloud available.",
     "A first grader wants to write the word \"tiger\" in a jungle story and has not studied it yet. Which sound-based spelling shows EVERY sound in order so a reader can recognize it? Point, tap, or say one word to answer.",
-    "A first grader wants to write the word \"tiger\" in a jungle story and has not studied it yet. Which sound-based spelling shows EVERY sound in order so a reader can recognize it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sound-stretching elastic band, Elkonin sound boxes, alphabet sound chart, and letter tiles on the table, a first grader wants to write the word \"tiger\" in a jungle story and has not studied it yet. Which sound-based spelling shows EVERY sound in order so a reader can recognize it? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2e-match", title: "Spell new words by their sounds: sort and match",
     skillId: S_ccssWriting1L2e, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2e"],
@@ -1981,10 +1704,8 @@ const activities: Activity[] = [
   }, [
     "Match each untaught word to the sound-spelling that shows every sound clearly in order. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each untaught word to the sound-spelling that shows every sound clearly in order. Point, tap, or slide each card to its partner.",
-    "Match each untaught word to the sound-spelling that shows every sound clearly in order. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real sound-stretching elastic band, Elkonin sound boxes, alphabet sound chart, and letter tiles on the table, match each untaught word to the sound-spelling that shows every sound clearly in order. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2e-check", title: "Spell new words by their sounds: quick check",
     skillId: S_ccssWriting1L2e, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2e","rubric-cards"],
@@ -1994,10 +1715,8 @@ const activities: Activity[] = [
   }, [
     "Look at three tries for the untaught word \"rainbow\": \"rnbo,\" \"ranbo,\" and \"bwr.\" Which try represents the clearest sequence of sounds from beginning to end? Take your time; one step at a time with read-aloud available.",
     "Look at three tries for the untaught word \"rainbow\": \"rnbo,\" \"ranbo,\" and \"bwr.\" Which try represents the clearest sequence of sounds from beginning to end? Point, tap, or say one word to answer.",
-    "Look at three tries for the untaught word \"rainbow\": \"rnbo,\" \"ranbo,\" and \"bwr.\" Which try represents the clearest sequence of sounds from beginning to end? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sound-stretching elastic band, Elkonin sound boxes, alphabet sound chart, and letter tiles on the table, look at three tries for the untaught word \"rainbow\": \"rnbo,\" \"ranbo,\" and \"bwr.\" Which try represents the clearest sequence of sounds from beginning to end? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2e-reteach", title: "Spell new words by their sounds: another way in",
     skillId: S_ccssWriting1L2e, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-l-2e","steps"],
@@ -2005,10 +1724,8 @@ const activities: Activity[] = [
   }, [
     "Hold an imaginary rubber band between your hands and pull it wide as you say 'penguin'—/p/ /e/ /n/ /g/ /w/ /i/ /n/. Tap one box on your paper for each sound and pick a letter from the alphabet sound chart to sit in each box. When you finish, put your finger under your word and read it back aloud or with your communication device—if a partner can guess 'penguin' right away, your sound-spelling worked! One step at a time: we look at one example first, then review the key idea together.",
     "Hold an imaginary rubber band between your hands and pull it wide as you say 'penguin'—/p/ /e/ /n/ /g/ /w/ /i/ /n/. Tap one box on your paper for each sound and pick a letter from the alphabet sound chart to sit in each box. When you finish, put your finger under your word and read it back aloud or with your communication device—if a partner can guess 'penguin' right away, your sound-spelling worked! Watch and listen; tap, point, or say one word when ready.",
-    "Hold an imaginary rubber band between your hands and pull it wide as you say 'penguin'—/p/ /e/ /n/ /g/ /w/ /i/ /n/. Tap one box on your paper for each sound and pick a letter from the alphabet sound chart to sit in each box. When you finish, put your finger under your word and read it back aloud or with your communication device—if a partner can guess 'penguin' right away, your sound-spelling worked! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sound-stretching elastic band, Elkonin sound boxes, alphabet sound chart, and letter tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Hold an imaginary rubber band between your hands and pull it wide as you say 'penguin'—/p/ /e/ /n/ /g/ /w/ /i/ /n/. Tap one box on your paper for each sound and pick a letter from the alphabet sound chart to sit in each box. When you finish, put your finger under your word and read it back aloud or with your communication device—if a partner can guess 'penguin' right away, your sound-spelling worked!",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2e-transfer", title: "Spell new words by their sounds: labeling a dinosaur museum picture",
     skillId: S_ccssWriting1L2e, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -2019,10 +1736,8 @@ const activities: Activity[] = [
   }, [
     "You drew a fossil and want to spell \"fossil\" by its sounds without a word bank. Which attempt captures every sound in order? Take your time; one step at a time with read-aloud available.",
     "You drew a fossil and want to spell \"fossil\" by its sounds without a word bank. Which attempt captures every sound in order? Point, tap, or say one word to answer.",
-    "You drew a fossil and want to spell \"fossil\" by its sounds without a word bank. Which attempt captures every sound in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sound-stretching elastic band, Elkonin sound boxes, alphabet sound chart, and letter tiles on the table, you drew a fossil and want to spell \"fossil\" by its sounds without a word bank. Which attempt captures every sound in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-l-2e-show", title: "Spell new words by their sounds: show what you know",
     skillId: S_ccssWriting1L2e, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-l-2e","rubric-cards","help-cards"],
@@ -2033,10 +1748,8 @@ const activities: Activity[] = [
   }, [
     "You want to write the word \"backpack\" in your camping story by listening to its sounds. Which sound-based spelling includes every sound clearly in order? Take your time; one step at a time with read-aloud available.",
     "You want to write the word \"backpack\" in your camping story by listening to its sounds. Which sound-based spelling includes every sound clearly in order? Point, tap, or say one word to answer.",
-    "You want to write the word \"backpack\" in your camping story by listening to its sounds. Which sound-based spelling includes every sound clearly in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sound-stretching elastic band, Elkonin sound boxes, alphabet sound chart, and letter tiles on the table, you want to write the word \"backpack\" in your camping story by listening to its sounds. Which sound-based spelling includes every sound clearly in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-2-instruction", title: "Informational writing: name a topic: watch and learn",
     skillId: S_ccssWriting1W2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-2","steps"],
@@ -2045,10 +1758,8 @@ const activities: Activity[] = [
   }, [
     "Informative writing teaches your reader true facts about a real topic! Every strong Grade 1 informative piece has three clear parts. First, name your topic right at the beginning so your reader knows what they will learn about. Next, share at least two true facts that stick to that topic—not guesses or unrelated stories. Finally, close with a wrap-up sentence about your topic so the piece feels complete instead of stopping suddenly. One step at a time: we look at one example first, then review the key idea together.",
     "Informative writing teaches your reader true facts about a real topic! Every strong Grade 1 informative piece has three clear parts. First, name your topic right at the beginning so your reader knows what they will learn about. Next, share at least two true facts that stick to that topic—not guesses or unrelated stories. Finally, close with a wrap-up sentence about your topic so the piece feels complete instead of stopping suddenly. Watch and listen; tap, point, or say one word when ready.",
-    "Informative writing teaches your reader true facts about a real topic! Every strong Grade 1 informative piece has three clear parts. First, name your topic right at the beginning so your reader knows what they will learn about. Next, share at least two true facts that stick to that topic—not guesses or unrelated stories. Finally, close with a wrap-up sentence about your topic so the piece feels complete instead of stopping suddenly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real topic-fact-closure planning mat, informational picture books, and sentence strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Informative writing teaches your reader true facts about a real topic! Every strong Grade 1 informative piece has three clear parts. First, name your topic right at the beginning so your reader knows what they will learn about. Next, share at least two true facts that stick to that topic—not guesses or unrelated stories. Finally, close with a wrap-up sentence about your topic so the piece feels complete instead of stopping suddenly.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-2-guided", title: "Informational writing: name a topic: try it together",
     skillId: S_ccssWriting1W2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-2","steps"],
@@ -2058,10 +1769,8 @@ const activities: Activity[] = [
   }, [
     "Look at the class animal book draft about turtles. Which sentence names the topic at the start? Take your time; one step at a time with read-aloud available.",
     "Look at the class animal book draft about turtles. Which sentence names the topic at the start? Point, tap, or say one word to answer.",
-    "Look at the class animal book draft about turtles. Which sentence names the topic at the start? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real topic-fact-closure planning mat, informational picture books, and sentence strips on the table, look at the class animal book draft about turtles. Which sentence names the topic at the start? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-2-independent", title: "Informational writing: name a topic: your turn",
     skillId: S_ccssWriting1W2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-2"],
@@ -2072,10 +1781,8 @@ const activities: Activity[] = [
   }, [
     "You are writing an informative piece about bees. You wrote: \"Honeybees are helpful insects. They make sweet honey inside hives.\" Which sentence adds another TRUE FACT that stays on topic? Take your time; one step at a time with read-aloud available.",
     "You are writing an informative piece about bees. You wrote: \"Honeybees are helpful insects. They make sweet honey inside hives.\" Which sentence adds another TRUE FACT that stays on topic? Point, tap, or say one word to answer.",
-    "You are writing an informative piece about bees. You wrote: \"Honeybees are helpful insects. They make sweet honey inside hives.\" Which sentence adds another TRUE FACT that stays on topic? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real topic-fact-closure planning mat, informational picture books, and sentence strips on the table, you are writing an informative piece about bees. You wrote: \"Honeybees are helpful insects. They make sweet honey inside hives.\" Which sentence adds another TRUE FACT that stays on topic? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-2-match", title: "Informational writing: name a topic: sort and match",
     skillId: S_ccssWriting1W2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-2"],
@@ -2091,10 +1798,8 @@ const activities: Activity[] = [
   }, [
     "Match each sentence from an informative piece about frogs to the part it plays. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each sentence from an informative piece about frogs to the part it plays. Point, tap, or slide each card to its partner.",
-    "Match each sentence from an informative piece about frogs to the part it plays. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real topic-fact-closure planning mat, informational picture books, and sentence strips on the table, match each sentence from an informative piece about frogs to the part it plays. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-2-check", title: "Informational writing: name a topic: quick check",
     skillId: S_ccssWriting1W2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-2","rubric-cards"],
@@ -2105,10 +1810,8 @@ const activities: Activity[] = [
   }, [
     "Read this draft about owls: \"Owls are night birds. They have wide eyes to see in dim light. Soft feathers help them fly quietly.\" What is missing at the end? Take your time; one step at a time with read-aloud available.",
     "Read this draft about owls: \"Owls are night birds. They have wide eyes to see in dim light. Soft feathers help them fly quietly.\" What is missing at the end? Point, tap, or say one word to answer.",
-    "Read this draft about owls: \"Owls are night birds. They have wide eyes to see in dim light. Soft feathers help them fly quietly.\" What is missing at the end? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real topic-fact-closure planning mat, informational picture books, and sentence strips on the table, read this draft about owls: \"Owls are night birds. They have wide eyes to see in dim light. Soft feathers help them fly quietly.\" What is missing at the end? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-2-reteach", title: "Informational writing: name a topic: another way in",
     skillId: S_ccssWriting1W2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-2","steps"],
@@ -2117,10 +1820,8 @@ const activities: Activity[] = [
   }, [
     "Picture your informative writing like a neat sandwich! The top slice of bread names your topic ('Apples grow on trees'). The tasty filling inside is your true facts ('Apples can be red, green, or yellow. Inside every apple are tiny dark seeds'). The bottom slice of bread is your closing sentence ('Apples are a crunchy fruit to learn about'). Without both slices and the filling, the sandwich falls apart—putting all three parts together teaches your reader clearly! One step at a time: we look at one example first, then review the key idea together.",
     "Picture your informative writing like a neat sandwich! The top slice of bread names your topic ('Apples grow on trees'). The tasty filling inside is your true facts ('Apples can be red, green, or yellow. Inside every apple are tiny dark seeds'). The bottom slice of bread is your closing sentence ('Apples are a crunchy fruit to learn about'). Without both slices and the filling, the sandwich falls apart—putting all three parts together teaches your reader clearly! Watch and listen; tap, point, or say one word when ready.",
-    "Picture your informative writing like a neat sandwich! The top slice of bread names your topic ('Apples grow on trees'). The tasty filling inside is your true facts ('Apples can be red, green, or yellow. Inside every apple are tiny dark seeds'). The bottom slice of bread is your closing sentence ('Apples are a crunchy fruit to learn about'). Without both slices and the filling, the sandwich falls apart—putting all three parts together teaches your reader clearly! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real topic-fact-closure planning mat, informational picture books, and sentence strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Picture your informative writing like a neat sandwich! The top slice of bread names your topic ('Apples grow on trees'). The tasty filling inside is your true facts ('Apples can be red, green, or yellow. Inside every apple are tiny dark seeds'). The bottom slice of bread is your closing sentence ('Apples are a crunchy fruit to learn about'). Without both slices and the filling, the sandwich falls apart—putting all three parts together teaches your reader clearly!",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-2-transfer", title: "Informational writing: name a topic: making a fact card for the science table",
     skillId: S_ccssWriting1W2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -2132,10 +1833,8 @@ const activities: Activity[] = [
   }, [
     "Your class is making fact cards about magnets. Which closing sentence wraps up a card that taught how magnets attract iron and paper clips? Take your time; one step at a time with read-aloud available.",
     "Your class is making fact cards about magnets. Which closing sentence wraps up a card that taught how magnets attract iron and paper clips? Point, tap, or say one word to answer.",
-    "Your class is making fact cards about magnets. Which closing sentence wraps up a card that taught how magnets attract iron and paper clips? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real topic-fact-closure planning mat, informational picture books, and sentence strips on the table, your class is making fact cards about magnets. Which closing sentence wraps up a card that taught how magnets attract iron and paper clips? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-2-show", title: "Informational writing: name a topic: show what you know",
     skillId: S_ccssWriting1W2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-2","rubric-cards","help-cards"],
@@ -2147,10 +1846,8 @@ const activities: Activity[] = [
   }, [
     "Which short informative piece has all three required parts: a named topic, at least two true facts on topic, and a closing sentence? Take your time; one step at a time with read-aloud available.",
     "Which short informative piece has all three required parts: a named topic, at least two true facts on topic, and a closing sentence? Point, tap, or say one word to answer.",
-    "Which short informative piece has all three required parts: a named topic, at least two true facts on topic, and a closing sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real topic-fact-closure planning mat, informational picture books, and sentence strips on the table, which short informative piece has all three required parts: a named topic, at least two true facts on topic, and a closing sentence? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-3-instruction", title: "Tell a story of what happened next: watch and learn",
     skillId: S_ccssWriting1W3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-3","steps"],
@@ -2159,10 +1856,8 @@ const activities: Activity[] = [
   }, [
     "A narrative is a story that tells what happened in the exact order it unfolded! To help readers follow along from start to finish, we use time-order words like 'first,' 'next,' 'then,' and 'finally.' We also sprinkle in small details—like 'yellow boots' or 'a tiny green frog'—so our reader can picture each moment. Every story finishes with an ending sentence that wraps up how the event turned out. One step at a time: we look at one example first, then review the key idea together.",
     "A narrative is a story that tells what happened in the exact order it unfolded! To help readers follow along from start to finish, we use time-order words like 'first,' 'next,' 'then,' and 'finally.' We also sprinkle in small details—like 'yellow boots' or 'a tiny green frog'—so our reader can picture each moment. Every story finishes with an ending sentence that wraps up how the event turned out. Watch and listen; tap, point, or say one word when ready.",
-    "A narrative is a story that tells what happened in the exact order it unfolded! To help readers follow along from start to finish, we use time-order words like 'first,' 'next,' 'then,' and 'finally.' We also sprinkle in small details—like 'yellow boots' or 'a tiny green frog'—so our reader can picture each moment. Every story finishes with an ending sentence that wraps up how the event turned out. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real beginning-middle-end storyboard, time-order word cards (first, next, then, finally), and story paper mirroring the board while reading aloud one step at a time; no response required yet. Say: A narrative is a story that tells what happened in the exact order it unfolded! To help readers follow along from start to finish, we use time-order words like 'first,' 'next,' 'then,' and 'finally.' We also sprinkle in small details—like 'yellow boots' or 'a tiny green frog'—so our reader can picture each moment. Every story finishes with an ending sentence that wraps up how the event turned out.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-3-guided", title: "Tell a story of what happened next: try it together",
     skillId: S_ccssWriting1W3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-3","steps"],
@@ -2172,10 +1867,8 @@ const activities: Activity[] = [
   }, [
     "Look at Maya's weekend story draft. Which time-order words help show the order of events from start to finish? Take your time; one step at a time with read-aloud available.",
     "Look at Maya's weekend story draft. Which time-order words help show the order of events from start to finish? Point, tap, or say one word to answer.",
-    "Look at Maya's weekend story draft. Which time-order words help show the order of events from start to finish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real beginning-middle-end storyboard, time-order word cards (first, next, then, finally), and story paper on the table, look at Maya's weekend story draft. Which time-order words help show the order of events from start to finish? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-3-independent", title: "Tell a story of what happened next: your turn",
     skillId: S_ccssWriting1W3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-3"],
@@ -2186,10 +1879,8 @@ const activities: Activity[] = [
   }, [
     "Put these three story events in the true order they happened: (A) Then we frosted the cooled cupcakes. (B) First, we mixed flour and eggs in a bowl. (C) Next, we baked the batter in the oven. Take your time; one step at a time with read-aloud available.",
     "Put these three story events in the true order they happened: (A) Then we frosted the cooled cupcakes. (B) First, we mixed flour and eggs in a bowl. (C) Next, we baked the batter in the oven. Point, tap, or say one word to answer.",
-    "Put these three story events in the true order they happened: (A) Then we frosted the cooled cupcakes. (B) First, we mixed flour and eggs in a bowl. (C) Next, we baked the batter in the oven. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real beginning-middle-end storyboard, time-order word cards (first, next, then, finally), and story paper on the table, put these three story events in the true order they happened: (A) Then we frosted the cooled cupcakes. (B) First, we mixed flour and eggs in a bowl. (C) Next, we baked the batter in the oven. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-3-match", title: "Tell a story of what happened next: sort and match",
     skillId: S_ccssWriting1W3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-3"],
@@ -2205,10 +1896,8 @@ const activities: Activity[] = [
   }, [
     "Match each sentence from a park story to its spot in the story order. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each sentence from a park story to its spot in the story order. Point, tap, or slide each card to its partner.",
-    "Match each sentence from a park story to its spot in the story order. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real beginning-middle-end storyboard, time-order word cards (first, next, then, finally), and story paper on the table, match each sentence from a park story to its spot in the story order. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-3-check", title: "Tell a story of what happened next: quick check",
     skillId: S_ccssWriting1W3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-3","rubric-cards"],
@@ -2219,10 +1908,8 @@ const activities: Activity[] = [
   }, [
     "Read this short story draft: \"First, I opened my lunchbox. Next, I bit into my crunchy apple. Then I drank my cold milk.\" Which sentence adds a clear story ending? Take your time; one step at a time with read-aloud available.",
     "Read this short story draft: \"First, I opened my lunchbox. Next, I bit into my crunchy apple. Then I drank my cold milk.\" Which sentence adds a clear story ending? Point, tap, or say one word to answer.",
-    "Read this short story draft: \"First, I opened my lunchbox. Next, I bit into my crunchy apple. Then I drank my cold milk.\" Which sentence adds a clear story ending? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real beginning-middle-end storyboard, time-order word cards (first, next, then, finally), and story paper on the table, read this short story draft: \"First, I opened my lunchbox. Next, I bit into my crunchy apple. Then I drank my cold milk.\" Which sentence adds a clear story ending? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-3-reteach", title: "Tell a story of what happened next: another way in",
     skillId: S_ccssWriting1W3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-3","steps"],
@@ -2231,10 +1918,8 @@ const activities: Activity[] = [
   }, [
     "Draw three quick comic boxes on your paper and place a time-word tile under each box: Box 1 gets 'First,' Box 2 gets 'Next,' and Box 3 gets 'Then' or 'Finally.' Touch Box 1 and tell what happened at the start with one fun detail. Slide your finger to Box 2 to tell what happened after that, then slide to Box 3 to tell how the moment wrapped up. Speaking or signing your story across the three boxes before writing keeps every event in order! One step at a time: we look at one example first, then review the key idea together.",
     "Draw three quick comic boxes on your paper and place a time-word tile under each box: Box 1 gets 'First,' Box 2 gets 'Next,' and Box 3 gets 'Then' or 'Finally.' Touch Box 1 and tell what happened at the start with one fun detail. Slide your finger to Box 2 to tell what happened after that, then slide to Box 3 to tell how the moment wrapped up. Speaking or signing your story across the three boxes before writing keeps every event in order! Watch and listen; tap, point, or say one word when ready.",
-    "Draw three quick comic boxes on your paper and place a time-word tile under each box: Box 1 gets 'First,' Box 2 gets 'Next,' and Box 3 gets 'Then' or 'Finally.' Touch Box 1 and tell what happened at the start with one fun detail. Slide your finger to Box 2 to tell what happened after that, then slide to Box 3 to tell how the moment wrapped up. Speaking or signing your story across the three boxes before writing keeps every event in order! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real beginning-middle-end storyboard, time-order word cards (first, next, then, finally), and story paper mirroring the board while reading aloud one step at a time; no response required yet. Say: Draw three quick comic boxes on your paper and place a time-word tile under each box: Box 1 gets 'First,' Box 2 gets 'Next,' and Box 3 gets 'Then' or 'Finally.' Touch Box 1 and tell what happened at the start with one fun detail. Slide your finger to Box 2 to tell what happened after that, then slide to Box 3 to tell how the moment wrapped up. Speaking or signing your story across the three boxes before writing keeps every event in order!",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-3-transfer", title: "Tell a story of what happened next: telling about a class field trip",
     skillId: S_ccssWriting1W3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -2246,10 +1931,8 @@ const activities: Activity[] = [
   }, [
     "Your class visited a pumpkin patch. Which sentence adds a rich detail AND a time-order word for the middle of your story? Take your time; one step at a time with read-aloud available.",
     "Your class visited a pumpkin patch. Which sentence adds a rich detail AND a time-order word for the middle of your story? Point, tap, or say one word to answer.",
-    "Your class visited a pumpkin patch. Which sentence adds a rich detail AND a time-order word for the middle of your story? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real beginning-middle-end storyboard, time-order word cards (first, next, then, finally), and story paper on the table, your class visited a pumpkin patch. Which sentence adds a rich detail AND a time-order word for the middle of your story? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-3-show", title: "Tell a story of what happened next: show what you know",
     skillId: S_ccssWriting1W3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-3","rubric-cards","help-cards"],
@@ -2261,10 +1944,8 @@ const activities: Activity[] = [
   }, [
     "Which short narrative tells two or more events in order, uses time-order words, includes details, and finishes with an ending? Take your time; one step at a time with read-aloud available.",
     "Which short narrative tells two or more events in order, uses time-order words, includes details, and finishes with an ending? Point, tap, or say one word to answer.",
-    "Which short narrative tells two or more events in order, uses time-order words, includes details, and finishes with an ending? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real beginning-middle-end storyboard, time-order word cards (first, next, then, finally), and story paper on the table, which short narrative tells two or more events in order, uses time-order words, includes details, and finishes with an ending? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-6-instruction", title: "Make and share writing with digital tools: watch and learn",
     skillId: S_ccssWriting1W6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-6","steps"],
@@ -2272,10 +1953,8 @@ const activities: Activity[] = [
   }, [
     "A tablet or computer is a wonderful writing tool—just like paper and crayons, it helps us create and share our words! With adult guidance, you can type letters, tap digital word tiles, or speak into the microphone tool to put your sentences on the screen. Once your piece looks clear and you have added a title or illustration, we can save it, print it, or post it to our class sharing wall so classmates and families can read your published work. One step at a time: we look at one example first, then review the key idea together.",
     "A tablet or computer is a wonderful writing tool—just like paper and crayons, it helps us create and share our words! With adult guidance, you can type letters, tap digital word tiles, or speak into the microphone tool to put your sentences on the screen. Once your piece looks clear and you have added a title or illustration, we can save it, print it, or post it to our class sharing wall so classmates and families can read your published work. Watch and listen; tap, point, or say one word when ready.",
-    "A tablet or computer is a wonderful writing tool—just like paper and crayons, it helps us create and share our words! With adult guidance, you can type letters, tap digital word tiles, or speak into the microphone tool to put your sentences on the screen. Once your piece looks clear and you have added a title or illustration, we can save it, print it, or post it to our class sharing wall so classmates and families can read your published work. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom tablet or computer, simple writing app, picture gallery icons, and step checklist mirroring the board while reading aloud one step at a time; no response required yet. Say: A tablet or computer is a wonderful writing tool—just like paper and crayons, it helps us create and share our words! With adult guidance, you can type letters, tap digital word tiles, or speak into the microphone tool to put your sentences on the screen. Once your piece looks clear and you have added a title or illustration, we can save it, print it, or post it to our class sharing wall so classmates and families can read your published work.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-6-guided", title: "Make and share writing with digital tools: try it together",
     skillId: S_ccssWriting1W6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-6","steps"],
@@ -2284,10 +1963,8 @@ const activities: Activity[] = [
   }, [
     "You just finished typing your two-sentence story about butterflies on a class tablet. Which step helps you keep your work safe before sharing it? Take your time; one step at a time with read-aloud available.",
     "You just finished typing your two-sentence story about butterflies on a class tablet. Which step helps you keep your work safe before sharing it? Point, tap, or say one word to answer.",
-    "You just finished typing your two-sentence story about butterflies on a class tablet. Which step helps you keep your work safe before sharing it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom tablet or computer, simple writing app, picture gallery icons, and step checklist on the table, you just finished typing your two-sentence story about butterflies on a class tablet. Which step helps you keep your work safe before sharing it? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-6-independent", title: "Make and share writing with digital tools: your turn",
     skillId: S_ccssWriting1W6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-6"],
@@ -2297,10 +1974,8 @@ const activities: Activity[] = [
   }, [
     "Jada wants to write a class-book page on the tablet, and typing long words is tiring for her hands today. Which digital tool option helps Jada still put her own ideas on the page? Take your time; one step at a time with read-aloud available.",
     "Jada wants to write a class-book page on the tablet, and typing long words is tiring for her hands today. Which digital tool option helps Jada still put her own ideas on the page? Point, tap, or say one word to answer.",
-    "Jada wants to write a class-book page on the tablet, and typing long words is tiring for her hands today. Which digital tool option helps Jada still put her own ideas on the page? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom tablet or computer, simple writing app, picture gallery icons, and step checklist on the table, jada wants to write a class-book page on the tablet, and typing long words is tiring for her hands today. Which digital tool option helps Jada still put her own ideas on the page? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-6-match", title: "Make and share writing with digital tools: sort and match",
     skillId: S_ccssWriting1W6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-6"],
@@ -2315,10 +1990,8 @@ const activities: Activity[] = [
   }, [
     "Match each digital writing tool button to what it helps a young writer do. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each digital writing tool button to what it helps a young writer do. Point, tap, or slide each card to its partner.",
-    "Match each digital writing tool button to what it helps a young writer do. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real classroom tablet or computer, simple writing app, picture gallery icons, and step checklist on the table, match each digital writing tool button to what it helps a young writer do. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-6-check", title: "Make and share writing with digital tools: quick check",
     skillId: S_ccssWriting1W6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-6","rubric-cards"],
@@ -2328,10 +2001,8 @@ const activities: Activity[] = [
   }, [
     "You and your classmate Noah are publishing a digital page about frogs together. Which habit shows respectful teamwork on a shared tablet? Take your time; one step at a time with read-aloud available.",
     "You and your classmate Noah are publishing a digital page about frogs together. Which habit shows respectful teamwork on a shared tablet? Point, tap, or say one word to answer.",
-    "You and your classmate Noah are publishing a digital page about frogs together. Which habit shows respectful teamwork on a shared tablet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom tablet or computer, simple writing app, picture gallery icons, and step checklist on the table, you and your classmate Noah are publishing a digital page about frogs together. Which habit shows respectful teamwork on a shared tablet? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-6-reteach", title: "Make and share writing with digital tools: another way in",
     skillId: S_ccssWriting1W6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-6","steps"],
@@ -2339,10 +2010,8 @@ const activities: Activity[] = [
   }, [
     "Think of publishing on a device as four simple stations: (1) Create—type, tap word tiles, or speak your sentences; (2) Check—read your screen aloud with a grown-up to spot missing spaces or capitals; (3) Decorate—add a matching drawing or photo; and (4) Share—save, print, or post it to the class gallery to show a friend! Following one station at a time makes digital publishing smooth and joyful. One step at a time: we look at one example first, then review the key idea together.",
     "Think of publishing on a device as four simple stations: (1) Create—type, tap word tiles, or speak your sentences; (2) Check—read your screen aloud with a grown-up to spot missing spaces or capitals; (3) Decorate—add a matching drawing or photo; and (4) Share—save, print, or post it to the class gallery to show a friend! Following one station at a time makes digital publishing smooth and joyful. Watch and listen; tap, point, or say one word when ready.",
-    "Think of publishing on a device as four simple stations: (1) Create—type, tap word tiles, or speak your sentences; (2) Check—read your screen aloud with a grown-up to spot missing spaces or capitals; (3) Decorate—add a matching drawing or photo; and (4) Share—save, print, or post it to the class gallery to show a friend! Following one station at a time makes digital publishing smooth and joyful. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom tablet or computer, simple writing app, picture gallery icons, and step checklist mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of publishing on a device as four simple stations: (1) Create—type, tap word tiles, or speak your sentences; (2) Check—read your screen aloud with a grown-up to spot missing spaces or capitals; (3) Decorate—add a matching drawing or photo; and (4) Share—save, print, or post it to the class gallery to show a friend! Following one station at a time makes digital publishing smooth and joyful.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-6-transfer", title: "Make and share writing with digital tools: posting to the class family gallery",
     skillId: S_ccssWriting1W6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -2353,10 +2022,8 @@ const activities: Activity[] = [
   }, [
     "Before your teacher posts your digital weather report to the class gallery for families to read, what is a smart final check? Take your time; one step at a time with read-aloud available.",
     "Before your teacher posts your digital weather report to the class gallery for families to read, what is a smart final check? Point, tap, or say one word to answer.",
-    "Before your teacher posts your digital weather report to the class gallery for families to read, what is a smart final check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom tablet or computer, simple writing app, picture gallery icons, and step checklist on the table, before your teacher posts your digital weather report to the class gallery for families to read, what is a smart final check? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-6-show", title: "Make and share writing with digital tools: show what you know",
     skillId: S_ccssWriting1W6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-6","rubric-cards","help-cards"],
@@ -2367,10 +2034,8 @@ const activities: Activity[] = [
   }, [
     "Which sequence shows a first grader using digital tools from start to finish with adult guidance to make and publish a short piece? Take your time; one step at a time with read-aloud available.",
     "Which sequence shows a first grader using digital tools from start to finish with adult guidance to make and publish a short piece? Point, tap, or say one word to answer.",
-    "Which sequence shows a first grader using digital tools from start to finish with adult guidance to make and publish a short piece? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom tablet or computer, simple writing app, picture gallery icons, and step checklist on the table, which sequence shows a first grader using digital tools from start to finish with adult guidance to make and publish a short piece? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-7-instruction", title: "Use books together to make a how-to: watch and learn",
     skillId: S_ccssWriting1W7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-7","steps"],
@@ -2379,10 +2044,8 @@ const activities: Activity[] = [
   }, [
     "When classmates team up to read several books on the same topic, we can pool our discoveries into one awesome class how-to guide! Look at our table research chart: Book A taught us how deep to plant a bean seed, and Book B taught us where to put the cup so it gets sunshine. Each partner brings a step, fact, or labeled picture from a book, and we always remember to tell which book gave us our information. One step at a time: we look at one example first, then review the key idea together.",
     "When classmates team up to read several books on the same topic, we can pool our discoveries into one awesome class how-to guide! Look at our table research chart: Book A taught us how deep to plant a bean seed, and Book B taught us where to put the cup so it gets sunshine. Each partner brings a step, fact, or labeled picture from a book, and we always remember to tell which book gave us our information. Watch and listen; tap, point, or say one word when ready.",
-    "When classmates team up to read several books on the same topic, we can pool our discoveries into one awesome class how-to guide! Look at our table research chart: Book A taught us how deep to plant a bean seed, and Book B taught us where to put the cup so it gets sunshine. Each partner brings a step, fact, or labeled picture from a book, and we always remember to tell which book gave us our information. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two or three simple how-to books on one topic, shared chart paper, sticky notes, and step number cards mirroring the board while reading aloud one step at a time; no response required yet. Say: When classmates team up to read several books on the same topic, we can pool our discoveries into one awesome class how-to guide! Look at our table research chart: Book A taught us how deep to plant a bean seed, and Book B taught us where to put the cup so it gets sunshine. Each partner brings a step, fact, or labeled picture from a book, and we always remember to tell which book gave us our information.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-7-guided", title: "Use books together to make a how-to: try it together",
     skillId: S_ccssWriting1W7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-7","steps"],
@@ -2392,10 +2055,8 @@ const activities: Activity[] = [
   }, [
     "Look at the table research chart. Which step came from Book B (Garden Guide)? Take your time; one step at a time with read-aloud available.",
     "Look at the table research chart. Which step came from Book B (Garden Guide)? Point, tap, or say one word to answer.",
-    "Look at the table research chart. Which step came from Book B (Garden Guide)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two or three simple how-to books on one topic, shared chart paper, sticky notes, and step number cards on the table, look at the table research chart. Which step came from Book B (Garden Guide)? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-7-independent", title: "Use books together to make a how-to: your turn",
     skillId: S_ccssWriting1W7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-7"],
@@ -2406,10 +2067,8 @@ const activities: Activity[] = [
   }, [
     "Your group is writing a shared how-to book called \"How to Care for a Goldfish\" using two library books. Which contribution helps the group piece most? Take your time; one step at a time with read-aloud available.",
     "Your group is writing a shared how-to book called \"How to Care for a Goldfish\" using two library books. Which contribution helps the group piece most? Point, tap, or say one word to answer.",
-    "Your group is writing a shared how-to book called \"How to Care for a Goldfish\" using two library books. Which contribution helps the group piece most? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two or three simple how-to books on one topic, shared chart paper, sticky notes, and step number cards on the table, your group is writing a shared how-to book called \"How to Care for a Goldfish\" using two library books. Which contribution helps the group piece most? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-7-match", title: "Use books together to make a how-to: sort and match",
     skillId: S_ccssWriting1W7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-7"],
@@ -2425,10 +2084,8 @@ const activities: Activity[] = [
   }, [
     "Match each group research job to the example that fits it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each group research job to the example that fits it. Point, tap, or slide each card to its partner.",
-    "Match each group research job to the example that fits it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two or three simple how-to books on one topic, shared chart paper, sticky notes, and step number cards on the table, match each group research job to the example that fits it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-7-check", title: "Use books together to make a how-to: quick check",
     skillId: S_ccssWriting1W7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-7","rubric-cards"],
@@ -2439,10 +2096,8 @@ const activities: Activity[] = [
   }, [
     "Your table read two how-to books about making paper airplanes. Sam adds Step 1 from \"Fold and Fly,\" and you add Step 2 from \"Easy Paper Flyers.\" Why is using BOTH books helpful? Take your time; one step at a time with read-aloud available.",
     "Your table read two how-to books about making paper airplanes. Sam adds Step 1 from \"Fold and Fly,\" and you add Step 2 from \"Easy Paper Flyers.\" Why is using BOTH books helpful? Point, tap, or say one word to answer.",
-    "Your table read two how-to books about making paper airplanes. Sam adds Step 1 from \"Fold and Fly,\" and you add Step 2 from \"Easy Paper Flyers.\" Why is using BOTH books helpful? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two or three simple how-to books on one topic, shared chart paper, sticky notes, and step number cards on the table, your table read two how-to books about making paper airplanes. Sam adds Step 1 from \"Fold and Fly,\" and you add Step 2 from \"Easy Paper Flyers.\" Why is using BOTH books helpful? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-7-reteach", title: "Use books together to make a how-to: another way in",
     skillId: S_ccssWriting1W7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-7","steps"],
@@ -2451,10 +2106,8 @@ const activities: Activity[] = [
   }, [
     "Give each book on your table a colored sticky-note flag—say, a green flag on Book A and a yellow flag on Book B! When you find a useful how-to step in Book A, write or draw it on a green sticky note and stick it onto the group chart. That color flag makes it super easy to point right back to the exact book where your group found each step! One step at a time: we look at one example first, then review the key idea together.",
     "Give each book on your table a colored sticky-note flag—say, a green flag on Book A and a yellow flag on Book B! When you find a useful how-to step in Book A, write or draw it on a green sticky note and stick it onto the group chart. That color flag makes it super easy to point right back to the exact book where your group found each step! Watch and listen; tap, point, or say one word when ready.",
-    "Give each book on your table a colored sticky-note flag—say, a green flag on Book A and a yellow flag on Book B! When you find a useful how-to step in Book A, write or draw it on a green sticky note and stick it onto the group chart. That color flag makes it super easy to point right back to the exact book where your group found each step! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two or three simple how-to books on one topic, shared chart paper, sticky notes, and step number cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Give each book on your table a colored sticky-note flag—say, a green flag on Book A and a yellow flag on Book B! When you find a useful how-to step in Book A, write or draw it on a green sticky note and stick it onto the group chart. That color flag makes it super easy to point right back to the exact book where your group found each step!",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-7-transfer", title: "Use books together to make a how-to: building a class recipe chart",
     skillId: S_ccssWriting1W7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -2466,10 +2119,8 @@ const activities: Activity[] = [
   }, [
     "Your class is using two fruit-salad cookbooks to write one group recipe for snack day. What should you do when adding the step \"Wash berries in cool water\"? Take your time; one step at a time with read-aloud available.",
     "Your class is using two fruit-salad cookbooks to write one group recipe for snack day. What should you do when adding the step \"Wash berries in cool water\"? Point, tap, or say one word to answer.",
-    "Your class is using two fruit-salad cookbooks to write one group recipe for snack day. What should you do when adding the step \"Wash berries in cool water\"? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two or three simple how-to books on one topic, shared chart paper, sticky notes, and step number cards on the table, your class is using two fruit-salad cookbooks to write one group recipe for snack day. What should you do when adding the step \"Wash berries in cool water\"? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-7-show", title: "Use books together to make a how-to: show what you know",
     skillId: S_ccssWriting1W7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-7","rubric-cards","help-cards"],
@@ -2481,10 +2132,8 @@ const activities: Activity[] = [
   }, [
     "Look back at our Seed Book and Garden Guide chart. Which two-step group instruction combines BOTH sources in order and names where the steps came from? Take your time; one step at a time with read-aloud available.",
     "Look back at our Seed Book and Garden Guide chart. Which two-step group instruction combines BOTH sources in order and names where the steps came from? Point, tap, or say one word to answer.",
-    "Look back at our Seed Book and Garden Guide chart. Which two-step group instruction combines BOTH sources in order and names where the steps came from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two or three simple how-to books on one topic, shared chart paper, sticky notes, and step number cards on the table, look back at our Seed Book and Garden Guide chart. Which two-step group instruction combines BOTH sources in order and names where the steps came from? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-8-instruction", title: "Collect answers and write them down: watch and learn",
     skillId: S_ccssWriting1W8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-8","steps"],
@@ -2493,10 +2142,8 @@ const activities: Activity[] = [
   }, [
     "Writers are detectives who hunt for answers in two great places! Sometimes you can answer a question by remembering your own real-life experiences—like remembering what you wear on a snowy day. Other times, you can look inside a book, fact card, or class chart to find a true answer, and then write that fact down in your own words. Always reread the question first so your written answer matches exactly what was asked. One step at a time: we look at one example first, then review the key idea together.",
     "Writers are detectives who hunt for answers in two great places! Sometimes you can answer a question by remembering your own real-life experiences—like remembering what you wear on a snowy day. Other times, you can look inside a book, fact card, or class chart to find a true answer, and then write that fact down in your own words. Always reread the question first so your written answer matches exactly what was asked. Watch and listen; tap, point, or say one word when ready.",
-    "Writers are detectives who hunt for answers in two great places! Sometimes you can answer a question by remembering your own real-life experiences—like remembering what you wear on a snowy day. Other times, you can look inside a book, fact card, or class chart to find a true answer, and then write that fact down in your own words. Always reread the question first so your written answer matches exactly what was asked. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real question cards, short fact cards from class books, personal memory web, and lined paper mirroring the board while reading aloud one step at a time; no response required yet. Say: Writers are detectives who hunt for answers in two great places! Sometimes you can answer a question by remembering your own real-life experiences—like remembering what you wear on a snowy day. Other times, you can look inside a book, fact card, or class chart to find a true answer, and then write that fact down in your own words. Always reread the question first so your written answer matches exactly what was asked.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-8-guided", title: "Collect answers and write them down: try it together",
     skillId: S_ccssWriting1W8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-8","steps"],
@@ -2506,10 +2153,8 @@ const activities: Activity[] = [
   }, [
     "Read the class question: \"How do honeybees help flowers?\" Using the fact card on our board, which sentence answers the question in a student's own words? Take your time; one step at a time with read-aloud available.",
     "Read the class question: \"How do honeybees help flowers?\" Using the fact card on our board, which sentence answers the question in a student's own words? Point, tap, or say one word to answer.",
-    "Read the class question: \"How do honeybees help flowers?\" Using the fact card on our board, which sentence answers the question in a student's own words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question cards, short fact cards from class books, personal memory web, and lined paper on the table, read the class question: \"How do honeybees help flowers?\" Using the fact card on our board, which sentence answers the question in a student's own words? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-8-independent", title: "Collect answers and write them down: your turn",
     skillId: S_ccssWriting1W8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-8"],
@@ -2520,10 +2165,8 @@ const activities: Activity[] = [
   }, [
     "Question: \"What helps keep you dry when you walk to school in the rain?\" Which written answer draws smoothly from personal experience? Take your time; one step at a time with read-aloud available.",
     "Question: \"What helps keep you dry when you walk to school in the rain?\" Which written answer draws smoothly from personal experience? Point, tap, or say one word to answer.",
-    "Question: \"What helps keep you dry when you walk to school in the rain?\" Which written answer draws smoothly from personal experience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question cards, short fact cards from class books, personal memory web, and lined paper on the table, question: \"What helps keep you dry when you walk to school in the rain?\" Which written answer draws smoothly from personal experience? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-8-match", title: "Collect answers and write them down: sort and match",
     skillId: S_ccssWriting1W8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-8"],
@@ -2539,10 +2182,8 @@ const activities: Activity[] = [
   }, [
     "Sort each question by whether you would best answer it from your own experience or from a provided science fact book. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each question by whether you would best answer it from your own experience or from a provided science fact book. Point, tap, or slide each card to its partner.",
-    "Sort each question by whether you would best answer it from your own experience or from a provided science fact book. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real question cards, short fact cards from class books, personal memory web, and lined paper on the table, sort each question by whether you would best answer it from your own experience or from a provided science fact book. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-8-check", title: "Collect answers and write them down: quick check",
     skillId: S_ccssWriting1W8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-8","rubric-cards"],
@@ -2553,10 +2194,8 @@ const activities: Activity[] = [
   }, [
     "Question: \"Where do sea turtles lay their eggs?\" Fact card: \"Mother sea turtles dig nests in warm sandy beaches to lay their eggs.\" Which written sentence answers the question accurately? Take your time; one step at a time with read-aloud available.",
     "Question: \"Where do sea turtles lay their eggs?\" Fact card: \"Mother sea turtles dig nests in warm sandy beaches to lay their eggs.\" Which written sentence answers the question accurately? Point, tap, or say one word to answer.",
-    "Question: \"Where do sea turtles lay their eggs?\" Fact card: \"Mother sea turtles dig nests in warm sandy beaches to lay their eggs.\" Which written sentence answers the question accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question cards, short fact cards from class books, personal memory web, and lined paper on the table, question: \"Where do sea turtles lay their eggs?\" Fact card: \"Mother sea turtles dig nests in warm sandy beaches to lay their eggs.\" Which written sentence answers the question accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-8-reteach", title: "Collect answers and write them down: another way in",
     skillId: S_ccssWriting1W8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-1-w-8","steps"],
@@ -2565,10 +2204,8 @@ const activities: Activity[] = [
   }, [
     "Let's use the Question-Match Check! Put your finger on the question word first: 'Where' asks for a place, 'How' asks for a way something happens, and 'What' asks for a thing. Next, ask yourself: 'Have I lived this myself, or should I check our fact card?' Once you find the answer, cover the card for a second, say the answer in your own clear sentence, and write, type, or assemble your words. One step at a time: we look at one example first, then review the key idea together.",
     "Let's use the Question-Match Check! Put your finger on the question word first: 'Where' asks for a place, 'How' asks for a way something happens, and 'What' asks for a thing. Next, ask yourself: 'Have I lived this myself, or should I check our fact card?' Once you find the answer, cover the card for a second, say the answer in your own clear sentence, and write, type, or assemble your words. Watch and listen; tap, point, or say one word when ready.",
-    "Let's use the Question-Match Check! Put your finger on the question word first: 'Where' asks for a place, 'How' asks for a way something happens, and 'What' asks for a thing. Next, ask yourself: 'Have I lived this myself, or should I check our fact card?' Once you find the answer, cover the card for a second, say the answer in your own clear sentence, and write, type, or assemble your words. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real question cards, short fact cards from class books, personal memory web, and lined paper mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's use the Question-Match Check! Put your finger on the question word first: 'Where' asks for a place, 'How' asks for a way something happens, and 'What' asks for a thing. Next, ask yourself: 'Have I lived this myself, or should I check our fact card?' Once you find the answer, cover the card for a second, say the answer in your own clear sentence, and write, type, or assemble your words.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-8-transfer", title: "Collect answers and write them down: answering a library wonder-wall question",
     skillId: S_ccssWriting1W8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g1-transfer","band:1-2"],
@@ -2580,10 +2217,8 @@ const activities: Activity[] = [
   }, [
     "A classmate posted a Wonder Wall question: \"How do woodpeckers get bugs out of tree bark?\" The bird book says woodpeckers tap holes with strong beaks and pull bugs out with long sticky tongues. Which answer card fits the question? Take your time; one step at a time with read-aloud available.",
     "A classmate posted a Wonder Wall question: \"How do woodpeckers get bugs out of tree bark?\" The bird book says woodpeckers tap holes with strong beaks and pull bugs out with long sticky tongues. Which answer card fits the question? Point, tap, or say one word to answer.",
-    "A classmate posted a Wonder Wall question: \"How do woodpeckers get bugs out of tree bark?\" The bird book says woodpeckers tap holes with strong beaks and pull bugs out with long sticky tongues. Which answer card fits the question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question cards, short fact cards from class books, personal memory web, and lined paper on the table, a classmate posted a Wonder Wall question: \"How do woodpeckers get bugs out of tree bark?\" The bird book says woodpeckers tap holes with strong beaks and pull bugs out with long sticky tongues. Which answer card fits the question? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
-  remActivity({
+  ], "1-2", "writing-g1", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g1-ccss-writing-1-w-8-show", title: "Collect answers and write them down: show what you know",
     skillId: S_ccssWriting1W8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-1-w-8","rubric-cards","help-cards"],
@@ -2595,9 +2230,7 @@ const activities: Activity[] = [
   }, [
     "Question: \"Why do bears eat extra food in the autumn?\" Source card: \"Bears eat berries and fish in fall so their bodies have enough energy for long winter sleep.\" Which sentence records the right answer in your own words? Take your time; one step at a time with read-aloud available.",
     "Question: \"Why do bears eat extra food in the autumn?\" Source card: \"Bears eat berries and fish in fall so their bodies have enough energy for long winter sleep.\" Which sentence records the right answer in your own words? Point, tap, or say one word to answer.",
-    "Question: \"Why do bears eat extra food in the autumn?\" Source card: \"Bears eat berries and fish in fall so their bodies have enough energy for long winter sleep.\" Which sentence records the right answer in your own words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question cards, short fact cards from class books, personal memory web, and lined paper on the table, question: \"Why do bears eat extra food in the autumn?\" Source card: \"Bears eat berries and fish in fall so their bodies have enough energy for long winter sleep.\" Which sentence records the right answer in your own words? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "writing-g1"),
+  ], "1-2", "writing-g1", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -2617,7 +2250,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Writing · Grade 1 · Skill Lessons · Fall 2026", "1-2", "primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard; three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards; lined sentence strips, craft-stick spacer tools, word cards, and pencils"),
+  levelAdaptations: remWaveLevelAdaptations("Writing · Grade 1 · Skill Lessons · Fall 2026", "1-2", "primary lined paper, pencils with soft erasers, letter tiles, and a classroom keyboard; three-line primary writing paper, sky-grass-ground strip, pencils, and textured tracing cards; lined sentence strips, craft-stick spacer tools, word cards, and pencils", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

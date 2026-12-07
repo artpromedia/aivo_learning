@@ -29,6 +29,9 @@ export function StageContent({ currentBeat, adaptations }: StageContentProps) {
         display: "flex",
         flexDirection: "column",
         gap: 12,
+        fontFamily: "var(--learner-font-family, inherit)",
+        letterSpacing: "var(--learner-letter-spacing, normal)",
+        lineHeight: "var(--learner-line-height, 1.6)",
       }}
     >
       {currentBeat.narration ? (
@@ -37,7 +40,9 @@ export function StageContent({ currentBeat, adaptations }: StageContentProps) {
           style={{
             color: "#e2e8f0",
             fontSize,
-            lineHeight: "1.6em",
+            fontFamily: "var(--learner-font-family, inherit)",
+            letterSpacing: "var(--learner-letter-spacing, normal)",
+            lineHeight: "var(--learner-line-height, 1.6em)",
             fontWeight: 400,
             margin: 0,
           }}
@@ -51,7 +56,9 @@ export function StageContent({ currentBeat, adaptations }: StageContentProps) {
           style={{
             color: "#f8fafc",
             fontSize: fontSize + 2,
-            lineHeight: "1.5em",
+            fontFamily: "var(--learner-font-family, inherit)",
+            letterSpacing: "var(--learner-letter-spacing, normal)",
+            lineHeight: "var(--learner-line-height, 1.5em)",
             fontWeight: 700,
             marginTop: 8,
             margin: 0,

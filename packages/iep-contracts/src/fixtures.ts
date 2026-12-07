@@ -307,8 +307,8 @@ export const readingMeasurementPlanFixture: IepGoalMeasurementPlan = {
     { at: "2026-05-15", value: 70 },
   ],
   decisionRule: {
-    kind: "three_consecutive_below_aimline",
-    params: { consecutivePoints: 3, aimlineSource: "expected_trajectory" },
+    kind: "consecutive_vs_aimline",
+    params: { consecutive: 3, aimlineSource: "expected_trajectory" },
   },
   cadence: { period: "weekly", perPeriod: 2 },
   settings: ["resource room", "general education classroom"],
@@ -338,7 +338,7 @@ export const writingMeasurementPlanFixture: IepGoalMeasurementPlan = {
   baseline: { value: 2, asOf: "2025-09-15" },
   target: { value: 5, by: "2026-09-15" },
   expectedTrajectory: [{ at: "2026-03-15", value: 3 }],
-  decisionRule: { kind: "four_point_trend", params: { points: 4, window: "most_recent" } },
+  decisionRule: { kind: "trend_vs_aimline", params: { slopeTolerance: 0 } },
   cadence: { period: "monthly", perPeriod: 1 },
   settings: ["general education classroom"],
   responsibleCollector: { personId: GEN_ED_TEACHER, role: "general_education_teacher" },
@@ -370,7 +370,7 @@ export const selfAdvocacyMeasurementPlanFixture: IepGoalMeasurementPlan = {
     { at: "2026-01-15", value: 3 },
     { at: "2026-05-15", value: 4 },
   ],
-  decisionRule: { kind: "two_week_median_vs_aimline", params: { windowWeeks: 2 } },
+  decisionRule: { kind: "trend_vs_aimline", params: { slopeTolerance: 0 } },
   cadence: { period: "weekly", perPeriod: 1 },
   settings: ["all school settings"],
   responsibleCollector: { personId: CASE_MANAGER, role: "case_manager" },
@@ -509,7 +509,7 @@ export const readingProgressSnapshotFixture: IepGoalProgressSnapshot = {
   excludedObservationIds: [OBS_EXCLUDED],
   generalization: { settings: ["science class"], demonstratedIn: [] },
   dataFreshAsOf: "2026-04-24T15:20:00Z",
-  decisionTrace: { rule: "three_consecutive_below_aimline", fired: [] },
+  decisionTrace: { rule: "consecutive_vs_aimline", fired: [] },
 };
 
 /** Insufficient data blocks any trend claim — an honest first-class status. */
@@ -555,7 +555,7 @@ export const selfAdvocacyProgressSnapshotFixture: IepGoalProgressSnapshot = {
   includedObservationIds: [u(0x58), u(0x59), u(0x5a), u(0x5b), u(0x5c), u(0x5d), u(0x5e), u(0x5f)],
   excludedObservationIds: [],
   dataFreshAsOf: "2026-04-24T20:00:00Z",
-  decisionTrace: { rule: "two_week_median_vs_aimline", fired: [] },
+  decisionTrace: { rule: "trend_vs_aimline", fired: [] },
 };
 
 /* ----------------------------- Progress report --------------------------- */

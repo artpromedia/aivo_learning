@@ -49,6 +49,9 @@ import { operationReceipts } from "../schema/operation-receipts.js";
 import { tenants } from "../schema/tenants.js";
 
 const url = process.env.DATABASE_URL;
+if (!url && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1") {
+  throw new Error("AIVO_REQUIRE_DB_CERTIFICATION=1 but DATABASE_URL is not set: the admin-operations suite must execute, not skip");
+}
 
 // Distinct UUIDs everywhere — tenant ids, school ids and actor ids must never
 // be interchangeable (Prompt 1's ground rule carries into every fixture).
@@ -597,11 +600,5 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
     );
     expect(names.actor).toBe("ops@example.test");
     expect(names.impersonator).toBeNull();
-  });
-});
-
-describe.runIf(!url)("admin-operations integration (skipped)", () => {
-  it("requires DATABASE_URL", () => {
-    expect(url).toBeFalsy();
   });
 });

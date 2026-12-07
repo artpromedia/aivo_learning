@@ -5,6 +5,7 @@ import type { LearnerAction, LearnerOutcome } from "@/lib/lesson-shell/learnerOu
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { useReducedMotion } from "@mobile/features/activation-v2/accessibility/a11y";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 export function LearnerNextStepNative({ outcome, availableActions, onAction, onReadAloud }: {
   outcome: LearnerOutcome;
@@ -19,7 +20,7 @@ export function LearnerNextStepNative({ outcome, availableActions, onAction, onR
   const target = { minHeight: young ? 64 : 48, minWidth: young ? 64 : 48 };
   return <View testID="learner-next-step-native" style={s.card}>
     <Text accessibilityRole="header" accessibilityLabel={message} accessibilityLiveRegion="polite" style={[s.heading, young && { fontSize: 22 }]}>
-      {young ? <Text accessible={false}>→ </Text> : null}{message}
+      {young ? <Text accessible={false}><DirArrow dir="forward" />{" "}</Text> : null}{message}
     </Text>
     {[outcome.learner.primary, outcome.learner.secondary].map((item, index) => item && availableActions.includes(item.action) ? (
       <Pressable key={item.action} accessibilityRole="button" accessibilityLabel={t(item.labelKey)} testID={`learner-action-${item.action}`} onPress={() => onAction(item.action)}

@@ -76,6 +76,16 @@ export type {
 
 const native = requireOptionalNativeModule<LessonLockNativeModule>("LessonLock");
 
+/**
+ * Whether this binary links the Lesson Lock module. False on iOS, web, Expo Go
+ * and, by decision D8, every Android build without AIVO_LESSON_LOCK_ANDROID=1
+ * (the Play Store build). Every call below already degrades to "unavailable";
+ * providers use this to skip device work that only a Pad build can finish.
+ */
+export function isLessonLockNativeAvailable(): boolean {
+  return native !== null;
+}
+
 /* ------------------------------------------------------------------ */
 /* Structured API (AIVO Focus)                                         */
 /* ------------------------------------------------------------------ */

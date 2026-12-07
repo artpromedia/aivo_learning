@@ -13,8 +13,14 @@
  *     an empty transcript → `inconclusive` (result `accepted`, zero mastery,
  *     never incorrect, never correct);
  *   - an `accepted` attempt → ordered-token coverage of the expected
- *     utterance ≥ tolerance → `correct` (the step's masteryDelta); below →
- *     `incorrect` (hint 1 revealed, the learner may move on);
+ *     utterance ≥ tolerance → `correct` (the step's masteryDelta);
+ *   - below tolerance on the FIRST speech attempt at the step →
+ *     `inconclusive` (`retry_offered`, special-needs CC13, audit SL2): no
+ *     verdict, the learner stays on the item and may say it again or answer
+ *     without speaking. A resubmission of that same attempt gets the same
+ *     retry. Unclear speech is never marked wrong on the first try;
+ *   - below tolerance on a LATER, different attempt → `incorrect` (hint 1
+ *     revealed, the learner may move on);
  *   - no expected utterance on the step → `inconclusive`
  *     (`no_expected_utterance`): participation is kept, nothing is graded;
  *   - a speak step answered WITHOUT a receipt is a `typed_fallback`: result
@@ -28,7 +34,7 @@
  * scored; only the attempt speech-eval-svc recorded is.
  */
 import { callInternalService, hasInternalServiceToken } from "@aivo/security";
-import type { ScoreOutcome, SpeechAnswer, SpeechEvidence, Step, TutorShellDefinition } from "@aivo/lesson-shell";
+import { RESPONSE_METHODS, type ResponseMethod, type ScoreOutcome, type SpeechAnswer, type SpeechEvidence, type Step, type TutorShellDefinition } from "@aivo/lesson-shell";
 
 export const SPEECH_DEFAULT_TOLERANCE = 0.6;
 const LOOKUP_TIMEOUT_MS = 5_000;
@@ -222,20 +228,38 @@ const SPEECH_FEEDBACK_LINES = {
     saved: "Your voice is saved. Nice speaking!",
     unclear: "I couldn't hear that clearly enough to check it. Your try is saved — we can say it again or tap the words.",
     retry: "Good try! Let's hear it once more — listen, then say it with me.",
+    firstTry: "Let's try that one again. You can say it once more, or tap or type your answer instead.",
     typed: "Saved! Tapping the words counts as taking part — next time, try saying it out loud too.",
   },
   es: {
     saved: "Tu voz quedó guardada. ¡Muy bien dicho!",
     unclear: "No te oí con suficiente claridad para revisarlo. Tu intento quedó guardado: podemos decirlo otra vez o tocar las palabras.",
     retry: "¡Buen intento! Escuchemos una vez más: escucha y luego dilo conmigo.",
+    firstTry: "Intentémoslo otra vez. Puedes decirlo una vez más, o tocar o escribir tu respuesta.",
     typed: "¡Guardado! Tocar las palabras cuenta como participar. La próxima vez, intenta también decirlo en voz alta.",
   },
-} as const satisfies Record<FeedbackLanguage, Record<"saved" | "unclear" | "retry" | "typed", string>>;
+} as const satisfies Record<FeedbackLanguage, Record<"saved" | "unclear" | "retry" | "firstTry" | "typed", string>>;
+
+/**
+ * CC13: every way to answer a speak step without speaking. Each lands on the
+ * typed-fallback path: recorded, never speaking-proficiency evidence, never
+ * a miss.
+ */
+export const NON_SPEECH_RESPONSE_METHODS: ResponseMethod[] = RESPONSE_METHODS.filter((m) => m !== "voice" && m !== "move");
 
 const base = (step: Step) => ({ revealHint: null as string | null, revealAnotherWay: null as string | null, advance: true, feedback: step.feedbackRight ?? "" });
 
-/** Score a VERIFIED speech attempt against the step's expected utterance. */
-export function scoreSpeechAttempt(input: { step: Step; attempt: SpeechAttemptRecord; locale?: string | null }): SpeechScoring {
+/**
+ * Score a VERIFIED speech attempt against the step's expected utterance.
+ * `retryAttemptId` is the attempt a retry was already offered for on this
+ * step (`LessonShellState.speechRetries[step.id]`), or null when none was.
+ */
+export function scoreSpeechAttempt(input: {
+  step: Step;
+  attempt: SpeechAttemptRecord;
+  locale?: string | null;
+  retryAttemptId?: string | null;
+}): SpeechScoring {
   const { step, attempt } = input;
   const lines = SPEECH_FEEDBACK_LINES[feedbackLanguageOf(input.locale)];
   const tolerance = typeof step.speechTolerance === "number" ? step.speechTolerance : SPEECH_DEFAULT_TOLERANCE;
@@ -278,6 +302,31 @@ export function scoreSpeechAttempt(input: { step: Step; attempt: SpeechAttemptRe
 
   const coverage = utteranceCoverage(expected, attempt.transcript);
   const matched = coverage >= tolerance;
+  const retryAttemptId = input.retryAttemptId ?? null;
+  if (!matched && (retryAttemptId === null || retryAttemptId === attempt.attemptId)) {
+    // CC13 (SL2): the first try below tolerance is a retry, not a verdict.
+    return {
+      outcome: {
+        result: "accepted",
+        masteryDelta: 0,
+        starsDelta: 0,
+        ...base(step),
+        advance: false,
+        feedback: lines.firstTry,
+        responseInterpretation: {
+          version: "speech-interpretation/v2",
+          raw: attempt.transcript,
+          status: "inconclusive",
+          responseMode: "speech",
+          reason: "retry_offered",
+          coverage: null,
+          tolerance,
+          offeredResponseMethods: [...NON_SPEECH_RESPONSE_METHODS],
+        },
+      },
+      evidence: { ...evidenceBase, status: "inconclusive", reason: "retry_offered", coverage: null },
+    };
+  }
   const fullDelta = step.masteryDelta ?? 8;
   const interpretation = {
     version: "speech-interpretation/v2" as const,

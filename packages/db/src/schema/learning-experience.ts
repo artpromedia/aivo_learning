@@ -760,7 +760,7 @@ export const offlinePackageAssets = pgTable(
       .notNull()
       .references(() => offlinePackages.id),
     assetId: text("asset_id").notNull(),
-    /** lesson_json | image | audio | transcript | font */
+    /** lesson_json | image | audio | transcript | font | explainer */
     kind: text("kind").notNull(),
     mime: text("mime").notNull(),
     byteSize: integer("byte_size").notNull(),

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { composeExplainerScript, deriveExplainerProfile, type ApprovedGeneratedClip, type GeneratedClipSpec } from "@aivo/lesson-media";
 import { getTemplateById } from "../../lesson-shell/src/templates/index.js";
+import type { FlashCheckInput } from "../src/photosensitivity-frames.js";
 import {
   buildGeneratedClipCacheKey,
   composeSlideshowWithApprovedClips,
@@ -15,15 +16,26 @@ import {
   renderExplainerVideo,
   renderNarrationCaptionsAndTranscript,
   RenderRefusal,
-  ReserveGeneratedClipStore,
   resolveDefaultNarrationProvider,
-  TenantVideoBudgetTracker,
   validateGeneratedClipSpec,
   type GeneratedClipGateHooks,
   type NarrationProvider,
   type RenderableScript,
   type SampledClipFrame,
 } from "../src/index.js";
+import { ReserveGeneratedClipStore, TenantVideoBudgetTracker } from "./fixtures/generated-clip-test-doubles.js";
+
+/** Every frame of a steady mid-grey clip at 24 fps: no flash at all. */
+function steadyFlashFrames(durationMs: number): FlashCheckInput {
+  const frameRateHz = 24;
+  const count = Math.floor((durationMs * frameRateHz) / 1000);
+  const rgba = new Uint8Array(32 * 24 * 4).fill(128);
+  return {
+    frameRateHz,
+    durationMs,
+    frames: Array.from({ length: count }, (_, i) => ({ timestampMs: (i * 1000) / frameRateHz, width: 32, height: 24, rgba })),
+  };
+}
 
 function makeStubMultiLangProvider(languages: readonly string[] = PLATFORM_NARRATION_LANGUAGES): NarrationProvider {
   return {
@@ -177,6 +189,17 @@ describe("WS7 §2 multi-language NarrationProvider (owned TTS + libflite fallbac
     expect(new LibfliteLocalFallbackProvider().supportsLanguage("es")).toBe(false);
   });
 
+  it("keeps explicit child-safety refusals when ai-svc replies with a 503", async () => {
+    const provider = new OwnedTtsNarrationProvider({
+      baseUrl: "http://ai-svc.invalid",
+      fetchImpl: async () => Response.json({
+        detail: { code: "owned_tts_unavailable", reason: "owned_media_safety_denied_or_unknown" },
+      }, { status: 503 }),
+    });
+    await expect(renderNarrationCaptionsAndTranscript(buildEnglishScript(), { narrationProvider: provider }))
+      .rejects.toThrow("owned_media_safety_denied_or_unknown");
+  });
+
   it("renders valid WebVTT captions and transcript JSON for both English and Spanish scripts", async () => {
     const provider = makeStubMultiLangProvider();
 
@@ -250,6 +273,8 @@ describe("WS7 §5 D4 generated-video clip contract, gates, reserve cache, budget
       checkDepictionPolicy: async () => ({ allowed: true, realisticPersonDetected: false, childFaceDetected: false }),
       extractOnScreenText: async () => ({ detectedStrings: ["2/3", "thirds"] }),
       reviewWithVisionAgent: async () => ({ verdict: "approved", reviewerModelId: "ws9-vision-reviewer", reasons: [] }),
+      // CX10: every frame of a steady clip, so the flash check passes.
+      decodeFramesForFlashCheck: async ({ spec }) => steadyFlashFrames(spec.durationSec * 1000),
     };
   }
 
@@ -263,12 +288,13 @@ describe("WS7 §5 D4 generated-video clip contract, gates, reserve cache, budget
     ).toBe(false);
   });
 
-  it("evaluates all 4 fail-closed gates + WS9 vision reviewer and rejects any failure", async () => {
+  it("evaluates all 5 fail-closed gates + WS9 vision reviewer and rejects any failure", async () => {
     const spec = makeSpec();
     const ok = await evaluateGeneratedClipGates({ spec, frames: sampleFrames, lessonScriptText, hooks: passingHooks() });
     expect(ok.passed).toBe(true);
     expect(ok.visionReviewerVerdict).toBe("approved");
-    expect(ok.checks).toHaveLength(4);
+    expect(ok.checks).toHaveLength(5);
+    expect(ok.photosensitivity?.passed).toBe(true);
 
     // Child face detected -> rejected
     const childFace = await evaluateGeneratedClipGates({
@@ -440,6 +466,10 @@ describe("WS7 §5 D4 generated-video clip contract, gates, reserve cache, budget
     expect(plan.insertedClipIds).toEqual([spec.clipId]);
     expect(plan.segments[1]!.kind).toBe("generated_clip");
     expect(plan.segments[0]!.kind).toBe("slideshow_frame");
+    expect(plan.segments.filter((segment) => segment.sceneId === targetScene.id)).toMatchObject([
+      { kind: "generated_clip", durationMs: 5000 },
+      { kind: "slideshow_frame", durationMs: 1000 },
+    ]);
 
     // Rejects unverified clip -> slideshow-only fallback
     const unverifiedClip: ApprovedGeneratedClip = {

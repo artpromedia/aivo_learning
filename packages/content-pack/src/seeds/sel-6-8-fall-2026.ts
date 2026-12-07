@@ -52,7 +52,7 @@
  * learner), and any photo kept for a portfolio needs family consent.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const STRESS_MAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 170'><g font-family='sans-serif'><text x='160' y='15' font-size='10' font-weight='bold' text-anchor='middle' fill='#223'>Amara's stress moment: test run, 10 days out</text><rect x='6' y='24' width='150' height='66' rx='6' fill='#e6f0fa' stroke='#3a6ea5' stroke-width='2'/><text x='14' y='40' font-size='9' font-weight='bold' fill='#1d3f61'>WHAT HAPPENED</text><text x='14' y='58' font-size='8.5' fill='#222'>Robot arm froze mid-lift</text><text x='14' y='72' font-size='8.5' fill='#222'>at the test run.</text><rect x='164' y='24' width='150' height='66' rx='6' fill='#fdecea' stroke='#b5483b' stroke-width='2'/><text x='172' y='40' font-size='9' font-weight='bold' fill='#7a2a20'>MY BODY</text><text x='172' y='58' font-size='8.5' fill='#222'>Heart pounding, face hot,</text><text x='172' y='72' font-size='8.5' fill='#222'>shoulders tight.</text><rect x='6' y='98' width='150' height='66' rx='6' fill='#fdf5dc' stroke='#a07a1c' stroke-width='2'/><text x='14' y='114' font-size='9' font-weight='bold' fill='#6b5110'>MY THOUGHTS</text><text x='14' y='132' font-size='8.5' fill='#222'>‘We’re going to lose.’</text><text x='14' y='146' font-size='8.5' fill='#222'>‘It’s all my fault.’</text><rect x='164' y='98' width='150' height='66' rx='6' fill='#e8f4e6' stroke='#3f7d3a' stroke-width='2'/><text x='172' y='114' font-size='9' font-weight='bold' fill='#2b5a27'>WHAT I DID</text><text x='172' y='132' font-size='8.5' fill='#222'>Snapped at Dev and</text><text x='172' y='146' font-size='8.5' fill='#222'>walked out of the lab.</text></g></svg>`;
 
@@ -1102,7 +1102,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const sel68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const sel68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

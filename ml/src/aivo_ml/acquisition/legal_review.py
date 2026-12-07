@@ -23,14 +23,15 @@ from typing import Any
 
 from aivo_ml.acquisition.approvals import LadderVerdict
 from aivo_ml.acquisition.candidate_registry import canonical_digest
+from aivo_ml.acquisition.video_layout import video_layout_for_record
 
 LEGAL_REVIEW_REQUEST_VERSION = "1.0.0"
 
 #: Operative terms of the Apache License, Version 2.0 — quoted verbatim
 #: from https://www.apache.org/licenses/LICENSE-2.0.txt (sha256
 #: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30),
-#: whitespace normalised to single spaces. Every candidate in the registry
-#: declares this licence; the frozen text of each repository is compared
+#: whitespace normalised to single spaces. The text bake-off candidates
+#: declare this licence; the frozen text of each repository is compared
 #: with the canonical text by ``upstream_recheck.apache2_text_match``.
 APACHE_2_0_OPERATIVE_TERMS: tuple[dict[str, str], ...] = (
     {
@@ -175,7 +176,9 @@ def build_legal_review_request(
     ladder: LadderVerdict | None,
     now: Callable[[], str] = _now,
 ) -> dict[str, Any]:
-    """One legal-review request. Facts only; ``decision`` stays null."""
+    """Build an Apache text-bake-off request. The decision stays null."""
+    if video_layout_for_record(record) is not None:
+        raise ValueError("video artifacts require their own legal review packet")
     license_info = (recheck or {}).get("license") if recheck else None
     license_info = license_info if isinstance(license_info, Mapping) else {}
     license_file = (

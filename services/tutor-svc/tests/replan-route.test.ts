@@ -55,13 +55,16 @@ function makePlan(): TutorLearningPlanV2 {
   });
 }
 
-// A Sage plan at NON_VERBAL that can only close its loop with the writing
-// pack's draft (pending-review) supplement, so it pins draft provenance.
+// A Sage plan for K.W.3 at LOW_VERBAL that can only close its loop with the
+// writing pack's draft (pending-review) transfer item, so it pins draft
+// provenance.
+// (LOW_VERBAL, not NON_VERBAL: the starter pack's NON_VERBAL variants are
+// templates and are not served under D4; this test is about drafts.)
 function makeDraftPlan(): TutorLearningPlanV2 {
   const { pack, draft } = withDraftSupplements(getSeededPack("writing-k-fall-2026")!, { serve: true });
   const state = buildAdaptiveStateV2({
-    brainContext: { grade_band: "K", functioning_level_profile: { level: "NON_VERBAL" }, mastery_levels: {} },
-    functioningLevel: "NON_VERBAL",
+    brainContext: { grade_band: "K", functioning_level_profile: { level: "LOW_VERBAL" }, mastery_levels: {} },
+    functioningLevel: "LOW_VERBAL",
     def: elaTutor,
     aiPersonalizationConsent: false,
     now: NOW,
@@ -76,7 +79,7 @@ function makeDraftPlan(): TutorLearningPlanV2 {
     tenantId: TENANT,
     learnerId: LEARNER,
     tutorProfileVersion: "1.0.0",
-    objectiveSkillIds: ["ccss-writing.K.W.1"],
+    objectiveSkillIds: ["ccss-writing.K.W.3"],
     draftSupplement: draft,
     now: NOW,
     idFactory: () => `lp-draft-${++n}`,

@@ -85,7 +85,7 @@ def test_registry_dir_is_the_committed_location():
 def test_committed_registry_validates_clean():
     report = validate_model_registry(REGISTRY, CANDIDATES, APPROVALS)
     assert report["valid"], report
-    assert report["records"] == ["aivo-reasoner", "aivo-tutor"]
+    assert report["records"] == ["aivo-reasoner", "aivo-tutor", "aivo-video"]
     assert report["crossRecordIssues"] == []
     assert all(v == [] for v in report["recordIssues"].values()), report["recordIssues"]
 
@@ -153,6 +153,14 @@ def test_committed_records_assert_nothing_a_human_has_not_signed(candidates):
             assert record["license"]["licenseTextDigest"] is None
         assert record["approvedDeploymentEnvironments"] == []
         assert record["healthStatus"] == FILE_HEALTH_STATUS == "unknown"
+        if model_id == "aivo-video":
+            assert "pool" not in record
+            assert record["modalities"] == ["video"]
+            assert all(
+                v["weightsDigest"] is None and v["artifactDigest"] is None
+                for v in record["variants"]
+            )
+            continue
         assert record["deprecationState"] == "not_activated"
         assert record["activationDate"] is None
         assert record["evaluation"]["safetyScorecardId"] is None
@@ -193,7 +201,7 @@ def test_capability_split_matches_the_routing_policy():
 
 def test_registry_view_derives_readiness_and_health_and_never_raises(registry_copy):
     view = registry_view(REGISTRY, CANDIDATES, APPROVALS)
-    assert [row["modelId"] for row in view] == ["aivo-reasoner", "aivo-tutor"]
+    assert [row["modelId"] for row in view] == ["aivo-reasoner", "aivo-tutor", "aivo-video"]
     for row in view:
         assert row["readinessStatus"] in READINESS_STATES
         assert row["healthStatus"] == "unknown"
@@ -460,7 +468,7 @@ def test_vocabularies_are_closed():
     assert THINKING_MODES == ("non_thinking", "thinking")
     assert DEPRECATION_STATES == ("not_activated", "active", "deprecated", "retired")
     assert "approved" in READINESS_STATES and "rejected" in READINESS_STATES
-    assert len(CAPABILITIES) == 20 and len(set(CAPABILITIES)) == 20
+    assert len(CAPABILITIES) == 22 and len(set(CAPABILITIES)) == 22
 
 
 def test_deep_copy_of_a_clean_record_stays_clean(candidates):

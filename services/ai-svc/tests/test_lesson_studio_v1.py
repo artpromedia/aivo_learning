@@ -74,6 +74,7 @@ from ai_svc.services import (
     self_hosted_route,
     subject_activity_catalog as sac,
 )
+from ai_svc.services.content_exclusions import content_exclusion_instruction
 from ai_svc.services.prompt_builder import build_content_generation_prompt
 from ai_svc.services.quality_gate import PII_PATTERNS, flesch_kincaid_grade, readability_ceiling
 
@@ -343,21 +344,21 @@ def test_the_canonical_messages_pass_the_gateway_s_pre_egress_identifier_screen(
 #: still be byte-identical. User-prompt pins re-recorded when the lesson-shell
 #: contract's keyed-choice rule changed on purpose (standard-access plans now
 #: require 3+ choices on keyed steps, matching the participation gate); the
-#: system prompt pins are unchanged. Re-recorded again for aed8a6b8, which
+#: system prompt pins were unchanged. Re-recorded again for aed8a6b8, which
 #: added three contract rules on purpose (cover every action the objective
 #: names, a label is only the answer term, a worked example is finished);
-#: the system prompt pins are still unchanged.
+#: CX2 then reworded the system prompt to separate teaching from access mode.
 LESSON_SHELL_PINS = {
     "builder_default_plan": (
-        "24466be36027a3be9b9faad7e99cffdfdc1706c3aa52f3707336da3033fb1da6",
+        "69c303be8fd7e54171abb63cbf89ed8bfed040ba6c889bb9aed2955770a37698",
         "0d86db285dd8ac047fa3c21051858cb615b8548865f01849c22740d3ce3b03d0",
     ),
     "route_default_plan": (
-        "43ae2be2b13739065610ec1a476b1e8a280051f60643241440e8df0badd5e23e",
+        "147619bb80f501cf990e19bff488c9b53415d88bc4c18c169226208c431d62ef",
         "507286904515cf07863fc410751a7a32d81bf8e581abee764a4aa4d246bbc3dd",
     ),
     "route_fixture_plan": (
-        "3ad800a86f3b0596ed780a98723c6cfe403689c0f5c9a0476521054d9cc0d726",
+        "34c276be7e6102cc77907e78b73b5de8f63101dcfc0cb66fa639103fca63e56f",
         "136b53c0e67d0a8bb78a539fdcb389f5b5d7b9ee5039f9b443233e5d02566798",
     ),
 }
@@ -617,6 +618,150 @@ def test_caller_pinned_message_digests_are_checked_before_any_model_call(monkeyp
         assert detail["prompt"]["system_sha256"] == protocol.SYSTEM_MESSAGE_SHA256
         assert detail["prompt"]["user_sha256"] == good["user_sha256"]
     assert captured["calls"] == 1, "a mismatch sends nothing"
+
+
+@pytest.fixture
+def learner_support_parity():
+    path = (
+        REPO / "packages/aivo-intelligence-contracts/fixtures/learner-support-parity.json"
+    )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def studio_support_context(learner_support_parity):
+    return next(
+        case["expected"]["supportContext"]
+        for case in learner_support_parity["cases"]
+        if case["name"] == "maya/math"
+    )
+
+
+def test_exclusion_instruction_for_all_topics_fits_the_studio_envelope(
+    learner_support_parity, studio_support_context
+):
+    support_context = {
+        **studio_support_context,
+        "content_exclusions": learner_support_parity["vocabularies"]["contentTopics"],
+    }
+    instruction = content_exclusion_instruction(support_context)
+    assert instruction.startswith("Exclude all references to:")
+    assert len(instruction) <= 260
+    envelope = _envelope("growth-table")
+    envelope["context"]["supports"].append(instruction)
+    request, problems = studio.validate_studio_request(envelope)
+    assert problems == []
+    assert request is not None
+
+
+def test_studio_uses_effective_exclusions_when_checking_caller_digests(
+    monkeypatch, studio_support_context
+):
+    client, captured = _client(monkeypatch, reply=_reply("growth-table"))
+    support_context = {**studio_support_context, "content_exclusions": ["romance", "violence"]}
+    instruction = content_exclusion_instruction(support_context)
+    assert instruction
+    original = _envelope("growth-table")
+    old_pin = {
+        "system_sha256": protocol.SYSTEM_MESSAGE_SHA256,
+        "user_sha256": _sha(REFERENCE["user"]["growth-table"]),
+    }
+    effective = _envelope("growth-table")
+    effective["context"]["supports"].append(instruction)
+    effective_user = protocol.js_json(effective)
+    effective_pin = {**old_pin, "user_sha256": _sha(effective_user)}
+
+    rejected = client.post(
+        "/api/ai/generate",
+        json=_body(
+            studio_request=original,
+            support_context=support_context,
+            studio_message_digests=old_pin,
+        ),
+    )
+    assert rejected.status_code == 422
+    detail = rejected.json()["detail"]
+    assert detail["error"] == "studio message digest mismatch"
+    assert detail["problems"] == [
+        {"path": "studio_message_digests.user_sha256", "rule": "digest_mismatch"}
+    ]
+    assert detail["prompt"]["user_sha256"] == effective_pin["user_sha256"]
+    assert captured["calls"] == 0
+
+    # A caller may pin the derived envelope with or without including the
+    # exact server instruction in its submitted context.
+    for envelope in (original, effective):
+        accepted = client.post(
+            "/api/ai/generate",
+            json=_body(
+                studio_request=envelope,
+                support_context=support_context,
+                studio_message_digests=effective_pin,
+            ),
+        )
+        assert accepted.status_code == 200
+        assert captured["user"] == effective_user
+        assert _sha(captured["system"]) == protocol.SYSTEM_MESSAGE_SHA256
+        assert json.loads(captured["user"])["context"]["supports"].count(instruction) == 1
+    assert captured["calls"] == 2
+
+
+def test_studio_prefers_top_level_context_and_preserves_no_exclusions_digest(
+    monkeypatch, studio_support_context
+):
+    client, captured = _client(monkeypatch, reply=_reply("growth-table"))
+    nested = {**studio_support_context, "content_exclusions": ["romance"]}
+    original_user = REFERENCE["user"]["growth-table"]
+    unchanged = client.post(
+        "/api/ai/generate",
+        json=_body(
+            support_context=studio_support_context,
+            brain_context={"support_context": nested},
+            studio_message_digests={
+                "system_sha256": protocol.SYSTEM_MESSAGE_SHA256,
+                "user_sha256": _sha(original_user),
+            },
+        ),
+    )
+    assert unchanged.status_code == 200
+    assert captured["user"] == original_user
+
+    fallback = client.post(
+        "/api/ai/generate", json=_body(brain_context={"support_context": nested})
+    )
+    assert fallback.status_code == 200
+    supports = json.loads(captured["user"])["context"]["supports"]
+    assert supports[-1] == content_exclusion_instruction(nested)
+
+
+def test_studio_refuses_an_exclusion_that_cannot_fit_the_supports_bound(
+    monkeypatch, studio_support_context
+):
+    client, captured = _client(monkeypatch, reply=_reply("growth-table"))
+    support_context = {**studio_support_context, "content_exclusions": ["romance"]}
+    envelope = _envelope("growth-table")
+    supports = [
+        f"Keep accessibility support {index} available."
+        for index in range(studio.MAX_SUPPORTS)
+    ]
+    envelope["context"]["supports"] = supports
+    result = client.post(
+        "/api/ai/generate", json=_body(studio_request=envelope, support_context=support_context)
+    )
+    assert result.status_code == 422
+    assert result.json()["detail"]["problems"] == [
+        {"path": "context.supports", "rule": "content_exclusion_support_limit"}
+    ]
+    assert captured["calls"] == 0
+
+    # All other support entries survive when the exact instruction is already
+    # one of the allowed entries, even if the list is full.
+    supports[-1] = content_exclusion_instruction(support_context)
+    accepted = client.post(
+        "/api/ai/generate", json=_body(studio_request=envelope, support_context=support_context)
+    )
+    assert accepted.status_code == 200
+    assert json.loads(captured["user"])["context"]["supports"] == supports
 
 
 def test_the_context_is_reconciled_with_the_request_s_grade(monkeypatch):
@@ -1376,6 +1521,29 @@ def test_text_above_the_reading_level_is_a_quality_mismatch_with_no_hidden_retry
     assert "botanical" not in res.text
 
 
+def test_studio_refuses_a_generated_topic_the_support_context_excludes(monkeypatch):
+    def change(lesson):
+        lesson["steps"][0]["prompt"] = "The table shows three lunch options."
+
+    client, captured = _client(monkeypatch, reply=_changed("growth-table", change))
+    response = client.post(
+        "/api/ai/generate",
+        json=_body(support_context={"content_exclusions": ["food_and_eating"]}),
+    )
+    assert response.status_code == 502, response.text
+    error = _studio_error(response)
+    assert error["code"] == "lesson_studio_quality_mismatch"
+    assert {"path": "$", "rule": "content_exclusions"} in error["studio"]["violations"]
+    gate = next(
+        rule for rule in error["studio"]["quality_gate"]["gates"]
+        if rule["gate"] == "content_exclusions"
+    )
+    assert gate["details"] == {"reason_codes": ["food_and_eating"]}
+    assert "lunch options" not in response.text
+    assert captured["system"] == REFERENCE["system"]
+    assert captured["calls"] == 1 and captured["audits"] == []
+
+
 def test_the_reading_level_is_the_more_protective_of_the_two_inputs():
     grade_4 = studio.resolve_reading_level(
         "Grade 4", reading_demand="6", reading_demand_source="reading_demand"
@@ -1821,11 +1989,13 @@ def test_the_routed_pool_receives_the_canonical_prompt_and_its_own_token_budget(
     assert len(calls) == 1
     model, payload = calls[0]
     assert model in (flags.default_model_id(), flags.advanced_model_id())
-    # Separate roles, the contents intact, and no family contract block.
-    assert payload["messages"] == [
-        {"role": "system", "content": REFERENCE["system"]},
-        {"role": "user", "content": REFERENCE["user"]["growth-table"]},
-    ]
+    # The kit's canonical contract and user envelope stay intact alongside
+    # server-rendered curriculum grounding in the system message.
+    system, user = payload["messages"]
+    assert system["role"] == "system"
+    assert system["content"].startswith(REFERENCE["system"])
+    assert "## Curriculum Grounding" in system["content"]
+    assert user == {"role": "user", "content": REFERENCE["user"]["growth-table"]}
     assert payload["responseSchema"] == {"type": "object"}
     assert payload["maxNewTokens"] == TOKEN_BUDGET["lesson_delivery"], "the pool's budget"
     body = res.json()
@@ -1833,6 +2003,33 @@ def test_the_routed_pool_receives_the_canonical_prompt_and_its_own_token_budget(
     block = body["serving"]["studio"]
     assert block["outcome"] == "accepted" and block["model_calls"] == 1
     assert block["model_version"] == "7.2.0"
+
+
+def test_studio_applies_bounded_history_and_published_curriculum_in_the_owned_prompt(
+    routed, monkeypatch
+):
+    calls = _plane(monkeypatch, lambda model, payload: _reply("growth-table"))
+    context = {
+        **CURRICULUM,
+        "learner_history": {
+            "mastery_band": "low",
+            "mastery_trend": "declining",
+            "recent_misconceptions": ["added_denominators", "unknown_private_value"],
+        },
+    }
+    reply = routed.post("/api/ai/generate", json=_gateway_body(curriculum_context=context))
+    assert reply.status_code == 200, reply.text
+    [(_model, payload)] = calls
+    system, user = payload["messages"]
+    assert "## Teaching guidance" in system["content"]
+    assert "Consolidate first" in system["content"]
+    assert "common denominator" in system["content"]
+    assert "unknown_private_value" not in system["content"]
+    assert "## Curriculum Grounding" in system["content"]
+    assert user["content"] == REFERENCE["user"]["growth-table"]
+    assert reply.json()["serving"]["studio"]["prompt"]["system_sha256"] == protocol.sha256_hex(
+        system["content"]
+    )
 
 
 def test_a_rejected_output_ends_the_routed_turn_with_no_retry_escalation_or_ladder(

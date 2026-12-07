@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 13 skill(s) in `k12w1-social-studies-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -59,8 +58,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-social-studies-7-two-maps-one-conclusion", "Overlay two maps, draw one conclusion", "Social Studies · Grade 7 · Skill Lessons · Fall 2026 · Grade 7", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Overlay two maps, draw one conclusion: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess specific ideas about people, places, rules or sources. They have no separately authored concrete activity whose observed response can be connected to those ideas."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-banks-connect-instruction", title: "Banks sit between savers and borrowers: worked example",
     skillId: S_aivoSocialStudies7BanksConnect, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-banks-connect","steps"],
@@ -69,10 +70,8 @@ const activities: Activity[] = [
   }, [
     "A bank does not simply lock your deposits inside a silent vault until you return; it operates as a financial intermediary standing between people who have extra money today (savers) and people who need money now for large purchases or business projects (borrowers). Savers deposit funds and receive a lower interest rate — 2.5% APY in the Cedar Valley diagram — in exchange for safety and easy access. After holding back required reserves for withdrawals, the bank lends out most of those pooled deposits to borrowers at a higher interest rate, such as 7.5% APR. The gap between the higher loan rate and the lower deposit rate — called the interest rate spread — pays for bank operations, absorbs occasional unpaid loans, and generates the bank's profit. Follow the worked example step by step; replay or pause any part before continuing.",
     "A bank does not simply lock your deposits inside a silent vault until you return; it operates as a financial intermediary standing between people who have extra money today (savers) and people who need money now for large purchases or business projects (borrowers). Savers deposit funds and receive a lower interest rate — 2.5% APY in the Cedar Valley diagram — in exchange for safety and easy access. After holding back required reserves for withdrawals, the bank lends out most of those pooled deposits to borrowers at a higher interest rate, such as 7.5% APR. The gap between the higher loan rate and the lower deposit rate — called the interest rate spread — pays for bank operations, absorbs occasional unpaid loans, and generates the bank's profit. Listen or read along; use a key word, tap, or card when ready.",
-    "A bank does not simply lock your deposits inside a silent vault until you return; it operates as a financial intermediary standing between people who have extra money today (savers) and people who need money now for large purchases or business projects (borrowers). Savers deposit funds and receive a lower interest rate — 2.5% APY in the Cedar Valley diagram — in exchange for safety and easy access. After holding back required reserves for withdrawals, the bank lends out most of those pooled deposits to borrowers at a higher interest rate, such as 7.5% APR. The gap between the higher loan rate and the lower deposit rate — called the interest rate spread — pays for bank operations, absorbs occasional unpaid loans, and generates the bank's profit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows mirroring the lesson board while reading aloud; no response is required yet. Say: A bank does not simply lock your deposits inside a silent vault until you return; it operates as a financial intermediary standing between people who have extra money today (savers) and people who need money now for large purchases or business projects (borrowers). Savers deposit funds and receive a lower interest rate — 2.5% APY in the Cedar Valley diagram — in exchange for safety and easy access. After holding back required reserves for withdrawals, the bank lends out most of those pooled deposits to borrowers at a higher interest rate, such as 7.5% APR. The gap between the higher loan rate and the lower deposit rate — called the interest rate spread — pays for bank operations, absorbs occasional unpaid loans, and generates the bank's profit.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-banks-connect-guided", title: "Banks sit between savers and borrowers: guided practice",
     skillId: S_aivoSocialStudies7BanksConnect, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-banks-connect","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Trace the arrows in the Cedar Valley Savings Bank flow diagram. Why does the bank charge borrowers 7.5% APR while paying savers 2.5% APY? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the arrows in the Cedar Valley Savings Bank flow diagram. Why does the bank charge borrowers 7.5% APR while paying savers 2.5% APY? Answer with a single key word, number, tap, or card choice.",
-    "Trace the arrows in the Cedar Valley Savings Bank flow diagram. Why does the bank charge borrowers 7.5% APR while paying savers 2.5% APY? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows on the desk, trace the arrows in the Cedar Valley Savings Bank flow diagram. Why does the bank charge borrowers 7.5% APR while paying savers 2.5% APY? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-banks-connect-independent", title: "Banks sit between savers and borrowers: independent check",
     skillId: S_aivoSocialStudies7BanksConnect, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-banks-connect"],
@@ -95,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "Harbor Credit Union collects $200,000 in member deposits paying 3.0% annual interest, keeps $20,000 in reserves, and lends $180,000 for auto loans at 8.0% annual interest. Which calculation correctly shows the two annual interest flows and the bank's net interest margin? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Harbor Credit Union collects $200,000 in member deposits paying 3.0% annual interest, keeps $20,000 in reserves, and lends $180,000 for auto loans at 8.0% annual interest. Which calculation correctly shows the two annual interest flows and the bank's net interest margin? Answer with a single key word, number, tap, or card choice.",
-    "Harbor Credit Union collects $200,000 in member deposits paying 3.0% annual interest, keeps $20,000 in reserves, and lends $180,000 for auto loans at 8.0% annual interest. Which calculation correctly shows the two annual interest flows and the bank's net interest margin? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows on the desk, harbor Credit Union collects $200,000 in member deposits paying 3.0% annual interest, keeps $20,000 in reserves, and lends $180,000 for auto loans at 8.0% annual interest. Which calculation correctly shows the two annual interest flows and the bank's net interest margin? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-banks-connect-match", title: "Banks sit between savers and borrowers: sort and match",
     skillId: S_aivoSocialStudies7BanksConnect, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-banks-connect"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Match each label on a bank-intermediary diagram to its exact role in connecting savers and borrowers. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each label on a bank-intermediary diagram to its exact role in connecting savers and borrowers. Tap, slide, or name each matching pair.",
-    "Match each label on a bank-intermediary diagram to its exact role in connecting savers and borrowers. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows on the desk, match each label on a bank-intermediary diagram to its exact role in connecting savers and borrowers. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-banks-connect-check", title: "Banks sit between savers and borrowers: formative check",
     skillId: S_aivoSocialStudies7BanksConnect, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-banks-connect","rubric-cards"],
@@ -126,10 +119,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a local bank raises the interest rate it pays savers from 2.0% to 4.5% to attract more deposits, while keeping its loan rate unchanged at 6.5%. How does that change affect the bank's interest rate spread? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a local bank raises the interest rate it pays savers from 2.0% to 4.5% to attract more deposits, while keeping its loan rate unchanged at 6.5%. How does that change affect the bank's interest rate spread? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a local bank raises the interest rate it pays savers from 2.0% to 4.5% to attract more deposits, while keeping its loan rate unchanged at 6.5%. How does that change affect the bank's interest rate spread? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows on the desk, suppose a local bank raises the interest rate it pays savers from 2.0% to 4.5% to attract more deposits, while keeping its loan rate unchanged at 6.5%. How does that change affect the bank's interest rate spread? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-banks-connect-reteach", title: "Banks sit between savers and borrowers: another way in",
     skillId: S_aivoSocialStudies7BanksConnect, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-banks-connect","steps"],
@@ -138,10 +129,8 @@ const activities: Activity[] = [
   }, [
     "Picture a bank as a two-sided bridge with money flowing across both lanes. On the left lane, savers bring deposits onto the bridge and earn a modest interest rate — say 2.5% — for parking their cash safely. In the center booth, the bank sets aside a safety reserve so savers can withdraw cash anytime, then sends the rest across the right lane as loans to borrowers who pay a higher rate — say 7.5%. Always label four parts on your diagram: Deposits in, Reserves held, Loans out, and the Two Interest Rates (lower rate to savers, higher rate from borrowers), with the bank earning the difference. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a bank as a two-sided bridge with money flowing across both lanes. On the left lane, savers bring deposits onto the bridge and earn a modest interest rate — say 2.5% — for parking their cash safely. In the center booth, the bank sets aside a safety reserve so savers can withdraw cash anytime, then sends the rest across the right lane as loans to borrowers who pay a higher rate — say 7.5%. Always label four parts on your diagram: Deposits in, Reserves held, Loans out, and the Two Interest Rates (lower rate to savers, higher rate from borrowers), with the bank earning the difference. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a bank as a two-sided bridge with money flowing across both lanes. On the left lane, savers bring deposits onto the bridge and earn a modest interest rate — say 2.5% — for parking their cash safely. In the center booth, the bank sets aside a safety reserve so savers can withdraw cash anytime, then sends the rest across the right lane as loans to borrowers who pay a higher rate — say 7.5%. Always label four parts on your diagram: Deposits in, Reserves held, Loans out, and the Two Interest Rates (lower rate to savers, higher rate from borrowers), with the bank earning the difference. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a bank as a two-sided bridge with money flowing across both lanes. On the left lane, savers bring deposits onto the bridge and earn a modest interest rate — say 2.5% — for parking their cash safely. In the center booth, the bank sets aside a safety reserve so savers can withdraw cash anytime, then sends the rest across the right lane as loans to borrowers who pay a higher rate — say 7.5%. Always label four parts on your diagram: Deposits in, Reserves held, Loans out, and the Two Interest Rates (lower rate to savers, higher rate from borrowers), with the bank earning the difference.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-banks-connect-transfer", title: "Banks sit between savers and borrowers: neighborhood bakery expansion loan",
     skillId: S_aivoSocialStudies7BanksConnect, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -152,10 +141,8 @@ const activities: Activity[] = [
   }, [
     "A neighborhood bakery borrows $50,000 from a regional bank at 8.5% APR to buy a commercial oven, while fifty local teenagers each hold $1,000 in youth savings accounts earning 3.0% APY at the same bank. Which statement accurately explains how those accounts connect? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A neighborhood bakery borrows $50,000 from a regional bank at 8.5% APR to buy a commercial oven, while fifty local teenagers each hold $1,000 in youth savings accounts earning 3.0% APY at the same bank. Which statement accurately explains how those accounts connect? Answer with a single key word, number, tap, or card choice.",
-    "A neighborhood bakery borrows $50,000 from a regional bank at 8.5% APR to buy a commercial oven, while fifty local teenagers each hold $1,000 in youth savings accounts earning 3.0% APY at the same bank. Which statement accurately explains how those accounts connect? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows on the desk, a neighborhood bakery borrows $50,000 from a regional bank at 8.5% APR to buy a commercial oven, while fifty local teenagers each hold $1,000 in youth savings accounts earning 3.0% APY at the same bank. Which statement accurately explains how those accounts connect? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-banks-connect-show", title: "Banks sit between savers and borrowers: show what you know",
     skillId: S_aivoSocialStudies7BanksConnect, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-banks-connect","rubric-cards","help-cards"],
@@ -166,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "A seventh-grade civics and economics team must label a blank bank diagram connecting savers and borrowers. Which explanation accurately places deposits, reserves, loans, and the two interest rates? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh-grade civics and economics team must label a blank bank diagram connecting savers and borrowers. Which explanation accurately places deposits, reserves, loans, and the two interest rates? Answer with a single key word, number, tap, or card choice.",
-    "A seventh-grade civics and economics team must label a blank bank diagram connecting savers and borrowers. Which explanation accurately places deposits, reserves, loans, and the two interest rates? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows on the desk, a seventh-grade civics and economics team must label a blank bank diagram connecting savers and borrowers. Which explanation accurately places deposits, reserves, loans, and the two interest rates? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-bill-to-law-diagram-instruction", title: "How a bill becomes federal law: worked example",
     skillId: S_aivoSocialStudies7BillToLawDiagram, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-bill-to-law-diagram","steps"],
@@ -178,10 +163,8 @@ const activities: Activity[] = [
   }, [
     "Turning a proposed bill into a U.S. federal statute requires surviving a deliberate multi-stage obstacle course designed under Article I, Section 7 of the Constitution. After a member of Congress introduces a bill, it goes to a specialized standing committee where lawmakers hold hearings, revise language, and vote — filtering out the vast majority of bills before they ever reach a full floor vote. Even if one chamber passes the bill by majority vote, the other chamber must pass the exact same wording, often requiring a joint conference committee to resolve competing edits. Finally, the identical bill reaches the President, who can sign it into law or issue a veto that Congress can overturn only with a two-thirds supermajority in both the House and the Senate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Turning a proposed bill into a U.S. federal statute requires surviving a deliberate multi-stage obstacle course designed under Article I, Section 7 of the Constitution. After a member of Congress introduces a bill, it goes to a specialized standing committee where lawmakers hold hearings, revise language, and vote — filtering out the vast majority of bills before they ever reach a full floor vote. Even if one chamber passes the bill by majority vote, the other chamber must pass the exact same wording, often requiring a joint conference committee to resolve competing edits. Finally, the identical bill reaches the President, who can sign it into law or issue a veto that Congress can overturn only with a two-thirds supermajority in both the House and the Senate. Listen or read along; use a key word, tap, or card when ready.",
-    "Turning a proposed bill into a U.S. federal statute requires surviving a deliberate multi-stage obstacle course designed under Article I, Section 7 of the Constitution. After a member of Congress introduces a bill, it goes to a specialized standing committee where lawmakers hold hearings, revise language, and vote — filtering out the vast majority of bills before they ever reach a full floor vote. Even if one chamber passes the bill by majority vote, the other chamber must pass the exact same wording, often requiring a joint conference committee to resolve competing edits. Finally, the identical bill reaches the President, who can sign it into law or issue a veto that Congress can overturn only with a two-thirds supermajority in both the House and the Senate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Turning a proposed bill into a U.S. federal statute requires surviving a deliberate multi-stage obstacle course designed under Article I, Section 7 of the Constitution. After a member of Congress introduces a bill, it goes to a specialized standing committee where lawmakers hold hearings, revise language, and vote — filtering out the vast majority of bills before they ever reach a full floor vote. Even if one chamber passes the bill by majority vote, the other chamber must pass the exact same wording, often requiring a joint conference committee to resolve competing edits. Finally, the identical bill reaches the President, who can sign it into law or issue a veto that Congress can overturn only with a two-thirds supermajority in both the House and the Senate.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-bill-to-law-diagram-guided", title: "How a bill becomes federal law: guided practice",
     skillId: S_aivoSocialStudies7BillToLawDiagram, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-bill-to-law-diagram","steps"],
@@ -191,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "Follow Step 4 of the Article I, Section 7 summary. Suppose the House passes a clean-water funding bill at $400 million, while the Senate passes its version of the same bill at $320 million. What must happen next before the bill can go to the President? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Follow Step 4 of the Article I, Section 7 summary. Suppose the House passes a clean-water funding bill at $400 million, while the Senate passes its version of the same bill at $320 million. What must happen next before the bill can go to the President? Answer with a single key word, number, tap, or card choice.",
-    "Follow Step 4 of the Article I, Section 7 summary. Suppose the House passes a clean-water funding bill at $400 million, while the Senate passes its version of the same bill at $320 million. What must happen next before the bill can go to the President? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet on the desk, follow Step 4 of the Article I, Section 7 summary. Suppose the House passes a clean-water funding bill at $400 million, while the Senate passes its version of the same bill at $320 million. What must happen next before the bill can go to the President? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-bill-to-law-diagram-independent", title: "How a bill becomes federal law: independent check",
     skillId: S_aivoSocialStudies7BillToLawDiagram, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-bill-to-law-diagram"],
@@ -204,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "During a congressional session, a federal youth-apprenticeship bill passes the House 240–190 and passes the Senate 58–42 with identical language, but the President vetoes it. Under the Constitution, which vote is required for the bill to still become federal law? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a congressional session, a federal youth-apprenticeship bill passes the House 240–190 and passes the Senate 58–42 with identical language, but the President vetoes it. Under the Constitution, which vote is required for the bill to still become federal law? Answer with a single key word, number, tap, or card choice.",
-    "During a congressional session, a federal youth-apprenticeship bill passes the House 240–190 and passes the Senate 58–42 with identical language, but the President vetoes it. Under the Constitution, which vote is required for the bill to still become federal law? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet on the desk, during a congressional session, a federal youth-apprenticeship bill passes the House 240–190 and passes the Senate 58–42 with identical language, but the President vetoes it. Under the Constitution, which vote is required for the bill to still become federal law? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-bill-to-law-diagram-match", title: "How a bill becomes federal law: sort and match",
     skillId: S_aivoSocialStudies7BillToLawDiagram, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-bill-to-law-diagram"],
@@ -222,10 +201,8 @@ const activities: Activity[] = [
   }, [
     "Place each legislative action into its proper stage along the federal bill-to-law pathway. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Place each legislative action into its proper stage along the federal bill-to-law pathway. Tap, slide, or name each matching pair.",
-    "Place each legislative action into its proper stage along the federal bill-to-law pathway. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet on the desk, place each legislative action into its proper stage along the federal bill-to-law pathway. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-bill-to-law-diagram-check", title: "How a bill becomes federal law: formative check",
     skillId: S_aivoSocialStudies7BillToLawDiagram, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-bill-to-law-diagram","rubric-cards"],
@@ -235,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Thousands of bills are introduced in each Congress, yet fewer than ten percent ever become federal law. At which point in the legislative diagram do most proposed bills stop moving forward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Thousands of bills are introduced in each Congress, yet fewer than ten percent ever become federal law. At which point in the legislative diagram do most proposed bills stop moving forward? Answer with a single key word, number, tap, or card choice.",
-    "Thousands of bills are introduced in each Congress, yet fewer than ten percent ever become federal law. At which point in the legislative diagram do most proposed bills stop moving forward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet on the desk, thousands of bills are introduced in each Congress, yet fewer than ten percent ever become federal law. At which point in the legislative diagram do most proposed bills stop moving forward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-bill-to-law-diagram-reteach", title: "How a bill becomes federal law: another way in",
     skillId: S_aivoSocialStudies7BillToLawDiagram, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-bill-to-law-diagram","steps"],
@@ -247,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "Sketch the federal bill-to-law path as a five-gate relay track where a runner must clear every gate cleanly. Gate 1 is Introduction in the House or Senate. Gate 2 is Standing Committee review and markup — the tightest bottleneck. Gate 3 is Floor Debate and majority vote in Chamber 1, followed by Gate 4: the exact same Committee + Floor process in Chamber 2 (plus a Conference Committee if the two texts differ by even one word). Gate 5 is the President's desk: Signature creates a law right away, while a Veto sends the bill back for a steep two-thirds climb in BOTH chambers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sketch the federal bill-to-law path as a five-gate relay track where a runner must clear every gate cleanly. Gate 1 is Introduction in the House or Senate. Gate 2 is Standing Committee review and markup — the tightest bottleneck. Gate 3 is Floor Debate and majority vote in Chamber 1, followed by Gate 4: the exact same Committee + Floor process in Chamber 2 (plus a Conference Committee if the two texts differ by even one word). Gate 5 is the President's desk: Signature creates a law right away, while a Veto sends the bill back for a steep two-thirds climb in BOTH chambers. Listen or read along; use a key word, tap, or card when ready.",
-    "Sketch the federal bill-to-law path as a five-gate relay track where a runner must clear every gate cleanly. Gate 1 is Introduction in the House or Senate. Gate 2 is Standing Committee review and markup — the tightest bottleneck. Gate 3 is Floor Debate and majority vote in Chamber 1, followed by Gate 4: the exact same Committee + Floor process in Chamber 2 (plus a Conference Committee if the two texts differ by even one word). Gate 5 is the President's desk: Signature creates a law right away, while a Veto sends the bill back for a steep two-thirds climb in BOTH chambers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Sketch the federal bill-to-law path as a five-gate relay track where a runner must clear every gate cleanly. Gate 1 is Introduction in the House or Senate. Gate 2 is Standing Committee review and markup — the tightest bottleneck. Gate 3 is Floor Debate and majority vote in Chamber 1, followed by Gate 4: the exact same Committee + Floor process in Chamber 2 (plus a Conference Committee if the two texts differ by even one word). Gate 5 is the President's desk: Signature creates a law right away, while a Veto sends the bill back for a steep two-thirds climb in BOTH chambers.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-bill-to-law-diagram-transfer", title: "How a bill becomes federal law: model Congress committee simulation",
     skillId: S_aivoSocialStudies7BillToLawDiagram, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -261,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "In a seventh-grade Model Congress, your committee finishes revising a National Park Trail Safety Bill and votes 9–3 to advance it, and the full House then passes it 230–200. Which step comes directly next on the constitutional diagram? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a seventh-grade Model Congress, your committee finishes revising a National Park Trail Safety Bill and votes 9–3 to advance it, and the full House then passes it 230–200. Which step comes directly next on the constitutional diagram? Answer with a single key word, number, tap, or card choice.",
-    "In a seventh-grade Model Congress, your committee finishes revising a National Park Trail Safety Bill and votes 9–3 to advance it, and the full House then passes it 230–200. Which step comes directly next on the constitutional diagram? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet on the desk, in a seventh-grade Model Congress, your committee finishes revising a National Park Trail Safety Bill and votes 9–3 to advance it, and the full House then passes it 230–200. Which step comes directly next on the constitutional diagram? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-bill-to-law-diagram-show", title: "How a bill becomes federal law: show what you know",
     skillId: S_aivoSocialStudies7BillToLawDiagram, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-bill-to-law-diagram","rubric-cards","help-cards"],
@@ -275,10 +246,8 @@ const activities: Activity[] = [
   }, [
     "A civics museum asks you to verify a wall plaque summarizing how a bill becomes a U.S. federal law. Which sequence accurately traces the entire constitutional path from start to finish? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A civics museum asks you to verify a wall plaque summarizing how a bill becomes a U.S. federal law. Which sequence accurately traces the entire constitutional path from start to finish? Answer with a single key word, number, tap, or card choice.",
-    "A civics museum asks you to verify a wall plaque summarizing how a bill becomes a U.S. federal law. Which sequence accurately traces the entire constitutional path from start to finish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet on the desk, a civics museum asks you to verify a wall plaque summarizing how a bill becomes a U.S. federal law. Which sequence accurately traces the entire constitutional path from start to finish? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-black-death-effects-instruction", title: "The Black Death's ripples: worked example",
     skillId: S_aivoSocialStudies7BlackDeathEffects, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-black-death-effects","steps"],
@@ -287,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "Between 1347 and 1351, the Black Death reshaped medieval Afro-Eurasia with staggering demographic speed and lasting social consequences. Driven by the bacterium Yersinia pestis carried by fleas on ship- and caravan-borne rodents, the plague followed the very commercial arteries — Central Asian trade corridors, Black Sea ports, and Mediterranean merchant fleets — that had knit regions together. Mortality across Europe averaged roughly one-third to one-half of the population, as seen on English manors like Cuxham where half the tenant households died within two years. Because land and tools remained intact while workers became suddenly scarce, surviving farm laborers and artisans demanded double the pre-plague wages and negotiated cash leases instead of unpaid feudal labor — eroding manorial serfdom even as terrified communities also experienced deserted villages, religious questioning, and violent scapegoating of minority groups. Follow the worked example step by step; replay or pause any part before continuing.",
     "Between 1347 and 1351, the Black Death reshaped medieval Afro-Eurasia with staggering demographic speed and lasting social consequences. Driven by the bacterium Yersinia pestis carried by fleas on ship- and caravan-borne rodents, the plague followed the very commercial arteries — Central Asian trade corridors, Black Sea ports, and Mediterranean merchant fleets — that had knit regions together. Mortality across Europe averaged roughly one-third to one-half of the population, as seen on English manors like Cuxham where half the tenant households died within two years. Because land and tools remained intact while workers became suddenly scarce, surviving farm laborers and artisans demanded double the pre-plague wages and negotiated cash leases instead of unpaid feudal labor — eroding manorial serfdom even as terrified communities also experienced deserted villages, religious questioning, and violent scapegoating of minority groups. Listen or read along; use a key word, tap, or card when ready.",
-    "Between 1347 and 1351, the Black Death reshaped medieval Afro-Eurasia with staggering demographic speed and lasting social consequences. Driven by the bacterium Yersinia pestis carried by fleas on ship- and caravan-borne rodents, the plague followed the very commercial arteries — Central Asian trade corridors, Black Sea ports, and Mediterranean merchant fleets — that had knit regions together. Mortality across Europe averaged roughly one-third to one-half of the population, as seen on English manors like Cuxham where half the tenant households died within two years. Because land and tools remained intact while workers became suddenly scarce, surviving farm laborers and artisans demanded double the pre-plague wages and negotiated cash leases instead of unpaid feudal labor — eroding manorial serfdom even as terrified communities also experienced deserted villages, religious questioning, and violent scapegoating of minority groups. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Between 1347 and 1351, the Black Death reshaped medieval Afro-Eurasia with staggering demographic speed and lasting social consequences. Driven by the bacterium Yersinia pestis carried by fleas on ship- and caravan-borne rodents, the plague followed the very commercial arteries — Central Asian trade corridors, Black Sea ports, and Mediterranean merchant fleets — that had knit regions together. Mortality across Europe averaged roughly one-third to one-half of the population, as seen on English manors like Cuxham where half the tenant households died within two years. Because land and tools remained intact while workers became suddenly scarce, surviving farm laborers and artisans demanded double the pre-plague wages and negotiated cash leases instead of unpaid feudal labor — eroding manorial serfdom even as terrified communities also experienced deserted villages, religious questioning, and violent scapegoating of minority groups.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-black-death-effects-guided", title: "The Black Death's ripples: guided practice",
     skillId: S_aivoSocialStudies7BlackDeathEffects, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-black-death-effects","steps"],
@@ -300,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Cuxham manor and wage evidence in the stimulus. How did the 30%–50% population drop directly drive the rise in English harvest wages from 2 pence to 4–5 pence per day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Cuxham manor and wage evidence in the stimulus. How did the 30%–50% population drop directly drive the rise in English harvest wages from 2 pence to 4–5 pence per day? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Cuxham manor and wage evidence in the stimulus. How did the 30%–50% population drop directly drive the rise in English harvest wages from 2 pence to 4–5 pence per day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer on the desk, examine the Cuxham manor and wage evidence in the stimulus. How did the 30%–50% population drop directly drive the rise in English harvest wages from 2 pence to 4–5 pence per day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-black-death-effects-independent", title: "The Black Death's ripples: independent check",
     skillId: S_aivoSocialStudies7BlackDeathEffects, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-black-death-effects"],
@@ -313,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "In 1351, England's Parliament enacted the Statute of Labourers to freeze peasant wages at 1346 levels, yet manor accounts from the 1360s still show landlords paying 4 to 5 pence per day or converting feudal duties into cash rents. What historical conclusion does this evidence support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 1351, England's Parliament enacted the Statute of Labourers to freeze peasant wages at 1346 levels, yet manor accounts from the 1360s still show landlords paying 4 to 5 pence per day or converting feudal duties into cash rents. What historical conclusion does this evidence support? Answer with a single key word, number, tap, or card choice.",
-    "In 1351, England's Parliament enacted the Statute of Labourers to freeze peasant wages at 1346 levels, yet manor accounts from the 1360s still show landlords paying 4 to 5 pence per day or converting feudal duties into cash rents. What historical conclusion does this evidence support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer on the desk, in 1351, England's Parliament enacted the Statute of Labourers to freeze peasant wages at 1346 levels, yet manor accounts from the 1360s still show landlords paying 4 to 5 pence per day or converting feudal duties into cash rents. What historical conclusion does this evidence support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-black-death-effects-match", title: "The Black Death's ripples: sort and match",
     skillId: S_aivoSocialStudies7BlackDeathEffects, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-black-death-effects"],
@@ -331,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "Classify each statement about the Black Death (1347–1365) as a cause/transmission vector, a demographic/economic effect, or a social/cultural effect. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each statement about the Black Death (1347–1365) as a cause/transmission vector, a demographic/economic effect, or a social/cultural effect. Tap, slide, or name each matching pair.",
-    "Classify each statement about the Black Death (1347–1365) as a cause/transmission vector, a demographic/economic effect, or a social/cultural effect. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer on the desk, classify each statement about the Black Death (1347–1365) as a cause/transmission vector, a demographic/economic effect, or a social/cultural effect. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-black-death-effects-check", title: "The Black Death's ripples: formative check",
     skillId: S_aivoSocialStudies7BlackDeathEffects, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-black-death-effects","rubric-cards"],
@@ -344,10 +305,8 @@ const activities: Activity[] = [
   }, [
     "Why did bustling port cities such as Messina, Genoa, and Venice suffer outbreaks of the Black Death before isolated upland mountain villages in northern Europe? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did bustling port cities such as Messina, Genoa, and Venice suffer outbreaks of the Black Death before isolated upland mountain villages in northern Europe? Answer with a single key word, number, tap, or card choice.",
-    "Why did bustling port cities such as Messina, Genoa, and Venice suffer outbreaks of the Black Death before isolated upland mountain villages in northern Europe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer on the desk, why did bustling port cities such as Messina, Genoa, and Venice suffer outbreaks of the Black Death before isolated upland mountain villages in northern Europe? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-black-death-effects-reteach", title: "The Black Death's ripples: another way in",
     skillId: S_aivoSocialStudies7BlackDeathEffects, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-black-death-effects","steps"],
@@ -356,10 +315,8 @@ const activities: Activity[] = [
   }, [
     "Build a three-link evidence chain to keep the Black Death clear: Cause -> Numbers -> Ripples. First, the Cause: fleas carrying Yersinia pestis moved along major trade networks and merchant vessels from Black Sea ports into Mediterranean harbors in 1347. Second, the Numbers: roughly 30%–50% of Europe's people died, shrinking a manor like Cuxham from 24 tenant households to 12. Third, Two Linked Ripples: economically, scarce workers earned higher wages (2 pence climbing to 4–5 pence/day) and loosened feudal bonds; socially, villages emptied, landlords shifted grain fields to pasture, and fear fueled religious upheaval and unjust persecution of minorities. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a three-link evidence chain to keep the Black Death clear: Cause -> Numbers -> Ripples. First, the Cause: fleas carrying Yersinia pestis moved along major trade networks and merchant vessels from Black Sea ports into Mediterranean harbors in 1347. Second, the Numbers: roughly 30%–50% of Europe's people died, shrinking a manor like Cuxham from 24 tenant households to 12. Third, Two Linked Ripples: economically, scarce workers earned higher wages (2 pence climbing to 4–5 pence/day) and loosened feudal bonds; socially, villages emptied, landlords shifted grain fields to pasture, and fear fueled religious upheaval and unjust persecution of minorities. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a three-link evidence chain to keep the Black Death clear: Cause -> Numbers -> Ripples. First, the Cause: fleas carrying Yersinia pestis moved along major trade networks and merchant vessels from Black Sea ports into Mediterranean harbors in 1347. Second, the Numbers: roughly 30%–50% of Europe's people died, shrinking a manor like Cuxham from 24 tenant households to 12. Third, Two Linked Ripples: economically, scarce workers earned higher wages (2 pence climbing to 4–5 pence/day) and loosened feudal bonds; socially, villages emptied, landlords shifted grain fields to pasture, and fear fueled religious upheaval and unjust persecution of minorities. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Build a three-link evidence chain to keep the Black Death clear: Cause -> Numbers -> Ripples. First, the Cause: fleas carrying Yersinia pestis moved along major trade networks and merchant vessels from Black Sea ports into Mediterranean harbors in 1347. Second, the Numbers: roughly 30%–50% of Europe's people died, shrinking a manor like Cuxham from 24 tenant households to 12. Third, Two Linked Ripples: economically, scarce workers earned higher wages (2 pence climbing to 4–5 pence/day) and loosened feudal bonds; socially, villages emptied, landlords shifted grain fields to pasture, and fear fueled religious upheaval and unjust persecution of minorities.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-black-death-effects-transfer", title: "The Black Death's ripples: medieval European manor ledger audit",
     skillId: S_aivoSocialStudies7BlackDeathEffects, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -370,10 +327,8 @@ const activities: Activity[] = [
   }, [
     "A historian opens a Tuscan estate ledger showing 40 tenant families paying heavy unpaid labor dues in 1345, but only 21 tenant families by 1355 — now keeping half the harvest under share-lease contracts. Which analysis best matches this primary-source shift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A historian opens a Tuscan estate ledger showing 40 tenant families paying heavy unpaid labor dues in 1345, but only 21 tenant families by 1355 — now keeping half the harvest under share-lease contracts. Which analysis best matches this primary-source shift? Answer with a single key word, number, tap, or card choice.",
-    "A historian opens a Tuscan estate ledger showing 40 tenant families paying heavy unpaid labor dues in 1345, but only 21 tenant families by 1355 — now keeping half the harvest under share-lease contracts. Which analysis best matches this primary-source shift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer on the desk, a historian opens a Tuscan estate ledger showing 40 tenant families paying heavy unpaid labor dues in 1345, but only 21 tenant families by 1355 — now keeping half the harvest under share-lease contracts. Which analysis best matches this primary-source shift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-black-death-effects-show", title: "The Black Death's ripples: show what you know",
     skillId: S_aivoSocialStudies7BlackDeathEffects, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-black-death-effects","rubric-cards","help-cards"],
@@ -384,10 +339,8 @@ const activities: Activity[] = [
   }, [
     "Your history seminar asks for an evidence-based summary naming one cause of the Black Death's spread and two distinct effects backed by medieval data. Which statement meets all three criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your history seminar asks for an evidence-based summary naming one cause of the Black Death's spread and two distinct effects backed by medieval data. Which statement meets all three criteria? Answer with a single key word, number, tap, or card choice.",
-    "Your history seminar asks for an evidence-based summary naming one cause of the Black Death's spread and two distinct effects backed by medieval data. Which statement meets all three criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer on the desk, your history seminar asks for an evidence-based summary naming one cause of the Black Death's spread and two distinct effects backed by medieval data. Which statement meets all three criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-checks-balances-examples-instruction", title: "Each branch holds the others back: worked example",
     skillId: S_aivoSocialStudies7ChecksBalancesExamples, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-checks-balances-examples","steps"],
@@ -396,10 +349,8 @@ const activities: Activity[] = [
   }, [
     "The framers of the U.S. Constitution did not just divide federal government into three separate branches — legislative, executive, and judicial — they intentionally braided overlapping checks so each branch can restrain the other two. Congress writes laws and controls federal spending, yet the President can veto bills and the Supreme Court can strike down laws that violate the Constitution. In return, Congress checks the President by overriding vetoes with a two-thirds vote in both chambers, rejecting nominees or treaties in the Senate, and holding impeachment power, while the President and Senate together check the courts by choosing and confirming federal judges. As James Madison argued in Federalist No. 51, pitting institutional powers against one another protects citizens' liberties from concentrated rule. Follow the worked example step by step; replay or pause any part before continuing.",
     "The framers of the U.S. Constitution did not just divide federal government into three separate branches — legislative, executive, and judicial — they intentionally braided overlapping checks so each branch can restrain the other two. Congress writes laws and controls federal spending, yet the President can veto bills and the Supreme Court can strike down laws that violate the Constitution. In return, Congress checks the President by overriding vetoes with a two-thirds vote in both chambers, rejecting nominees or treaties in the Senate, and holding impeachment power, while the President and Senate together check the courts by choosing and confirming federal judges. As James Madison argued in Federalist No. 51, pitting institutional powers against one another protects citizens' liberties from concentrated rule. Listen or read along; use a key word, tap, or card when ready.",
-    "The framers of the U.S. Constitution did not just divide federal government into three separate branches — legislative, executive, and judicial — they intentionally braided overlapping checks so each branch can restrain the other two. Congress writes laws and controls federal spending, yet the President can veto bills and the Supreme Court can strike down laws that violate the Constitution. In return, Congress checks the President by overriding vetoes with a two-thirds vote in both chambers, rejecting nominees or treaties in the Senate, and holding impeachment power, while the President and Senate together check the courts by choosing and confirming federal judges. As James Madison argued in Federalist No. 51, pitting institutional powers against one another protects citizens' liberties from concentrated rule. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-branch triangle board, constitutional power-check cards, and Federalist No. 51 excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: The framers of the U.S. Constitution did not just divide federal government into three separate branches — legislative, executive, and judicial — they intentionally braided overlapping checks so each branch can restrain the other two. Congress writes laws and controls federal spending, yet the President can veto bills and the Supreme Court can strike down laws that violate the Constitution. In return, Congress checks the President by overriding vetoes with a two-thirds vote in both chambers, rejecting nominees or treaties in the Senate, and holding impeachment power, while the President and Senate together check the courts by choosing and confirming federal judges. As James Madison argued in Federalist No. 51, pitting institutional powers against one another protects citizens' liberties from concentrated rule.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-checks-balances-examples-guided", title: "Each branch holds the others back: guided practice",
     skillId: S_aivoSocialStudies7ChecksBalancesExamples, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-checks-balances-examples","steps"],
@@ -409,10 +360,8 @@ const activities: Activity[] = [
   }, [
     "Review Chain B in the stimulus. Which constitutional pairing shows BOTH the Legislative and Executive branches exercising a check on the Judicial branch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Chain B in the stimulus. Which constitutional pairing shows BOTH the Legislative and Executive branches exercising a check on the Judicial branch? Answer with a single key word, number, tap, or card choice.",
-    "Review Chain B in the stimulus. Which constitutional pairing shows BOTH the Legislative and Executive branches exercising a check on the Judicial branch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch triangle board, constitutional power-check cards, and Federalist No. 51 excerpt on the desk, review Chain B in the stimulus. Which constitutional pairing shows BOTH the Legislative and Executive branches exercising a check on the Judicial branch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-checks-balances-examples-independent", title: "Each branch holds the others back: independent check",
     skillId: S_aivoSocialStudies7ChecksBalancesExamples, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-checks-balances-examples"],
@@ -422,10 +371,8 @@ const activities: Activity[] = [
   }, [
     "Suppose the President signs an executive order seizing privately owned steel mills during a labor dispute without authorization from Congress, and the Supreme Court rules the order unconstitutional (as happened in Youngstown Sheet & Tube Co. v. Sawyer, 1952). Which constitutional check is operating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose the President signs an executive order seizing privately owned steel mills during a labor dispute without authorization from Congress, and the Supreme Court rules the order unconstitutional (as happened in Youngstown Sheet & Tube Co. v. Sawyer, 1952). Which constitutional check is operating? Answer with a single key word, number, tap, or card choice.",
-    "Suppose the President signs an executive order seizing privately owned steel mills during a labor dispute without authorization from Congress, and the Supreme Court rules the order unconstitutional (as happened in Youngstown Sheet & Tube Co. v. Sawyer, 1952). Which constitutional check is operating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch triangle board, constitutional power-check cards, and Federalist No. 51 excerpt on the desk, suppose the President signs an executive order seizing privately owned steel mills during a labor dispute without authorization from Congress, and the Supreme Court rules the order unconstitutional (as happened in Youngstown Sheet & Tube Co. v. Sawyer, 1952). Which constitutional check is operating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-checks-balances-examples-match", title: "Each branch holds the others back: sort and match",
     skillId: S_aivoSocialStudies7ChecksBalancesExamples, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-checks-balances-examples"],
@@ -440,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "Match each real U.S. constitutional action to the exact branch-on-branch check it illustrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real U.S. constitutional action to the exact branch-on-branch check it illustrates. Tap, slide, or name each matching pair.",
-    "Match each real U.S. constitutional action to the exact branch-on-branch check it illustrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-branch triangle board, constitutional power-check cards, and Federalist No. 51 excerpt on the desk, match each real U.S. constitutional action to the exact branch-on-branch check it illustrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-checks-balances-examples-check", title: "Each branch holds the others back: formative check",
     skillId: S_aivoSocialStudies7ChecksBalancesExamples, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-checks-balances-examples","rubric-cards"],
@@ -453,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Why did James Madison write in Federalist No. 51 that 'ambition must be made to counteract ambition' rather than relying solely on electing virtuous leaders? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did James Madison write in Federalist No. 51 that 'ambition must be made to counteract ambition' rather than relying solely on electing virtuous leaders? Answer with a single key word, number, tap, or card choice.",
-    "Why did James Madison write in Federalist No. 51 that 'ambition must be made to counteract ambition' rather than relying solely on electing virtuous leaders? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch triangle board, constitutional power-check cards, and Federalist No. 51 excerpt on the desk, why did James Madison write in Federalist No. 51 that 'ambition must be made to counteract ambition' rather than relying solely on electing virtuous leaders? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-checks-balances-examples-reteach", title: "Each branch holds the others back: another way in",
     skillId: S_aivoSocialStudies7ChecksBalancesExamples, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-checks-balances-examples","steps"],
@@ -465,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Draw a triangle with Congress (makes laws), President (enforces laws), and Courts (interprets laws) at the three corners, then draw arrows going BOTH ways along every edge. Between Congress and President: the President vetoes bills, while Congress overrides vetoes (2/3), approves budgets, and confirms nominees. Between President and Courts: the President nominates judges, while Courts strike down unconstitutional executive orders. Between Congress and Courts: Congress confirms judges, sets court structure, and can amend the Constitution, while Courts strike down unconstitutional laws. Every branch has a real constitutional brake on the other two. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a triangle with Congress (makes laws), President (enforces laws), and Courts (interprets laws) at the three corners, then draw arrows going BOTH ways along every edge. Between Congress and President: the President vetoes bills, while Congress overrides vetoes (2/3), approves budgets, and confirms nominees. Between President and Courts: the President nominates judges, while Courts strike down unconstitutional executive orders. Between Congress and Courts: Congress confirms judges, sets court structure, and can amend the Constitution, while Courts strike down unconstitutional laws. Every branch has a real constitutional brake on the other two. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a triangle with Congress (makes laws), President (enforces laws), and Courts (interprets laws) at the three corners, then draw arrows going BOTH ways along every edge. Between Congress and President: the President vetoes bills, while Congress overrides vetoes (2/3), approves budgets, and confirms nominees. Between President and Courts: the President nominates judges, while Courts strike down unconstitutional executive orders. Between Congress and Courts: Congress confirms judges, sets court structure, and can amend the Constitution, while Courts strike down unconstitutional laws. Every branch has a real constitutional brake on the other two. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-branch triangle board, constitutional power-check cards, and Federalist No. 51 excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a triangle with Congress (makes laws), President (enforces laws), and Courts (interprets laws) at the three corners, then draw arrows going BOTH ways along every edge. Between Congress and President: the President vetoes bills, while Congress overrides vetoes (2/3), approves budgets, and confirms nominees. Between President and Courts: the President nominates judges, while Courts strike down unconstitutional executive orders. Between Congress and Courts: Congress confirms judges, sets court structure, and can amend the Constitution, while Courts strike down unconstitutional laws. Every branch has a real constitutional brake on the other two.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-checks-balances-examples-transfer", title: "Each branch holds the others back: statehouse civic press briefing",
     skillId: S_aivoSocialStudies7ChecksBalancesExamples, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -479,10 +420,8 @@ const activities: Activity[] = [
   }, [
     "A city news commentator claims, 'Once Congress passes a law and the President signs it, nobody inside the federal government can challenge whether that law violates the Bill of Rights.' Which constitutional check refutes that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city news commentator claims, 'Once Congress passes a law and the President signs it, nobody inside the federal government can challenge whether that law violates the Bill of Rights.' Which constitutional check refutes that claim? Answer with a single key word, number, tap, or card choice.",
-    "A city news commentator claims, 'Once Congress passes a law and the President signs it, nobody inside the federal government can challenge whether that law violates the Bill of Rights.' Which constitutional check refutes that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch triangle board, constitutional power-check cards, and Federalist No. 51 excerpt on the desk, a city news commentator claims, 'Once Congress passes a law and the President signs it, nobody inside the federal government can challenge whether that law violates the Bill of Rights.' Which constitutional check refutes that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-checks-balances-examples-show", title: "Each branch holds the others back: show what you know",
     skillId: S_aivoSocialStudies7ChecksBalancesExamples, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-checks-balances-examples","rubric-cards","help-cards"],
@@ -493,10 +432,8 @@ const activities: Activity[] = [
   }, [
     "A seventh-grade civics panel asks for one concrete example of each U.S. branch limiting another branch plus the purpose of splitting power. Which answer is completely accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh-grade civics panel asks for one concrete example of each U.S. branch limiting another branch plus the purpose of splitting power. Which answer is completely accurate? Answer with a single key word, number, tap, or card choice.",
-    "A seventh-grade civics panel asks for one concrete example of each U.S. branch limiting another branch plus the purpose of splitting power. Which answer is completely accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch triangle board, constitutional power-check cards, and Federalist No. 51 excerpt on the desk, a seventh-grade civics panel asks for one concrete example of each U.S. branch limiting another branch plus the purpose of splitting power. Which answer is completely accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-credit-balance-cost-instruction", title: "What carrying a balance costs: worked example",
     skillId: S_aivoSocialStudies7CreditBalanceCost, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-credit-balance-cost","steps"],
@@ -505,10 +442,8 @@ const activities: Activity[] = [
   }, [
     "When you pay a credit card statement in full by its due date, you owe zero interest — but carrying an unpaid balance across months triggers monthly compounding charges that grow larger every billing cycle. First, convert the card's Annual Percentage Rate (APR) into a monthly rate by dividing by 12: a 24% APR equals 2.0% each month. On a $1,000.00 carried balance with no payments, Month 1 adds $20.00, raising the balance to $1,020.00; Month 2 charges 2.0% on $1,020.00 ($20.40) to reach $1,040.40; and Month 3 charges 2.0% on $1,040.40 ($20.81) to finish at $1,061.21. Computing month by month reveals both the true dollar cost ($61.21 in just three months) and why interest starts earning interest on itself. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you pay a credit card statement in full by its due date, you owe zero interest — but carrying an unpaid balance across months triggers monthly compounding charges that grow larger every billing cycle. First, convert the card's Annual Percentage Rate (APR) into a monthly rate by dividing by 12: a 24% APR equals 2.0% each month. On a $1,000.00 carried balance with no payments, Month 1 adds $20.00, raising the balance to $1,020.00; Month 2 charges 2.0% on $1,020.00 ($20.40) to reach $1,040.40; and Month 3 charges 2.0% on $1,040.40 ($20.81) to finish at $1,061.21. Computing month by month reveals both the true dollar cost ($61.21 in just three months) and why interest starts earning interest on itself. Listen or read along; use a key word, tap, or card when ready.",
-    "When you pay a credit card statement in full by its due date, you owe zero interest — but carrying an unpaid balance across months triggers monthly compounding charges that grow larger every billing cycle. First, convert the card's Annual Percentage Rate (APR) into a monthly rate by dividing by 12: a 24% APR equals 2.0% each month. On a $1,000.00 carried balance with no payments, Month 1 adds $20.00, raising the balance to $1,020.00; Month 2 charges 2.0% on $1,020.00 ($20.40) to reach $1,040.40; and Month 3 charges 2.0% on $1,040.40 ($20.81) to finish at $1,061.21. Computing month by month reveals both the true dollar cost ($61.21 in just three months) and why interest starts earning interest on itself. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful monthly credit statement worksheet, calculator, and APR-to-monthly-rate conversion card mirroring the lesson board while reading aloud; no response is required yet. Say: When you pay a credit card statement in full by its due date, you owe zero interest — but carrying an unpaid balance across months triggers monthly compounding charges that grow larger every billing cycle. First, convert the card's Annual Percentage Rate (APR) into a monthly rate by dividing by 12: a 24% APR equals 2.0% each month. On a $1,000.00 carried balance with no payments, Month 1 adds $20.00, raising the balance to $1,020.00; Month 2 charges 2.0% on $1,020.00 ($20.40) to reach $1,040.40; and Month 3 charges 2.0% on $1,040.40 ($20.81) to finish at $1,061.21. Computing month by month reveals both the true dollar cost ($61.21 in just three months) and why interest starts earning interest on itself.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-credit-balance-cost-guided", title: "What carrying a balance costs: guided practice",
     skillId: S_aivoSocialStudies7CreditBalanceCost, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-credit-balance-cost","steps"],
@@ -518,10 +453,8 @@ const activities: Activity[] = [
   }, [
     "Look at Month 2 and Month 3 in the $1,000.00 balance ledger at 24% APR. Why does Month 3 add $20.81 in interest instead of repeating Month 1's $20.00 charge? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Month 2 and Month 3 in the $1,000.00 balance ledger at 24% APR. Why does Month 3 add $20.81 in interest instead of repeating Month 1's $20.00 charge? Answer with a single key word, number, tap, or card choice.",
-    "Look at Month 2 and Month 3 in the $1,000.00 balance ledger at 24% APR. Why does Month 3 add $20.81 in interest instead of repeating Month 1's $20.00 charge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly credit statement worksheet, calculator, and APR-to-monthly-rate conversion card on the desk, look at Month 2 and Month 3 in the $1,000.00 balance ledger at 24% APR. Why does Month 3 add $20.81 in interest instead of repeating Month 1's $20.00 charge? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-credit-balance-cost-independent", title: "What carrying a balance costs: independent check",
     skillId: S_aivoSocialStudies7CreditBalanceCost, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-credit-balance-cost"],
@@ -531,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "A cardholder carries a $500.00 balance for three months on a credit card charging 24% APR (2.0% per month, compounded monthly) with no new purchases and no payments. What is the exact ending balance and total three-month interest cost? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cardholder carries a $500.00 balance for three months on a credit card charging 24% APR (2.0% per month, compounded monthly) with no new purchases and no payments. What is the exact ending balance and total three-month interest cost? Answer with a single key word, number, tap, or card choice.",
-    "A cardholder carries a $500.00 balance for three months on a credit card charging 24% APR (2.0% per month, compounded monthly) with no new purchases and no payments. What is the exact ending balance and total three-month interest cost? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly credit statement worksheet, calculator, and APR-to-monthly-rate conversion card on the desk, a cardholder carries a $500.00 balance for three months on a credit card charging 24% APR (2.0% per month, compounded monthly) with no new purchases and no payments. What is the exact ending balance and total three-month interest cost? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-credit-balance-cost-match", title: "What carrying a balance costs: sort and match",
     skillId: S_aivoSocialStudies7CreditBalanceCost, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-credit-balance-cost"],
@@ -549,10 +480,8 @@ const activities: Activity[] = [
   }, [
     "Match each calculation step for a $1,000.00 balance carried three months at 24% APR (no payments) to its exact value. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each calculation step for a $1,000.00 balance carried three months at 24% APR (no payments) to its exact value. Tap, slide, or name each matching pair.",
-    "Match each calculation step for a $1,000.00 balance carried three months at 24% APR (no payments) to its exact value. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful monthly credit statement worksheet, calculator, and APR-to-monthly-rate conversion card on the desk, match each calculation step for a $1,000.00 balance carried three months at 24% APR (no payments) to its exact value. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-credit-balance-cost-check", title: "What carrying a balance costs: formative check",
     skillId: S_aivoSocialStudies7CreditBalanceCost, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-credit-balance-cost","rubric-cards"],
@@ -562,10 +491,8 @@ const activities: Activity[] = [
   }, [
     "Maya carries an $800.00 car-repair balance for three months at 18% APR (1.5% per month, compounded monthly) with no payments or new charges. How much total interest accumulates over those three months? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya carries an $800.00 car-repair balance for three months at 18% APR (1.5% per month, compounded monthly) with no payments or new charges. How much total interest accumulates over those three months? Answer with a single key word, number, tap, or card choice.",
-    "Maya carries an $800.00 car-repair balance for three months at 18% APR (1.5% per month, compounded monthly) with no payments or new charges. How much total interest accumulates over those three months? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly credit statement worksheet, calculator, and APR-to-monthly-rate conversion card on the desk, maya carries an $800.00 car-repair balance for three months at 18% APR (1.5% per month, compounded monthly) with no payments or new charges. How much total interest accumulates over those three months? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-credit-balance-cost-reteach", title: "What carrying a balance costs: another way in",
     skillId: S_aivoSocialStudies7CreditBalanceCost, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-credit-balance-cost","steps"],
@@ -574,10 +501,8 @@ const activities: Activity[] = [
   }, [
     "Always follow a three-step recipe when computing a three-month credit card balance cost. Step 1: Divide the annual APR by 12 to find the monthly decimal rate (for example, 18% / 12 = 1.5% = 0.015; 12% / 12 = 1.0% = 0.01). Step 2: Run three short rows — Month 1, Month 2, Month 3 — where each row multiplies the PREVIOUS ending balance by the monthly rate, rounds to the nearest cent, and adds that interest to create the new balance. Step 3: Subtract the starting balance from the Month 3 ending balance to see the exact three-month borrowing cost. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always follow a three-step recipe when computing a three-month credit card balance cost. Step 1: Divide the annual APR by 12 to find the monthly decimal rate (for example, 18% / 12 = 1.5% = 0.015; 12% / 12 = 1.0% = 0.01). Step 2: Run three short rows — Month 1, Month 2, Month 3 — where each row multiplies the PREVIOUS ending balance by the monthly rate, rounds to the nearest cent, and adds that interest to create the new balance. Step 3: Subtract the starting balance from the Month 3 ending balance to see the exact three-month borrowing cost. Listen or read along; use a key word, tap, or card when ready.",
-    "Always follow a three-step recipe when computing a three-month credit card balance cost. Step 1: Divide the annual APR by 12 to find the monthly decimal rate (for example, 18% / 12 = 1.5% = 0.015; 12% / 12 = 1.0% = 0.01). Step 2: Run three short rows — Month 1, Month 2, Month 3 — where each row multiplies the PREVIOUS ending balance by the monthly rate, rounds to the nearest cent, and adds that interest to create the new balance. Step 3: Subtract the starting balance from the Month 3 ending balance to see the exact three-month borrowing cost. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful monthly credit statement worksheet, calculator, and APR-to-monthly-rate conversion card mirroring the lesson board while reading aloud; no response is required yet. Say: Always follow a three-step recipe when computing a three-month credit card balance cost. Step 1: Divide the annual APR by 12 to find the monthly decimal rate (for example, 18% / 12 = 1.5% = 0.015; 12% / 12 = 1.0% = 0.01). Step 2: Run three short rows — Month 1, Month 2, Month 3 — where each row multiplies the PREVIOUS ending balance by the monthly rate, rounds to the nearest cent, and adds that interest to create the new balance. Step 3: Subtract the starting balance from the Month 3 ending balance to see the exact three-month borrowing cost.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-credit-balance-cost-transfer", title: "What carrying a balance costs: family appliance repair budget review",
     skillId: S_aivoSocialStudies7CreditBalanceCost, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -588,10 +513,8 @@ const activities: Activity[] = [
   }, [
     "A household puts a $2,000.00 refrigerator repair on a credit card charging 12% APR (1.0% per month, compounded monthly) and leaves the balance unpaid for three full months with no new charges. What is the ending balance after Month 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A household puts a $2,000.00 refrigerator repair on a credit card charging 12% APR (1.0% per month, compounded monthly) and leaves the balance unpaid for three full months with no new charges. What is the ending balance after Month 3? Answer with a single key word, number, tap, or card choice.",
-    "A household puts a $2,000.00 refrigerator repair on a credit card charging 12% APR (1.0% per month, compounded monthly) and leaves the balance unpaid for three full months with no new charges. What is the ending balance after Month 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly credit statement worksheet, calculator, and APR-to-monthly-rate conversion card on the desk, a household puts a $2,000.00 refrigerator repair on a credit card charging 12% APR (1.0% per month, compounded monthly) and leaves the balance unpaid for three full months with no new charges. What is the ending balance after Month 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-credit-balance-cost-show", title: "What carrying a balance costs: show what you know",
     skillId: S_aivoSocialStudies7CreditBalanceCost, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-credit-balance-cost","rubric-cards","help-cards"],
@@ -602,10 +525,8 @@ const activities: Activity[] = [
   }, [
     "A consumer-math benchmark asks you to compute the three-month cost of carrying a $1,500.00 balance at 24% APR (2.0% monthly, compounded monthly, no payments). Which breakdown gives the exact ending balance and total interest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A consumer-math benchmark asks you to compute the three-month cost of carrying a $1,500.00 balance at 24% APR (2.0% monthly, compounded monthly, no payments). Which breakdown gives the exact ending balance and total interest? Answer with a single key word, number, tap, or card choice.",
-    "A consumer-math benchmark asks you to compute the three-month cost of carrying a $1,500.00 balance at 24% APR (2.0% monthly, compounded monthly, no payments). Which breakdown gives the exact ending balance and total interest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly credit statement worksheet, calculator, and APR-to-monthly-rate conversion card on the desk, a consumer-math benchmark asks you to compute the three-month cost of carrying a $1,500.00 balance at 24% APR (2.0% monthly, compounded monthly, no payments). Which breakdown gives the exact ending balance and total interest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-debit-or-credit-when-instruction", title: "Debit or credit, case by case: worked example",
     skillId: S_aivoSocialStudies7DebitOrCreditWhen, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-debit-or-credit-when","steps"],
@@ -614,10 +535,8 @@ const activities: Activity[] = [
   }, [
     "Choosing between a debit card and a credit card is not about one card being universally better; it depends on matching the purchase risk and your own spending discipline to how each card actually works. A debit card withdraws money straight from your checking account right away, making it ideal for daily budget discipline, ATM cash access, or anyone who wants zero temptation to spend past available cash. A credit card borrows the issuer's money temporarily — making it stronger for online shopping, travel bookings, and hotel security holds because federal billing-dispute rights protect your checking cash from being drained during fraud investigations, provided you pay the statement in full every month to avoid high interest. Follow the worked example step by step; replay or pause any part before continuing.",
     "Choosing between a debit card and a credit card is not about one card being universally better; it depends on matching the purchase risk and your own spending discipline to how each card actually works. A debit card withdraws money straight from your checking account right away, making it ideal for daily budget discipline, ATM cash access, or anyone who wants zero temptation to spend past available cash. A credit card borrows the issuer's money temporarily — making it stronger for online shopping, travel bookings, and hotel security holds because federal billing-dispute rights protect your checking cash from being drained during fraud investigations, provided you pay the statement in full every month to avoid high interest. Listen or read along; use a key word, tap, or card when ready.",
-    "Choosing between a debit card and a credit card is not about one card being universally better; it depends on matching the purchase risk and your own spending discipline to how each card actually works. A debit card withdraws money straight from your checking account right away, making it ideal for daily budget discipline, ATM cash access, or anyone who wants zero temptation to spend past available cash. A credit card borrows the issuer's money temporarily — making it stronger for online shopping, travel bookings, and hotel security holds because federal billing-dispute rights protect your checking cash from being drained during fraud investigations, provided you pay the statement in full every month to avoid high interest. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful debit-vs-credit consumer protection comparison chart, four scenario decision cards, and justification frame mirroring the lesson board while reading aloud; no response is required yet. Say: Choosing between a debit card and a credit card is not about one card being universally better; it depends on matching the purchase risk and your own spending discipline to how each card actually works. A debit card withdraws money straight from your checking account right away, making it ideal for daily budget discipline, ATM cash access, or anyone who wants zero temptation to spend past available cash. A credit card borrows the issuer's money temporarily — making it stronger for online shopping, travel bookings, and hotel security holds because federal billing-dispute rights protect your checking cash from being drained during fraud investigations, provided you pay the statement in full every month to avoid high interest.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-debit-or-credit-when-guided", title: "Debit or credit, case by case: guided practice",
     skillId: S_aivoSocialStudies7DebitOrCreditWhen, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-debit-or-credit-when","steps"],
@@ -627,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Consult the Payment Tool Comparison table. Why do financial educators generally advise using a credit card (paid in full monthly) rather than a debit card when reserving a hotel room that places a $300 security hold? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consult the Payment Tool Comparison table. Why do financial educators generally advise using a credit card (paid in full monthly) rather than a debit card when reserving a hotel room that places a $300 security hold? Answer with a single key word, number, tap, or card choice.",
-    "Consult the Payment Tool Comparison table. Why do financial educators generally advise using a credit card (paid in full monthly) rather than a debit card when reserving a hotel room that places a $300 security hold? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful debit-vs-credit consumer protection comparison chart, four scenario decision cards, and justification frame on the desk, consult the Payment Tool Comparison table. Why do financial educators generally advise using a credit card (paid in full monthly) rather than a debit card when reserving a hotel room that places a $300 security hold? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-debit-or-credit-when-independent", title: "Debit or credit, case by case: independent check",
     skillId: S_aivoSocialStudies7DebitOrCreditWhen, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-debit-or-credit-when"],
@@ -640,10 +557,8 @@ const activities: Activity[] = [
   }, [
     "Devon has $180 in checking for groceries this week and knows he tends to overspend when he cannot see his balance drop immediately. Which card best fits his grocery trip, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon has $180 in checking for groceries this week and knows he tends to overspend when he cannot see his balance drop immediately. Which card best fits his grocery trip, and why? Answer with a single key word, number, tap, or card choice.",
-    "Devon has $180 in checking for groceries this week and knows he tends to overspend when he cannot see his balance drop immediately. Which card best fits his grocery trip, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful debit-vs-credit consumer protection comparison chart, four scenario decision cards, and justification frame on the desk, devon has $180 in checking for groceries this week and knows he tends to overspend when he cannot see his balance drop immediately. Which card best fits his grocery trip, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-debit-or-credit-when-match", title: "Debit or credit, case by case: sort and match",
     skillId: S_aivoSocialStudies7DebitOrCreditWhen, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-debit-or-credit-when"],
@@ -658,10 +573,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-world purchase scenario to the payment card (Debit or Credit paid in full) that best fits its risk and budget profile. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-world purchase scenario to the payment card (Debit or Credit paid in full) that best fits its risk and budget profile. Tap, slide, or name each matching pair.",
-    "Match each real-world purchase scenario to the payment card (Debit or Credit paid in full) that best fits its risk and budget profile. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful debit-vs-credit consumer protection comparison chart, four scenario decision cards, and justification frame on the desk, match each real-world purchase scenario to the payment card (Debit or Credit paid in full) that best fits its risk and budget profile. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-debit-or-credit-when-check", title: "Debit or credit, case by case: formative check",
     skillId: S_aivoSocialStudies7DebitOrCreditWhen, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-debit-or-credit-when","rubric-cards"],
@@ -671,10 +584,8 @@ const activities: Activity[] = [
   }, [
     "Sofia notices an unauthorized $420 electronics charge on her card statement. How does the immediate impact on her rent money differ depending on whether the fraud happened on a debit card versus a credit card? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sofia notices an unauthorized $420 electronics charge on her card statement. How does the immediate impact on her rent money differ depending on whether the fraud happened on a debit card versus a credit card? Answer with a single key word, number, tap, or card choice.",
-    "Sofia notices an unauthorized $420 electronics charge on her card statement. How does the immediate impact on her rent money differ depending on whether the fraud happened on a debit card versus a credit card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful debit-vs-credit consumer protection comparison chart, four scenario decision cards, and justification frame on the desk, sofia notices an unauthorized $420 electronics charge on her card statement. How does the immediate impact on her rent money differ depending on whether the fraud happened on a debit card versus a credit card? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-debit-or-credit-when-reteach", title: "Debit or credit, case by case: another way in",
     skillId: S_aivoSocialStudies7DebitOrCreditWhen, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-debit-or-credit-when","steps"],
@@ -683,10 +594,8 @@ const activities: Activity[] = [
   }, [
     "Run a quick two-question test for every purchase scenario: (1) 'Could a hold, scam, or merchant dispute freeze money I need for rent or bills?' If yes — like online orders, travel bookings, or gas-pump/hotel holds — a credit card protects your checking cash, as long as you pay the full statement balance on time. (2) 'Do I need cash from an ATM or strict live guardrails so I never spend beyond what is in my account today?' If yes — like daily coffee, groceries on a strict cash cap, or avoiding high-interest debt — a debit card fits better. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run a quick two-question test for every purchase scenario: (1) 'Could a hold, scam, or merchant dispute freeze money I need for rent or bills?' If yes — like online orders, travel bookings, or gas-pump/hotel holds — a credit card protects your checking cash, as long as you pay the full statement balance on time. (2) 'Do I need cash from an ATM or strict live guardrails so I never spend beyond what is in my account today?' If yes — like daily coffee, groceries on a strict cash cap, or avoiding high-interest debt — a debit card fits better. Listen or read along; use a key word, tap, or card when ready.",
-    "Run a quick two-question test for every purchase scenario: (1) 'Could a hold, scam, or merchant dispute freeze money I need for rent or bills?' If yes — like online orders, travel bookings, or gas-pump/hotel holds — a credit card protects your checking cash, as long as you pay the full statement balance on time. (2) 'Do I need cash from an ATM or strict live guardrails so I never spend beyond what is in my account today?' If yes — like daily coffee, groceries on a strict cash cap, or avoiding high-interest debt — a debit card fits better. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful debit-vs-credit consumer protection comparison chart, four scenario decision cards, and justification frame mirroring the lesson board while reading aloud; no response is required yet. Say: Run a quick two-question test for every purchase scenario: (1) 'Could a hold, scam, or merchant dispute freeze money I need for rent or bills?' If yes — like online orders, travel bookings, or gas-pump/hotel holds — a credit card protects your checking cash, as long as you pay the full statement balance on time. (2) 'Do I need cash from an ATM or strict live guardrails so I never spend beyond what is in my account today?' If yes — like daily coffee, groceries on a strict cash cap, or avoiding high-interest debt — a debit card fits better.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-debit-or-credit-when-transfer", title: "Debit or credit, case by case: first apartment move-in shopping",
     skillId: S_aivoSocialStudies7DebitOrCreditWhen, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -697,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "Moving into her first apartment, Elena has $900 saved in checking. She needs $60 in cash from an ATM for a neighborhood moving helper and wants to order a $450 sofa online from a new furniture site (she will pay the bill immediately from her $900). Which pairing matches both needs best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Moving into her first apartment, Elena has $900 saved in checking. She needs $60 in cash from an ATM for a neighborhood moving helper and wants to order a $450 sofa online from a new furniture site (she will pay the bill immediately from her $900). Which pairing matches both needs best? Answer with a single key word, number, tap, or card choice.",
-    "Moving into her first apartment, Elena has $900 saved in checking. She needs $60 in cash from an ATM for a neighborhood moving helper and wants to order a $450 sofa online from a new furniture site (she will pay the bill immediately from her $900). Which pairing matches both needs best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful debit-vs-credit consumer protection comparison chart, four scenario decision cards, and justification frame on the desk, moving into her first apartment, Elena has $900 saved in checking. She needs $60 in cash from an ATM for a neighborhood moving helper and wants to order a $450 sofa online from a new furniture site (she will pay the bill immediately from her $900). Which pairing matches both needs best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-debit-or-credit-when-show", title: "Debit or credit, case by case: show what you know",
     skillId: S_aivoSocialStudies7DebitOrCreditWhen, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-debit-or-credit-when","rubric-cards","help-cards"],
@@ -711,10 +618,8 @@ const activities: Activity[] = [
   }, [
     "A personal-finance case asks you to choose and justify debit versus credit across two situations: (A) an online laptop purchase from a small retailer and (B) daily snack spending for a teen working to avoid overspending. Which justification is sound for both? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A personal-finance case asks you to choose and justify debit versus credit across two situations: (A) an online laptop purchase from a small retailer and (B) daily snack spending for a teen working to avoid overspending. Which justification is sound for both? Answer with a single key word, number, tap, or card choice.",
-    "A personal-finance case asks you to choose and justify debit versus credit across two situations: (A) an online laptop purchase from a small retailer and (B) daily snack spending for a teen working to avoid overspending. Which justification is sound for both? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful debit-vs-credit consumer protection comparison chart, four scenario decision cards, and justification frame on the desk, a personal-finance case asks you to choose and justify debit versus credit across two situations: (A) an online laptop purchase from a small retailer and (B) daily snack spending for a teen working to avoid overspending. Which justification is sound for both? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-expansion-compare-1400s-instruction", title: "Three powers look outward, 1400s: worked example",
     skillId: S_aivoSocialStudies7ExpansionCompare1400s, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-expansion-compare-1400s","steps"],
@@ -723,10 +628,8 @@ const activities: Activity[] = [
   }, [
     "In the fifteenth century, Ming China, the Ottoman Empire, and Portugal all faced choices about outward expansion, yet geography, finances, and strategic goals led each state down a dramatically different path. Ming China initially commanded the world's largest oceangoing fleets under Admiral Zheng He to showcase imperial majesty and collect diplomatic tribute across the Indian Ocean — before court leaders chose after 1433 to pull back from overseas voyages and focus tax revenues on defending the northern steppe frontier. Meanwhile, the Ottoman Empire expanded outward by land and eastern seas, taking Constantinople in 1453 to sit directly astride lucrative Afro-Eurasian trade corridors and collect customs duties. Portugal, small and geographically blocked from eastern overland access, bet heavily on Atlantic shipbuilding and African coastal exploration to bypass middlemen and claim direct sea routes to Asian spices and gold. Follow the worked example step by step; replay or pause any part before continuing.",
     "In the fifteenth century, Ming China, the Ottoman Empire, and Portugal all faced choices about outward expansion, yet geography, finances, and strategic goals led each state down a dramatically different path. Ming China initially commanded the world's largest oceangoing fleets under Admiral Zheng He to showcase imperial majesty and collect diplomatic tribute across the Indian Ocean — before court leaders chose after 1433 to pull back from overseas voyages and focus tax revenues on defending the northern steppe frontier. Meanwhile, the Ottoman Empire expanded outward by land and eastern seas, taking Constantinople in 1453 to sit directly astride lucrative Afro-Eurasian trade corridors and collect customs duties. Portugal, small and geographically blocked from eastern overland access, bet heavily on Atlantic shipbuilding and African coastal exploration to bypass middlemen and claim direct sea routes to Asian spices and gold. Listen or read along; use a key word, tap, or card when ready.",
-    "In the fifteenth century, Ming China, the Ottoman Empire, and Portugal all faced choices about outward expansion, yet geography, finances, and strategic goals led each state down a dramatically different path. Ming China initially commanded the world's largest oceangoing fleets under Admiral Zheng He to showcase imperial majesty and collect diplomatic tribute across the Indian Ocean — before court leaders chose after 1433 to pull back from overseas voyages and focus tax revenues on defending the northern steppe frontier. Meanwhile, the Ottoman Empire expanded outward by land and eastern seas, taking Constantinople in 1453 to sit directly astride lucrative Afro-Eurasian trade corridors and collect customs duties. Portugal, small and geographically blocked from eastern overland access, bet heavily on Atlantic shipbuilding and African coastal exploration to bypass middlemen and claim direct sea routes to Asian spices and gold. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1400s Afro-Eurasian maritime and land expansion map, three-power comparison matrix, and primary chronicle excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: In the fifteenth century, Ming China, the Ottoman Empire, and Portugal all faced choices about outward expansion, yet geography, finances, and strategic goals led each state down a dramatically different path. Ming China initially commanded the world's largest oceangoing fleets under Admiral Zheng He to showcase imperial majesty and collect diplomatic tribute across the Indian Ocean — before court leaders chose after 1433 to pull back from overseas voyages and focus tax revenues on defending the northern steppe frontier. Meanwhile, the Ottoman Empire expanded outward by land and eastern seas, taking Constantinople in 1453 to sit directly astride lucrative Afro-Eurasian trade corridors and collect customs duties. Portugal, small and geographically blocked from eastern overland access, bet heavily on Atlantic shipbuilding and African coastal exploration to bypass middlemen and claim direct sea routes to Asian spices and gold.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-expansion-compare-1400s-guided", title: "Three powers look outward, 1400s: guided practice",
     skillId: S_aivoSocialStudies7ExpansionCompare1400s, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-expansion-compare-1400s","steps"],
@@ -736,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "Using the Comparative Expansion Matrix, why did Portugal invest heavily in Atlantic caravels and West African sea routes in the 1400s while the Ottoman Empire prioritized land and eastern Mediterranean expansion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Comparative Expansion Matrix, why did Portugal invest heavily in Atlantic caravels and West African sea routes in the 1400s while the Ottoman Empire prioritized land and eastern Mediterranean expansion? Answer with a single key word, number, tap, or card choice.",
-    "Using the Comparative Expansion Matrix, why did Portugal invest heavily in Atlantic caravels and West African sea routes in the 1400s while the Ottoman Empire prioritized land and eastern Mediterranean expansion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1400s Afro-Eurasian maritime and land expansion map, three-power comparison matrix, and primary chronicle excerpts on the desk, using the Comparative Expansion Matrix, why did Portugal invest heavily in Atlantic caravels and West African sea routes in the 1400s while the Ottoman Empire prioritized land and eastern Mediterranean expansion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-expansion-compare-1400s-independent", title: "Three powers look outward, 1400s: independent check",
     skillId: S_aivoSocialStudies7ExpansionCompare1400s, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-expansion-compare-1400s"],
@@ -749,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "A student claims, 'Ming China stopped sending fleets into the Indian Ocean after 1433 because Chinese shipbuilders lacked the technology to sail past Southeast Asia.' Which evidence from the 1400s directly refutes that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student claims, 'Ming China stopped sending fleets into the Indian Ocean after 1433 because Chinese shipbuilders lacked the technology to sail past Southeast Asia.' Which evidence from the 1400s directly refutes that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student claims, 'Ming China stopped sending fleets into the Indian Ocean after 1433 because Chinese shipbuilders lacked the technology to sail past Southeast Asia.' Which evidence from the 1400s directly refutes that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1400s Afro-Eurasian maritime and land expansion map, three-power comparison matrix, and primary chronicle excerpts on the desk, a student claims, 'Ming China stopped sending fleets into the Indian Ocean after 1433 because Chinese shipbuilders lacked the technology to sail past Southeast Asia.' Which evidence from the 1400s directly refutes that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-expansion-compare-1400s-match", title: "Three powers look outward, 1400s: sort and match",
     skillId: S_aivoSocialStudies7ExpansionCompare1400s, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-expansion-compare-1400s"],
@@ -767,10 +666,8 @@ const activities: Activity[] = [
   }, [
     "Match each fifteenth-century expansion choice or milestone to the power that pursued it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fifteenth-century expansion choice or milestone to the power that pursued it. Tap, slide, or name each matching pair.",
-    "Match each fifteenth-century expansion choice or milestone to the power that pursued it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1400s Afro-Eurasian maritime and land expansion map, three-power comparison matrix, and primary chronicle excerpts on the desk, match each fifteenth-century expansion choice or milestone to the power that pursued it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-expansion-compare-1400s-check", title: "Three powers look outward, 1400s: formative check",
     skillId: S_aivoSocialStudies7ExpansionCompare1400s, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-expansion-compare-1400s","rubric-cards"],
@@ -780,10 +677,8 @@ const activities: Activity[] = [
   }, [
     "How did the primary goal of Zheng He's Ming voyages (1405–1433) differ from Portugal's late-1400s voyages along Africa toward India? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How did the primary goal of Zheng He's Ming voyages (1405–1433) differ from Portugal's late-1400s voyages along Africa toward India? Answer with a single key word, number, tap, or card choice.",
-    "How did the primary goal of Zheng He's Ming voyages (1405–1433) differ from Portugal's late-1400s voyages along Africa toward India? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1400s Afro-Eurasian maritime and land expansion map, three-power comparison matrix, and primary chronicle excerpts on the desk, how did the primary goal of Zheng He's Ming voyages (1405–1433) differ from Portugal's late-1400s voyages along Africa toward India? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-expansion-compare-1400s-reteach", title: "Three powers look outward, 1400s: another way in",
     skillId: S_aivoSocialStudies7ExpansionCompare1400s, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-expansion-compare-1400s","steps"],
@@ -792,10 +687,8 @@ const activities: Activity[] = [
   }, [
     "Remember the three 1400s powers with three directional verbs: Ming China = Showcased, then Pivoted Inward; Ottoman Empire = Consolidated the Crossroads; Portugal = Sailed Around the Middlemen. Ming China proved it had unmatched maritime reach with Zheng He (1405–1433), then made a budget choice to guard its northern border instead. The Ottomans took Constantinople (1453) and profited by ruling the land-and-sea hinge between Asia and Europe. Portugal sat on the Atlantic edge, so its only path to West African gold and Asian spices was building agile ships to round Africa. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the three 1400s powers with three directional verbs: Ming China = Showcased, then Pivoted Inward; Ottoman Empire = Consolidated the Crossroads; Portugal = Sailed Around the Middlemen. Ming China proved it had unmatched maritime reach with Zheng He (1405–1433), then made a budget choice to guard its northern border instead. The Ottomans took Constantinople (1453) and profited by ruling the land-and-sea hinge between Asia and Europe. Portugal sat on the Atlantic edge, so its only path to West African gold and Asian spices was building agile ships to round Africa. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the three 1400s powers with three directional verbs: Ming China = Showcased, then Pivoted Inward; Ottoman Empire = Consolidated the Crossroads; Portugal = Sailed Around the Middlemen. Ming China proved it had unmatched maritime reach with Zheng He (1405–1433), then made a budget choice to guard its northern border instead. The Ottomans took Constantinople (1453) and profited by ruling the land-and-sea hinge between Asia and Europe. Portugal sat on the Atlantic edge, so its only path to West African gold and Asian spices was building agile ships to round Africa. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1400s Afro-Eurasian maritime and land expansion map, three-power comparison matrix, and primary chronicle excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the three 1400s powers with three directional verbs: Ming China = Showcased, then Pivoted Inward; Ottoman Empire = Consolidated the Crossroads; Portugal = Sailed Around the Middlemen. Ming China proved it had unmatched maritime reach with Zheng He (1405–1433), then made a budget choice to guard its northern border instead. The Ottomans took Constantinople (1453) and profited by ruling the land-and-sea hinge between Asia and Europe. Portugal sat on the Atlantic edge, so its only path to West African gold and Asian spices was building agile ships to round Africa.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-expansion-compare-1400s-transfer", title: "Three powers look outward, 1400s: global history documentary storyboard",
     skillId: S_aivoSocialStudies7ExpansionCompare1400s, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -806,10 +699,8 @@ const activities: Activity[] = [
   }, [
     "A documentary team is filming a 1490 scene explaining why European spice prices rose after the Ottoman conquest of Constantinople and how Lisbon responded. Which script note keeps the three powers' roles historically accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A documentary team is filming a 1490 scene explaining why European spice prices rose after the Ottoman conquest of Constantinople and how Lisbon responded. Which script note keeps the three powers' roles historically accurate? Answer with a single key word, number, tap, or card choice.",
-    "A documentary team is filming a 1490 scene explaining why European spice prices rose after the Ottoman conquest of Constantinople and how Lisbon responded. Which script note keeps the three powers' roles historically accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1400s Afro-Eurasian maritime and land expansion map, three-power comparison matrix, and primary chronicle excerpts on the desk, a documentary team is filming a 1490 scene explaining why European spice prices rose after the Ottoman conquest of Constantinople and how Lisbon responded. Which script note keeps the three powers' roles historically accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-expansion-compare-1400s-show", title: "Three powers look outward, 1400s: show what you know",
     skillId: S_aivoSocialStudies7ExpansionCompare1400s, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-expansion-compare-1400s","rubric-cards","help-cards"],
@@ -820,10 +711,8 @@ const activities: Activity[] = [
   }, [
     "Which comparative thesis accurately contrasts the overseas expansion choices of Ming China, the Ottoman Empire, and Portugal during the 1400s? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which comparative thesis accurately contrasts the overseas expansion choices of Ming China, the Ottoman Empire, and Portugal during the 1400s? Answer with a single key word, number, tap, or card choice.",
-    "Which comparative thesis accurately contrasts the overseas expansion choices of Ming China, the Ottoman Empire, and Portugal during the 1400s? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1400s Afro-Eurasian maritime and land expansion map, three-power comparison matrix, and primary chronicle excerpts on the desk, which comparative thesis accurately contrasts the overseas expansion choices of Ming China, the Ottoman Empire, and Portugal during the 1400s? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-find-market-price-instruction", title: "Read off the market-clearing price: worked example",
     skillId: S_aivoSocialStudies7FindMarketPrice, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-find-market-price","steps"],
@@ -832,10 +721,8 @@ const activities: Activity[] = [
   }, [
     "A supply and demand schedule lets you locate the market-clearing (equilibrium) price without guessing: scan down the rows until Quantity Demanded equals Quantity Supplied. In the Saturday strawberry market table, buyers want 100 baskets and growers bring 100 baskets at $6 — so $6 is the market-clearing price where no baskets sit unsold and no buyers walk away empty-handed. At $4, buyers want 140 baskets while growers bring only 80, creating a 60-basket shortage that pushes prices upward; at $8, growers bring 120 while buyers want 60, leaving a 60-basket surplus that pushes prices down. When an outside event shifts one entire column — like a sudden frost shrinking supply at every price, or a festival boosting demand at every price — you adjust that column and locate the brand-new row where Qd equals Qs. Follow the worked example step by step; replay or pause any part before continuing.",
     "A supply and demand schedule lets you locate the market-clearing (equilibrium) price without guessing: scan down the rows until Quantity Demanded equals Quantity Supplied. In the Saturday strawberry market table, buyers want 100 baskets and growers bring 100 baskets at $6 — so $6 is the market-clearing price where no baskets sit unsold and no buyers walk away empty-handed. At $4, buyers want 140 baskets while growers bring only 80, creating a 60-basket shortage that pushes prices upward; at $8, growers bring 120 while buyers want 60, leaving a 60-basket surplus that pushes prices down. When an outside event shifts one entire column — like a sudden frost shrinking supply at every price, or a festival boosting demand at every price — you adjust that column and locate the brand-new row where Qd equals Qs. Listen or read along; use a key word, tap, or card when ready.",
-    "A supply and demand schedule lets you locate the market-clearing (equilibrium) price without guessing: scan down the rows until Quantity Demanded equals Quantity Supplied. In the Saturday strawberry market table, buyers want 100 baskets and growers bring 100 baskets at $6 — so $6 is the market-clearing price where no baskets sit unsold and no buyers walk away empty-handed. At $4, buyers want 140 baskets while growers bring only 80, creating a 60-basket shortage that pushes prices upward; at $8, growers bring 120 while buyers want 60, leaving a 60-basket surplus that pushes prices down. When an outside event shifts one entire column — like a sudden frost shrinking supply at every price, or a festival boosting demand at every price — you adjust that column and locate the brand-new row where Qd equals Qs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful supply-and-demand schedule cards, dry-erase coordinate grid, and shift-arrow strips mirroring the lesson board while reading aloud; no response is required yet. Say: A supply and demand schedule lets you locate the market-clearing (equilibrium) price without guessing: scan down the rows until Quantity Demanded equals Quantity Supplied. In the Saturday strawberry market table, buyers want 100 baskets and growers bring 100 baskets at $6 — so $6 is the market-clearing price where no baskets sit unsold and no buyers walk away empty-handed. At $4, buyers want 140 baskets while growers bring only 80, creating a 60-basket shortage that pushes prices upward; at $8, growers bring 120 while buyers want 60, leaving a 60-basket surplus that pushes prices down. When an outside event shifts one entire column — like a sudden frost shrinking supply at every price, or a festival boosting demand at every price — you adjust that column and locate the brand-new row where Qd equals Qs.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-find-market-price-guided", title: "Read off the market-clearing price: guided practice",
     skillId: S_aivoSocialStudies7FindMarketPrice, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-find-market-price","steps"],
@@ -845,10 +732,8 @@ const activities: Activity[] = [
   }, [
     "Scan the Strawberry Baskets schedule in the stimulus. What happens if sellers try to charge $8 per basket before any shift occurs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Scan the Strawberry Baskets schedule in the stimulus. What happens if sellers try to charge $8 per basket before any shift occurs? Answer with a single key word, number, tap, or card choice.",
-    "Scan the Strawberry Baskets schedule in the stimulus. What happens if sellers try to charge $8 per basket before any shift occurs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supply-and-demand schedule cards, dry-erase coordinate grid, and shift-arrow strips on the desk, scan the Strawberry Baskets schedule in the stimulus. What happens if sellers try to charge $8 per basket before any shift occurs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-find-market-price-independent", title: "Read off the market-clearing price: independent check",
     skillId: S_aivoSocialStudies7FindMarketPrice, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-find-market-price"],
@@ -858,10 +743,8 @@ const activities: Activity[] = [
   }, [
     "A summer street festival comes to town and boosts strawberry demand by +60 baskets at every single price in the stimulus table (while supply stays unchanged). What is the new market-clearing price and equilibrium quantity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A summer street festival comes to town and boosts strawberry demand by +60 baskets at every single price in the stimulus table (while supply stays unchanged). What is the new market-clearing price and equilibrium quantity? Answer with a single key word, number, tap, or card choice.",
-    "A summer street festival comes to town and boosts strawberry demand by +60 baskets at every single price in the stimulus table (while supply stays unchanged). What is the new market-clearing price and equilibrium quantity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supply-and-demand schedule cards, dry-erase coordinate grid, and shift-arrow strips on the desk, a summer street festival comes to town and boosts strawberry demand by +60 baskets at every single price in the stimulus table (while supply stays unchanged). What is the new market-clearing price and equilibrium quantity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-find-market-price-match", title: "Read off the market-clearing price: sort and match",
     skillId: S_aivoSocialStudies7FindMarketPrice, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-find-market-price"],
@@ -876,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "Match each market condition or shift in the strawberry schedule (starting equilibrium: $6, 100 baskets) to its exact outcome. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each market condition or shift in the strawberry schedule (starting equilibrium: $6, 100 baskets) to its exact outcome. Tap, slide, or name each matching pair.",
-    "Match each market condition or shift in the strawberry schedule (starting equilibrium: $6, 100 baskets) to its exact outcome. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful supply-and-demand schedule cards, dry-erase coordinate grid, and shift-arrow strips on the desk, match each market condition or shift in the strawberry schedule (starting equilibrium: $6, 100 baskets) to its exact outcome. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-find-market-price-check", title: "Read off the market-clearing price: formative check",
     skillId: S_aivoSocialStudies7FindMarketPrice, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-find-market-price","rubric-cards"],
@@ -889,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a sudden hailstorm damages local berry farms, reducing Quantity Supplied by 60 baskets at every price in the original table while buyer demand stays unchanged. Where does the market clear now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a sudden hailstorm damages local berry farms, reducing Quantity Supplied by 60 baskets at every price in the original table while buyer demand stays unchanged. Where does the market clear now? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a sudden hailstorm damages local berry farms, reducing Quantity Supplied by 60 baskets at every price in the original table while buyer demand stays unchanged. Where does the market clear now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supply-and-demand schedule cards, dry-erase coordinate grid, and shift-arrow strips on the desk, suppose a sudden hailstorm damages local berry farms, reducing Quantity Supplied by 60 baskets at every price in the original table while buyer demand stays unchanged. Where does the market clear now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-find-market-price-reteach", title: "Read off the market-clearing price: another way in",
     skillId: S_aivoSocialStudies7FindMarketPrice, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-find-market-price","steps"],
@@ -901,10 +780,8 @@ const activities: Activity[] = [
   }, [
     "Treat a supply-and-demand schedule like a balance scale with two steps. Step 1 (Find the Match): Look row by row for the price where Qd = Qs. If Qd > Qs, buyers outnumber goods (shortage -> price pushed UP). If Qs > Qd, goods sit unsold (surplus -> price pushed DOWN). Step 2 (Apply a Shift): When an event changes demand or supply at EVERY price, write the new numbers in that column first, then look for the new row where Qd = Qs. Demand up or Supply down -> equilibrium price rises; Demand down or Supply up -> equilibrium price falls. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a supply-and-demand schedule like a balance scale with two steps. Step 1 (Find the Match): Look row by row for the price where Qd = Qs. If Qd > Qs, buyers outnumber goods (shortage -> price pushed UP). If Qs > Qd, goods sit unsold (surplus -> price pushed DOWN). Step 2 (Apply a Shift): When an event changes demand or supply at EVERY price, write the new numbers in that column first, then look for the new row where Qd = Qs. Demand up or Supply down -> equilibrium price rises; Demand down or Supply up -> equilibrium price falls. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a supply-and-demand schedule like a balance scale with two steps. Step 1 (Find the Match): Look row by row for the price where Qd = Qs. If Qd > Qs, buyers outnumber goods (shortage -> price pushed UP). If Qs > Qd, goods sit unsold (surplus -> price pushed DOWN). Step 2 (Apply a Shift): When an event changes demand or supply at EVERY price, write the new numbers in that column first, then look for the new row where Qd = Qs. Demand up or Supply down -> equilibrium price rises; Demand down or Supply up -> equilibrium price falls. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful supply-and-demand schedule cards, dry-erase coordinate grid, and shift-arrow strips mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a supply-and-demand schedule like a balance scale with two steps. Step 1 (Find the Match): Look row by row for the price where Qd = Qs. If Qd > Qs, buyers outnumber goods (shortage -> price pushed UP). If Qs > Qd, goods sit unsold (surplus -> price pushed DOWN). Step 2 (Apply a Shift): When an event changes demand or supply at EVERY price, write the new numbers in that column first, then look for the new row where Qd = Qs. Demand up or Supply down -> equilibrium price rises; Demand down or Supply up -> equilibrium price falls.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-find-market-price-transfer", title: "Read off the market-clearing price: school spirit hoodie pre-order",
     skillId: S_aivoSocialStudies7FindMarketPrice, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -915,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "At a middle-school hoodie sale, equilibrium starts at $25 (90 hoodies). Then a cheaper screen-printing vendor lets the booster club increase Quantity Supplied by 30 hoodies at every price, while student demand stays the same. How will the market-clearing price and quantity sold move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a middle-school hoodie sale, equilibrium starts at $25 (90 hoodies). Then a cheaper screen-printing vendor lets the booster club increase Quantity Supplied by 30 hoodies at every price, while student demand stays the same. How will the market-clearing price and quantity sold move? Answer with a single key word, number, tap, or card choice.",
-    "At a middle-school hoodie sale, equilibrium starts at $25 (90 hoodies). Then a cheaper screen-printing vendor lets the booster club increase Quantity Supplied by 30 hoodies at every price, while student demand stays the same. How will the market-clearing price and quantity sold move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supply-and-demand schedule cards, dry-erase coordinate grid, and shift-arrow strips on the desk, at a middle-school hoodie sale, equilibrium starts at $25 (90 hoodies). Then a cheaper screen-printing vendor lets the booster club increase Quantity Supplied by 30 hoodies at every price, while student demand stays the same. How will the market-clearing price and quantity sold move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-find-market-price-show", title: "Read off the market-clearing price: show what you know",
     skillId: S_aivoSocialStudies7FindMarketPrice, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-find-market-price","rubric-cards","help-cards"],
@@ -929,10 +804,8 @@ const activities: Activity[] = [
   }, [
     "Using the original strawberry schedule ($6 clearing price, Q = 100), suppose a nearby orchard slashes peach prices, causing shoppers to demand 60 fewer strawberry baskets at every price. Which statement correctly identifies both the original market-clearing rule and the post-shift equilibrium? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the original strawberry schedule ($6 clearing price, Q = 100), suppose a nearby orchard slashes peach prices, causing shoppers to demand 60 fewer strawberry baskets at every price. Which statement correctly identifies both the original market-clearing rule and the post-shift equilibrium? Answer with a single key word, number, tap, or card choice.",
-    "Using the original strawberry schedule ($6 clearing price, Q = 100), suppose a nearby orchard slashes peach prices, causing shoppers to demand 60 fewer strawberry baskets at every price. Which statement correctly identifies both the original market-clearing rule and the post-shift equilibrium? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supply-and-demand schedule cards, dry-erase coordinate grid, and shift-arrow strips on the desk, using the original strawberry schedule ($6 clearing price, Q = 100), suppose a nearby orchard slashes peach prices, causing shoppers to demand 60 fewer strawberry baskets at every price. Which statement correctly identifies both the original market-clearing rule and the post-shift equilibrium? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-first-amendment-scenarios-instruction", title: "Which First Amendment freedom is this?: worked example",
     skillId: S_aivoSocialStudies7FirstAmendmentScenarios, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-first-amendment-scenarios","steps"],
@@ -941,10 +814,8 @@ const activities: Activity[] = [
   }, [
     "In just forty-five words, the First Amendment packs five distinct civic freedoms that work together to keep a constitutional democracy open and self-correcting: religion, speech, press, assembly, and petition. Each freedom plays a specific role in public life. Freedom of religion shields both personal conscience and church-state independence; freedom of speech covers spoken debate and symbolic protest; freedom of the press lets reporters investigate officials without government censorship; freedom of assembly lets people gather peacefully in parks or plazas; and the right to petition lets citizens formally submit signatures, letters, or requests asking lawmakers to address a public problem. Identifying which specific freedom fits a real scenario sharpens your civic analysis because the legal protection often hinges on the exact action taking place. Follow the worked example step by step; replay or pause any part before continuing.",
     "In just forty-five words, the First Amendment packs five distinct civic freedoms that work together to keep a constitutional democracy open and self-correcting: religion, speech, press, assembly, and petition. Each freedom plays a specific role in public life. Freedom of religion shields both personal conscience and church-state independence; freedom of speech covers spoken debate and symbolic protest; freedom of the press lets reporters investigate officials without government censorship; freedom of assembly lets people gather peacefully in parks or plazas; and the right to petition lets citizens formally submit signatures, letters, or requests asking lawmakers to address a public problem. Identifying which specific freedom fits a real scenario sharpens your civic analysis because the legal protection often hinges on the exact action taking place. Listen or read along; use a key word, tap, or card when ready.",
-    "In just forty-five words, the First Amendment packs five distinct civic freedoms that work together to keep a constitutional democracy open and self-correcting: religion, speech, press, assembly, and petition. Each freedom plays a specific role in public life. Freedom of religion shields both personal conscience and church-state independence; freedom of speech covers spoken debate and symbolic protest; freedom of the press lets reporters investigate officials without government censorship; freedom of assembly lets people gather peacefully in parks or plazas; and the right to petition lets citizens formally submit signatures, letters, or requests asking lawmakers to address a public problem. Identifying which specific freedom fits a real scenario sharpens your civic analysis because the legal protection often hinges on the exact action taking place. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Five Freedoms First Amendment pocket chart, civic case-study cards, and one-sentence justification frame mirroring the lesson board while reading aloud; no response is required yet. Say: In just forty-five words, the First Amendment packs five distinct civic freedoms that work together to keep a constitutional democracy open and self-correcting: religion, speech, press, assembly, and petition. Each freedom plays a specific role in public life. Freedom of religion shields both personal conscience and church-state independence; freedom of speech covers spoken debate and symbolic protest; freedom of the press lets reporters investigate officials without government censorship; freedom of assembly lets people gather peacefully in parks or plazas; and the right to petition lets citizens formally submit signatures, letters, or requests asking lawmakers to address a public problem. Identifying which specific freedom fits a real scenario sharpens your civic analysis because the legal protection often hinges on the exact action taking place.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-first-amendment-scenarios-guided", title: "Which First Amendment freedom is this?: guided practice",
     skillId: S_aivoSocialStudies7FirstAmendmentScenarios, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-first-amendment-scenarios","steps"],
@@ -954,10 +825,8 @@ const activities: Activity[] = [
   }, [
     "Read the Five Freedoms reference in the stimulus. A neighborhood youth coalition collects 1,400 resident signatures requesting a crosswalk signal at a dangerous intersection and delivers the formal request to the city council. Which First Amendment freedom is primarily at work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the Five Freedoms reference in the stimulus. A neighborhood youth coalition collects 1,400 resident signatures requesting a crosswalk signal at a dangerous intersection and delivers the formal request to the city council. Which First Amendment freedom is primarily at work? Answer with a single key word, number, tap, or card choice.",
-    "Read the Five Freedoms reference in the stimulus. A neighborhood youth coalition collects 1,400 resident signatures requesting a crosswalk signal at a dangerous intersection and delivers the formal request to the city council. Which First Amendment freedom is primarily at work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Five Freedoms First Amendment pocket chart, civic case-study cards, and one-sentence justification frame on the desk, read the Five Freedoms reference in the stimulus. A neighborhood youth coalition collects 1,400 resident signatures requesting a crosswalk signal at a dangerous intersection and delivers the formal request to the city council. Which First Amendment freedom is primarily at work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-first-amendment-scenarios-independent", title: "Which First Amendment freedom is this?: independent check",
     skillId: S_aivoSocialStudies7FirstAmendmentScenarios, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-first-amendment-scenarios"],
@@ -967,10 +836,8 @@ const activities: Activity[] = [
   }, [
     "An investigative reporter at a local weekly paper obtains public contracting records showing overbilling by a county agency, and a county commissioner threatens to shut down the paper's website before the story publishes. Which First Amendment protection directly bars that censorship? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An investigative reporter at a local weekly paper obtains public contracting records showing overbilling by a county agency, and a county commissioner threatens to shut down the paper's website before the story publishes. Which First Amendment protection directly bars that censorship? Answer with a single key word, number, tap, or card choice.",
-    "An investigative reporter at a local weekly paper obtains public contracting records showing overbilling by a county agency, and a county commissioner threatens to shut down the paper's website before the story publishes. Which First Amendment protection directly bars that censorship? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Five Freedoms First Amendment pocket chart, civic case-study cards, and one-sentence justification frame on the desk, an investigative reporter at a local weekly paper obtains public contracting records showing overbilling by a county agency, and a county commissioner threatens to shut down the paper's website before the story publishes. Which First Amendment protection directly bars that censorship? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-first-amendment-scenarios-match", title: "Which First Amendment freedom is this?: sort and match",
     skillId: S_aivoSocialStudies7FirstAmendmentScenarios, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-first-amendment-scenarios"],
@@ -985,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "Match each community scenario to the exact First Amendment freedom it primarily involves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each community scenario to the exact First Amendment freedom it primarily involves. Tap, slide, or name each matching pair.",
-    "Match each community scenario to the exact First Amendment freedom it primarily involves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Five Freedoms First Amendment pocket chart, civic case-study cards, and one-sentence justification frame on the desk, match each community scenario to the exact First Amendment freedom it primarily involves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-first-amendment-scenarios-check", title: "Which First Amendment freedom is this?: formative check",
     skillId: S_aivoSocialStudies7FirstAmendmentScenarios, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-first-amendment-scenarios","rubric-cards"],
@@ -998,10 +863,8 @@ const activities: Activity[] = [
   }, [
     "How do the First Amendment's freedoms of assembly and petition differ when citizens organize around a public park renovation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How do the First Amendment's freedoms of assembly and petition differ when citizens organize around a public park renovation? Answer with a single key word, number, tap, or card choice.",
-    "How do the First Amendment's freedoms of assembly and petition differ when citizens organize around a public park renovation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Five Freedoms First Amendment pocket chart, civic case-study cards, and one-sentence justification frame on the desk, how do the First Amendment's freedoms of assembly and petition differ when citizens organize around a public park renovation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-first-amendment-scenarios-reteach", title: "Which First Amendment freedom is this?: another way in",
     skillId: S_aivoSocialStudies7FirstAmendmentScenarios, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-first-amendment-scenarios","steps"],
@@ -1010,10 +873,8 @@ const activities: Activity[] = [
   }, [
     "Use a quick five-verb anchor to separate the five First Amendment freedoms instantly: Religion = Worship (or decline to worship) freely without a state church; Speech = Express opinions through words or symbols; Press = Publish news and investigations without government pre-censorship; Assembly = Gather peacefully with others in public spaces; Petition = Ask officials formally (via signatures, letters, or testimony) to fix a problem. Match the main verb in any scenario to the exact freedom, then explain the link in one crisp sentence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a quick five-verb anchor to separate the five First Amendment freedoms instantly: Religion = Worship (or decline to worship) freely without a state church; Speech = Express opinions through words or symbols; Press = Publish news and investigations without government pre-censorship; Assembly = Gather peacefully with others in public spaces; Petition = Ask officials formally (via signatures, letters, or testimony) to fix a problem. Match the main verb in any scenario to the exact freedom, then explain the link in one crisp sentence. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a quick five-verb anchor to separate the five First Amendment freedoms instantly: Religion = Worship (or decline to worship) freely without a state church; Speech = Express opinions through words or symbols; Press = Publish news and investigations without government pre-censorship; Assembly = Gather peacefully with others in public spaces; Petition = Ask officials formally (via signatures, letters, or testimony) to fix a problem. Match the main verb in any scenario to the exact freedom, then explain the link in one crisp sentence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Five Freedoms First Amendment pocket chart, civic case-study cards, and one-sentence justification frame mirroring the lesson board while reading aloud; no response is required yet. Say: Use a quick five-verb anchor to separate the five First Amendment freedoms instantly: Religion = Worship (or decline to worship) freely without a state church; Speech = Express opinions through words or symbols; Press = Publish news and investigations without government pre-censorship; Assembly = Gather peacefully with others in public spaces; Petition = Ask officials formally (via signatures, letters, or testimony) to fix a problem. Match the main verb in any scenario to the exact freedom, then explain the link in one crisp sentence.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-first-amendment-scenarios-transfer", title: "Which First Amendment freedom is this?: public library board dispute",
     skillId: S_aivoSocialStudies7FirstAmendmentScenarios, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -1024,10 +885,8 @@ const activities: Activity[] = [
   }, [
     "A town passes an ordinance banning residents from holding peaceful weekend rallies in the central public plaza after a group criticizes town transit cuts. Which First Amendment freedom is most directly challenged, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town passes an ordinance banning residents from holding peaceful weekend rallies in the central public plaza after a group criticizes town transit cuts. Which First Amendment freedom is most directly challenged, and why? Answer with a single key word, number, tap, or card choice.",
-    "A town passes an ordinance banning residents from holding peaceful weekend rallies in the central public plaza after a group criticizes town transit cuts. Which First Amendment freedom is most directly challenged, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Five Freedoms First Amendment pocket chart, civic case-study cards, and one-sentence justification frame on the desk, a town passes an ordinance banning residents from holding peaceful weekend rallies in the central public plaza after a group criticizes town transit cuts. Which First Amendment freedom is most directly challenged, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-first-amendment-scenarios-show", title: "Which First Amendment freedom is this?: show what you know",
     skillId: S_aivoSocialStudies7FirstAmendmentScenarios, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-first-amendment-scenarios","rubric-cards","help-cards"],
@@ -1038,10 +897,8 @@ const activities: Activity[] = [
   }, [
     "Which pairing correctly identifies the primary First Amendment freedom and gives a clear one-sentence explanation for BOTH scenarios: (1) a town bars a minority faith from opening a house of worship, and (2) students submit 600 signed requests asking the school board to restore bus routes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pairing correctly identifies the primary First Amendment freedom and gives a clear one-sentence explanation for BOTH scenarios: (1) a town bars a minority faith from opening a house of worship, and (2) students submit 600 signed requests asking the school board to restore bus routes? Answer with a single key word, number, tap, or card choice.",
-    "Which pairing correctly identifies the primary First Amendment freedom and gives a clear one-sentence explanation for BOTH scenarios: (1) a town bars a minority faith from opening a house of worship, and (2) students submit 600 signed requests asking the school board to restore bus routes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Five Freedoms First Amendment pocket chart, civic case-study cards, and one-sentence justification frame on the desk, which pairing correctly identifies the primary First Amendment freedom and gives a clear one-sentence explanation for BOTH scenarios: (1) a town bars a minority faith from opening a house of worship, and (2) students submit 600 signed requests asking the school board to restore bus routes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-geography-spread-barriers-instruction", title: "Mountains, seas, and steppes as gatekeepers: worked example",
     skillId: S_aivoSocialStudies7GeographySpreadBarriers, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-geography-spread-barriers","steps"],
@@ -1050,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "In the medieval world, before paved highways or aircraft, physical terrain acted as both an open door and a locked gate for commerce, armies, ideas, and disease. Vast open corridors like the Eurasian Steppe allowed mounted riders and Mongol postal relays to cross thousands of miles of grassland, while sea lanes across the Mediterranean and the Indian Ocean's predictable seasonal monsoons moved bulky cargoes like porcelain, timber, and grain efficiently from harbor to harbor. Yet those same corridors carried hidden risks — shipping ports and caravan stations spread the Black Death along the exact paths merchants used. By contrast, formidable mountain chains such as the Himalayas and Pamirs or hyper-arid stretches of the Sahara slowed movement, forced travelers onto narrow passes or oasis chains, and restricted overland trade largely to lightweight, high-value luxuries. Follow the worked example step by step; replay or pause any part before continuing.",
     "In the medieval world, before paved highways or aircraft, physical terrain acted as both an open door and a locked gate for commerce, armies, ideas, and disease. Vast open corridors like the Eurasian Steppe allowed mounted riders and Mongol postal relays to cross thousands of miles of grassland, while sea lanes across the Mediterranean and the Indian Ocean's predictable seasonal monsoons moved bulky cargoes like porcelain, timber, and grain efficiently from harbor to harbor. Yet those same corridors carried hidden risks — shipping ports and caravan stations spread the Black Death along the exact paths merchants used. By contrast, formidable mountain chains such as the Himalayas and Pamirs or hyper-arid stretches of the Sahara slowed movement, forced travelers onto narrow passes or oasis chains, and restricted overland trade largely to lightweight, high-value luxuries. Listen or read along; use a key word, tap, or card when ready.",
-    "In the medieval world, before paved highways or aircraft, physical terrain acted as both an open door and a locked gate for commerce, armies, ideas, and disease. Vast open corridors like the Eurasian Steppe allowed mounted riders and Mongol postal relays to cross thousands of miles of grassland, while sea lanes across the Mediterranean and the Indian Ocean's predictable seasonal monsoons moved bulky cargoes like porcelain, timber, and grain efficiently from harbor to harbor. Yet those same corridors carried hidden risks — shipping ports and caravan stations spread the Black Death along the exact paths merchants used. By contrast, formidable mountain chains such as the Himalayas and Pamirs or hyper-arid stretches of the Sahara slowed movement, forced travelers onto narrow passes or oasis chains, and restricted overland trade largely to lightweight, high-value luxuries. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful physical relief map of Afro-Eurasia (600–1500), corridor/barrier legend stickers, and route analysis chart mirroring the lesson board while reading aloud; no response is required yet. Say: In the medieval world, before paved highways or aircraft, physical terrain acted as both an open door and a locked gate for commerce, armies, ideas, and disease. Vast open corridors like the Eurasian Steppe allowed mounted riders and Mongol postal relays to cross thousands of miles of grassland, while sea lanes across the Mediterranean and the Indian Ocean's predictable seasonal monsoons moved bulky cargoes like porcelain, timber, and grain efficiently from harbor to harbor. Yet those same corridors carried hidden risks — shipping ports and caravan stations spread the Black Death along the exact paths merchants used. By contrast, formidable mountain chains such as the Himalayas and Pamirs or hyper-arid stretches of the Sahara slowed movement, forced travelers onto narrow passes or oasis chains, and restricted overland trade largely to lightweight, high-value luxuries.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-geography-spread-barriers-guided", title: "Mountains, seas, and steppes as gatekeepers: guided practice",
     skillId: S_aivoSocialStudies7GeographySpreadBarriers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-geography-spread-barriers","steps"],
@@ -1063,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Consult the Medieval Physical Geography table. Why did Indian Ocean merchant ships carry heavy porcelain, timber, and grain while overland caravans crossing the Pamir Mountains mainly carried lightweight silk, spices, and gems? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consult the Medieval Physical Geography table. Why did Indian Ocean merchant ships carry heavy porcelain, timber, and grain while overland caravans crossing the Pamir Mountains mainly carried lightweight silk, spices, and gems? Answer with a single key word, number, tap, or card choice.",
-    "Consult the Medieval Physical Geography table. Why did Indian Ocean merchant ships carry heavy porcelain, timber, and grain while overland caravans crossing the Pamir Mountains mainly carried lightweight silk, spices, and gems? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical relief map of Afro-Eurasia (600–1500), corridor/barrier legend stickers, and route analysis chart on the desk, consult the Medieval Physical Geography table. Why did Indian Ocean merchant ships carry heavy porcelain, timber, and grain while overland caravans crossing the Pamir Mountains mainly carried lightweight silk, spices, and gems? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-geography-spread-barriers-independent", title: "Mountains, seas, and steppes as gatekeepers: independent check",
     skillId: S_aivoSocialStudies7GeographySpreadBarriers, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-geography-spread-barriers"],
@@ -1076,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Between 1206 and 1350, Mongol rulers linked China to Eastern Europe through the yam relay network of horse stations while also inadvertently speeding the westward movement of Yersinia pestis. Which geographic feature most directly enabled both developments? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Between 1206 and 1350, Mongol rulers linked China to Eastern Europe through the yam relay network of horse stations while also inadvertently speeding the westward movement of Yersinia pestis. Which geographic feature most directly enabled both developments? Answer with a single key word, number, tap, or card choice.",
-    "Between 1206 and 1350, Mongol rulers linked China to Eastern Europe through the yam relay network of horse stations while also inadvertently speeding the westward movement of Yersinia pestis. Which geographic feature most directly enabled both developments? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical relief map of Afro-Eurasia (600–1500), corridor/barrier legend stickers, and route analysis chart on the desk, between 1206 and 1350, Mongol rulers linked China to Eastern Europe through the yam relay network of horse stations while also inadvertently speeding the westward movement of Yersinia pestis. Which geographic feature most directly enabled both developments? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-geography-spread-barriers-match", title: "Mountains, seas, and steppes as gatekeepers: sort and match",
     skillId: S_aivoSocialStudies7GeographySpreadBarriers, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-geography-spread-barriers"],
@@ -1094,10 +945,8 @@ const activities: Activity[] = [
   }, [
     "Classify each medieval landform or body of water by how it primarily shaped movement of goods, people, and disease. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each medieval landform or body of water by how it primarily shaped movement of goods, people, and disease. Tap, slide, or name each matching pair.",
-    "Classify each medieval landform or body of water by how it primarily shaped movement of goods, people, and disease. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful physical relief map of Afro-Eurasia (600–1500), corridor/barrier legend stickers, and route analysis chart on the desk, classify each medieval landform or body of water by how it primarily shaped movement of goods, people, and disease. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-geography-spread-barriers-check", title: "Mountains, seas, and steppes as gatekeepers: formative check",
     skillId: S_aivoSocialStudies7GeographySpreadBarriers, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-geography-spread-barriers","rubric-cards"],
@@ -1107,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "During the medieval period, how did the Alps affect movement between northern Italian city-states and German towns across the mountains? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During the medieval period, how did the Alps affect movement between northern Italian city-states and German towns across the mountains? Answer with a single key word, number, tap, or card choice.",
-    "During the medieval period, how did the Alps affect movement between northern Italian city-states and German towns across the mountains? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical relief map of Afro-Eurasia (600–1500), corridor/barrier legend stickers, and route analysis chart on the desk, during the medieval period, how did the Alps affect movement between northern Italian city-states and German towns across the mountains? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-geography-spread-barriers-reteach", title: "Mountains, seas, and steppes as gatekeepers: another way in",
     skillId: S_aivoSocialStudies7GeographySpreadBarriers, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-geography-spread-barriers","steps"],
@@ -1119,10 +966,8 @@ const activities: Activity[] = [
   }, [
     "When reading a medieval map, ask two geographic questions about every feature: 'Does this terrain lower friction or raise friction?' Seas with predictable winds (Mediterranean, Indian Ocean) and open grasslands (Eurasian Steppe) lowered friction — speeding ships, mounted riders, bulk goods, cultural exchange, and unfortunately port-to-port epidemics. High mountain walls (Himalayas, Pamirs, Alps) and waterless deserts (Sahara, Taklamakan) raised friction — slowing movement, shrinking travel to narrow passes or oasis routes, and limiting cargo to compact luxury goods. Follow the worked example step by step; replay or pause any part before continuing.",
     "When reading a medieval map, ask two geographic questions about every feature: 'Does this terrain lower friction or raise friction?' Seas with predictable winds (Mediterranean, Indian Ocean) and open grasslands (Eurasian Steppe) lowered friction — speeding ships, mounted riders, bulk goods, cultural exchange, and unfortunately port-to-port epidemics. High mountain walls (Himalayas, Pamirs, Alps) and waterless deserts (Sahara, Taklamakan) raised friction — slowing movement, shrinking travel to narrow passes or oasis routes, and limiting cargo to compact luxury goods. Listen or read along; use a key word, tap, or card when ready.",
-    "When reading a medieval map, ask two geographic questions about every feature: 'Does this terrain lower friction or raise friction?' Seas with predictable winds (Mediterranean, Indian Ocean) and open grasslands (Eurasian Steppe) lowered friction — speeding ships, mounted riders, bulk goods, cultural exchange, and unfortunately port-to-port epidemics. High mountain walls (Himalayas, Pamirs, Alps) and waterless deserts (Sahara, Taklamakan) raised friction — slowing movement, shrinking travel to narrow passes or oasis routes, and limiting cargo to compact luxury goods. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful physical relief map of Afro-Eurasia (600–1500), corridor/barrier legend stickers, and route analysis chart mirroring the lesson board while reading aloud; no response is required yet. Say: When reading a medieval map, ask two geographic questions about every feature: 'Does this terrain lower friction or raise friction?' Seas with predictable winds (Mediterranean, Indian Ocean) and open grasslands (Eurasian Steppe) lowered friction — speeding ships, mounted riders, bulk goods, cultural exchange, and unfortunately port-to-port epidemics. High mountain walls (Himalayas, Pamirs, Alps) and waterless deserts (Sahara, Taklamakan) raised friction — slowing movement, shrinking travel to narrow passes or oasis routes, and limiting cargo to compact luxury goods.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-geography-spread-barriers-transfer", title: "Mountains, seas, and steppes as gatekeepers: museum Silk Road exhibit planning",
     skillId: S_aivoSocialStudies7GeographySpreadBarriers, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -1133,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "A museum curator wants to explain why medieval Indian Ocean ports like Calicut and Kilwa developed diverse multi-lingual merchant quarters earlier than landlocked Himalayan valleys. Which geographic explanation fits the evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum curator wants to explain why medieval Indian Ocean ports like Calicut and Kilwa developed diverse multi-lingual merchant quarters earlier than landlocked Himalayan valleys. Which geographic explanation fits the evidence? Answer with a single key word, number, tap, or card choice.",
-    "A museum curator wants to explain why medieval Indian Ocean ports like Calicut and Kilwa developed diverse multi-lingual merchant quarters earlier than landlocked Himalayan valleys. Which geographic explanation fits the evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical relief map of Afro-Eurasia (600–1500), corridor/barrier legend stickers, and route analysis chart on the desk, a museum curator wants to explain why medieval Indian Ocean ports like Calicut and Kilwa developed diverse multi-lingual merchant quarters earlier than landlocked Himalayan valleys. Which geographic explanation fits the evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-geography-spread-barriers-show", title: "Mountains, seas, and steppes as gatekeepers: show what you know",
     skillId: S_aivoSocialStudies7GeographySpreadBarriers, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-geography-spread-barriers","rubric-cards","help-cards"],
@@ -1147,10 +990,8 @@ const activities: Activity[] = [
   }, [
     "Which historical analysis accurately explains how mountains, seas, and steppes shaped the movement of goods, people, and disease across the medieval world? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which historical analysis accurately explains how mountains, seas, and steppes shaped the movement of goods, people, and disease across the medieval world? Answer with a single key word, number, tap, or card choice.",
-    "Which historical analysis accurately explains how mountains, seas, and steppes shaped the movement of goods, people, and disease across the medieval world? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical relief map of Afro-Eurasia (600–1500), corridor/barrier legend stickers, and route analysis chart on the desk, which historical analysis accurately explains how mountains, seas, and steppes shaped the movement of goods, people, and disease across the medieval world? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-spread-trace-map-instruction", title: "Trace the spread across the map: worked example",
     skillId: S_aivoSocialStudies7SpreadTraceMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-spread-trace-map","steps"],
@@ -1159,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "Religions and trade networks did not spread across medieval maps like abstract paint; specific human carriers moved them step by step along mapped corridors. Along the trans-Saharan network between 750 and 1500, North African Berber merchants guided camel caravans southward from hubs like Sijilmasa through salt-mining oases such as Taghaza into West African Sahel cities including Koumbi Saleh, Timbuktu, and Gao. Those caravans carried rock salt, textiles, and manuscripts south in exchange for West African gold — and because merchants relied on shared Islamic commercial law and Arabic literacy to write binding contracts across long distances, Islam took root first among urban traders and royal courts before flourishing in university mosques like Sankore in Timbuktu. Tracing a diffusion map always means identifying the starting region, the intermediate nodes, the direction of travel, and the people who carried goods and beliefs together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Religions and trade networks did not spread across medieval maps like abstract paint; specific human carriers moved them step by step along mapped corridors. Along the trans-Saharan network between 750 and 1500, North African Berber merchants guided camel caravans southward from hubs like Sijilmasa through salt-mining oases such as Taghaza into West African Sahel cities including Koumbi Saleh, Timbuktu, and Gao. Those caravans carried rock salt, textiles, and manuscripts south in exchange for West African gold — and because merchants relied on shared Islamic commercial law and Arabic literacy to write binding contracts across long distances, Islam took root first among urban traders and royal courts before flourishing in university mosques like Sankore in Timbuktu. Tracing a diffusion map always means identifying the starting region, the intermediate nodes, the direction of travel, and the people who carried goods and beliefs together. Listen or read along; use a key word, tap, or card when ready.",
-    "Religions and trade networks did not spread across medieval maps like abstract paint; specific human carriers moved them step by step along mapped corridors. Along the trans-Saharan network between 750 and 1500, North African Berber merchants guided camel caravans southward from hubs like Sijilmasa through salt-mining oases such as Taghaza into West African Sahel cities including Koumbi Saleh, Timbuktu, and Gao. Those caravans carried rock salt, textiles, and manuscripts south in exchange for West African gold — and because merchants relied on shared Islamic commercial law and Arabic literacy to write binding contracts across long distances, Islam took root first among urban traders and royal courts before flourishing in university mosques like Sankore in Timbuktu. Tracing a diffusion map always means identifying the starting region, the intermediate nodes, the direction of travel, and the people who carried goods and beliefs together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated trans-Saharan & Silk Road diffusion map, carrier-role tokens, and route sequence cards mirroring the lesson board while reading aloud; no response is required yet. Say: Religions and trade networks did not spread across medieval maps like abstract paint; specific human carriers moved them step by step along mapped corridors. Along the trans-Saharan network between 750 and 1500, North African Berber merchants guided camel caravans southward from hubs like Sijilmasa through salt-mining oases such as Taghaza into West African Sahel cities including Koumbi Saleh, Timbuktu, and Gao. Those caravans carried rock salt, textiles, and manuscripts south in exchange for West African gold — and because merchants relied on shared Islamic commercial law and Arabic literacy to write binding contracts across long distances, Islam took root first among urban traders and royal courts before flourishing in university mosques like Sankore in Timbuktu. Tracing a diffusion map always means identifying the starting region, the intermediate nodes, the direction of travel, and the people who carried goods and beliefs together.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-spread-trace-map-guided", title: "Trace the spread across the map: guided practice",
     skillId: S_aivoSocialStudies7SpreadTraceMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-spread-trace-map","steps"],
@@ -1172,10 +1011,8 @@ const activities: Activity[] = [
   }, [
     "Trace the trans-Saharan sequence in the stimulus from north to south. Which chain correctly orders the hubs and explains what carried Islam into West African market cities? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the trans-Saharan sequence in the stimulus from north to south. Which chain correctly orders the hubs and explains what carried Islam into West African market cities? Answer with a single key word, number, tap, or card choice.",
-    "Trace the trans-Saharan sequence in the stimulus from north to south. Which chain correctly orders the hubs and explains what carried Islam into West African market cities? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated trans-Saharan & Silk Road diffusion map, carrier-role tokens, and route sequence cards on the desk, trace the trans-Saharan sequence in the stimulus from north to south. Which chain correctly orders the hubs and explains what carried Islam into West African market cities? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-spread-trace-map-independent", title: "Trace the spread across the map: independent check",
     skillId: S_aivoSocialStudies7SpreadTraceMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-spread-trace-map"],
@@ -1185,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "Why did West African kings in Ghana, Mali, and Songhai frequently adopt Arabic script and welcome Muslim jurists even while many rural villages kept local ancestral traditions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did West African kings in Ghana, Mali, and Songhai frequently adopt Arabic script and welcome Muslim jurists even while many rural villages kept local ancestral traditions? Answer with a single key word, number, tap, or card choice.",
-    "Why did West African kings in Ghana, Mali, and Songhai frequently adopt Arabic script and welcome Muslim jurists even while many rural villages kept local ancestral traditions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated trans-Saharan & Silk Road diffusion map, carrier-role tokens, and route sequence cards on the desk, why did West African kings in Ghana, Mali, and Songhai frequently adopt Arabic script and welcome Muslim jurists even while many rural villages kept local ancestral traditions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-spread-trace-map-match", title: "Trace the spread across the map: sort and match",
     skillId: S_aivoSocialStudies7SpreadTraceMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-spread-trace-map"],
@@ -1203,10 +1038,8 @@ const activities: Activity[] = [
   }, [
     "Match each mapped medieval network or node to the primary goods and cultural traditions carried along it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mapped medieval network or node to the primary goods and cultural traditions carried along it. Tap, slide, or name each matching pair.",
-    "Match each mapped medieval network or node to the primary goods and cultural traditions carried along it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful annotated trans-Saharan & Silk Road diffusion map, carrier-role tokens, and route sequence cards on the desk, match each mapped medieval network or node to the primary goods and cultural traditions carried along it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-spread-trace-map-check", title: "Trace the spread across the map: formative check",
     skillId: S_aivoSocialStudies7SpreadTraceMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-spread-trace-map","rubric-cards"],
@@ -1216,10 +1049,8 @@ const activities: Activity[] = [
   }, [
     "If you trace the overland Silk Road westward from Chang'an (China) across Central Asia toward the Mediterranean, which cultural diffusion pattern parallels the trans-Saharan spread of Islam? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If you trace the overland Silk Road westward from Chang'an (China) across Central Asia toward the Mediterranean, which cultural diffusion pattern parallels the trans-Saharan spread of Islam? Answer with a single key word, number, tap, or card choice.",
-    "If you trace the overland Silk Road westward from Chang'an (China) across Central Asia toward the Mediterranean, which cultural diffusion pattern parallels the trans-Saharan spread of Islam? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated trans-Saharan & Silk Road diffusion map, carrier-role tokens, and route sequence cards on the desk, if you trace the overland Silk Road westward from Chang'an (China) across Central Asia toward the Mediterranean, which cultural diffusion pattern parallels the trans-Saharan spread of Islam? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-spread-trace-map-reteach", title: "Trace the spread across the map: another way in",
     skillId: S_aivoSocialStudies7SpreadTraceMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-spread-trace-map","steps"],
@@ -1228,10 +1059,8 @@ const activities: Activity[] = [
   }, [
     "When tracing any religion or trade network across a map, mark four concrete tags directly on your route: (1) Origin (where the movement starts, such as North African hubs like Sijilmasa for trans-Saharan Islam, or Chang'an for Silk Road exports), (2) Stepping-Stones (oases and junction cities like Taghaza -> Timbuktu -> Gao, or Dunhuang -> Kashgar -> Samarkand), (3) Goods Exchanged (salt for gold; silk for glass and horses), and (4) Human Carriers (merchants, scholars, pilgrims, and rulers who brought literacy, law, and faith alongside trade). Follow the worked example step by step; replay or pause any part before continuing.",
     "When tracing any religion or trade network across a map, mark four concrete tags directly on your route: (1) Origin (where the movement starts, such as North African hubs like Sijilmasa for trans-Saharan Islam, or Chang'an for Silk Road exports), (2) Stepping-Stones (oases and junction cities like Taghaza -> Timbuktu -> Gao, or Dunhuang -> Kashgar -> Samarkand), (3) Goods Exchanged (salt for gold; silk for glass and horses), and (4) Human Carriers (merchants, scholars, pilgrims, and rulers who brought literacy, law, and faith alongside trade). Listen or read along; use a key word, tap, or card when ready.",
-    "When tracing any religion or trade network across a map, mark four concrete tags directly on your route: (1) Origin (where the movement starts, such as North African hubs like Sijilmasa for trans-Saharan Islam, or Chang'an for Silk Road exports), (2) Stepping-Stones (oases and junction cities like Taghaza -> Timbuktu -> Gao, or Dunhuang -> Kashgar -> Samarkand), (3) Goods Exchanged (salt for gold; silk for glass and horses), and (4) Human Carriers (merchants, scholars, pilgrims, and rulers who brought literacy, law, and faith alongside trade). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated trans-Saharan & Silk Road diffusion map, carrier-role tokens, and route sequence cards mirroring the lesson board while reading aloud; no response is required yet. Say: When tracing any religion or trade network across a map, mark four concrete tags directly on your route: (1) Origin (where the movement starts, such as North African hubs like Sijilmasa for trans-Saharan Islam, or Chang'an for Silk Road exports), (2) Stepping-Stones (oases and junction cities like Taghaza -> Timbuktu -> Gao, or Dunhuang -> Kashgar -> Samarkand), (3) Goods Exchanged (salt for gold; silk for glass and horses), and (4) Human Carriers (merchants, scholars, pilgrims, and rulers who brought literacy, law, and faith alongside trade).",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-spread-trace-map-transfer", title: "Trace the spread across the map: world history interactive atlas caption",
     skillId: S_aivoSocialStudies7SpreadTraceMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -1242,10 +1071,8 @@ const activities: Activity[] = [
   }, [
     "An interactive atlas shows arrows curving from Arabia and Gujarat across the Indian Ocean to East African coastal towns like Kilwa and Lamu around 1100–1400. Which caption best explains how Islam and commerce spread together along those mapped arrows? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An interactive atlas shows arrows curving from Arabia and Gujarat across the Indian Ocean to East African coastal towns like Kilwa and Lamu around 1100–1400. Which caption best explains how Islam and commerce spread together along those mapped arrows? Answer with a single key word, number, tap, or card choice.",
-    "An interactive atlas shows arrows curving from Arabia and Gujarat across the Indian Ocean to East African coastal towns like Kilwa and Lamu around 1100–1400. Which caption best explains how Islam and commerce spread together along those mapped arrows? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated trans-Saharan & Silk Road diffusion map, carrier-role tokens, and route sequence cards on the desk, an interactive atlas shows arrows curving from Arabia and Gujarat across the Indian Ocean to East African coastal towns like Kilwa and Lamu around 1100–1400. Which caption best explains how Islam and commerce spread together along those mapped arrows? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-spread-trace-map-show", title: "Trace the spread across the map: show what you know",
     skillId: S_aivoSocialStudies7SpreadTraceMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-spread-trace-map","rubric-cards","help-cards"],
@@ -1256,10 +1083,8 @@ const activities: Activity[] = [
   }, [
     "A map-skills prompt asks you to trace the trans-Saharan spread of trade and Islam across West Africa and identify what carried it. Which response is geographically and historically accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A map-skills prompt asks you to trace the trans-Saharan spread of trade and Islam across West Africa and identify what carried it. Which response is geographically and historically accurate? Answer with a single key word, number, tap, or card choice.",
-    "A map-skills prompt asks you to trace the trans-Saharan spread of trade and Islam across West Africa and identify what carried it. Which response is geographically and historically accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated trans-Saharan & Silk Road diffusion map, carrier-role tokens, and route sequence cards on the desk, a map-skills prompt asks you to trace the trans-Saharan spread of trade and Islam across West Africa and identify what carried it. Which response is geographically and historically accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-trade-winners-costs-instruction", title: "Who gains, who bears the cost: worked example",
     skillId: S_aivoSocialStudies7TradeWinnersCosts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-trade-winners-costs","steps"],
@@ -1268,10 +1093,8 @@ const activities: Activity[] = [
   }, [
     "Voluntary trade between two partners almost always raises total combined wealth because each partner specializes in what it produces at lower opportunity cost — yet honest economic analysis never stops at total gains alone. Look closely at the Riverland–Harboria agreement: consumers in both regions win lower prices ($220 bikes in Riverland; $6 wheat in Harboria), and export producers expand payrolls. At the exact same time, real people bear concentrated adjustment costs: the 350 Riverland bicycle-workshop workers and 280 Harboria hillside wheat farmers lose sales to cheaper imports and face unemployment or retraining hurdles. Weighing a trade case accurately means naming both the broad winners and the specific groups carrying the costs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Voluntary trade between two partners almost always raises total combined wealth because each partner specializes in what it produces at lower opportunity cost — yet honest economic analysis never stops at total gains alone. Look closely at the Riverland–Harboria agreement: consumers in both regions win lower prices ($220 bikes in Riverland; $6 wheat in Harboria), and export producers expand payrolls. At the exact same time, real people bear concentrated adjustment costs: the 350 Riverland bicycle-workshop workers and 280 Harboria hillside wheat farmers lose sales to cheaper imports and face unemployment or retraining hurdles. Weighing a trade case accurately means naming both the broad winners and the specific groups carrying the costs. Listen or read along; use a key word, tap, or card when ready.",
-    "Voluntary trade between two partners almost always raises total combined wealth because each partner specializes in what it produces at lower opportunity cost — yet honest economic analysis never stops at total gains alone. Look closely at the Riverland–Harboria agreement: consumers in both regions win lower prices ($220 bikes in Riverland; $6 wheat in Harboria), and export producers expand payrolls. At the exact same time, real people bear concentrated adjustment costs: the 350 Riverland bicycle-workshop workers and 280 Harboria hillside wheat farmers lose sales to cheaper imports and face unemployment or retraining hurdles. Weighing a trade case accurately means naming both the broad winners and the specific groups carrying the costs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-partner trade case brief, stakeholder gains-and-costs T-chart, and evidence chips mirroring the lesson board while reading aloud; no response is required yet. Say: Voluntary trade between two partners almost always raises total combined wealth because each partner specializes in what it produces at lower opportunity cost — yet honest economic analysis never stops at total gains alone. Look closely at the Riverland–Harboria agreement: consumers in both regions win lower prices ($220 bikes in Riverland; $6 wheat in Harboria), and export producers expand payrolls. At the exact same time, real people bear concentrated adjustment costs: the 350 Riverland bicycle-workshop workers and 280 Harboria hillside wheat farmers lose sales to cheaper imports and face unemployment or retraining hurdles. Weighing a trade case accurately means naming both the broad winners and the specific groups carrying the costs.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-trade-winners-costs-guided", title: "Who gains, who bears the cost: guided practice",
     skillId: S_aivoSocialStudies7TradeWinnersCosts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-trade-winners-costs","steps"],
@@ -1281,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "Review the Riverland and Harboria case brief. Which group inside Riverland gains from the open-trade agreement, and which group inside Riverland bears direct adjustment costs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Riverland and Harboria case brief. Which group inside Riverland gains from the open-trade agreement, and which group inside Riverland bears direct adjustment costs? Answer with a single key word, number, tap, or card choice.",
-    "Review the Riverland and Harboria case brief. Which group inside Riverland gains from the open-trade agreement, and which group inside Riverland bears direct adjustment costs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-partner trade case brief, stakeholder gains-and-costs T-chart, and evidence chips on the desk, review the Riverland and Harboria case brief. Which group inside Riverland gains from the open-trade agreement, and which group inside Riverland bears direct adjustment costs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-trade-winners-costs-independent", title: "Who gains, who bears the cost: independent check",
     skillId: S_aivoSocialStudies7TradeWinnersCosts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-trade-winners-costs"],
@@ -1294,10 +1115,8 @@ const activities: Activity[] = [
   }, [
     "In Harboria, why might hillside wheat farmers strongly oppose the trade deal even though Harboria's overall population saves money on bread and gains factory jobs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Harboria, why might hillside wheat farmers strongly oppose the trade deal even though Harboria's overall population saves money on bread and gains factory jobs? Answer with a single key word, number, tap, or card choice.",
-    "In Harboria, why might hillside wheat farmers strongly oppose the trade deal even though Harboria's overall population saves money on bread and gains factory jobs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-partner trade case brief, stakeholder gains-and-costs T-chart, and evidence chips on the desk, in Harboria, why might hillside wheat farmers strongly oppose the trade deal even though Harboria's overall population saves money on bread and gains factory jobs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-trade-winners-costs-match", title: "Who gains, who bears the cost: sort and match",
     skillId: S_aivoSocialStudies7TradeWinnersCosts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-trade-winners-costs"],
@@ -1312,10 +1131,8 @@ const activities: Activity[] = [
   }, [
     "Classify each stakeholder in the Riverland–Harboria trade agreement as primarily gaining from the deal or bearing adjustment costs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each stakeholder in the Riverland–Harboria trade agreement as primarily gaining from the deal or bearing adjustment costs. Tap, slide, or name each matching pair.",
-    "Classify each stakeholder in the Riverland–Harboria trade agreement as primarily gaining from the deal or bearing adjustment costs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-partner trade case brief, stakeholder gains-and-costs T-chart, and evidence chips on the desk, classify each stakeholder in the Riverland–Harboria trade agreement as primarily gaining from the deal or bearing adjustment costs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-trade-winners-costs-check", title: "Who gains, who bears the cost: formative check",
     skillId: S_aivoSocialStudies7TradeWinnersCosts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-trade-winners-costs","rubric-cards"],
@@ -1325,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "A city councillor argues that trade between Riverland and Harboria must be unfair because 'one country always wins and the other country always loses.' How does the case evidence correct that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city councillor argues that trade between Riverland and Harboria must be unfair because 'one country always wins and the other country always loses.' How does the case evidence correct that claim? Answer with a single key word, number, tap, or card choice.",
-    "A city councillor argues that trade between Riverland and Harboria must be unfair because 'one country always wins and the other country always loses.' How does the case evidence correct that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-partner trade case brief, stakeholder gains-and-costs T-chart, and evidence chips on the desk, a city councillor argues that trade between Riverland and Harboria must be unfair because 'one country always wins and the other country always loses.' How does the case evidence correct that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-trade-winners-costs-reteach", title: "Who gains, who bears the cost: another way in",
     skillId: S_aivoSocialStudies7TradeWinnersCosts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-trade-winners-costs","steps"],
@@ -1337,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "When evaluating any trade partnership, split your notebook page into four quick boxes instead of just 'Good' or 'Bad': Partner A Winners, Partner A Cost-Bearers, Partner B Winners, Partner B Cost-Bearers. Consumers usually land in the Winners box (lower prices, wider choices), along with workers in industries that export what their region produces efficiently. Workers and firms in industries competing directly against cheaper imports land in the Cost-Bearers box — which is why communities often pair trade agreements with job retraining or transition aid. Follow the worked example step by step; replay or pause any part before continuing.",
     "When evaluating any trade partnership, split your notebook page into four quick boxes instead of just 'Good' or 'Bad': Partner A Winners, Partner A Cost-Bearers, Partner B Winners, Partner B Cost-Bearers. Consumers usually land in the Winners box (lower prices, wider choices), along with workers in industries that export what their region produces efficiently. Workers and firms in industries competing directly against cheaper imports land in the Cost-Bearers box — which is why communities often pair trade agreements with job retraining or transition aid. Listen or read along; use a key word, tap, or card when ready.",
-    "When evaluating any trade partnership, split your notebook page into four quick boxes instead of just 'Good' or 'Bad': Partner A Winners, Partner A Cost-Bearers, Partner B Winners, Partner B Cost-Bearers. Consumers usually land in the Winners box (lower prices, wider choices), along with workers in industries that export what their region produces efficiently. Workers and firms in industries competing directly against cheaper imports land in the Cost-Bearers box — which is why communities often pair trade agreements with job retraining or transition aid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-partner trade case brief, stakeholder gains-and-costs T-chart, and evidence chips mirroring the lesson board while reading aloud; no response is required yet. Say: When evaluating any trade partnership, split your notebook page into four quick boxes instead of just 'Good' or 'Bad': Partner A Winners, Partner A Cost-Bearers, Partner B Winners, Partner B Cost-Bearers. Consumers usually land in the Winners box (lower prices, wider choices), along with workers in industries that export what their region produces efficiently. Workers and firms in industries competing directly against cheaper imports land in the Cost-Bearers box — which is why communities often pair trade agreements with job retraining or transition aid.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-trade-winners-costs-transfer", title: "Who gains, who bears the cost: regional textile trade hearing",
     skillId: S_aivoSocialStudies7TradeWinnersCosts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -1351,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "Two neighboring states remove trade barriers so State X supplies low-cost solar panels while State Y supplies low-cost recycled aluminum frames. State X's small aluminum recyclers cut shifts, while solar installers and homeowners across both states save 20%. Which stakeholder summary is most balanced? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two neighboring states remove trade barriers so State X supplies low-cost solar panels while State Y supplies low-cost recycled aluminum frames. State X's small aluminum recyclers cut shifts, while solar installers and homeowners across both states save 20%. Which stakeholder summary is most balanced? Answer with a single key word, number, tap, or card choice.",
-    "Two neighboring states remove trade barriers so State X supplies low-cost solar panels while State Y supplies low-cost recycled aluminum frames. State X's small aluminum recyclers cut shifts, while solar installers and homeowners across both states save 20%. Which stakeholder summary is most balanced? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-partner trade case brief, stakeholder gains-and-costs T-chart, and evidence chips on the desk, two neighboring states remove trade barriers so State X supplies low-cost solar panels while State Y supplies low-cost recycled aluminum frames. State X's small aluminum recyclers cut shifts, while solar installers and homeowners across both states save 20%. Which stakeholder summary is most balanced? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-trade-winners-costs-show", title: "Who gains, who bears the cost: show what you know",
     skillId: S_aivoSocialStudies7TradeWinnersCosts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-trade-winners-costs","rubric-cards","help-cards"],
@@ -1365,10 +1176,8 @@ const activities: Activity[] = [
   }, [
     "A seventh-grade economics panel asks you to audit the Riverland–Harboria wheat-and-bicycle trade case. Which evaluation accurately weighs both gains and costs across the two partners? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh-grade economics panel asks you to audit the Riverland–Harboria wheat-and-bicycle trade case. Which evaluation accurately weighs both gains and costs across the two partners? Answer with a single key word, number, tap, or card choice.",
-    "A seventh-grade economics panel asks you to audit the Riverland–Harboria wheat-and-bicycle trade case. Which evaluation accurately weighs both gains and costs across the two partners? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-partner trade case brief, stakeholder gains-and-costs T-chart, and evidence chips on the desk, a seventh-grade economics panel asks you to audit the Riverland–Harboria wheat-and-bicycle trade case. Which evaluation accurately weighs both gains and costs across the two partners? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-two-maps-one-conclusion-instruction", title: "Overlay two maps, draw one conclusion: worked example",
     skillId: S_aivoSocialStudies7TwoMapsOneConclusion, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-two-maps-one-conclusion","steps"],
@@ -1377,10 +1186,8 @@ const activities: Activity[] = [
   }, [
     "A single thematic map shows one geographic pattern — like annual rainfall or population density — but overlaying two aligned thematic maps of the same region lets geographers test how physical environment and human settlement interact. When you place Egypt's Surface Water & Rainfall map directly beneath its Population Density map, a striking spatial match jumps out: across a country where rainfall is under 100 millimeters almost everywhere, over 95% of residents live packed tightly along the permanent freshwater ribbon of the Nile Valley and Delta, while the hyper-arid deserts hold fewer than five people per square kilometer. Disciplined map-overlay reasoning also enforces an evidence boundary: state only conclusions supported by BOTH layers together, without inventing claims about minerals, languages, or politics that neither map displays. Follow the worked example step by step; replay or pause any part before continuing.",
     "A single thematic map shows one geographic pattern — like annual rainfall or population density — but overlaying two aligned thematic maps of the same region lets geographers test how physical environment and human settlement interact. When you place Egypt's Surface Water & Rainfall map directly beneath its Population Density map, a striking spatial match jumps out: across a country where rainfall is under 100 millimeters almost everywhere, over 95% of residents live packed tightly along the permanent freshwater ribbon of the Nile Valley and Delta, while the hyper-arid deserts hold fewer than five people per square kilometer. Disciplined map-overlay reasoning also enforces an evidence boundary: state only conclusions supported by BOTH layers together, without inventing claims about minerals, languages, or politics that neither map displays. Listen or read along; use a key word, tap, or card when ready.",
-    "A single thematic map shows one geographic pattern — like annual rainfall or population density — but overlaying two aligned thematic maps of the same region lets geographers test how physical environment and human settlement interact. When you place Egypt's Surface Water & Rainfall map directly beneath its Population Density map, a striking spatial match jumps out: across a country where rainfall is under 100 millimeters almost everywhere, over 95% of residents live packed tightly along the permanent freshwater ribbon of the Nile Valley and Delta, while the hyper-arid deserts hold fewer than five people per square kilometer. Disciplined map-overlay reasoning also enforces an evidence boundary: state only conclusions supported by BOTH layers together, without inventing claims about minerals, languages, or politics that neither map displays. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent thematic map overlays (rainfall/water & population density), regional legend key, and claim-evidence strip mirroring the lesson board while reading aloud; no response is required yet. Say: A single thematic map shows one geographic pattern — like annual rainfall or population density — but overlaying two aligned thematic maps of the same region lets geographers test how physical environment and human settlement interact. When you place Egypt's Surface Water & Rainfall map directly beneath its Population Density map, a striking spatial match jumps out: across a country where rainfall is under 100 millimeters almost everywhere, over 95% of residents live packed tightly along the permanent freshwater ribbon of the Nile Valley and Delta, while the hyper-arid deserts hold fewer than five people per square kilometer. Disciplined map-overlay reasoning also enforces an evidence boundary: state only conclusions supported by BOTH layers together, without inventing claims about minerals, languages, or politics that neither map displays.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-two-maps-one-conclusion-guided", title: "Overlay two maps, draw one conclusion: guided practice",
     skillId: S_aivoSocialStudies7TwoMapsOneConclusion, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-two-maps-one-conclusion","steps"],
@@ -1390,10 +1197,8 @@ const activities: Activity[] = [
   }, [
     "Overlay Map Layer A and Map Layer B for Egypt and the Nile Basin. Which settlement conclusion is directly supported by combining BOTH thematic maps? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Overlay Map Layer A and Map Layer B for Egypt and the Nile Basin. Which settlement conclusion is directly supported by combining BOTH thematic maps? Answer with a single key word, number, tap, or card choice.",
-    "Overlay Map Layer A and Map Layer B for Egypt and the Nile Basin. Which settlement conclusion is directly supported by combining BOTH thematic maps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent thematic map overlays (rainfall/water & population density), regional legend key, and claim-evidence strip on the desk, overlay Map Layer A and Map Layer B for Egypt and the Nile Basin. Which settlement conclusion is directly supported by combining BOTH thematic maps? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-two-maps-one-conclusion-independent", title: "Overlay two maps, draw one conclusion: independent check",
     skillId: S_aivoSocialStudies7TwoMapsOneConclusion, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-two-maps-one-conclusion"],
@@ -1403,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "A student overlays Map Layer A (Water & Rainfall) and Map Layer B (Population Density) for Egypt and writes: 'The Nile Delta is crowded because ancient gold mines and high-speed railroads run through the Delta.' Why should a geographer reject that conclusion based on these two maps? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student overlays Map Layer A (Water & Rainfall) and Map Layer B (Population Density) for Egypt and writes: 'The Nile Delta is crowded because ancient gold mines and high-speed railroads run through the Delta.' Why should a geographer reject that conclusion based on these two maps? Answer with a single key word, number, tap, or card choice.",
-    "A student overlays Map Layer A (Water & Rainfall) and Map Layer B (Population Density) for Egypt and writes: 'The Nile Delta is crowded because ancient gold mines and high-speed railroads run through the Delta.' Why should a geographer reject that conclusion based on these two maps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent thematic map overlays (rainfall/water & population density), regional legend key, and claim-evidence strip on the desk, a student overlays Map Layer A (Water & Rainfall) and Map Layer B (Population Density) for Egypt and writes: 'The Nile Delta is crowded because ancient gold mines and high-speed railroads run through the Delta.' Why should a geographer reject that conclusion based on these two maps? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-two-maps-one-conclusion-match", title: "Overlay two maps, draw one conclusion: sort and match",
     skillId: S_aivoSocialStudies7TwoMapsOneConclusion, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-two-maps-one-conclusion"],
@@ -1421,10 +1224,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate each claim made from the Egypt Water + Population Density map overlay as Supported by both maps, Contradicted by the maps, or Beyond what these two maps show. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Evaluate each claim made from the Egypt Water + Population Density map overlay as Supported by both maps, Contradicted by the maps, or Beyond what these two maps show. Tap, slide, or name each matching pair.",
-    "Evaluate each claim made from the Egypt Water + Population Density map overlay as Supported by both maps, Contradicted by the maps, or Beyond what these two maps show. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transparent thematic map overlays (rainfall/water & population density), regional legend key, and claim-evidence strip on the desk, evaluate each claim made from the Egypt Water + Population Density map overlay as Supported by both maps, Contradicted by the maps, or Beyond what these two maps show. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-two-maps-one-conclusion-check", title: "Overlay two maps, draw one conclusion: formative check",
     skillId: S_aivoSocialStudies7TwoMapsOneConclusion, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-two-maps-one-conclusion","rubric-cards"],
@@ -1434,10 +1235,8 @@ const activities: Activity[] = [
   }, [
     "Imagine overlaying two thematic maps of China: Map 1 shows Elevation (western Tibetan Plateau >4,000 m; eastern river plains <500 m) and Map 2 shows Population Density (very sparse in the west; dense across eastern river plains). Which supported conclusion follows from the overlay? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Imagine overlaying two thematic maps of China: Map 1 shows Elevation (western Tibetan Plateau >4,000 m; eastern river plains <500 m) and Map 2 shows Population Density (very sparse in the west; dense across eastern river plains). Which supported conclusion follows from the overlay? Answer with a single key word, number, tap, or card choice.",
-    "Imagine overlaying two thematic maps of China: Map 1 shows Elevation (western Tibetan Plateau >4,000 m; eastern river plains <500 m) and Map 2 shows Population Density (very sparse in the west; dense across eastern river plains). Which supported conclusion follows from the overlay? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent thematic map overlays (rainfall/water & population density), regional legend key, and claim-evidence strip on the desk, imagine overlaying two thematic maps of China: Map 1 shows Elevation (western Tibetan Plateau >4,000 m; eastern river plains <500 m) and Map 2 shows Population Density (very sparse in the west; dense across eastern river plains). Which supported conclusion follows from the overlay? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-two-maps-one-conclusion-reteach", title: "Overlay two maps, draw one conclusion: another way in",
     skillId: S_aivoSocialStudies7TwoMapsOneConclusion, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-7-two-maps-one-conclusion","steps"],
@@ -1446,10 +1245,8 @@ const activities: Activity[] = [
   }, [
     "Think of a two-map overlay like shining a flashlight through two clear transparencies stacked on top of each other. First, read Layer A's legend alone (where is water, flat land, or mild climate?). Second, read Layer B's legend alone (where do most people live?). Third, look at the overlapping hotspot and finish one evidence-bound sentence: 'Where Map A shows ___, Map B shows ___.' Finally, run a quick guard check: cut out any extra factor — like trade treaties, wages, or minerals — that does not appear in either map's legend. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a two-map overlay like shining a flashlight through two clear transparencies stacked on top of each other. First, read Layer A's legend alone (where is water, flat land, or mild climate?). Second, read Layer B's legend alone (where do most people live?). Third, look at the overlapping hotspot and finish one evidence-bound sentence: 'Where Map A shows ___, Map B shows ___.' Finally, run a quick guard check: cut out any extra factor — like trade treaties, wages, or minerals — that does not appear in either map's legend. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a two-map overlay like shining a flashlight through two clear transparencies stacked on top of each other. First, read Layer A's legend alone (where is water, flat land, or mild climate?). Second, read Layer B's legend alone (where do most people live?). Third, look at the overlapping hotspot and finish one evidence-bound sentence: 'Where Map A shows ___, Map B shows ___.' Finally, run a quick guard check: cut out any extra factor — like trade treaties, wages, or minerals — that does not appear in either map's legend. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent thematic map overlays (rainfall/water & population density), regional legend key, and claim-evidence strip mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a two-map overlay like shining a flashlight through two clear transparencies stacked on top of each other. First, read Layer A's legend alone (where is water, flat land, or mild climate?). Second, read Layer B's legend alone (where do most people live?). Third, look at the overlapping hotspot and finish one evidence-bound sentence: 'Where Map A shows ___, Map B shows ___.' Finally, run a quick guard check: cut out any extra factor — like trade treaties, wages, or minerals — that does not appear in either map's legend.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-two-maps-one-conclusion-transfer", title: "Overlay two maps, draw one conclusion: regional water-planning council brief",
     skillId: S_aivoSocialStudies7TwoMapsOneConclusion, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g7-transfer","band:6-8"],
@@ -1460,10 +1257,8 @@ const activities: Activity[] = [
   }, [
     "An urban planner overlays an Annual Rainfall map and a Population Density map of Australia. Layer 1 shows moist coastal bands in the southeast and east (>600 mm/yr) and an arid central interior (<250 mm/yr); Layer 2 shows dense cities along the southeast/east coast and very sparse settlement inland. Which conclusion is tightly supported by both layers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An urban planner overlays an Annual Rainfall map and a Population Density map of Australia. Layer 1 shows moist coastal bands in the southeast and east (>600 mm/yr) and an arid central interior (<250 mm/yr); Layer 2 shows dense cities along the southeast/east coast and very sparse settlement inland. Which conclusion is tightly supported by both layers? Answer with a single key word, number, tap, or card choice.",
-    "An urban planner overlays an Annual Rainfall map and a Population Density map of Australia. Layer 1 shows moist coastal bands in the southeast and east (>600 mm/yr) and an arid central interior (<250 mm/yr); Layer 2 shows dense cities along the southeast/east coast and very sparse settlement inland. Which conclusion is tightly supported by both layers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent thematic map overlays (rainfall/water & population density), regional legend key, and claim-evidence strip on the desk, an urban planner overlays an Annual Rainfall map and a Population Density map of Australia. Layer 1 shows moist coastal bands in the southeast and east (>600 mm/yr) and an arid central interior (<250 mm/yr); Layer 2 shows dense cities along the southeast/east coast and very sparse settlement inland. Which conclusion is tightly supported by both layers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
-  remActivity({
+  ], "6-8", "social-studies-g7", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g7-aivo-social-studies-7-two-maps-one-conclusion-show", title: "Overlay two maps, draw one conclusion: show what you know",
     skillId: S_aivoSocialStudies7TwoMapsOneConclusion, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-7-two-maps-one-conclusion","rubric-cards","help-cards"],
@@ -1474,9 +1269,7 @@ const activities: Activity[] = [
   }, [
     "Your geography team overlays Egypt's Water/Rainfall map with its Population Density map. Which written conclusion uses BOTH layers accurately without claiming unproven facts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your geography team overlays Egypt's Water/Rainfall map with its Population Density map. Which written conclusion uses BOTH layers accurately without claiming unproven facts? Answer with a single key word, number, tap, or card choice.",
-    "Your geography team overlays Egypt's Water/Rainfall map with its Population Density map. Which written conclusion uses BOTH layers accurately without claiming unproven facts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent thematic map overlays (rainfall/water & population density), regional legend key, and claim-evidence strip on the desk, your geography team overlays Egypt's Water/Rainfall map with its Population Density map. Which written conclusion uses BOTH layers accurately without claiming unproven facts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g7"),
+  ], "6-8", "social-studies-g7", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1496,7 +1289,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social Studies · Grade 7 · Skill Lessons · Fall 2026", "6-8", "bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows; bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet; 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer"),
+  levelAdaptations: remWaveLevelAdaptations("Social Studies · Grade 7 · Skill Lessons · Fall 2026", "6-8", "bank-intermediary flow diagram, saver/borrower rate cards, and dry-erase arrows; bicameral legislative pathway flowchart, committee markup cards, and Article I Section 7 reference sheet; 1347–1351 plague diffusion map, English manor wage and population ledger, and cause-effect organizer", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

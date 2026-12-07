@@ -298,3 +298,12 @@ describe("learner header (D4: the clinical dial is gone)", () => {
     expect(src).toMatch(/labelKey: "mobile\.nav\.home"/);
   });
 });
+
+describe("RT-09: a learner can sign out on a tablet", () => {
+  test("the header menu and its sign-out render at tablet width", () => {
+    render(<LearnerHeader tablet />);
+    fireEvent.press(screen.getByTestId("learner-menu"));
+    fireEvent.press(screen.getByTestId("learner-sign-out"));
+    expect(mockLogout).toHaveBeenCalledTimes(1);
+  });
+});

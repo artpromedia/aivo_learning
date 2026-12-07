@@ -132,15 +132,35 @@ describe("planSession", () => {
     expect(reasons.some((r) => r.startsWith("retrieval-practice"))).toBe(true);
   });
 
-  it("transforms activities to the learner's functioning level", () => {
-    const plan = planSession(tutor, { ...baseCtx, functioningLevel: "LOW_VERBAL" }, pack, {
+  it("transforms activities that declare the learner's functioning level", () => {
+    const declaredPack: ContentPack = {
+      ...pack,
+      activities: pack.activities.map((a) => ({
+        ...a,
+        adaptations: { functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"] },
+      })),
+    };
+    const plan = planSession(tutor, { ...baseCtx, functioningLevel: "LOW_VERBAL" }, declaredPack, {
       maxActivities: 2,
       rng: () => 0,
     });
+    expect(plan.activities.length).toBeGreaterThan(0);
     for (const a of plan.activities) {
       expect(a.tags).toContain("level:low_verbal");
       expect(a.adaptations?.maxOnScreenChoices).toBeLessThanOrEqual(2);
     }
+    expect(plan.unavailable).toEqual([]);
+  });
+
+  it("serves an activity that declares no levels at STANDARD and SUPPORTED only (CC1)", () => {
+    const supported = planSession(tutor, { ...baseCtx, functioningLevel: "SUPPORTED" }, pack, {
+      maxActivities: 2,
+      rng: () => 0,
+    });
+    expect(supported.activities.length).toBeGreaterThan(0);
+    expect(() =>
+      planSession(tutor, { ...baseCtx, functioningLevel: "LOW_VERBAL" }, pack, { rng: () => 0 }),
+    ).toThrowError(expect.objectContaining({ code: "no_activities_for_level" }));
   });
 
   it("rejects an unsupported functioning level", () => {

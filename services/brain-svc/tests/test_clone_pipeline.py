@@ -3,6 +3,7 @@
 Run with: pytest services/brain-svc/tests/test_clone_pipeline.py -v
 """
 import json
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -127,6 +128,7 @@ class TestBuildDisabilitySignals:
             diagnoses=["Autism", "Apraxia"],
         )
         signals = _build_disability_signals(parent)
+        assert signals["communication_mode"] == "aac"
         assert signals["communication_needs"] == "aac"
         assert signals["device_access"] == "partner_assisted"
         assert signals["preferred_response"] == "switch"
@@ -159,7 +161,7 @@ class TestBuildXaiExplanation:
         parent = ParentAssessmentData(communicationMode="aac", diagnoses=["Autism"])
 
         xai = _build_xai_explanation(
-            mastery, signals, template, discovery, parent, "STANDARD"
+            mastery, signals, template, discovery, parent
         )
         assert len(xai["mastery_decisions"]) == 2
         assert len(xai["accommodation_decisions"]) == len(template["active_accommodations"])
@@ -168,7 +170,7 @@ class TestBuildXaiExplanation:
 
     def test_rai_compliance_always_present(self):
         template = SEED_TEMPLATES["STANDARD"]
-        xai = _build_xai_explanation({}, {}, template, None, None, "STANDARD")
+        xai = _build_xai_explanation({}, {}, template, None, None)
         rai = xai["rai_compliance"]
         assert "data_sources" in rai
         assert "bias_mitigations" in rai
@@ -180,7 +182,7 @@ class TestBuildXaiExplanation:
         template = SEED_TEMPLATES["STANDARD"]
         discovery = make_discovery(make_chapter())
         parent = ParentAssessmentData(communicationMode="verbal")
-        xai = _build_xai_explanation({}, {}, template, discovery, parent, "STANDARD")
+        xai = _build_xai_explanation({}, {}, template, discovery, parent)
         sources = xai["rai_compliance"]["data_sources"]
         assert any("Discovery" in s for s in sources)
         assert any("Parent" in s for s in sources)
@@ -192,7 +194,7 @@ class TestBuildXaiExplanation:
         discovery = make_discovery(
             make_chapter(domain="math", correct=8, total=10, difficulty="medium"),
         )
-        xai = _build_xai_explanation(mastery, {}, template, discovery, None, "STANDARD")
+        xai = _build_xai_explanation(mastery, {}, template, discovery, None)
         decision = xai["mastery_decisions"][0]
         assert "8/10" in decision["reasoning"]
         assert decision["source"] == "discovery_adventure"
@@ -332,6 +334,23 @@ class TestCloneBrain:
         assert all(r["verificationStatus"] == "unverified_report" for r in iep["reportedContext"])
         assert iep["source"] == "parent_intake"
 
+    @pytest.mark.parametrize("mode", ["aac_device", "non_verbal"])
+    def test_persists_intake_communication_mode(self, mode):
+        db = self._make_db(learner_row=(None,))
+        request = BrainCloneRequest(
+            learner_id="cccccccc-cccc-cccc-cccc-cccccccccccc",
+            tenant_id="dddddddd-dddd-dddd-dddd-dddddddddddd",
+            parent_assessment_data=ParentAssessmentData(communicationMode=mode),
+        )
+
+        clone_brain(db, request)
+
+        params = db.execute.call_args_list[4].args[1]
+        signals = json.loads(params["ds"])
+        assert signals["communication_mode"] == signals["communication_needs"] == mode
+        explanation = json.loads(params["xai"])
+        assert [d["signal"] for d in explanation["signal_decisions"]] == ["communication_needs"]
+
     def test_duplicate_learner_returns_error(self):
         db = self._make_db(existing=("existing-brain-state-id",))
         request = BrainCloneRequest(
@@ -411,7 +430,7 @@ class TestCollaboratorInsightFold:
             xai,
         )
         assert "aac_communication_support" in accs
-        assert "echo" in tutors  # coordinating communication tutor kept active
+        assert tutors == ["nova"]
         decision = next(
             d for d in xai["accommodation_decisions"] if d["accommodation"] == "aac_communication_support"
         )
@@ -479,26 +498,10 @@ class TestDeriveFunctioningLevel:
     @pytest.mark.parametrize(
         "comm,device,response,expected",
         [
-            ("pre_symbolic", "independent", "typing", "PRE_SYMBOLIC"),
-            # B-01: device access alone is supported presentation, never PRE_SYMBOLIC.
-            ("verbal", "partner_assisted", "typing", "SUPPORTED"),
-            ("verbal", "hand_over_hand", "typing", "SUPPORTED"),
-            ("pre_symbolic", "partner_assisted", "typing", "PRE_SYMBOLIC"),
-            ("non_verbal", "partner_assisted", "typing", "NON_VERBAL"),
-            # E2E-10: signals the assessment-svc table reads.
-            ("verbal", "independent", "eye_gaze", "NON_VERBAL"),
-            ("verbal", "with_prompts", "typing", "SUPPORTED"),
-            # Persona P4: non-verbal with switch access. The first matching branch wins.
-            ("non_verbal", "switch_access", "switch_scan", "NON_VERBAL"),
-            ("non_verbal", "independent", "typing", "NON_VERBAL"),
-            ("verbal", "eye_gaze", "typing", "NON_VERBAL"),
-            ("limited_verbal", "independent", "typing", "LOW_VERBAL"),
-            ("verbal", "switch_access", "typing", "LOW_VERBAL"),
-            ("verbal", "independent", "switch_scan", "LOW_VERBAL"),
-            ("aac_device", "independent", "typing", "SUPPORTED"),
-            ("sign_language", "independent", "typing", "SUPPORTED"),
-            ("verbal", "guided", "typing", "SUPPORTED"),
-            ("verbal", "independent", "typing", "STANDARD"),
+            (case["communicationMode"], case["deviceInteraction"], case["responseMethod"], case["expectedLevel"])
+            for case in json.loads(
+                (Path(__file__).resolve().parents[3] / "docs/release/special-needs-fix/fixtures/legacy-access-compat-levels.json").read_text()
+            )
         ],
     )
     def test_signal_mapping(self, comm, device, response, expected):

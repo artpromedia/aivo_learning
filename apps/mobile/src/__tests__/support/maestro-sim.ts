@@ -22,8 +22,8 @@
  * model and compares walks under the same rules. Only a device proves the
  * screen model.
  */
-export type Selector = { id?: string; text?: string; enabled?: boolean; below?: Selector; above?: Selector };
-export type Element = { id?: string; text?: string; enabled?: boolean; y?: number };
+export type Selector = { id?: string; text?: string; enabled?: boolean; selected?: boolean; below?: Selector; above?: Selector };
+export type Element = { id?: string; text?: string; enabled?: boolean; selected?: boolean; y?: number };
 
 export interface Screen {
   /** Elements in the accessibility tree at `now` (ms). */
@@ -109,6 +109,7 @@ export class MaestroSim {
       ...(s.id !== undefined ? { id: this.text(s.id) } : {}),
       ...(s.text !== undefined ? { text: this.text(s.text) } : {}),
       ...(s.enabled !== undefined ? { enabled: Boolean(s.enabled) } : {}),
+      ...(s.selected !== undefined ? { selected: Boolean(s.selected) } : {}),
       ...(s.below !== undefined ? { below: this.selector(s.below) } : {}),
       ...(s.above !== undefined ? { above: this.selector(s.above) } : {}),
     };
@@ -138,6 +139,7 @@ export class MaestroSim {
     if (s.id !== undefined && !full(s.id, e.id)) return false;
     if (s.text !== undefined && !full(s.text, e.text)) return false;
     if (s.enabled !== undefined && (e.enabled ?? true) !== s.enabled) return false;
+    if (s.selected !== undefined && (e.selected ?? false) !== s.selected) return false;
     return true;
   }
   /** Poll for the element until `timeoutMs` from now; one read at least. */

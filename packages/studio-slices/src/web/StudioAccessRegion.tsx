@@ -21,21 +21,23 @@ function visible(control: HTMLElement) {
   return true;
 }
 
-export function StudioAccessRegion({ children, scan, delay = 1000, scanInstructions }: {
+export function StudioAccessRegion({ children, scan, delay = 1000, scanInstructions, externalScanner = false }: {
   children: React.ReactNode; scan?: 'switch_1' | 'switch_2'; delay?: number;
   scanInstructions?: { switch_1: string; switch_2: string };
+  /** True when an outer access provider already owns switch scanning. */
+  externalScanner?: boolean;
 }) {
   const parentScan = React.useContext(StepAccessContext);
   const root = React.useRef<HTMLDivElement>(null);
   const [required, setRequired] = React.useState(false);
-  const method = scan ?? (required ? 'switch_1' : undefined);
+  const method = externalScanner ? undefined : (scan ?? (required ? 'switch_1' : undefined));
   React.useEffect(() => {
     if (!parentScan || !method) return;
     parentScan(true); return () => parentScan(false);
   }, [parentScan, method]);
   React.useEffect(() => {
     const region = root.current;
-    if (!region || !method || parentScan) return;
+    if (!region || !method || parentScan || externalScanner) return;
     let highlighted: HTMLElement | null = null;
     let tabbing = false;
     let targets: HTMLElement[] = [];

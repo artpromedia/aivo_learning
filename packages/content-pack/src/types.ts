@@ -163,7 +163,137 @@ export interface LevelVariant {
    * demand must be represented.
    */
   evidenceClaim?: EvidenceClaim;
+
+  // ---- LevelVariant v2 (special-needs fix, Phase 0). Every field below is
+  // optional, so packs authored before v2 stay valid. A variant that sets
+  // none of them still means what it meant before: the base activity with a
+  // different prompt and response mode. tutor-runtime applies these fields
+  // in CC6; until then they are carried and ignored. ----
+
+  /**
+   * The activity type this variant renders as, when it differs from the
+   * base activity (a `tap` on two photos in place of a typed `voice` turn).
+   * Absent: the base activity's type.
+   */
+  type?: ActivityType;
+  /**
+   * This variant's OWN choices. When present they replace the base
+   * activity's choices, so a NON_VERBAL or PRE_SYMBOLIC variant is not the
+   * grade-level choice list with a sentence added. The `correct` flag is
+   * authored per variant and is never inferred from position.
+   */
+  choices?: Array<{ id: string; label: string; correct?: boolean; value?: string }>;
+  /**
+   * Symbol, photo or object-cue references for this variant. Ids must
+   * resolve to entries in `pack.assets`, like `Activity.assetRefs`.
+   */
+  assetRefs?: string[];
+  /**
+   * This variant's own stimulus, when the base passage is not what this
+   * learner works from. Absent: the base activity's stimulus. The
+   * stimulus-preservation rule still holds: a variant may replace a
+   * stimulus, it may not silently drop evidence the item needs.
+   */
+  stimulus?: string;
+  /**
+   * How a response to this variant is scored. Absent: `accuracy`.
+   *   accuracy       the learner's own response is right or wrong
+   *   prompt_level   the evidence is how much prompting the response needed
+   *                  (a TrialRecord prompt level), not a right/wrong mark
+   *   observational  an adult records what they saw; never an accuracy figure
+   */
+  scoring?: VariantScoring;
+  /**
+   * Who wrote this variant. Optional on old data; read it through
+   * `variantAuthorship`, which treats an undeclared NON_VERBAL or
+   * PRE_SYMBOLIC variant as `template`. A template variant never counts
+   * toward a level claim (CC6 enforces this in the floor).
+   */
+  authoredBy?: VariantAuthorship;
+  /**
+   * Required with `authoredBy: "agent_checked"`: which agent run wrote the
+   * variant, which separate agent run reviewed it, when, and the batch it
+   * shipped in (for the after-release sample audit). Agent and job names
+   * only; never a person's name or contact.
+   */
+  agentReview?: AgentReview;
 }
+
+/** The record an `agent_checked` variant carries (D4 as amended 2026-12-06). */
+export interface AgentReview {
+  /** The agent run that wrote the variant (agent, model or job id). */
+  writer: string;
+  /** The separate agent run that reviewed it; never the writer. */
+  reviewer: string;
+  /** ISO 8601 date-time of the review. */
+  reviewedAt: string;
+  /** The batch the variant shipped in; the sample audit works per batch. */
+  batch: string;
+}
+
+/** How a response to a variant is scored (LevelVariant v2). */
+export const VARIANT_SCORING_MODES = ["accuracy", "observational", "prompt_level"] as const;
+export type VariantScoring = (typeof VARIANT_SCORING_MODES)[number];
+
+/**
+ * Who wrote a variant (LevelVariant v2).
+ *   human               written by a person for this level
+ *   generated_reviewed  produced by a generator and reviewed by a person
+ *   agent_checked       written by an agent for this level, passed the
+ *                       floor's level checks and a review by a separate
+ *                       agent (`agentReview`); no person reviewed it
+ *                       (D4 as amended 2026-12-06)
+ *   template            produced by a generator from the STANDARD activity,
+ *                       not reviewed for this level
+ * The value says how the text was made and checked. It never says a
+ * specialist approved it.
+ */
+export const VARIANT_AUTHORSHIPS = ["human", "generated_reviewed", "agent_checked", "template"] as const;
+export type VariantAuthorship = (typeof VARIANT_AUTHORSHIPS)[number];
+
+/** Levels at which an undeclared `authoredBy` is read as `template`. */
+export const TEMPLATE_BY_DEFAULT_LEVELS = ["NON_VERBAL", "PRE_SYMBOLIC"] as const;
+
+/**
+ * The authorship a variant is treated as having. A declared value is
+ * returned as written. An undeclared value is `template` at NON_VERBAL and
+ * PRE_SYMBOLIC (the levels where a generated variant was shown to be the
+ * STANDARD activity with a sentence added), and `null` (not declared) at
+ * every other level.
+ */
+export function variantAuthorship(
+  level: string,
+  variant: Pick<LevelVariant, "authoredBy"> | null | undefined,
+): VariantAuthorship | null {
+  if (variant?.authoredBy) return variant.authoredBy;
+  return (TEMPLATE_BY_DEFAULT_LEVELS as readonly string[]).includes(level) ? "template" : null;
+}
+
+/** The scoring mode a variant is treated as having: absent means `accuracy`. */
+export function variantScoring(
+  variant: Pick<LevelVariant, "scoring"> | null | undefined,
+): VariantScoring {
+  return variant?.scoring ?? "accuracy";
+}
+
+/**
+ * Sensitive content topics an adult can exclude for one learner (D16).
+ * Mirrors `CONTENT_TOPICS` in `@aivo/aivo-intelligence-contracts`
+ * (learner-support). This package does not depend on the contracts, so the
+ * list is declared here and twin-tested in `@aivo/lesson-shell`, which
+ * depends on both.
+ */
+export const CONTENT_TOPICS = [
+  "food_and_eating",
+  "body_and_weight",
+  "death_and_grief",
+  "suicide_and_self_harm",
+  "abuse_and_personal_safety",
+  "family_structure",
+  "romance",
+  "violence",
+] as const;
+export type ContentTopic = (typeof CONTENT_TOPICS)[number];
 
 /**
  * task-support@v1 task demand vocabulary (mirrors @aivo/lesson-shell
@@ -294,6 +424,22 @@ export interface Activity {
   adaptations?: AdaptationProfile;
   /** Free-form tags for content-router experiments / cohort selection. */
   tags?: string[];
+  /**
+   * Sensitive topics this activity touches (D16). An activity whose topics
+   * include one a learner's adults have excluded is withheld for that
+   * learner. Absent or empty: no sensitive topic. Unlike `tags`, this is a
+   * closed vocabulary and a policy input.
+   */
+  topics?: ContentTopic[];
+  /**
+   * How a response to this activity is scored (LevelVariant v2 modes).
+   * Absent: `accuracy`. Speech, SEL, executive-function and life-skills
+   * activities whose answers have no right/wrong key use `observational` or
+   * `prompt_level`, so no accuracy figure is produced for them. When an
+   * authored level variant is served, tutor-runtime sets this from the
+   * variant's `scoring` (falling back to the activity's own).
+   */
+  scoring?: VariantScoring;
   /**
    * task-support@v1: the demand this activity actually elicits. REQUIRED by
    * the validator when an independent-phase activity supplies its own
@@ -459,7 +605,12 @@ export type ContentPackIssueCode =
   | "insufficient_visual_support"
   | "insufficient_modalities"
   | "unreviewed_skill"
-  | "unknown_standard";
+  | "unknown_standard"
+  // CX11 (content-lint.ts): no eye-contact demand; no masking scored as
+  // correct; listening is not tied to a still or folded body.
+  | "eye_contact_demand"
+  | "masking_scored_correct"
+  | "listening_posture_demand";
 
 export interface ContentPackIssue {
   code: ContentPackIssueCode;

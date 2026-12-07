@@ -31,14 +31,87 @@
 import type { Result } from "@/lib/contracts/types";
 import { jsonCall } from "./lesson-shell";
 
-/** Closed reason vocabulary, mirrored from family-svc. No free text, ever. */
-export const LEARNER_NOTIFY_REASONS = ["get_my_adult", "need_help", "pin_help"] as const;
+/** Closed reason vocabulary, mirrored from family-svc (DV1 / AG4). No free text, ever. */
+export const LEARNER_NOTIFY_REASONS = [
+  "get_my_adult",
+  "need_help",
+  "pin_help",
+  "break",
+  "too_hard",
+  "too_loud",
+  "quiet",
+  "i_feel_bad",
+  "unresponsive",
+  "feel_sick",
+] as const;
 export type LearnerNotifyReason = (typeof LEARNER_NOTIFY_REASONS)[number];
+
+export const ADULT_NOTIFY_RECIPIENT_ROLES = [
+  "parent",
+  "teacher",
+  "supervising_teacher",
+  "case_manager",
+  "counselor",
+  "co_learning_adult",
+  "school_contact",
+  "school_nurse",
+  "designated_reporter",
+  "safety_moderator",
+] as const;
+export type AdultNotifyRecipientRole = (typeof ADULT_NOTIFY_RECIPIENT_ROLES)[number];
+
+export interface AdultNotifyRecipient {
+  role: AdultNotifyRecipientRole;
+  name?: string | null;
+}
+
+const RECIPIENT_ROLE_SET = new Set<string>(ADULT_NOTIFY_RECIPIENT_ROLES);
+
+/**
+ * Parse `deliveredTo` from family-svc's DV1 201 response (or an AdultAlert
+ * shape). Entries explicitly marked `status: "failed"` are excluded so the
+ * learner is never told someone was reached when delivery failed.
+ */
+export function parseDeliveredTo(raw: unknown): AdultNotifyRecipient[] {
+  if (!Array.isArray(raw)) return [];
+  const out: AdultNotifyRecipient[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as { role?: unknown; name?: unknown; status?: unknown };
+    if (typeof rec.role !== "string" || !RECIPIENT_ROLE_SET.has(rec.role)) continue;
+    if (rec.status === "failed") continue;
+    const name = typeof rec.name === "string" && rec.name.trim().length > 0 ? rec.name.trim() : null;
+    out.push({ role: rec.role as AdultNotifyRecipientRole, ...(name ? { name } : {}) });
+  }
+  return out;
+}
+
+/**
+ * Turn `deliveredTo` into a child-friendly, de-duplicated plain-language list
+ * (e.g. "Ms. Alvarez (your teacher), Maya (your parent)").
+ */
+export function formatDeliveredToNames(
+  deliveredTo: readonly AdultNotifyRecipient[],
+  roleLabel: (role: AdultNotifyRecipientRole) => string,
+): string {
+  const seen = new Set<string>();
+  const parts: string[] = [];
+  for (const rec of deliveredTo) {
+    const label = roleLabel(rec.role);
+    const display = rec.name ? `${rec.name} (${label})` : label;
+    const key = display.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    parts.push(display);
+  }
+  return parts.join(", ");
+}
 
 /**
  * What actually happened. There is deliberately no value that means "probably
  * fine": `sent` is the only one that claims delivery, and it is only ever
- * produced by a 2xx carrying a requestId.
+ * produced by a 2xx carrying a requestId (and, when `deliveredTo` is present,
+ * at least one non-failed recipient).
  */
 export type AdultNotifyDelivery = "sent" | "queued" | "no_adult" | "failed";
 
@@ -46,6 +119,8 @@ export interface AdultNotifyOutcome {
   delivery: AdultNotifyDelivery;
   /** The family-svc notification row id. Non-null ONLY when delivery is "sent". */
   requestId: string | null;
+  /** Who family-svc told (from `deliveredTo` in DV1). Empty when unknown or not sent. */
+  deliveredTo: AdultNotifyRecipient[];
   /** How many messages are still waiting to send, after this call. */
   pending: number;
   /**
@@ -197,6 +272,7 @@ export function deviceOffline(): boolean {
 interface NotifyResponse {
   requestId?: unknown;
   accepted?: unknown;
+  deliveredTo?: unknown;
 }
 
 /** The raw POST. Exported so the flush and the button share one definition. */
@@ -211,7 +287,8 @@ export function postAdultNotify(input: {
  * Ask for a grown-up.
  *
  * Never throws and never resolves to a state the learner cannot trust. The
- * caller renders exactly the returned `delivery` and nothing more optimistic.
+ * caller renders exactly the returned `delivery` and `deliveredTo`, and
+ * nothing more optimistic.
  */
 export async function notifyMyAdult(input: {
   learnerId: string;
@@ -222,18 +299,25 @@ export async function notifyMyAdult(input: {
   // round trip to find out. It queues straight away and says so.
   if (offline) {
     const rows = enqueue(input.learnerId, input.reason);
-    return { delivery: "queued", requestId: null, pending: rows.length, offline: true };
+    return { delivery: "queued", requestId: null, deliveredTo: [], pending: rows.length, offline: true };
   }
 
   const res = await postAdultNotify(input);
   if (res.status === "success") {
     const requestId = typeof res.data?.requestId === "string" ? res.data.requestId : null;
-    if (requestId) {
-      return { delivery: "sent", requestId, pending: pendingAdultNotifies().length, offline: false };
+    const hasDeliveredToField = res.data !== undefined && res.data !== null && "deliveredTo" in res.data;
+    const deliveredTo = parseDeliveredTo(res.data?.deliveredTo);
+    if (requestId && (!hasDeliveredToField || deliveredTo.length > 0)) {
+      return { delivery: "sent", requestId, deliveredTo, pending: pendingAdultNotifies().length, offline: false };
+    }
+    if (hasDeliveredToField && deliveredTo.length === 0) {
+      // Server explicitly reported nobody reached: never claim an adult was told.
+      const rows = enqueue(input.learnerId, input.reason);
+      return { delivery: "queued", requestId: null, deliveredTo: [], pending: rows.length, offline: false };
     }
     // 2xx with no id: the service did not say a row exists, so neither do we.
     const rows = enqueue(input.learnerId, input.reason);
-    return { delivery: "queued", requestId: null, pending: rows.length, offline: false };
+    return { delivery: "queued", requestId: null, deliveredTo: [], pending: rows.length, offline: false };
   }
 
   const action = classifyNotifyFailure(res.error?.code, res.error?.message);
@@ -241,17 +325,19 @@ export async function notifyMyAdult(input: {
     return {
       delivery: "no_adult",
       requestId: null,
+      deliveredTo: [],
       pending: pendingAdultNotifies().length,
       offline: false,
     };
   }
   if (action === "queue") {
     const rows = enqueue(input.learnerId, input.reason);
-    return { delivery: "queued", requestId: null, pending: rows.length, offline: deviceOffline() };
+    return { delivery: "queued", requestId: null, deliveredTo: [], pending: rows.length, offline: deviceOffline() };
   }
   return {
     delivery: "failed",
     requestId: null,
+    deliveredTo: [],
     pending: pendingAdultNotifies().length,
     offline: false,
   };

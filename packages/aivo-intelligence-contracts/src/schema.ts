@@ -11,6 +11,16 @@
 import { z } from "zod";
 
 import { curriculumCrosswalkRecordSchema } from "./curriculum-crosswalk-schema.js";
+import {
+  adultAlertSchema,
+  learnerPresentationSchema,
+  learnerSupportProfileSchema,
+  supportContextWireSchema,
+  trialRecordSchema,
+} from "./learner-support-schema.js";
+import { LESSON_VIDEO_CONTRACT_SCHEMAS } from "./lesson-video-schema.js";
+
+export * from "./lesson-video-schema.js";
 
 import {
   EVIDENCE_CHANNELS,
@@ -3593,6 +3603,23 @@ export const CONTRACT_SCHEMAS = {
   ObjectiveCoverageLearning: objectiveCoverageLearningSchema,
   ClassObjectiveStatusSignalMetadata: classObjectiveStatusSignalMetadataSchema,
   CurriculumSourceFallbackSignalMetadata: curriculumSourceFallbackSignalMetadataSchema,
+  // Learner support (contracts 1.8.0): schemas live in ./learner-support-schema.ts.
+  LearnerSupportProfile: learnerSupportProfileSchema,
+  LearnerPresentation: learnerPresentationSchema,
+  SupportContext: supportContextWireSchema,
+  TrialRecord: trialRecordSchema,
+  AdultAlert: adultAlertSchema,
+  ...LESSON_VIDEO_CONTRACT_SCHEMAS,
 } as const;
+
+export {
+  adultAlertSchema,
+  domainPlacementSchema,
+  learnerPresentationSchema,
+  learnerSupportProfileSchema,
+  supportContextWireSchema,
+  trialRecordSchema,
+  LEARNER_SUPPORT_SCHEMAS_PARSE_AS_CONTRACT_TYPES,
+} from "./learner-support-schema.js";
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;

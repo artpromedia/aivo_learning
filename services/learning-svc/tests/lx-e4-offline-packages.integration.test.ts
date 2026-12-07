@@ -35,6 +35,7 @@ import crypto from "node:crypto";
 import Fastify from "fastify";
 import { and, eq } from "drizzle-orm";
 import { computeContentVersion, computeObservationEvidenceHash } from "@aivo/aivo-intelligence-contracts";
+import { composeExplainerScript, deriveExplainerProfile } from "@aivo/lesson-media";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 
 const SKIP = dbSuiteSkip();
@@ -607,14 +608,58 @@ test("A16 account isolation and device binding", { skip: SKIP }, async () => {
 
 test("manifest signature verifies with the published key and fails when tampered; catalog is honest about platforms", { skip: SKIP }, async () => {
   const f = await seedFamily();
-  const pkg = await approvedPackage("sig");
-  const granted = await issue(f, f.parentToken, pkg.packageId, `dev-sig-${NONCE}`);
+  const storyboard = composeExplainerScript({
+    lesson: {
+      title: "Cells",
+      objective: "Name the parts of a cell.",
+      why: "",
+      already: [],
+      byEnd: "Name the parts of a cell.",
+      skillCode: "MS-LS1-2",
+      nextUp: "Let's look at the parts of a cell.",
+      steps: [
+        { id: "idea", stage: "learn", kind: "teach", prompt: "Cells are the building blocks of every living thing." },
+        { id: "example", stage: "guided", kind: "demonstration", prompt: "Leaves are made of cells." },
+      ],
+    },
+    profile: deriveExplainerProfile({
+      renderProfile: {
+        readAloudAuto: false, chunking: false, reducedChoices: false, largeText: false,
+        visualsFirst: false, simplifiedCopy: false, confidenceGoal: false, extraWaitTime: false,
+      },
+      pacing: "moderate", locale: "en", tutorSlug: "spark",
+    }),
+    tutor: { slug: "spark", name: "Spark", emoji: "🌱" },
+    lessonTemplateId: "cells",
+    lessonVersion: 1,
+    lessonContentHash: `sha256:${crypto.createHash("sha256").update("cells example").digest("hex")}`,
+  });
+  const bytes = Buffer.from(JSON.stringify(storyboard));
+  const explainer = { assetId: "lesson-overview", kind: "explainer", mime: "application/json", required: false, contentBase64: bytes.toString("base64") };
+  const originalAssets = packageBody("preview-fixture").assets;
+  const invalid = await call("POST", "/api/learning/offline/packages", SERVICE, packageBody(`e4-sig-invalid-${NONCE}`, {
+    assets: [...originalAssets, { ...explainer, required: true }],
+  }));
+  assert.equal(invalid.status, 400);
+  const pkg = await approvedPackage("sig", { assets: [...originalAssets, explainer] });
+  const deviceId = `dev-sig-${NONCE}`;
+  const granted = await issue(f, f.parentToken, pkg.packageId, deviceId);
   assert.equal(granted.status, 201, JSON.stringify(granted.body));
   const manifest = granted.body.manifest;
   const keys = await call("GET", "/api/learning/offline/manifest-keys", bearer(f.learnerToken));
   assert.equal(keys.status, 200);
   assert.equal(keys.body.keys[0].algorithm, "Ed25519");
   assert.equal(signing.verifyManifestSignature(manifest, keys.body.keys), true);
+  const offlineStoryboard = manifest.assets.find((asset: any) => asset.kind === "explainer");
+  assert.deepEqual(offlineStoryboard, {
+    assetId: "lesson-overview", kind: "explainer", mime: "application/json", required: false, servesAccessModes: [],
+    language: "en", bytes: bytes.length, sha256: crypto.createHash("sha256").update(bytes).digest("hex"),
+  });
+  const downloaded = await call("GET", `/api/learning/offline/grants/${manifest.grantId}/assets/${offlineStoryboard.assetId}`, {
+    ...bearer(f.parentToken), "x-aivo-device-id": deviceId,
+  });
+  assert.equal(downloaded.status, 200, JSON.stringify(downloaded.body));
+  assert.deepEqual(downloaded.raw, bytes);
   // Devices verify with the raw 32-byte key (see tests/fixtures/offline-manifest-signature-vector.json).
   const published = keys.body.keys.find((k: any) => manifest.signature.startsWith(`ed25519:${k.keyId}:`));
   const spki = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), Buffer.from(published.publicKeyRaw, "base64")]);

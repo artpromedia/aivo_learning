@@ -222,6 +222,16 @@ export const CAREGIVER_CONSTRUCT_CROSSWALK: readonly CaregiverConstructCrosswalk
   {
     instrument: "parent",
     instruments: ["parent", "caregiver", "teacher", "therapist"],
+    itemId: "attention.REG-04",
+    construct: "REG-04",
+    informs: "profile.regulation.triggers",
+    scale: "multi_choice",
+    consumer: "services/assessment-svc/src/services/support-profile.ts",
+    disposition: "wired",
+  },
+  {
+    instrument: "parent",
+    instruments: ["parent", "caregiver", "teacher", "therapist"],
     itemId: "attention.SEN-01",
     construct: "SEN-01",
     informs: "profile.sensoryProfile",

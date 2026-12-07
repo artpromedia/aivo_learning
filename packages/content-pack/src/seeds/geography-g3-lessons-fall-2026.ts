@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w2-geography-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-geography-3-use-intermediate-directions", "Use directions between compass points", "Geography · Grade 3 · Skill Lessons · Fall 2026 · Grade 3", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Use directions between compass points: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities ask for responses about features or spatial relationships from maps and descriptions. No separately authored object-based spatial task aligns with the evidence in this pack."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-choose-garden-site-instruction", title: "Choose a place for a school garden: worked example",
     skillId: S_aivoGeography3ChooseGardenSite, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-choose-garden-site","steps"],
@@ -76,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "Geographers choose the best location for a project by matching site conditions to what the project needs. Suppose our third-grade class wants to plant tomatoes and snap beans, which require at least six hours of direct sunlight, loose dark soil that drains well, and a nearby water faucet. Compare two yard profiles: Site A sits along the south fence with seven sun hours, crumbly loamy soil, and a wall spigot twenty feet away. Site B sits in a north courtyard with two sun hours, hard-packed gravel, and a spigot across the playground. Because Site A matches the plants' light, soil, and water needs, we can defend it with concrete site evidence rather than a guess. Follow the worked example step by step; replay or pause any part before continuing.",
     "Geographers choose the best location for a project by matching site conditions to what the project needs. Suppose our third-grade class wants to plant tomatoes and snap beans, which require at least six hours of direct sunlight, loose dark soil that drains well, and a nearby water faucet. Compare two yard profiles: Site A sits along the south fence with seven sun hours, crumbly loamy soil, and a wall spigot twenty feet away. Site B sits in a north courtyard with two sun hours, hard-packed gravel, and a spigot across the playground. Because Site A matches the plants' light, soil, and water needs, we can defend it with concrete site evidence rather than a guess. Listen or read along; use a key word, tap, or card when ready.",
-    "Geographers choose the best location for a project by matching site conditions to what the project needs. Suppose our third-grade class wants to plant tomatoes and snap beans, which require at least six hours of direct sunlight, loose dark soil that drains well, and a nearby water faucet. Compare two yard profiles: Site A sits along the south fence with seven sun hours, crumbly loamy soil, and a wall spigot twenty feet away. Site B sits in a north courtyard with two sun hours, hard-packed gravel, and a spigot across the playground. Because Site A matches the plants' light, soil, and water needs, we can defend it with concrete site evidence rather than a guess. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts mirroring the lesson board while reading aloud; no response is required yet. Say: Geographers choose the best location for a project by matching site conditions to what the project needs. Suppose our third-grade class wants to plant tomatoes and snap beans, which require at least six hours of direct sunlight, loose dark soil that drains well, and a nearby water faucet. Compare two yard profiles: Site A sits along the south fence with seven sun hours, crumbly loamy soil, and a wall spigot twenty feet away. Site B sits in a north courtyard with two sun hours, hard-packed gravel, and a spigot across the playground. Because Site A matches the plants' light, soil, and water needs, we can defend it with concrete site evidence rather than a guess.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-choose-garden-site-guided", title: "Choose a place for a school garden: guided practice",
     skillId: S_aivoGeography3ChooseGardenSite, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-choose-garden-site","steps"],
@@ -88,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "Your class is choosing between two spots for sun-loving sunflowers. Spot East gets 8 hours of sun, has loose dark soil, and is next to a hose bib. Spot North gets 2 hours of sun, has puddles that sit for days, and has no faucet nearby. Which spot fits the sunflowers best, and which two clues prove it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class is choosing between two spots for sun-loving sunflowers. Spot East gets 8 hours of sun, has loose dark soil, and is next to a hose bib. Spot North gets 2 hours of sun, has puddles that sit for days, and has no faucet nearby. Which spot fits the sunflowers best, and which two clues prove it? Answer with a single key word, number, tap, or card choice.",
-    "Your class is choosing between two spots for sun-loving sunflowers. Spot East gets 8 hours of sun, has loose dark soil, and is next to a hose bib. Spot North gets 2 hours of sun, has puddles that sit for days, and has no faucet nearby. Which spot fits the sunflowers best, and which two clues prove it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts on the desk, your class is choosing between two spots for sun-loving sunflowers. Spot East gets 8 hours of sun, has loose dark soil, and is next to a hose bib. Spot North gets 2 hours of sun, has puddles that sit for days, and has no faucet nearby. Which spot fits the sunflowers best, and which two clues prove it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-choose-garden-site-independent", title: "Choose a place for a school garden: independent check",
     skillId: S_aivoGeography3ChooseGardenSite, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-choose-garden-site"],
@@ -100,10 +97,8 @@ const activities: Activity[] = [
   }, [
     "A plant chart says lettuce prefers 4 to 5 hours of gentle morning sun, moist crumbly soil, and easy watering. Plot 1 gets 5 morning sun hours, has dark composted soil, and sits beside a rain barrel. Plot 2 gets 9 hours of blazing afternoon sun over dry rocky clay far from any tap. Which decision is best supported by the evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A plant chart says lettuce prefers 4 to 5 hours of gentle morning sun, moist crumbly soil, and easy watering. Plot 1 gets 5 morning sun hours, has dark composted soil, and sits beside a rain barrel. Plot 2 gets 9 hours of blazing afternoon sun over dry rocky clay far from any tap. Which decision is best supported by the evidence? Answer with a single key word, number, tap, or card choice.",
-    "A plant chart says lettuce prefers 4 to 5 hours of gentle morning sun, moist crumbly soil, and easy watering. Plot 1 gets 5 morning sun hours, has dark composted soil, and sits beside a rain barrel. Plot 2 gets 9 hours of blazing afternoon sun over dry rocky clay far from any tap. Which decision is best supported by the evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts on the desk, a plant chart says lettuce prefers 4 to 5 hours of gentle morning sun, moist crumbly soil, and easy watering. Plot 1 gets 5 morning sun hours, has dark composted soil, and sits beside a rain barrel. Plot 2 gets 9 hours of blazing afternoon sun over dry rocky clay far from any tap. Which decision is best supported by the evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-choose-garden-site-match", title: "Choose a place for a school garden: sort and match",
     skillId: S_aivoGeography3ChooseGardenSite, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-choose-garden-site"],
@@ -117,10 +112,8 @@ const activities: Activity[] = [
   }, [
     "Match each schoolyard site clue to the plant need it helps a gardener evaluate. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each schoolyard site clue to the plant need it helps a gardener evaluate. Tap, slide, or name each matching pair.",
-    "Match each schoolyard site clue to the plant need it helps a gardener evaluate. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts on the desk, match each schoolyard site clue to the plant need it helps a gardener evaluate. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-choose-garden-site-check", title: "Choose a place for a school garden: formative check",
     skillId: S_aivoGeography3ChooseGardenSite, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-choose-garden-site","rubric-cards"],
@@ -129,10 +122,8 @@ const activities: Activity[] = [
   }, [
     "Two students argue for Site C for a bean bed. Maya says, 'Site C is near our classroom door.' Devon says, 'Site C gets 7 hours of sun and has deep loamy soil right beside the hose.' Why is Devon's argument stronger geographically? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two students argue for Site C for a bean bed. Maya says, 'Site C is near our classroom door.' Devon says, 'Site C gets 7 hours of sun and has deep loamy soil right beside the hose.' Why is Devon's argument stronger geographically? Answer with a single key word, number, tap, or card choice.",
-    "Two students argue for Site C for a bean bed. Maya says, 'Site C is near our classroom door.' Devon says, 'Site C gets 7 hours of sun and has deep loamy soil right beside the hose.' Why is Devon's argument stronger geographically? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts on the desk, two students argue for Site C for a bean bed. Maya says, 'Site C is near our classroom door.' Devon says, 'Site C gets 7 hours of sun and has deep loamy soil right beside the hose.' Why is Devon's argument stronger geographically? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-choose-garden-site-reteach", title: "Choose a place for a school garden: another way in",
     skillId: S_aivoGeography3ChooseGardenSite, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-choose-garden-site","steps"],
@@ -140,10 +131,8 @@ const activities: Activity[] = [
   }, [
     "When comparing two garden locations, build a quick three-row checklist on paper: Sunlight, Water, and Soil. Read the plant card first and write down what that specific crop needs in each row. Next, read Site 1 and place a check beside every row it satisfies; then do the exact same check for Site 2. A site might look neat or close to the door, yet still fail to help plants grow if it stays shaded all afternoon or has hard, waterlogged clay. Always point to at least two checked site features when explaining your final choice. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing two garden locations, build a quick three-row checklist on paper: Sunlight, Water, and Soil. Read the plant card first and write down what that specific crop needs in each row. Next, read Site 1 and place a check beside every row it satisfies; then do the exact same check for Site 2. A site might look neat or close to the door, yet still fail to help plants grow if it stays shaded all afternoon or has hard, waterlogged clay. Always point to at least two checked site features when explaining your final choice. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing two garden locations, build a quick three-row checklist on paper: Sunlight, Water, and Soil. Read the plant card first and write down what that specific crop needs in each row. Next, read Site 1 and place a check beside every row it satisfies; then do the exact same check for Site 2. A site might look neat or close to the door, yet still fail to help plants grow if it stays shaded all afternoon or has hard, waterlogged clay. Always point to at least two checked site features when explaining your final choice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing two garden locations, build a quick three-row checklist on paper: Sunlight, Water, and Soil. Read the plant card first and write down what that specific crop needs in each row. Next, read Site 1 and place a check beside every row it satisfies; then do the exact same check for Site 2. A site might look neat or close to the door, yet still fail to help plants grow if it stays shaded all afternoon or has hard, waterlogged clay. Always point to at least two checked site features when explaining your final choice.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-choose-garden-site-transfer", title: "Choose a place for a school garden: on a community library patio",
     skillId: S_aivoGeography3ChooseGardenSite, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -153,10 +142,8 @@ const activities: Activity[] = [
   }, [
     "Library volunteers want to grow shade-tolerant mint and parsley in planter boxes. Corner Alpha sits under a tree awning with 3 hours of filtered light, a hose hookup, and rich potting mix. Corner Beta sits on unshaded asphalt with 9 hours of intense afternoon heat and no water line. Which location fits these herbs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Library volunteers want to grow shade-tolerant mint and parsley in planter boxes. Corner Alpha sits under a tree awning with 3 hours of filtered light, a hose hookup, and rich potting mix. Corner Beta sits on unshaded asphalt with 9 hours of intense afternoon heat and no water line. Which location fits these herbs? Answer with a single key word, number, tap, or card choice.",
-    "Library volunteers want to grow shade-tolerant mint and parsley in planter boxes. Corner Alpha sits under a tree awning with 3 hours of filtered light, a hose hookup, and rich potting mix. Corner Beta sits on unshaded asphalt with 9 hours of intense afternoon heat and no water line. Which location fits these herbs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts on the desk, library volunteers want to grow shade-tolerant mint and parsley in planter boxes. Corner Alpha sits under a tree awning with 3 hours of filtered light, a hose hookup, and rich potting mix. Corner Beta sits on unshaded asphalt with 9 hours of intense afternoon heat and no water line. Which location fits these herbs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-choose-garden-site-show", title: "Choose a place for a school garden: show what you know",
     skillId: S_aivoGeography3ChooseGardenSite, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-choose-garden-site","rubric-cards","help-cards"],
@@ -166,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "Read the two site profiles for a school pollinator garden needing full sun, well-drained soil, and water access. Bed Willow has 7 sun hours, sandy loam that drains quickly, and a spigot 12 feet away. Bed Pine has 1 sun hour under evergreens, acidic pine-needle clay, and a broken tap. Which recommendation best justifies the site? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the two site profiles for a school pollinator garden needing full sun, well-drained soil, and water access. Bed Willow has 7 sun hours, sandy loam that drains quickly, and a spigot 12 feet away. Bed Pine has 1 sun hour under evergreens, acidic pine-needle clay, and a broken tap. Which recommendation best justifies the site? Answer with a single key word, number, tap, or card choice.",
-    "Read the two site profiles for a school pollinator garden needing full sun, well-drained soil, and water access. Bed Willow has 7 sun hours, sandy loam that drains quickly, and a spigot 12 feet away. Bed Pine has 1 sun hour under evergreens, acidic pine-needle clay, and a broken tap. Which recommendation best justifies the site? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts on the desk, read the two site profiles for a school pollinator garden needing full sun, well-drained soil, and water access. Bed Willow has 7 sun hours, sandy loam that drains quickly, and a spigot 12 feet away. Bed Pine has 1 sun hour under evergreens, acidic pine-needle clay, and a broken tap. Which recommendation best justifies the site? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-home-region-instruction", title: "Compare my region with a farther one: worked example",
     skillId: S_aivoGeography3CompareHomeRegion, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-compare-home-region","steps"],
@@ -177,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "Comparing our home region with a distant region helps us notice how landforms and climate shape everyday routines. Imagine building a two-column chart with rows for Land, Climate, and Daily Life. In the Kansas Plains column, we record flat grasslands, hot summers with snowy windy winters, and wide wheat farms plus sturdy storm shelters. In the Southeast Alaska Coast column, we record steep forested mountains beside deep ocean inlets, cool rainy weather all year, and daily ferry boats plus waterproof rain gear. Placing matching rows side by side lets us connect one physical trait directly to how residents travel, dress, or work. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing our home region with a distant region helps us notice how landforms and climate shape everyday routines. Imagine building a two-column chart with rows for Land, Climate, and Daily Life. In the Kansas Plains column, we record flat grasslands, hot summers with snowy windy winters, and wide wheat farms plus sturdy storm shelters. In the Southeast Alaska Coast column, we record steep forested mountains beside deep ocean inlets, cool rainy weather all year, and daily ferry boats plus waterproof rain gear. Placing matching rows side by side lets us connect one physical trait directly to how residents travel, dress, or work. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing our home region with a distant region helps us notice how landforms and climate shape everyday routines. Imagine building a two-column chart with rows for Land, Climate, and Daily Life. In the Kansas Plains column, we record flat grasslands, hot summers with snowy windy winters, and wide wheat farms plus sturdy storm shelters. In the Southeast Alaska Coast column, we record steep forested mountains beside deep ocean inlets, cool rainy weather all year, and daily ferry boats plus waterproof rain gear. Placing matching rows side by side lets us connect one physical trait directly to how residents travel, dress, or work. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column region comparison charts, climate summaries, landform photos, and daily-life cards mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing our home region with a distant region helps us notice how landforms and climate shape everyday routines. Imagine building a two-column chart with rows for Land, Climate, and Daily Life. In the Kansas Plains column, we record flat grasslands, hot summers with snowy windy winters, and wide wheat farms plus sturdy storm shelters. In the Southeast Alaska Coast column, we record steep forested mountains beside deep ocean inlets, cool rainy weather all year, and daily ferry boats plus waterproof rain gear. Placing matching rows side by side lets us connect one physical trait directly to how residents travel, dress, or work.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-home-region-guided", title: "Compare my region with a farther one: guided practice",
     skillId: S_aivoGeography3CompareHomeRegion, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-compare-home-region","steps"],
@@ -189,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "Look at a two-column chart comparing the Iowa River Valley and the Arizona Sonoran Desert. Under Climate, Iowa lists freezing snowy winters while the Sonoran Desert lists mild dry winters and very hot summers. Which daily-life fact belongs in the Sonoran Desert column to match its physical climate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a two-column chart comparing the Iowa River Valley and the Arizona Sonoran Desert. Under Climate, Iowa lists freezing snowy winters while the Sonoran Desert lists mild dry winters and very hot summers. Which daily-life fact belongs in the Sonoran Desert column to match its physical climate? Answer with a single key word, number, tap, or card choice.",
-    "Look at a two-column chart comparing the Iowa River Valley and the Arizona Sonoran Desert. Under Climate, Iowa lists freezing snowy winters while the Sonoran Desert lists mild dry winters and very hot summers. Which daily-life fact belongs in the Sonoran Desert column to match its physical climate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column region comparison charts, climate summaries, landform photos, and daily-life cards on the desk, look at a two-column chart comparing the Iowa River Valley and the Arizona Sonoran Desert. Under Climate, Iowa lists freezing snowy winters while the Sonoran Desert lists mild dry winters and very hot summers. Which daily-life fact belongs in the Sonoran Desert column to match its physical climate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-home-region-independent", title: "Compare my region with a farther one: independent check",
     skillId: S_aivoGeography3CompareHomeRegion, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-home-region"],
@@ -201,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "A chart compares a flat Midwestern farming valley with a steep Rocky Mountain mining town. The valley column lists level fertile plains, warm summers, and bicycle trails linking neighborhoods. The mountain column lists narrow steep slopes and heavy winter snow. Which daily-life connection accurately links the mountain town's physical features to local activity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A chart compares a flat Midwestern farming valley with a steep Rocky Mountain mining town. The valley column lists level fertile plains, warm summers, and bicycle trails linking neighborhoods. The mountain column lists narrow steep slopes and heavy winter snow. Which daily-life connection accurately links the mountain town's physical features to local activity? Answer with a single key word, number, tap, or card choice.",
-    "A chart compares a flat Midwestern farming valley with a steep Rocky Mountain mining town. The valley column lists level fertile plains, warm summers, and bicycle trails linking neighborhoods. The mountain column lists narrow steep slopes and heavy winter snow. Which daily-life connection accurately links the mountain town's physical features to local activity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column region comparison charts, climate summaries, landform photos, and daily-life cards on the desk, a chart compares a flat Midwestern farming valley with a steep Rocky Mountain mining town. The valley column lists level fertile plains, warm summers, and bicycle trails linking neighborhoods. The mountain column lists narrow steep slopes and heavy winter snow. Which daily-life connection accurately links the mountain town's physical features to local activity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-home-region-match", title: "Compare my region with a farther one: sort and match",
     skillId: S_aivoGeography3CompareHomeRegion, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-home-region"],
@@ -218,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "Match each regional land or climate feature to the daily-life activity most closely connected to it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each regional land or climate feature to the daily-life activity most closely connected to it. Tap, slide, or name each matching pair.",
-    "Match each regional land or climate feature to the daily-life activity most closely connected to it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column region comparison charts, climate summaries, landform photos, and daily-life cards on the desk, match each regional land or climate feature to the daily-life activity most closely connected to it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-home-region-check", title: "Compare my region with a farther one: formative check",
     skillId: S_aivoGeography3CompareHomeRegion, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-home-region","rubric-cards"],
@@ -230,10 +207,8 @@ const activities: Activity[] = [
   }, [
     "A student completes a two-column chart comparing Coastal Maine and Central Nevada. In the Maine column she puts rocky shoreline, cool foggy summers, and lobster trapping. In the Nevada column she puts dry desert basins and sagebrush valleys, then writes 'ocean surfing' under Daily Life. What needs fixing in her chart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student completes a two-column chart comparing Coastal Maine and Central Nevada. In the Maine column she puts rocky shoreline, cool foggy summers, and lobster trapping. In the Nevada column she puts dry desert basins and sagebrush valleys, then writes 'ocean surfing' under Daily Life. What needs fixing in her chart? Answer with a single key word, number, tap, or card choice.",
-    "A student completes a two-column chart comparing Coastal Maine and Central Nevada. In the Maine column she puts rocky shoreline, cool foggy summers, and lobster trapping. In the Nevada column she puts dry desert basins and sagebrush valleys, then writes 'ocean surfing' under Daily Life. What needs fixing in her chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column region comparison charts, climate summaries, landform photos, and daily-life cards on the desk, a student completes a two-column chart comparing Coastal Maine and Central Nevada. In the Maine column she puts rocky shoreline, cool foggy summers, and lobster trapping. In the Nevada column she puts dry desert basins and sagebrush valleys, then writes 'ocean surfing' under Daily Life. What needs fixing in her chart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-home-region-reteach", title: "Compare my region with a farther one: another way in",
     skillId: S_aivoGeography3CompareHomeRegion, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-compare-home-region","steps"],
@@ -241,10 +216,8 @@ const activities: Activity[] = [
   }, [
     "Think of a two-column region chart like two matching suitcases packed for two different trips. Put your home region at the top of Column 1 and the farther region at the top of Column 2. Fill Row 1 with Land (such as flat prairie versus rugged coast), Row 2 with Climate (such as dry and hot versus cool and rainy), and Row 3 with Daily Life (clothes, homes, jobs, or travel). Then draw one arrow from a Row 1 or Row 2 fact down to Row 3 and say out loud: 'Because the land or weather here is ___, people often ___.' That arrow proves the link. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a two-column region chart like two matching suitcases packed for two different trips. Put your home region at the top of Column 1 and the farther region at the top of Column 2. Fill Row 1 with Land (such as flat prairie versus rugged coast), Row 2 with Climate (such as dry and hot versus cool and rainy), and Row 3 with Daily Life (clothes, homes, jobs, or travel). Then draw one arrow from a Row 1 or Row 2 fact down to Row 3 and say out loud: 'Because the land or weather here is ___, people often ___.' That arrow proves the link. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a two-column region chart like two matching suitcases packed for two different trips. Put your home region at the top of Column 1 and the farther region at the top of Column 2. Fill Row 1 with Land (such as flat prairie versus rugged coast), Row 2 with Climate (such as dry and hot versus cool and rainy), and Row 3 with Daily Life (clothes, homes, jobs, or travel). Then draw one arrow from a Row 1 or Row 2 fact down to Row 3 and say out loud: 'Because the land or weather here is ___, people often ___.' That arrow proves the link. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column region comparison charts, climate summaries, landform photos, and daily-life cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a two-column region chart like two matching suitcases packed for two different trips. Put your home region at the top of Column 1 and the farther region at the top of Column 2. Fill Row 1 with Land (such as flat prairie versus rugged coast), Row 2 with Climate (such as dry and hot versus cool and rainy), and Row 3 with Daily Life (clothes, homes, jobs, or travel). Then draw one arrow from a Row 1 or Row 2 fact down to Row 3 and say out loud: 'Because the land or weather here is ___, people often ___.' That arrow proves the link.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-home-region-transfer", title: "Compare my region with a farther one: in a pen-pal video exchange",
     skillId: S_aivoGeography3CompareHomeRegion, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -254,10 +227,8 @@ const activities: Activity[] = [
   }, [
     "Students in a humid Louisiana bayou town exchange region charts with students in a high, dry New Mexico plateau town. The Louisiana chart lists low wetlands and heavy summer downpours; the New Mexico chart lists high mesas and very low humidity. Which statement accurately links a physical difference to daily life? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students in a humid Louisiana bayou town exchange region charts with students in a high, dry New Mexico plateau town. The Louisiana chart lists low wetlands and heavy summer downpours; the New Mexico chart lists high mesas and very low humidity. Which statement accurately links a physical difference to daily life? Answer with a single key word, number, tap, or card choice.",
-    "Students in a humid Louisiana bayou town exchange region charts with students in a high, dry New Mexico plateau town. The Louisiana chart lists low wetlands and heavy summer downpours; the New Mexico chart lists high mesas and very low humidity. Which statement accurately links a physical difference to daily life? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column region comparison charts, climate summaries, landform photos, and daily-life cards on the desk, students in a humid Louisiana bayou town exchange region charts with students in a high, dry New Mexico plateau town. The Louisiana chart lists low wetlands and heavy summer downpours; the New Mexico chart lists high mesas and very low humidity. Which statement accurately links a physical difference to daily life? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-home-region-show", title: "Compare my region with a farther one: show what you know",
     skillId: S_aivoGeography3CompareHomeRegion, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-home-region","rubric-cards","help-cards"],
@@ -267,10 +238,8 @@ const activities: Activity[] = [
   }, [
     "Examine two regions in a comparison table. Region North has rugged snowy mountains, long freezing winters, and timber forests. Region South has flat warm coastal plains, mild rainy winters, and sandy barrier islands. Which summary accurately compares both regions and links a physical feature to local life? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine two regions in a comparison table. Region North has rugged snowy mountains, long freezing winters, and timber forests. Region South has flat warm coastal plains, mild rainy winters, and sandy barrier islands. Which summary accurately compares both regions and links a physical feature to local life? Answer with a single key word, number, tap, or card choice.",
-    "Examine two regions in a comparison table. Region North has rugged snowy mountains, long freezing winters, and timber forests. Region South has flat warm coastal plains, mild rainy winters, and sandy barrier islands. Which summary accurately compares both regions and links a physical feature to local life? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column region comparison charts, climate summaries, landform photos, and daily-life cards on the desk, examine two regions in a comparison table. Region North has rugged snowy mountains, long freezing winters, and timber forests. Region South has flat warm coastal plains, mild rainy winters, and sandy barrier islands. Which summary accurately compares both regions and links a physical feature to local life? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-map-globe-instruction", title: "Find the same land on a globe and a map: worked example",
     skillId: S_aivoGeography3CompareMapGlobe, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-compare-map-globe","steps"],
@@ -278,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "A globe is a round three-dimensional model of Earth, so continents keep their true shapes, relative sizes, and shortest curved paths. Try peeling an orange and pressing the curved skin completely flat on a desk: it tears and stretches around the edges. Flat world maps face that exact same geometry problem! Look at Greenland on a classroom globe and then on a flat Mercator map: on the flat map, Greenland looks nearly as huge as Africa, even though Africa is roughly fourteen times larger in real area. Notice also that a flat map has to make a cut—usually down the middle of the Pacific Ocean—so Alaska and eastern Russia appear at opposite edges even though they sit right next to each other across the Bering Strait on the globe. Follow the worked example step by step; replay or pause any part before continuing.",
     "A globe is a round three-dimensional model of Earth, so continents keep their true shapes, relative sizes, and shortest curved paths. Try peeling an orange and pressing the curved skin completely flat on a desk: it tears and stretches around the edges. Flat world maps face that exact same geometry problem! Look at Greenland on a classroom globe and then on a flat Mercator map: on the flat map, Greenland looks nearly as huge as Africa, even though Africa is roughly fourteen times larger in real area. Notice also that a flat map has to make a cut—usually down the middle of the Pacific Ocean—so Alaska and eastern Russia appear at opposite edges even though they sit right next to each other across the Bering Strait on the globe. Listen or read along; use a key word, tap, or card when ready.",
-    "A globe is a round three-dimensional model of Earth, so continents keep their true shapes, relative sizes, and shortest curved paths. Try peeling an orange and pressing the curved skin completely flat on a desk: it tears and stretches around the edges. Flat world maps face that exact same geometry problem! Look at Greenland on a classroom globe and then on a flat Mercator map: on the flat map, Greenland looks nearly as huge as Africa, even though Africa is roughly fourteen times larger in real area. Notice also that a flat map has to make a cut—usually down the middle of the Pacific Ocean—so Alaska and eastern Russia appear at opposite edges even though they sit right next to each other across the Bering Strait on the globe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips mirroring the lesson board while reading aloud; no response is required yet. Say: A globe is a round three-dimensional model of Earth, so continents keep their true shapes, relative sizes, and shortest curved paths. Try peeling an orange and pressing the curved skin completely flat on a desk: it tears and stretches around the edges. Flat world maps face that exact same geometry problem! Look at Greenland on a classroom globe and then on a flat Mercator map: on the flat map, Greenland looks nearly as huge as Africa, even though Africa is roughly fourteen times larger in real area. Notice also that a flat map has to make a cut—usually down the middle of the Pacific Ocean—so Alaska and eastern Russia appear at opposite edges even though they sit right next to each other across the Bering Strait on the globe.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-map-globe-guided", title: "Find the same land on a globe and a map: guided practice",
     skillId: S_aivoGeography3CompareMapGlobe, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-compare-map-globe","steps"],
@@ -290,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "Find Antarctica on a round globe and then along the bottom edge of a flat rectangular world map. How does Antarctica's appearance change when flattened onto the rectangular map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find Antarctica on a round globe and then along the bottom edge of a flat rectangular world map. How does Antarctica's appearance change when flattened onto the rectangular map? Answer with a single key word, number, tap, or card choice.",
-    "Find Antarctica on a round globe and then along the bottom edge of a flat rectangular world map. How does Antarctica's appearance change when flattened onto the rectangular map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips on the desk, find Antarctica on a round globe and then along the bottom edge of a flat rectangular world map. How does Antarctica's appearance change when flattened onto the rectangular map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-map-globe-independent", title: "Find the same land on a globe and a map: independent check",
     skillId: S_aivoGeography3CompareMapGlobe, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-map-globe"],
@@ -302,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "On a standard flat world map centered on the Atlantic Ocean, Hawaii sits near the left margin and Japan sits near the right margin. When you locate both on a globe, they sit across the same continuous Pacific Ocean. What explains why they look so far apart on the flat map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a standard flat world map centered on the Atlantic Ocean, Hawaii sits near the left margin and Japan sits near the right margin. When you locate both on a globe, they sit across the same continuous Pacific Ocean. What explains why they look so far apart on the flat map? Answer with a single key word, number, tap, or card choice.",
-    "On a standard flat world map centered on the Atlantic Ocean, Hawaii sits near the left margin and Japan sits near the right margin. When you locate both on a globe, they sit across the same continuous Pacific Ocean. What explains why they look so far apart on the flat map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips on the desk, on a standard flat world map centered on the Atlantic Ocean, Hawaii sits near the left margin and Japan sits near the right margin. When you locate both on a globe, they sit across the same continuous Pacific Ocean. What explains why they look so far apart on the flat map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-map-globe-match", title: "Find the same land on a globe and a map: sort and match",
     skillId: S_aivoGeography3CompareMapGlobe, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-map-globe"],
@@ -319,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "Match each geographic observation to whether it describes a round globe or a flat rectangular world map. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each geographic observation to whether it describes a round globe or a flat rectangular world map. Tap, slide, or name each matching pair.",
-    "Match each geographic observation to whether it describes a round globe or a flat rectangular world map. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips on the desk, match each geographic observation to whether it describes a round globe or a flat rectangular world map. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-map-globe-check", title: "Find the same land on a globe and a map: formative check",
     skillId: S_aivoGeography3CompareMapGlobe, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-map-globe","rubric-cards"],
@@ -331,10 +292,8 @@ const activities: Activity[] = [
   }, [
     "A student measures Greenland and South America on a flat Mercator wall map and concludes that Greenland is bigger. How can you use a globe to check that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student measures Greenland and South America on a flat Mercator wall map and concludes that Greenland is bigger. How can you use a globe to check that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student measures Greenland and South America on a flat Mercator wall map and concludes that Greenland is bigger. How can you use a globe to check that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips on the desk, a student measures Greenland and South America on a flat Mercator wall map and concludes that Greenland is bigger. How can you use a globe to check that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-map-globe-reteach", title: "Find the same land on a globe and a map: another way in",
     skillId: S_aivoGeography3CompareMapGlobe, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-compare-map-globe","steps"],
@@ -342,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "Hold a half-peeled tangerine in one hand and a flat sheet of paper in the other. On the round tangerine, every patch of peel sits smoothly with no gaps. Now push that curved peel flat onto the desk: the top and bottom parts have to split apart or stretch out. A globe shows Earth's true curve, so continents keep accurate shapes and no ocean is cut in half. A flat map is handy to fold into a book or hang on a wall, yet flattening always stretches shapes near the poles or creates a seam down one edge. Follow the worked example step by step; replay or pause any part before continuing.",
     "Hold a half-peeled tangerine in one hand and a flat sheet of paper in the other. On the round tangerine, every patch of peel sits smoothly with no gaps. Now push that curved peel flat onto the desk: the top and bottom parts have to split apart or stretch out. A globe shows Earth's true curve, so continents keep accurate shapes and no ocean is cut in half. A flat map is handy to fold into a book or hang on a wall, yet flattening always stretches shapes near the poles or creates a seam down one edge. Listen or read along; use a key word, tap, or card when ready.",
-    "Hold a half-peeled tangerine in one hand and a flat sheet of paper in the other. On the round tangerine, every patch of peel sits smoothly with no gaps. Now push that curved peel flat onto the desk: the top and bottom parts have to split apart or stretch out. A globe shows Earth's true curve, so continents keep accurate shapes and no ocean is cut in half. A flat map is handy to fold into a book or hang on a wall, yet flattening always stretches shapes near the poles or creates a seam down one edge. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips mirroring the lesson board while reading aloud; no response is required yet. Say: Hold a half-peeled tangerine in one hand and a flat sheet of paper in the other. On the round tangerine, every patch of peel sits smoothly with no gaps. Now push that curved peel flat onto the desk: the top and bottom parts have to split apart or stretch out. A globe shows Earth's true curve, so continents keep accurate shapes and no ocean is cut in half. A flat map is handy to fold into a book or hang on a wall, yet flattening always stretches shapes near the poles or creates a seam down one edge.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-map-globe-transfer", title: "Find the same land on a globe and a map: at an airline flight-map display",
     skillId: S_aivoGeography3CompareMapGlobe, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -355,10 +312,8 @@ const activities: Activity[] = [
   }, [
     "An airplane flies from Anchorage, Alaska to Tokyo, Japan. On a flat map cut down the Pacific, the route arrow runs off the left edge and reappears on the right edge. What does a globe show about that flight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An airplane flies from Anchorage, Alaska to Tokyo, Japan. On a flat map cut down the Pacific, the route arrow runs off the left edge and reappears on the right edge. What does a globe show about that flight? Answer with a single key word, number, tap, or card choice.",
-    "An airplane flies from Anchorage, Alaska to Tokyo, Japan. On a flat map cut down the Pacific, the route arrow runs off the left edge and reappears on the right edge. What does a globe show about that flight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips on the desk, an airplane flies from Anchorage, Alaska to Tokyo, Japan. On a flat map cut down the Pacific, the route arrow runs off the left edge and reappears on the right edge. What does a globe show about that flight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-map-globe-show", title: "Find the same land on a globe and a map: show what you know",
     skillId: S_aivoGeography3CompareMapGlobe, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-map-globe","rubric-cards","help-cards"],
@@ -368,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "You locate Alaska and Siberia on a globe and on a flat world map centered on Europe and Africa. Which statement accurately describes one visible difference between the two representations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You locate Alaska and Siberia on a globe and on a flat world map centered on Europe and Africa. Which statement accurately describes one visible difference between the two representations? Answer with a single key word, number, tap, or card choice.",
-    "You locate Alaska and Siberia on a globe and on a flat world map centered on Europe and Africa. Which statement accurately describes one visible difference between the two representations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips on the desk, you locate Alaska and Siberia on a globe and on a flat world map centered on Europe and Africa. Which statement accurately describes one visible difference between the two representations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-with-scale-instruction", title: "Compare distances with a map scale: worked example",
     skillId: S_aivoGeography3CompareWithScale, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-compare-with-scale","steps"],
@@ -379,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "A map shrinks real distances so an entire state or park fits on one page, and the scale bar tells us how many real miles or kilometers each segment represents. To compare which of two destinations is farther from a starting town, lay the straight edge of a paper strip across the map from the start dot to Town A and mark both dots on the paper. Next, slide that marked strip down to the scale bar to read the distance—say, two scale-bar lengths of 25 miles each, which equals 50 miles. Then use a fresh edge of the strip to measure from the same start dot to Town B—say, three scale-bar lengths, or 75 miles. Comparing both marks against the same scale bar shows that Town B is farther away. Follow the worked example step by step; replay or pause any part before continuing.",
     "A map shrinks real distances so an entire state or park fits on one page, and the scale bar tells us how many real miles or kilometers each segment represents. To compare which of two destinations is farther from a starting town, lay the straight edge of a paper strip across the map from the start dot to Town A and mark both dots on the paper. Next, slide that marked strip down to the scale bar to read the distance—say, two scale-bar lengths of 25 miles each, which equals 50 miles. Then use a fresh edge of the strip to measure from the same start dot to Town B—say, three scale-bar lengths, or 75 miles. Comparing both marks against the same scale bar shows that Town B is farther away. Listen or read along; use a key word, tap, or card when ready.",
-    "A map shrinks real distances so an entire state or park fits on one page, and the scale bar tells us how many real miles or kilometers each segment represents. To compare which of two destinations is farther from a starting town, lay the straight edge of a paper strip across the map from the start dot to Town A and mark both dots on the paper. Next, slide that marked strip down to the scale bar to read the distance—say, two scale-bar lengths of 25 miles each, which equals 50 miles. Then use a fresh edge of the strip to measure from the same start dot to Town B—say, three scale-bar lengths, or 75 miles. Comparing both marks against the same scale bar shows that Town B is farther away. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful regional maps with bar scales, blank paper measuring strips, string pieces, and fine markers mirroring the lesson board while reading aloud; no response is required yet. Say: A map shrinks real distances so an entire state or park fits on one page, and the scale bar tells us how many real miles or kilometers each segment represents. To compare which of two destinations is farther from a starting town, lay the straight edge of a paper strip across the map from the start dot to Town A and mark both dots on the paper. Next, slide that marked strip down to the scale bar to read the distance—say, two scale-bar lengths of 25 miles each, which equals 50 miles. Then use a fresh edge of the strip to measure from the same start dot to Town B—say, three scale-bar lengths, or 75 miles. Comparing both marks against the same scale bar shows that Town B is farther away.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-with-scale-guided", title: "Compare distances with a map scale: guided practice",
     skillId: S_aivoGeography3CompareWithScale, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-compare-with-scale","steps"],
@@ -391,10 +342,8 @@ const activities: Activity[] = [
   }, [
     "On a state park map, the scale bar shows that 1 full bar length equals 4 kilometers. From the Visitor Center, your paper strip measures 2 bar lengths to Eagle Point and 3 bar lengths to Cedar Falls. Which destination is farther from the Visitor Center, and how far is it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a state park map, the scale bar shows that 1 full bar length equals 4 kilometers. From the Visitor Center, your paper strip measures 2 bar lengths to Eagle Point and 3 bar lengths to Cedar Falls. Which destination is farther from the Visitor Center, and how far is it? Answer with a single key word, number, tap, or card choice.",
-    "On a state park map, the scale bar shows that 1 full bar length equals 4 kilometers. From the Visitor Center, your paper strip measures 2 bar lengths to Eagle Point and 3 bar lengths to Cedar Falls. Which destination is farther from the Visitor Center, and how far is it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional maps with bar scales, blank paper measuring strips, string pieces, and fine markers on the desk, on a state park map, the scale bar shows that 1 full bar length equals 4 kilometers. From the Visitor Center, your paper strip measures 2 bar lengths to Eagle Point and 3 bar lengths to Cedar Falls. Which destination is farther from the Visitor Center, and how far is it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-with-scale-independent", title: "Compare distances with a map scale: independent check",
     skillId: S_aivoGeography3CompareWithScale, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-with-scale"],
@@ -403,10 +352,8 @@ const activities: Activity[] = [
   }, [
     "A county map has a scale bar where 1 bar unit represents 10 miles. From Oakridge, a string stretched straight to Maplewood matches 4 bar units, while a string stretched straight from Oakridge to Pinehurst matches 2.5 bar units. Which comparison is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A county map has a scale bar where 1 bar unit represents 10 miles. From Oakridge, a string stretched straight to Maplewood matches 4 bar units, while a string stretched straight from Oakridge to Pinehurst matches 2.5 bar units. Which comparison is accurate? Answer with a single key word, number, tap, or card choice.",
-    "A county map has a scale bar where 1 bar unit represents 10 miles. From Oakridge, a string stretched straight to Maplewood matches 4 bar units, while a string stretched straight from Oakridge to Pinehurst matches 2.5 bar units. Which comparison is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional maps with bar scales, blank paper measuring strips, string pieces, and fine markers on the desk, a county map has a scale bar where 1 bar unit represents 10 miles. From Oakridge, a string stretched straight to Maplewood matches 4 bar units, while a string stretched straight from Oakridge to Pinehurst matches 2.5 bar units. Which comparison is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-with-scale-match", title: "Compare distances with a map scale: sort and match",
     skillId: S_aivoGeography3CompareWithScale, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-with-scale"],
@@ -420,10 +367,8 @@ const activities: Activity[] = [
   }, [
     "Match each measured paper-strip length on a map where 1 bar length equals 20 miles to its real-world distance. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each measured paper-strip length on a map where 1 bar length equals 20 miles to its real-world distance. Tap, slide, or name each matching pair.",
-    "Match each measured paper-strip length on a map where 1 bar length equals 20 miles to its real-world distance. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful regional maps with bar scales, blank paper measuring strips, string pieces, and fine markers on the desk, match each measured paper-strip length on a map where 1 bar length equals 20 miles to its real-world distance. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-with-scale-check", title: "Compare distances with a map scale: formative check",
     skillId: S_aivoGeography3CompareWithScale, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-with-scale","rubric-cards"],
@@ -432,10 +377,8 @@ const activities: Activity[] = [
   }, [
     "Two maps sit side by side. Map X shows 1 inch = 100 miles, and two cities sit 2 inches apart. Map Y shows 1 inch = 20 miles, and two towns sit 4 inches apart. Which pair of places is actually farther apart in real life? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two maps sit side by side. Map X shows 1 inch = 100 miles, and two cities sit 2 inches apart. Map Y shows 1 inch = 20 miles, and two towns sit 4 inches apart. Which pair of places is actually farther apart in real life? Answer with a single key word, number, tap, or card choice.",
-    "Two maps sit side by side. Map X shows 1 inch = 100 miles, and two cities sit 2 inches apart. Map Y shows 1 inch = 20 miles, and two towns sit 4 inches apart. Which pair of places is actually farther apart in real life? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional maps with bar scales, blank paper measuring strips, string pieces, and fine markers on the desk, two maps sit side by side. Map X shows 1 inch = 100 miles, and two cities sit 2 inches apart. Map Y shows 1 inch = 20 miles, and two towns sit 4 inches apart. Which pair of places is actually farther apart in real life? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-with-scale-reteach", title: "Compare distances with a map scale: another way in",
     skillId: S_aivoGeography3CompareWithScale, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-compare-with-scale","steps"],
@@ -443,10 +386,8 @@ const activities: Activity[] = [
   }, [
     "You never need to guess distances by eye when you have a scrap of paper or a piece of string. Step 1: place the left corner of your paper strip directly on the starting dot. Step 2: turn the paper edge so it touches the first destination dot, and make a small pencil tick labeled A. Step 3: keeping the same corner on the starting dot, swing the strip to the second destination and make a tick labeled B. Step 4: lay the strip right beside the map's scale bar so the left corner lines up with zero. Whichever tick reaches farther along the scale bar is the greater real-world distance. Follow the worked example step by step; replay or pause any part before continuing.",
     "You never need to guess distances by eye when you have a scrap of paper or a piece of string. Step 1: place the left corner of your paper strip directly on the starting dot. Step 2: turn the paper edge so it touches the first destination dot, and make a small pencil tick labeled A. Step 3: keeping the same corner on the starting dot, swing the strip to the second destination and make a tick labeled B. Step 4: lay the strip right beside the map's scale bar so the left corner lines up with zero. Whichever tick reaches farther along the scale bar is the greater real-world distance. Listen or read along; use a key word, tap, or card when ready.",
-    "You never need to guess distances by eye when you have a scrap of paper or a piece of string. Step 1: place the left corner of your paper strip directly on the starting dot. Step 2: turn the paper edge so it touches the first destination dot, and make a small pencil tick labeled A. Step 3: keeping the same corner on the starting dot, swing the strip to the second destination and make a tick labeled B. Step 4: lay the strip right beside the map's scale bar so the left corner lines up with zero. Whichever tick reaches farther along the scale bar is the greater real-world distance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful regional maps with bar scales, blank paper measuring strips, string pieces, and fine markers mirroring the lesson board while reading aloud; no response is required yet. Say: You never need to guess distances by eye when you have a scrap of paper or a piece of string. Step 1: place the left corner of your paper strip directly on the starting dot. Step 2: turn the paper edge so it touches the first destination dot, and make a small pencil tick labeled A. Step 3: keeping the same corner on the starting dot, swing the strip to the second destination and make a tick labeled B. Step 4: lay the strip right beside the map's scale bar so the left corner lines up with zero. Whichever tick reaches farther along the scale bar is the greater real-world distance.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-with-scale-transfer", title: "Compare distances with a map scale: planning a nature trail hike",
     skillId: S_aivoGeography3CompareWithScale, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -456,10 +397,8 @@ const activities: Activity[] = [
   }, [
     "On a trail brochure map where 1 scale segment equals 2 kilometers, a hiking club compares two loops starting at the Trailhead. A string laid along the River Bend trail matches 3 segments, and a string laid along the Summit Ridge trail matches 4.5 segments. Which trail covers the longer distance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a trail brochure map where 1 scale segment equals 2 kilometers, a hiking club compares two loops starting at the Trailhead. A string laid along the River Bend trail matches 3 segments, and a string laid along the Summit Ridge trail matches 4.5 segments. Which trail covers the longer distance? Answer with a single key word, number, tap, or card choice.",
-    "On a trail brochure map where 1 scale segment equals 2 kilometers, a hiking club compares two loops starting at the Trailhead. A string laid along the River Bend trail matches 3 segments, and a string laid along the Summit Ridge trail matches 4.5 segments. Which trail covers the longer distance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional maps with bar scales, blank paper measuring strips, string pieces, and fine markers on the desk, on a trail brochure map where 1 scale segment equals 2 kilometers, a hiking club compares two loops starting at the Trailhead. A string laid along the River Bend trail matches 3 segments, and a string laid along the Summit Ridge trail matches 4.5 segments. Which trail covers the longer distance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-compare-with-scale-show", title: "Compare distances with a map scale: show what you know",
     skillId: S_aivoGeography3CompareWithScale, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-compare-with-scale","rubric-cards","help-cards"],
@@ -469,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Using a map with a scale bar of 1 bar = 50 miles, a student measures straight from Harbor City to three towns: Milltown is 1 bar, Riverview is 3 bars, and Lakeport is 2 bars. Which order ranks the towns from closest to farthest from Harbor City? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using a map with a scale bar of 1 bar = 50 miles, a student measures straight from Harbor City to three towns: Milltown is 1 bar, Riverview is 3 bars, and Lakeport is 2 bars. Which order ranks the towns from closest to farthest from Harbor City? Answer with a single key word, number, tap, or card choice.",
-    "Using a map with a scale bar of 1 bar = 50 miles, a student measures straight from Harbor City to three towns: Milltown is 1 bar, Riverview is 3 bars, and Lakeport is 2 bars. Which order ranks the towns from closest to farthest from Harbor City? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional maps with bar scales, blank paper measuring strips, string pieces, and fine markers on the desk, using a map with a scale bar of 1 bar = 50 miles, a student measures straight from Harbor City to three towns: Milltown is 1 bar, Riverview is 3 bars, and Lakeport is 2 bars. Which order ranks the towns from closest to farthest from Harbor City? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-community-change-instruction", title: "Explain a change in a community: worked example",
     skillId: S_aivoGeography3ExplainCommunityChange, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-explain-community-change","steps"],
@@ -480,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "Communities rarely stay frozen in time; buildings, roads, and open spaces change as residents' needs shift. Geographers verify how a neighborhood changed by comparing at least two dated sources from different years, such as a 1955 town map and a 2024 map, or a 1970 photograph paired with an elder's interview. Look closely at the same corner on both maps: in 1955, Oak Street ended at a wooden dairy barn and gravel lane, whereas the 2024 map shows Oak Street paved through to a public library and commuter bus stop. Pointing to a specific dated detail in both sources turns a story into solid geographic evidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Communities rarely stay frozen in time; buildings, roads, and open spaces change as residents' needs shift. Geographers verify how a neighborhood changed by comparing at least two dated sources from different years, such as a 1955 town map and a 2024 map, or a 1970 photograph paired with an elder's interview. Look closely at the same corner on both maps: in 1955, Oak Street ended at a wooden dairy barn and gravel lane, whereas the 2024 map shows Oak Street paved through to a public library and commuter bus stop. Pointing to a specific dated detail in both sources turns a story into solid geographic evidence. Listen or read along; use a key word, tap, or card when ready.",
-    "Communities rarely stay frozen in time; buildings, roads, and open spaces change as residents' needs shift. Geographers verify how a neighborhood changed by comparing at least two dated sources from different years, such as a 1955 town map and a 2024 map, or a 1970 photograph paired with an elder's interview. Look closely at the same corner on both maps: in 1955, Oak Street ended at a wooden dairy barn and gravel lane, whereas the 2024 map shows Oak Street paved through to a public library and commuter bus stop. Pointing to a specific dated detail in both sources turns a story into solid geographic evidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired historical and current town maps, dated street photographs, and local interview excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Communities rarely stay frozen in time; buildings, roads, and open spaces change as residents' needs shift. Geographers verify how a neighborhood changed by comparing at least two dated sources from different years, such as a 1955 town map and a 2024 map, or a 1970 photograph paired with an elder's interview. Look closely at the same corner on both maps: in 1955, Oak Street ended at a wooden dairy barn and gravel lane, whereas the 2024 map shows Oak Street paved through to a public library and commuter bus stop. Pointing to a specific dated detail in both sources turns a story into solid geographic evidence.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-community-change-guided", title: "Explain a change in a community: guided practice",
     skillId: S_aivoGeography3ExplainCommunityChange, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-explain-community-change","steps"],
@@ -492,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "Compare two dated photographs of Riverfront Avenue. The 1968 photo shows two brick coal warehouses and railroad tracks along the riverbank. The 2023 photo shows a paved walking trail, kayak dock, and neighborhood park in the exact same bend of the river. Which statement best explains the change using source evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two dated photographs of Riverfront Avenue. The 1968 photo shows two brick coal warehouses and railroad tracks along the riverbank. The 2023 photo shows a paved walking trail, kayak dock, and neighborhood park in the exact same bend of the river. Which statement best explains the change using source evidence? Answer with a single key word, number, tap, or card choice.",
-    "Compare two dated photographs of Riverfront Avenue. The 1968 photo shows two brick coal warehouses and railroad tracks along the riverbank. The 2023 photo shows a paved walking trail, kayak dock, and neighborhood park in the exact same bend of the river. Which statement best explains the change using source evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current town maps, dated street photographs, and local interview excerpts on the desk, compare two dated photographs of Riverfront Avenue. The 1968 photo shows two brick coal warehouses and railroad tracks along the riverbank. The 2023 photo shows a paved walking trail, kayak dock, and neighborhood park in the exact same bend of the river. Which statement best explains the change using source evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-community-change-independent", title: "Explain a change in a community: independent check",
     skillId: S_aivoGeography3ExplainCommunityChange, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-community-change"],
@@ -504,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "In a 2024 interview, retired grocer Mr. Alvarez recalls: 'When I opened my corner store in 1979, farm fields stretched behind Elm School; by 1998, four blocks of apartments stood there.' A 1978 aerial map confirms open farmland behind Elm School. What community change do both sources support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 2024 interview, retired grocer Mr. Alvarez recalls: 'When I opened my corner store in 1979, farm fields stretched behind Elm School; by 1998, four blocks of apartments stood there.' A 1978 aerial map confirms open farmland behind Elm School. What community change do both sources support? Answer with a single key word, number, tap, or card choice.",
-    "In a 2024 interview, retired grocer Mr. Alvarez recalls: 'When I opened my corner store in 1979, farm fields stretched behind Elm School; by 1998, four blocks of apartments stood there.' A 1978 aerial map confirms open farmland behind Elm School. What community change do both sources support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current town maps, dated street photographs, and local interview excerpts on the desk, in a 2024 interview, retired grocer Mr. Alvarez recalls: 'When I opened my corner store in 1979, farm fields stretched behind Elm School; by 1998, four blocks of apartments stood there.' A 1978 aerial map confirms open farmland behind Elm School. What community change do both sources support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-community-change-match", title: "Explain a change in a community: sort and match",
     skillId: S_aivoGeography3ExplainCommunityChange, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-community-change"],
@@ -521,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Match each dated community source to the type of geographic change it directly documents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each dated community source to the type of geographic change it directly documents. Tap, slide, or name each matching pair.",
-    "Match each dated community source to the type of geographic change it directly documents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired historical and current town maps, dated street photographs, and local interview excerpts on the desk, match each dated community source to the type of geographic change it directly documents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-community-change-check", title: "Explain a change in a community: formative check",
     skillId: S_aivoGeography3ExplainCommunityChange, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-community-change","rubric-cards"],
@@ -533,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "A student says, 'Our town has way more shops now than fifty years ago.' Which step gives credible geographic evidence for that statement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student says, 'Our town has way more shops now than fifty years ago.' Which step gives credible geographic evidence for that statement? Answer with a single key word, number, tap, or card choice.",
-    "A student says, 'Our town has way more shops now than fifty years ago.' Which step gives credible geographic evidence for that statement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current town maps, dated street photographs, and local interview excerpts on the desk, a student says, 'Our town has way more shops now than fifty years ago.' Which step gives credible geographic evidence for that statement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-community-change-reteach", title: "Explain a change in a community: another way in",
     skillId: S_aivoGeography3ExplainCommunityChange, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-explain-community-change","steps"],
@@ -544,10 +471,8 @@ const activities: Activity[] = [
   }, [
     "To spot real community change without getting confused, anchor your eyes on one landmark that stayed in the same place—like a river bend, a main avenue, or an older school building. Put your left finger on that landmark in the older map or photo and check its year. Put your right finger on the exact same landmark in the newer map or photo. Now ask two questions: what was right next to my finger in the earlier year, and what is in that exact spot in the newer year? Naming both dates and both features gives a complete explanation. Follow the worked example step by step; replay or pause any part before continuing.",
     "To spot real community change without getting confused, anchor your eyes on one landmark that stayed in the same place—like a river bend, a main avenue, or an older school building. Put your left finger on that landmark in the older map or photo and check its year. Put your right finger on the exact same landmark in the newer map or photo. Now ask two questions: what was right next to my finger in the earlier year, and what is in that exact spot in the newer year? Naming both dates and both features gives a complete explanation. Listen or read along; use a key word, tap, or card when ready.",
-    "To spot real community change without getting confused, anchor your eyes on one landmark that stayed in the same place—like a river bend, a main avenue, or an older school building. Put your left finger on that landmark in the older map or photo and check its year. Put your right finger on the exact same landmark in the newer map or photo. Now ask two questions: what was right next to my finger in the earlier year, and what is in that exact spot in the newer year? Naming both dates and both features gives a complete explanation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired historical and current town maps, dated street photographs, and local interview excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: To spot real community change without getting confused, anchor your eyes on one landmark that stayed in the same place—like a river bend, a main avenue, or an older school building. Put your left finger on that landmark in the older map or photo and check its year. Put your right finger on the exact same landmark in the newer map or photo. Now ask two questions: what was right next to my finger in the earlier year, and what is in that exact spot in the newer year? Naming both dates and both features gives a complete explanation.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-community-change-transfer", title: "Explain a change in a community: at a local history museum exhibit",
     skillId: S_aivoGeography3ExplainCommunityChange, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -557,10 +482,8 @@ const activities: Activity[] = [
   }, [
     "At the museum, you compare an 1895 streetcar route map with today's transit map of the same city center. The 1895 map shows horse-drawn streetcars stopping at the central market, while today's map shows electric light-rail tracks serving the same market plus an airport line. What does this pair of maps show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the museum, you compare an 1895 streetcar route map with today's transit map of the same city center. The 1895 map shows horse-drawn streetcars stopping at the central market, while today's map shows electric light-rail tracks serving the same market plus an airport line. What does this pair of maps show? Answer with a single key word, number, tap, or card choice.",
-    "At the museum, you compare an 1895 streetcar route map with today's transit map of the same city center. The 1895 map shows horse-drawn streetcars stopping at the central market, while today's map shows electric light-rail tracks serving the same market plus an airport line. What does this pair of maps show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current town maps, dated street photographs, and local interview excerpts on the desk, at the museum, you compare an 1895 streetcar route map with today's transit map of the same city center. The 1895 map shows horse-drawn streetcars stopping at the central market, while today's map shows electric light-rail tracks serving the same market plus an airport line. What does this pair of maps show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-community-change-show", title: "Explain a change in a community: show what you know",
     skillId: S_aivoGeography3ExplainCommunityChange, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-community-change","rubric-cards","help-cards"],
@@ -570,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "Look at two dated community maps of Cedar Creek. The 1980 map shows a single wooden footbridge across the creek and an empty quarry to the east. The 2024 map shows a two-lane concrete bridge with bike lanes and a restored wetland nature preserve where the quarry sat. Which explanation accurately cites the evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at two dated community maps of Cedar Creek. The 1980 map shows a single wooden footbridge across the creek and an empty quarry to the east. The 2024 map shows a two-lane concrete bridge with bike lanes and a restored wetland nature preserve where the quarry sat. Which explanation accurately cites the evidence? Answer with a single key word, number, tap, or card choice.",
-    "Look at two dated community maps of Cedar Creek. The 1980 map shows a single wooden footbridge across the creek and an empty quarry to the east. The 2024 map shows a two-lane concrete bridge with bike lanes and a restored wetland nature preserve where the quarry sat. Which explanation accurately cites the evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current town maps, dated street photographs, and local interview excerpts on the desk, look at two dated community maps of Cedar Creek. The 1980 map shows a single wooden footbridge across the creek and an empty quarry to the east. The 2024 map shows a two-lane concrete bridge with bike lanes and a restored wetland nature preserve where the quarry sat. Which explanation accurately cites the evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-dam-changes-instruction", title: "Trace changes above and below a dam: worked example",
     skillId: S_aivoGeography3ExplainDamChanges, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-explain-dam-changes","steps"],
@@ -581,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Building a dam across a flowing river creates major changes both upstream (behind the dam wall) and downstream (below the dam wall). Upstream, trapped water spreads out into a deep lake called a reservoir, which stores drinking water for towns, supplies hydroelectric power, and floods low-lying riverbanks. Downstream, operators can release water steadily to irrigate dry farms and reduce sudden spring floods, though less natural silt reaches downstream fields. For migratory fish like salmon that swim upriver to lay eggs, a solid concrete wall blocks their journey unless engineers add a stepped fish ladder. A complete geographic look weighs changes for people, farms, and wildlife together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Building a dam across a flowing river creates major changes both upstream (behind the dam wall) and downstream (below the dam wall). Upstream, trapped water spreads out into a deep lake called a reservoir, which stores drinking water for towns, supplies hydroelectric power, and floods low-lying riverbanks. Downstream, operators can release water steadily to irrigate dry farms and reduce sudden spring floods, though less natural silt reaches downstream fields. For migratory fish like salmon that swim upriver to lay eggs, a solid concrete wall blocks their journey unless engineers add a stepped fish ladder. A complete geographic look weighs changes for people, farms, and wildlife together. Listen or read along; use a key word, tap, or card when ready.",
-    "Building a dam across a flowing river creates major changes both upstream (behind the dam wall) and downstream (below the dam wall). Upstream, trapped water spreads out into a deep lake called a reservoir, which stores drinking water for towns, supplies hydroelectric power, and floods low-lying riverbanks. Downstream, operators can release water steadily to irrigate dry farms and reduce sudden spring floods, though less natural silt reaches downstream fields. For migratory fish like salmon that swim upriver to lay eggs, a solid concrete wall blocks their journey unless engineers add a stepped fish ladder. A complete geographic look weighs changes for people, farms, and wildlife together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cross-section river-and-dam diagrams, flow arrows, reservoir cards, and stakeholder role cards mirroring the lesson board while reading aloud; no response is required yet. Say: Building a dam across a flowing river creates major changes both upstream (behind the dam wall) and downstream (below the dam wall). Upstream, trapped water spreads out into a deep lake called a reservoir, which stores drinking water for towns, supplies hydroelectric power, and floods low-lying riverbanks. Downstream, operators can release water steadily to irrigate dry farms and reduce sudden spring floods, though less natural silt reaches downstream fields. For migratory fish like salmon that swim upriver to lay eggs, a solid concrete wall blocks their journey unless engineers add a stepped fish ladder. A complete geographic look weighs changes for people, farms, and wildlife together.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-dam-changes-guided", title: "Trace changes above and below a dam: guided practice",
     skillId: S_aivoGeography3ExplainDamChanges, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-explain-dam-changes","steps"],
@@ -593,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "Look at a river diagram showing a newly built concrete dam. Upstream of the wall, a wide blue reservoir has formed; downstream, water flows through a controlled gate and into a farm canal. How does the dam change conditions for downstream farms during a dry summer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a river diagram showing a newly built concrete dam. Upstream of the wall, a wide blue reservoir has formed; downstream, water flows through a controlled gate and into a farm canal. How does the dam change conditions for downstream farms during a dry summer? Answer with a single key word, number, tap, or card choice.",
-    "Look at a river diagram showing a newly built concrete dam. Upstream of the wall, a wide blue reservoir has formed; downstream, water flows through a controlled gate and into a farm canal. How does the dam change conditions for downstream farms during a dry summer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-section river-and-dam diagrams, flow arrows, reservoir cards, and stakeholder role cards on the desk, look at a river diagram showing a newly built concrete dam. Upstream of the wall, a wide blue reservoir has formed; downstream, water flows through a controlled gate and into a farm canal. How does the dam change conditions for downstream farms during a dry summer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-dam-changes-independent", title: "Trace changes above and below a dam: independent check",
     skillId: S_aivoGeography3ExplainDamChanges, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-dam-changes"],
@@ -605,10 +522,8 @@ const activities: Activity[] = [
   }, [
     "Before a dam was built on Silver River, salmon swam sixty miles upstream every autumn to spawn in gravel beds. After the dam closed off the channel, salmon stopped appearing above the dam. Which change best explains what happened and how engineers often address it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a dam was built on Silver River, salmon swam sixty miles upstream every autumn to spawn in gravel beds. After the dam closed off the channel, salmon stopped appearing above the dam. Which change best explains what happened and how engineers often address it? Answer with a single key word, number, tap, or card choice.",
-    "Before a dam was built on Silver River, salmon swam sixty miles upstream every autumn to spawn in gravel beds. After the dam closed off the channel, salmon stopped appearing above the dam. Which change best explains what happened and how engineers often address it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-section river-and-dam diagrams, flow arrows, reservoir cards, and stakeholder role cards on the desk, before a dam was built on Silver River, salmon swam sixty miles upstream every autumn to spawn in gravel beds. After the dam closed off the channel, salmon stopped appearing above the dam. Which change best explains what happened and how engineers often address it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-dam-changes-match", title: "Trace changes above and below a dam: sort and match",
     skillId: S_aivoGeography3ExplainDamChanges, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-dam-changes"],
@@ -622,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "Match each effect of building a river dam to the group or river zone it mainly affects. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each effect of building a river dam to the group or river zone it mainly affects. Tap, slide, or name each matching pair.",
-    "Match each effect of building a river dam to the group or river zone it mainly affects. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful cross-section river-and-dam diagrams, flow arrows, reservoir cards, and stakeholder role cards on the desk, match each effect of building a river dam to the group or river zone it mainly affects. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-dam-changes-check", title: "Trace changes above and below a dam: formative check",
     skillId: S_aivoGeography3ExplainDamChanges, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-dam-changes","rubric-cards"],
@@ -634,10 +547,8 @@ const activities: Activity[] = [
   }, [
     "A town considers building a dam upriver. One resident says, 'A dam only helps everyone with zero drawbacks.' Which geographic detail from a river model challenges that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town considers building a dam upriver. One resident says, 'A dam only helps everyone with zero drawbacks.' Which geographic detail from a river model challenges that claim? Answer with a single key word, number, tap, or card choice.",
-    "A town considers building a dam upriver. One resident says, 'A dam only helps everyone with zero drawbacks.' Which geographic detail from a river model challenges that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-section river-and-dam diagrams, flow arrows, reservoir cards, and stakeholder role cards on the desk, a town considers building a dam upriver. One resident says, 'A dam only helps everyone with zero drawbacks.' Which geographic detail from a river model challenges that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-dam-changes-reteach", title: "Trace changes above and below a dam: another way in",
     skillId: S_aivoGeography3ExplainDamChanges, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-explain-dam-changes","steps"],
@@ -645,10 +556,8 @@ const activities: Activity[] = [
   }, [
     "Draw a simple vertical line across the middle of a river sketch to represent a dam wall, and label the left side Upstream and the right side Downstream. Water flows left to right and piles up against the wall on the Upstream side, creating a deep reservoir lake. On the Downstream side, operators open or narrow the gates to control how much water passes through. Now check three cards one by one: People (stored drinking water, electricity, flood control, yet flooded upstream homes), Farms (steady irrigation canals, yet less natural river mud), and Fish (blocked migration paths unless a fish ladder is installed). Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a simple vertical line across the middle of a river sketch to represent a dam wall, and label the left side Upstream and the right side Downstream. Water flows left to right and piles up against the wall on the Upstream side, creating a deep reservoir lake. On the Downstream side, operators open or narrow the gates to control how much water passes through. Now check three cards one by one: People (stored drinking water, electricity, flood control, yet flooded upstream homes), Farms (steady irrigation canals, yet less natural river mud), and Fish (blocked migration paths unless a fish ladder is installed). Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a simple vertical line across the middle of a river sketch to represent a dam wall, and label the left side Upstream and the right side Downstream. Water flows left to right and piles up against the wall on the Upstream side, creating a deep reservoir lake. On the Downstream side, operators open or narrow the gates to control how much water passes through. Now check three cards one by one: People (stored drinking water, electricity, flood control, yet flooded upstream homes), Farms (steady irrigation canals, yet less natural river mud), and Fish (blocked migration paths unless a fish ladder is installed). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cross-section river-and-dam diagrams, flow arrows, reservoir cards, and stakeholder role cards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a simple vertical line across the middle of a river sketch to represent a dam wall, and label the left side Upstream and the right side Downstream. Water flows left to right and piles up against the wall on the Upstream side, creating a deep reservoir lake. On the Downstream side, operators open or narrow the gates to control how much water passes through. Now check three cards one by one: People (stored drinking water, electricity, flood control, yet flooded upstream homes), Farms (steady irrigation canals, yet less natural river mud), and Fish (blocked migration paths unless a fish ladder is installed).",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-dam-changes-transfer", title: "Trace changes above and below a dam: at a watershed town hall model",
     skillId: S_aivoGeography3ExplainDamChanges, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -658,10 +567,8 @@ const activities: Activity[] = [
   }, [
     "At a community meeting, planners display a river model of a proposed dam on Clear Creek. The diagram shows a reservoir lake covering a lowland trail upstream, a spillway feeding a city water pipe, and no fish passage on the blueprint. Which three-part summary accurately traces the effects for people, farms, and fish? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a community meeting, planners display a river model of a proposed dam on Clear Creek. The diagram shows a reservoir lake covering a lowland trail upstream, a spillway feeding a city water pipe, and no fish passage on the blueprint. Which three-part summary accurately traces the effects for people, farms, and fish? Answer with a single key word, number, tap, or card choice.",
-    "At a community meeting, planners display a river model of a proposed dam on Clear Creek. The diagram shows a reservoir lake covering a lowland trail upstream, a spillway feeding a city water pipe, and no fish passage on the blueprint. Which three-part summary accurately traces the effects for people, farms, and fish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-section river-and-dam diagrams, flow arrows, reservoir cards, and stakeholder role cards on the desk, at a community meeting, planners display a river model of a proposed dam on Clear Creek. The diagram shows a reservoir lake covering a lowland trail upstream, a spillway feeding a city water pipe, and no fish passage on the blueprint. Which three-part summary accurately traces the effects for people, farms, and fish? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-dam-changes-show", title: "Trace changes above and below a dam: show what you know",
     skillId: S_aivoGeography3ExplainDamChanges, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-dam-changes","rubric-cards","help-cards"],
@@ -671,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "Examine a labeled river-and-dam cross-section showing a deep reservoir above the wall, a hydroelectric powerhouse, a side irrigation gate below the wall, and a fish ladder beside the spillway. Which explanation accurately traces how the dam alters the river? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a labeled river-and-dam cross-section showing a deep reservoir above the wall, a hydroelectric powerhouse, a side irrigation gate below the wall, and a fish ladder beside the spillway. Which explanation accurately traces how the dam alters the river? Answer with a single key word, number, tap, or card choice.",
-    "Examine a labeled river-and-dam cross-section showing a deep reservoir above the wall, a hydroelectric powerhouse, a side irrigation gate below the wall, and a fish ladder beside the spillway. Which explanation accurately traces how the dam alters the river? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-section river-and-dam diagrams, flow arrows, reservoir cards, and stakeholder role cards on the desk, examine a labeled river-and-dam cross-section showing a deep reservoir above the wall, a hydroelectric powerhouse, a side irrigation gate below the wall, and a fish ladder beside the spillway. Which explanation accurately traces how the dam alters the river? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-river-shaping-instruction", title: "Connect river movement to valleys and deltas: worked example",
     skillId: S_aivoGeography3ExplainRiverShaping, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-explain-river-shaping","steps"],
@@ -682,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "Moving river water is a patient sculptor that both removes earth and builds new land. High on a steep slope, swiftly flowing water carries gritty sand and pebbles that scrape away rock and soil—a process called erosion. Over thousands of years, erosion cuts downward to carve steep-sided valleys and deep canyons. When that same river reaches flat lowland and empties into a calm lake or ocean, the current slows down and can no longer carry its load of mud and silt. Dropping that sediment layer by layer is called deposition, which builds a broad, fan-shaped landform called a delta at the river's mouth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Moving river water is a patient sculptor that both removes earth and builds new land. High on a steep slope, swiftly flowing water carries gritty sand and pebbles that scrape away rock and soil—a process called erosion. Over thousands of years, erosion cuts downward to carve steep-sided valleys and deep canyons. When that same river reaches flat lowland and empties into a calm lake or ocean, the current slows down and can no longer carry its load of mud and silt. Dropping that sediment layer by layer is called deposition, which builds a broad, fan-shaped landform called a delta at the river's mouth. Listen or read along; use a key word, tap, or card when ready.",
-    "Moving river water is a patient sculptor that both removes earth and builds new land. High on a steep slope, swiftly flowing water carries gritty sand and pebbles that scrape away rock and soil—a process called erosion. Over thousands of years, erosion cuts downward to carve steep-sided valleys and deep canyons. When that same river reaches flat lowland and empties into a calm lake or ocean, the current slows down and can no longer carry its load of mud and silt. Dropping that sediment layer by layer is called deposition, which builds a broad, fan-shaped landform called a delta at the river's mouth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sand-and-water stream tables, sequence diagram cards, erosion/deposition labels, and landform photos mirroring the lesson board while reading aloud; no response is required yet. Say: Moving river water is a patient sculptor that both removes earth and builds new land. High on a steep slope, swiftly flowing water carries gritty sand and pebbles that scrape away rock and soil—a process called erosion. Over thousands of years, erosion cuts downward to carve steep-sided valleys and deep canyons. When that same river reaches flat lowland and empties into a calm lake or ocean, the current slows down and can no longer carry its load of mud and silt. Dropping that sediment layer by layer is called deposition, which builds a broad, fan-shaped landform called a delta at the river's mouth.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-river-shaping-guided", title: "Connect river movement to valleys and deltas: guided practice",
     skillId: S_aivoGeography3ExplainRiverShaping, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-explain-river-shaping","steps"],
@@ -694,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "In our stream-table model, water pours down a steep sandy ramp into a flat pan of still water at the bottom. Where does the water erode a narrow valley, and where does it deposit sand into a fan-shaped delta? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In our stream-table model, water pours down a steep sandy ramp into a flat pan of still water at the bottom. Where does the water erode a narrow valley, and where does it deposit sand into a fan-shaped delta? Answer with a single key word, number, tap, or card choice.",
-    "In our stream-table model, water pours down a steep sandy ramp into a flat pan of still water at the bottom. Where does the water erode a narrow valley, and where does it deposit sand into a fan-shaped delta? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sand-and-water stream tables, sequence diagram cards, erosion/deposition labels, and landform photos on the desk, in our stream-table model, water pours down a steep sandy ramp into a flat pan of still water at the bottom. Where does the water erode a narrow valley, and where does it deposit sand into a fan-shaped delta? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-river-shaping-independent", title: "Connect river movement to valleys and deltas: independent check",
     skillId: S_aivoGeography3ExplainRiverShaping, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-river-shaping"],
@@ -706,10 +607,8 @@ const activities: Activity[] = [
   }, [
     "Look at three river sequence cards: Card 1 shows a steep mountain gorge with rushing water; Card 2 shows a winding middle river; Card 3 shows muddy channels fanning out into a calm bay with new mudbars. Which process builds the landform shown on Card 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at three river sequence cards: Card 1 shows a steep mountain gorge with rushing water; Card 2 shows a winding middle river; Card 3 shows muddy channels fanning out into a calm bay with new mudbars. Which process builds the landform shown on Card 3? Answer with a single key word, number, tap, or card choice.",
-    "Look at three river sequence cards: Card 1 shows a steep mountain gorge with rushing water; Card 2 shows a winding middle river; Card 3 shows muddy channels fanning out into a calm bay with new mudbars. Which process builds the landform shown on Card 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sand-and-water stream tables, sequence diagram cards, erosion/deposition labels, and landform photos on the desk, look at three river sequence cards: Card 1 shows a steep mountain gorge with rushing water; Card 2 shows a winding middle river; Card 3 shows muddy channels fanning out into a calm bay with new mudbars. Which process builds the landform shown on Card 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-river-shaping-match", title: "Connect river movement to valleys and deltas: sort and match",
     skillId: S_aivoGeography3ExplainRiverShaping, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-river-shaping"],
@@ -723,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Match each river action or location to whether it represents erosion (wearing away) or deposition (dropping material). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each river action or location to whether it represents erosion (wearing away) or deposition (dropping material). Tap, slide, or name each matching pair.",
-    "Match each river action or location to whether it represents erosion (wearing away) or deposition (dropping material). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sand-and-water stream tables, sequence diagram cards, erosion/deposition labels, and landform photos on the desk, match each river action or location to whether it represents erosion (wearing away) or deposition (dropping material). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-river-shaping-check", title: "Connect river movement to valleys and deltas: formative check",
     skillId: S_aivoGeography3ExplainRiverShaping, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-river-shaping","rubric-cards"],
@@ -735,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "After a heavy rainstorm, a muddy river flows into a quiet reservoir lake and a brown fan of new sand appears right where the stream enters the lake. Why did the sand settle in that exact spot? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a heavy rainstorm, a muddy river flows into a quiet reservoir lake and a brown fan of new sand appears right where the stream enters the lake. Why did the sand settle in that exact spot? Answer with a single key word, number, tap, or card choice.",
-    "After a heavy rainstorm, a muddy river flows into a quiet reservoir lake and a brown fan of new sand appears right where the stream enters the lake. Why did the sand settle in that exact spot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sand-and-water stream tables, sequence diagram cards, erosion/deposition labels, and landform photos on the desk, after a heavy rainstorm, a muddy river flows into a quiet reservoir lake and a brown fan of new sand appears right where the stream enters the lake. Why did the sand settle in that exact spot? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-river-shaping-reteach", title: "Connect river movement to valleys and deltas: another way in",
     skillId: S_aivoGeography3ExplainRiverShaping, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-explain-river-shaping","steps"],
@@ -746,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "Picture carrying a handful of small gravel while jogging briskly versus standing still. When water rushes down a steep hill, it has enough energy to lift and carry sand grains away—remember E for Erosion means Earth exits that spot, carving out a valley. When the river reaches flat ground or enters a calm sea, its energy drops and it lets go of its heavy load—remember D for Deposition means Dirt drops down, building up a delta fan. Follow the slope from steep to flat to predict which landform forms where. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture carrying a handful of small gravel while jogging briskly versus standing still. When water rushes down a steep hill, it has enough energy to lift and carry sand grains away—remember E for Erosion means Earth exits that spot, carving out a valley. When the river reaches flat ground or enters a calm sea, its energy drops and it lets go of its heavy load—remember D for Deposition means Dirt drops down, building up a delta fan. Follow the slope from steep to flat to predict which landform forms where. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture carrying a handful of small gravel while jogging briskly versus standing still. When water rushes down a steep hill, it has enough energy to lift and carry sand grains away—remember E for Erosion means Earth exits that spot, carving out a valley. When the river reaches flat ground or enters a calm sea, its energy drops and it lets go of its heavy load—remember D for Deposition means Dirt drops down, building up a delta fan. Follow the slope from steep to flat to predict which landform forms where. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sand-and-water stream tables, sequence diagram cards, erosion/deposition labels, and landform photos mirroring the lesson board while reading aloud; no response is required yet. Say: Picture carrying a handful of small gravel while jogging briskly versus standing still. When water rushes down a steep hill, it has enough energy to lift and carry sand grains away—remember E for Erosion means Earth exits that spot, carving out a valley. When the river reaches flat ground or enters a calm sea, its energy drops and it lets go of its heavy load—remember D for Deposition means Dirt drops down, building up a delta fan. Follow the slope from steep to flat to predict which landform forms where.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-river-shaping-transfer", title: "Connect river movement to valleys and deltas: examining a satellite river photo",
     skillId: S_aivoGeography3ExplainRiverShaping, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -759,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "A satellite photo of the Mississippi River shows rocky bluffs carved along steep upstream tributaries and a broad triangle of new marshy islands extending into the Gulf of Mexico at the river mouth. Which statement correctly links both landforms to river processes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A satellite photo of the Mississippi River shows rocky bluffs carved along steep upstream tributaries and a broad triangle of new marshy islands extending into the Gulf of Mexico at the river mouth. Which statement correctly links both landforms to river processes? Answer with a single key word, number, tap, or card choice.",
-    "A satellite photo of the Mississippi River shows rocky bluffs carved along steep upstream tributaries and a broad triangle of new marshy islands extending into the Gulf of Mexico at the river mouth. Which statement correctly links both landforms to river processes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sand-and-water stream tables, sequence diagram cards, erosion/deposition labels, and landform photos on the desk, a satellite photo of the Mississippi River shows rocky bluffs carved along steep upstream tributaries and a broad triangle of new marshy islands extending into the Gulf of Mexico at the river mouth. Which statement correctly links both landforms to river processes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-explain-river-shaping-show", title: "Connect river movement to valleys and deltas: show what you know",
     skillId: S_aivoGeography3ExplainRiverShaping, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-explain-river-shaping","rubric-cards","help-cards"],
@@ -772,10 +663,8 @@ const activities: Activity[] = [
   }, [
     "In a four-stage stream sequence, Stage 1 shows a flat sandy hill with a trickle; Stage 2 shows a deeper V-shaped notch on the slope; Stage 3 shows muddy water entering a calm pool; Stage 4 shows a fan-shaped sand apron growing in the pool. Which pair accurately labels the processes at Stages 2 and 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a four-stage stream sequence, Stage 1 shows a flat sandy hill with a trickle; Stage 2 shows a deeper V-shaped notch on the slope; Stage 3 shows muddy water entering a calm pool; Stage 4 shows a fan-shaped sand apron growing in the pool. Which pair accurately labels the processes at Stages 2 and 4? Answer with a single key word, number, tap, or card choice.",
-    "In a four-stage stream sequence, Stage 1 shows a flat sandy hill with a trickle; Stage 2 shows a deeper V-shaped notch on the slope; Stage 3 shows muddy water entering a calm pool; Stage 4 shows a fan-shaped sand apron growing in the pool. Which pair accurately labels the processes at Stages 2 and 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sand-and-water stream tables, sequence diagram cards, erosion/deposition labels, and landform photos on the desk, in a four-stage stream sequence, Stage 1 shows a flat sandy hill with a trickle; Stage 2 shows a deeper V-shaped notch on the slope; Stage 3 shows muddy water entering a calm pool; Stage 4 shows a fan-shaped sand apron growing in the pool. Which pair accurately labels the processes at Stages 2 and 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-group-region-traits-instruction", title: "Group places using a shared feature: worked example",
     skillId: S_aivoGeography3GroupRegionTraits, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-group-region-traits","steps"],
@@ -783,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "A geographic region is a group of places linked by at least one shared characteristic, such as an ocean coastline, a dry climate, or high mountain terrain. To group places fairly, geographers first name the exact rule—for example, 'Places that receive less than 12 inches of rain each year.' Next, we check every place on our table against that exact same rule. Tucson (11 inches), Las Vegas (4 inches), and El Paso (9 inches) all qualify for the Dry Climate Region, whereas Seattle (38 inches) is left out because its rainfall is far higher. Naming both the shared trait and why an excluded place does not fit keeps our region clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "A geographic region is a group of places linked by at least one shared characteristic, such as an ocean coastline, a dry climate, or high mountain terrain. To group places fairly, geographers first name the exact rule—for example, 'Places that receive less than 12 inches of rain each year.' Next, we check every place on our table against that exact same rule. Tucson (11 inches), Las Vegas (4 inches), and El Paso (9 inches) all qualify for the Dry Climate Region, whereas Seattle (38 inches) is left out because its rainfall is far higher. Naming both the shared trait and why an excluded place does not fit keeps our region clear. Listen or read along; use a key word, tap, or card when ready.",
-    "A geographic region is a group of places linked by at least one shared characteristic, such as an ocean coastline, a dry climate, or high mountain terrain. To group places fairly, geographers first name the exact rule—for example, 'Places that receive less than 12 inches of rain each year.' Next, we check every place on our table against that exact same rule. Tucson (11 inches), Las Vegas (4 inches), and El Paso (9 inches) all qualify for the Dry Climate Region, whereas Seattle (38 inches) is left out because its rainfall is far higher. Naming both the shared trait and why an excluded place does not fit keeps our region clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful place attribute cards, regional sorting mats, dry-erase boundary markers, and variable tables mirroring the lesson board while reading aloud; no response is required yet. Say: A geographic region is a group of places linked by at least one shared characteristic, such as an ocean coastline, a dry climate, or high mountain terrain. To group places fairly, geographers first name the exact rule—for example, 'Places that receive less than 12 inches of rain each year.' Next, we check every place on our table against that exact same rule. Tucson (11 inches), Las Vegas (4 inches), and El Paso (9 inches) all qualify for the Dry Climate Region, whereas Seattle (38 inches) is left out because its rainfall is far higher. Naming both the shared trait and why an excluded place does not fit keeps our region clear.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-group-region-traits-guided", title: "Group places using a shared feature: guided practice",
     skillId: S_aivoGeography3GroupRegionTraits, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-group-region-traits","steps"],
@@ -795,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "Check this table of four places: Bayport (ocean coast, 42 in. rain), Saltcliff (ocean coast, 14 in. rain), Harborview (ocean coast, 39 in. rain), and Pinecrest (inland mountains, 45 in. rain). If we define a Coastal Region by the trait 'borders an ocean,' which place must be excluded? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check this table of four places: Bayport (ocean coast, 42 in. rain), Saltcliff (ocean coast, 14 in. rain), Harborview (ocean coast, 39 in. rain), and Pinecrest (inland mountains, 45 in. rain). If we define a Coastal Region by the trait 'borders an ocean,' which place must be excluded? Answer with a single key word, number, tap, or card choice.",
-    "Check this table of four places: Bayport (ocean coast, 42 in. rain), Saltcliff (ocean coast, 14 in. rain), Harborview (ocean coast, 39 in. rain), and Pinecrest (inland mountains, 45 in. rain). If we define a Coastal Region by the trait 'borders an ocean,' which place must be excluded? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place attribute cards, regional sorting mats, dry-erase boundary markers, and variable tables on the desk, check this table of four places: Bayport (ocean coast, 42 in. rain), Saltcliff (ocean coast, 14 in. rain), Harborview (ocean coast, 39 in. rain), and Pinecrest (inland mountains, 45 in. rain). If we define a Coastal Region by the trait 'borders an ocean,' which place must be excluded? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-group-region-traits-independent", title: "Group places using a shared feature: independent check",
     skillId: S_aivoGeography3GroupRegionTraits, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-group-region-traits"],
@@ -807,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "Four towns are listed with their average elevation and yearly snowfall: Summitville (7,200 ft, 140 in. snow), Timberline (6,800 ft, 125 in. snow), Meadowbrook (900 ft, 12 in. snow), and Ridgeline (7,500 ft, 160 in. snow). You group Summitville, Timberline, and Ridgeline into one region. What shared trait defines your group, and which town is excluded? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four towns are listed with their average elevation and yearly snowfall: Summitville (7,200 ft, 140 in. snow), Timberline (6,800 ft, 125 in. snow), Meadowbrook (900 ft, 12 in. snow), and Ridgeline (7,500 ft, 160 in. snow). You group Summitville, Timberline, and Ridgeline into one region. What shared trait defines your group, and which town is excluded? Answer with a single key word, number, tap, or card choice.",
-    "Four towns are listed with their average elevation and yearly snowfall: Summitville (7,200 ft, 140 in. snow), Timberline (6,800 ft, 125 in. snow), Meadowbrook (900 ft, 12 in. snow), and Ridgeline (7,500 ft, 160 in. snow). You group Summitville, Timberline, and Ridgeline into one region. What shared trait defines your group, and which town is excluded? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place attribute cards, regional sorting mats, dry-erase boundary markers, and variable tables on the desk, four towns are listed with their average elevation and yearly snowfall: Summitville (7,200 ft, 140 in. snow), Timberline (6,800 ft, 125 in. snow), Meadowbrook (900 ft, 12 in. snow), and Ridgeline (7,500 ft, 160 in. snow). You group Summitville, Timberline, and Ridgeline into one region. What shared trait defines your group, and which town is excluded? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-group-region-traits-match", title: "Group places using a shared feature: sort and match",
     skillId: S_aivoGeography3GroupRegionTraits, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-group-region-traits"],
@@ -824,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "Match each set of grouped places to the single shared regional trait that links them. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each set of grouped places to the single shared regional trait that links them. Tap, slide, or name each matching pair.",
-    "Match each set of grouped places to the single shared regional trait that links them. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful place attribute cards, regional sorting mats, dry-erase boundary markers, and variable tables on the desk, match each set of grouped places to the single shared regional trait that links them. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-group-region-traits-check", title: "Group places using a shared feature: formative check",
     skillId: S_aivoGeography3GroupRegionTraits, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-group-region-traits","rubric-cards"],
@@ -836,10 +717,8 @@ const activities: Activity[] = [
   }, [
     "A student creates a 'Wet Forest Region' using the rule 'more than 40 inches of rain per year and dense trees.' She places Olympic Peninsula (90 in., dense spruce), Smoky Mountains (55 in., dense oak), and Death Valley (2 in., desert scrub) inside the region. Which fix makes her region accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student creates a 'Wet Forest Region' using the rule 'more than 40 inches of rain per year and dense trees.' She places Olympic Peninsula (90 in., dense spruce), Smoky Mountains (55 in., dense oak), and Death Valley (2 in., desert scrub) inside the region. Which fix makes her region accurate? Answer with a single key word, number, tap, or card choice.",
-    "A student creates a 'Wet Forest Region' using the rule 'more than 40 inches of rain per year and dense trees.' She places Olympic Peninsula (90 in., dense spruce), Smoky Mountains (55 in., dense oak), and Death Valley (2 in., desert scrub) inside the region. Which fix makes her region accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place attribute cards, regional sorting mats, dry-erase boundary markers, and variable tables on the desk, a student creates a 'Wet Forest Region' using the rule 'more than 40 inches of rain per year and dense trees.' She places Olympic Peninsula (90 in., dense spruce), Smoky Mountains (55 in., dense oak), and Death Valley (2 in., desert scrub) inside the region. Which fix makes her region accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-group-region-traits-reteach", title: "Group places using a shared feature: another way in",
     skillId: S_aivoGeography3GroupRegionTraits, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-group-region-traits","steps"],
@@ -847,10 +726,8 @@ const activities: Activity[] = [
   }, [
     "Grouping places into a region works just like sorting books onto labeled shelves. First, write your shelf label clearly—only one rule at a time, like 'Has an Ocean Coastline' or 'Averages Under 15 Inches of Rain.' Second, hold up one place card at a time and read ONLY the row that matches your label. If it fits the rule, place it inside the region circle; if it does not fit, set it outside the circle as an excluded place. Checking every card against the exact same variable keeps your region honest and clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grouping places into a region works just like sorting books onto labeled shelves. First, write your shelf label clearly—only one rule at a time, like 'Has an Ocean Coastline' or 'Averages Under 15 Inches of Rain.' Second, hold up one place card at a time and read ONLY the row that matches your label. If it fits the rule, place it inside the region circle; if it does not fit, set it outside the circle as an excluded place. Checking every card against the exact same variable keeps your region honest and clear. Listen or read along; use a key word, tap, or card when ready.",
-    "Grouping places into a region works just like sorting books onto labeled shelves. First, write your shelf label clearly—only one rule at a time, like 'Has an Ocean Coastline' or 'Averages Under 15 Inches of Rain.' Second, hold up one place card at a time and read ONLY the row that matches your label. If it fits the rule, place it inside the region circle; if it does not fit, set it outside the circle as an excluded place. Checking every card against the exact same variable keeps your region honest and clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful place attribute cards, regional sorting mats, dry-erase boundary markers, and variable tables mirroring the lesson board while reading aloud; no response is required yet. Say: Grouping places into a region works just like sorting books onto labeled shelves. First, write your shelf label clearly—only one rule at a time, like 'Has an Ocean Coastline' or 'Averages Under 15 Inches of Rain.' Second, hold up one place card at a time and read ONLY the row that matches your label. If it fits the rule, place it inside the region circle; if it does not fit, set it outside the circle as an excluded place. Checking every card against the exact same variable keeps your region honest and clear.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-group-region-traits-transfer", title: "Group places using a shared feature: organizing a state travel guide",
     skillId: S_aivoGeography3GroupRegionTraits, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -860,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "An editor wants one guide chapter for 'Great Lakes Shoreline Towns.' The candidate table lists Marquette (Lake Superior shore), Erie (Lake Erie shore), Duluth (Lake Superior shore), and Omaha (Missouri River plains, 400 miles from any Great Lake). Which grouping fits the chapter's regional trait? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An editor wants one guide chapter for 'Great Lakes Shoreline Towns.' The candidate table lists Marquette (Lake Superior shore), Erie (Lake Erie shore), Duluth (Lake Superior shore), and Omaha (Missouri River plains, 400 miles from any Great Lake). Which grouping fits the chapter's regional trait? Answer with a single key word, number, tap, or card choice.",
-    "An editor wants one guide chapter for 'Great Lakes Shoreline Towns.' The candidate table lists Marquette (Lake Superior shore), Erie (Lake Erie shore), Duluth (Lake Superior shore), and Omaha (Missouri River plains, 400 miles from any Great Lake). Which grouping fits the chapter's regional trait? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place attribute cards, regional sorting mats, dry-erase boundary markers, and variable tables on the desk, an editor wants one guide chapter for 'Great Lakes Shoreline Towns.' The candidate table lists Marquette (Lake Superior shore), Erie (Lake Erie shore), Duluth (Lake Superior shore), and Omaha (Missouri River plains, 400 miles from any Great Lake). Which grouping fits the chapter's regional trait? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-group-region-traits-show", title: "Group places using a shared feature: show what you know",
     skillId: S_aivoGeography3GroupRegionTraits, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-group-region-traits","rubric-cards","help-cards"],
@@ -873,10 +748,8 @@ const activities: Activity[] = [
   }, [
     "Look at a five-town dataset: Mesa Verde (9 in. rain, rocky canyon), Red Rock (7 in. rain, desert flat), Sun Valley (10 in. rain, sandy basin), Fernwood (52 in. rain, coastal forest), and Canyon Rim (8 in. rain, dry plateau). Which response correctly defines a Dry Climate Region from this table? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a five-town dataset: Mesa Verde (9 in. rain, rocky canyon), Red Rock (7 in. rain, desert flat), Sun Valley (10 in. rain, sandy basin), Fernwood (52 in. rain, coastal forest), and Canyon Rim (8 in. rain, dry plateau). Which response correctly defines a Dry Climate Region from this table? Answer with a single key word, number, tap, or card choice.",
-    "Look at a five-town dataset: Mesa Verde (9 in. rain, rocky canyon), Red Rock (7 in. rain, desert flat), Sun Valley (10 in. rain, sandy basin), Fernwood (52 in. rain, coastal forest), and Canyon Rim (8 in. rain, dry plateau). Which response correctly defines a Dry Climate Region from this table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place attribute cards, regional sorting mats, dry-erase boundary markers, and variable tables on the desk, look at a five-town dataset: Mesa Verde (9 in. rain, rocky canyon), Red Rock (7 in. rain, desert flat), Sun Valley (10 in. rain, sandy basin), Fernwood (52 in. rain, coastal forest), and Canyon Rim (8 in. rain, dry plateau). Which response correctly defines a Dry Climate Region from this table? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-lay-out-event-instruction", title: "Lay out stations for a class event: worked example",
     skillId: S_aivoGeography3LayOutEvent, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-lay-out-event","steps"],
@@ -884,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "Planning where stations belong on a room or yard map is practical geography in action. Before placing a single table, check fixed map clues: entrance ramps, emergency exits, electrical outlets, sinks, and wide walkways so students using wheelchairs, walkers, or strollers can roll smoothly between every stop. For a class geography fair, placing the welcome sign-in desk near the main accessible entrance guides visitors inside without crowding the doorway. Putting the water-table river model near the floor drain and sink prevents slippery puddles across the main aisle, while placing the quiet map-reading nook away from the noisy drum display helps everyone concentrate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Planning where stations belong on a room or yard map is practical geography in action. Before placing a single table, check fixed map clues: entrance ramps, emergency exits, electrical outlets, sinks, and wide walkways so students using wheelchairs, walkers, or strollers can roll smoothly between every stop. For a class geography fair, placing the welcome sign-in desk near the main accessible entrance guides visitors inside without crowding the doorway. Putting the water-table river model near the floor drain and sink prevents slippery puddles across the main aisle, while placing the quiet map-reading nook away from the noisy drum display helps everyone concentrate. Listen or read along; use a key word, tap, or card when ready.",
-    "Planning where stations belong on a room or yard map is practical geography in action. Before placing a single table, check fixed map clues: entrance ramps, emergency exits, electrical outlets, sinks, and wide walkways so students using wheelchairs, walkers, or strollers can roll smoothly between every stop. For a class geography fair, placing the welcome sign-in desk near the main accessible entrance guides visitors inside without crowding the doorway. Putting the water-table river model near the floor drain and sink prevents slippery puddles across the main aisle, while placing the quiet map-reading nook away from the noisy drum display helps everyone concentrate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom and courtyard floor-plan maps, movable station tokens, accessibility route strips, and safety icons mirroring the lesson board while reading aloud; no response is required yet. Say: Planning where stations belong on a room or yard map is practical geography in action. Before placing a single table, check fixed map clues: entrance ramps, emergency exits, electrical outlets, sinks, and wide walkways so students using wheelchairs, walkers, or strollers can roll smoothly between every stop. For a class geography fair, placing the welcome sign-in desk near the main accessible entrance guides visitors inside without crowding the doorway. Putting the water-table river model near the floor drain and sink prevents slippery puddles across the main aisle, while placing the quiet map-reading nook away from the noisy drum display helps everyone concentrate.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-lay-out-event-guided", title: "Lay out stations for a class event: guided practice",
     skillId: S_aivoGeography3LayOutEvent, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-lay-out-event","steps"],
@@ -896,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "Look at a gym floor plan for Family Geography Night. The main ramp door is on the south wall, the emergency exit is on the north wall, a sink sits in the northeast corner, and electrical outlets line the west wall. Where should you place the muddy stream-table station, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a gym floor plan for Family Geography Night. The main ramp door is on the south wall, the emergency exit is on the north wall, a sink sits in the northeast corner, and electrical outlets line the west wall. Where should you place the muddy stream-table station, and why? Answer with a single key word, number, tap, or card choice.",
-    "Look at a gym floor plan for Family Geography Night. The main ramp door is on the south wall, the emergency exit is on the north wall, a sink sits in the northeast corner, and electrical outlets line the west wall. Where should you place the muddy stream-table station, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom and courtyard floor-plan maps, movable station tokens, accessibility route strips, and safety icons on the desk, look at a gym floor plan for Family Geography Night. The main ramp door is on the south wall, the emergency exit is on the north wall, a sink sits in the northeast corner, and electrical outlets line the west wall. Where should you place the muddy stream-table station, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-lay-out-event-independent", title: "Lay out stations for a class event: independent check",
     skillId: S_aivoGeography3LayOutEvent, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-lay-out-event"],
@@ -908,10 +777,8 @@ const activities: Activity[] = [
   }, [
     "You are placing three stations in a courtyard with a wide paved perimeter path, a sunny grassy lawn, and a shaded pavilion with outlets. Station 1 is an audio-story listening table; Station 2 is a chalk compass-rose activity; Station 3 is a sun-shadow sundial demo. Which placement uses the yard's physical clues best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are placing three stations in a courtyard with a wide paved perimeter path, a sunny grassy lawn, and a shaded pavilion with outlets. Station 1 is an audio-story listening table; Station 2 is a chalk compass-rose activity; Station 3 is a sun-shadow sundial demo. Which placement uses the yard's physical clues best? Answer with a single key word, number, tap, or card choice.",
-    "You are placing three stations in a courtyard with a wide paved perimeter path, a sunny grassy lawn, and a shaded pavilion with outlets. Station 1 is an audio-story listening table; Station 2 is a chalk compass-rose activity; Station 3 is a sun-shadow sundial demo. Which placement uses the yard's physical clues best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom and courtyard floor-plan maps, movable station tokens, accessibility route strips, and safety icons on the desk, you are placing three stations in a courtyard with a wide paved perimeter path, a sunny grassy lawn, and a shaded pavilion with outlets. Station 1 is an audio-story listening table; Station 2 is a chalk compass-rose activity; Station 3 is a sun-shadow sundial demo. Which placement uses the yard's physical clues best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-lay-out-event-match", title: "Lay out stations for a class event: sort and match",
     skillId: S_aivoGeography3LayOutEvent, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-lay-out-event"],
@@ -925,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "Match each class event station to the room or yard map feature that best supports its placement. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each class event station to the room or yard map feature that best supports its placement. Tap, slide, or name each matching pair.",
-    "Match each class event station to the room or yard map feature that best supports its placement. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful classroom and courtyard floor-plan maps, movable station tokens, accessibility route strips, and safety icons on the desk, match each class event station to the room or yard map feature that best supports its placement. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-lay-out-event-check", title: "Lay out stations for a class event: formative check",
     skillId: S_aivoGeography3LayOutEvent, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-lay-out-event","rubric-cards"],
@@ -937,10 +802,8 @@ const activities: Activity[] = [
   }, [
     "On a draft room map for a school fair, a team places the craft table tightly against the only ramp leading into the auditorium, leaving just 18 inches of space. What is the strongest geographic reason to move that table? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a draft room map for a school fair, a team places the craft table tightly against the only ramp leading into the auditorium, leaving just 18 inches of space. What is the strongest geographic reason to move that table? Answer with a single key word, number, tap, or card choice.",
-    "On a draft room map for a school fair, a team places the craft table tightly against the only ramp leading into the auditorium, leaving just 18 inches of space. What is the strongest geographic reason to move that table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom and courtyard floor-plan maps, movable station tokens, accessibility route strips, and safety icons on the desk, on a draft room map for a school fair, a team places the craft table tightly against the only ramp leading into the auditorium, leaving just 18 inches of space. What is the strongest geographic reason to move that table? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-lay-out-event-reteach", title: "Lay out stations for a class event: another way in",
     skillId: S_aivoGeography3LayOutEvent, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-lay-out-event","steps"],
@@ -948,10 +811,8 @@ const activities: Activity[] = [
   }, [
     "Treat a room or yard map like a mini city plan with three checks: Access, Resources, and Safety. First, trace a wide, unbroken walkway from the main entrance to every station and out to every emergency exit—nothing may sit on that safety path. Second, mark fixed utilities like sinks, outlets, shade, or sunlight. Third, drop each station token beside the utility it needs while keeping noisy spots away from quiet spots. If a visitor using a wheelchair can visit all three stations comfortably without squeezing past hazards, your layout succeeds. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a room or yard map like a mini city plan with three checks: Access, Resources, and Safety. First, trace a wide, unbroken walkway from the main entrance to every station and out to every emergency exit—nothing may sit on that safety path. Second, mark fixed utilities like sinks, outlets, shade, or sunlight. Third, drop each station token beside the utility it needs while keeping noisy spots away from quiet spots. If a visitor using a wheelchair can visit all three stations comfortably without squeezing past hazards, your layout succeeds. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a room or yard map like a mini city plan with three checks: Access, Resources, and Safety. First, trace a wide, unbroken walkway from the main entrance to every station and out to every emergency exit—nothing may sit on that safety path. Second, mark fixed utilities like sinks, outlets, shade, or sunlight. Third, drop each station token beside the utility it needs while keeping noisy spots away from quiet spots. If a visitor using a wheelchair can visit all three stations comfortably without squeezing past hazards, your layout succeeds. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom and courtyard floor-plan maps, movable station tokens, accessibility route strips, and safety icons mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a room or yard map like a mini city plan with three checks: Access, Resources, and Safety. First, trace a wide, unbroken walkway from the main entrance to every station and out to every emergency exit—nothing may sit on that safety path. Second, mark fixed utilities like sinks, outlets, shade, or sunlight. Third, drop each station token beside the utility it needs while keeping noisy spots away from quiet spots. If a visitor using a wheelchair can visit all three stations comfortably without squeezing past hazards, your layout succeeds.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-lay-out-event-transfer", title: "Lay out stations for a class event: setting up an outdoor field day",
     skillId: S_aivoGeography3LayOutEvent, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -961,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "For a schoolyard Geography Field Day, you must place a water-refill station, a map-puzzle shade tent, and a giant painted US map game on the playground map. The drinking fountain is near the east fence, a large oak tree shades the west grass, and wide open blacktop fills the center. Which layout works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For a schoolyard Geography Field Day, you must place a water-refill station, a map-puzzle shade tent, and a giant painted US map game on the playground map. The drinking fountain is near the east fence, a large oak tree shades the west grass, and wide open blacktop fills the center. Which layout works best? Answer with a single key word, number, tap, or card choice.",
-    "For a schoolyard Geography Field Day, you must place a water-refill station, a map-puzzle shade tent, and a giant painted US map game on the playground map. The drinking fountain is near the east fence, a large oak tree shades the west grass, and wide open blacktop fills the center. Which layout works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom and courtyard floor-plan maps, movable station tokens, accessibility route strips, and safety icons on the desk, for a schoolyard Geography Field Day, you must place a water-refill station, a map-puzzle shade tent, and a giant painted US map game on the playground map. The drinking fountain is near the east fence, a large oak tree shades the west grass, and wide open blacktop fills the center. Which layout works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-lay-out-event-show", title: "Lay out stations for a class event: show what you know",
     skillId: S_aivoGeography3LayOutEvent, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-lay-out-event","rubric-cards","help-cards"],
@@ -974,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "Review three proposed layouts for a three-station museum walk in a school multipurpose room with a south accessible entrance, a north fire exit, west wall outlets, and an east washbasin. Which layout satisfies access, resource, and safety clues? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review three proposed layouts for a three-station museum walk in a school multipurpose room with a south accessible entrance, a north fire exit, west wall outlets, and an east washbasin. Which layout satisfies access, resource, and safety clues? Answer with a single key word, number, tap, or card choice.",
-    "Review three proposed layouts for a three-station museum walk in a school multipurpose room with a south accessible entrance, a north fire exit, west wall outlets, and an east washbasin. Which layout satisfies access, resource, and safety clues? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom and courtyard floor-plan maps, movable station tokens, accessibility route strips, and safety icons on the desk, review three proposed layouts for a three-station museum walk in a school multipurpose room with a south accessible entrance, a north fire exit, west wall outlets, and an east washbasin. Which layout satisfies access, resource, and safety clues? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-community-land-use-instruction", title: "Place daily activities on a community map: worked example",
     skillId: S_aivoGeography3MapCommunityLandUse, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-map-community-land-use","steps"],
@@ -985,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "When you look down on a town from above, land is organized by how people use it—called land use. Residential areas hold houses and apartments; commercial areas hold shops, cafes, and offices; agricultural areas hold crop fields and pastures; and recreational areas hold parks and playgrounds. By marking each land use on a community map and overlaying bus lines, crosswalks, or foot-traffic counts, geographers can identify the busiest hub. Usually the busiest spot sits where main roads, sidewalks, and transit routes intersect beside dense shops and community services, rather than out along a quiet dead-end farm lane. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you look down on a town from above, land is organized by how people use it—called land use. Residential areas hold houses and apartments; commercial areas hold shops, cafes, and offices; agricultural areas hold crop fields and pastures; and recreational areas hold parks and playgrounds. By marking each land use on a community map and overlaying bus lines, crosswalks, or foot-traffic counts, geographers can identify the busiest hub. Usually the busiest spot sits where main roads, sidewalks, and transit routes intersect beside dense shops and community services, rather than out along a quiet dead-end farm lane. Listen or read along; use a key word, tap, or card when ready.",
-    "When you look down on a town from above, land is organized by how people use it—called land use. Residential areas hold houses and apartments; commercial areas hold shops, cafes, and offices; agricultural areas hold crop fields and pastures; and recreational areas hold parks and playgrounds. By marking each land use on a community map and overlaying bus lines, crosswalks, or foot-traffic counts, geographers can identify the busiest hub. Usually the busiest spot sits where main roads, sidewalks, and transit routes intersect beside dense shops and community services, rather than out along a quiet dead-end farm lane. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community grid maps, land-use symbol tokens (homes, shops, farms, parks), and traffic count tables mirroring the lesson board while reading aloud; no response is required yet. Say: When you look down on a town from above, land is organized by how people use it—called land use. Residential areas hold houses and apartments; commercial areas hold shops, cafes, and offices; agricultural areas hold crop fields and pastures; and recreational areas hold parks and playgrounds. By marking each land use on a community map and overlaying bus lines, crosswalks, or foot-traffic counts, geographers can identify the busiest hub. Usually the busiest spot sits where main roads, sidewalks, and transit routes intersect beside dense shops and community services, rather than out along a quiet dead-end farm lane.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-community-land-use-guided", title: "Place daily activities on a community map: guided practice",
     skillId: S_aivoGeography3MapCommunityLandUse, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-map-community-land-use","steps"],
@@ -997,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "On a community map of Maplewood, Row 1 has wide cornfields, Row 2 has quiet tree-lined houses, Row 3 has Main Street's grocery, bakery, library, and three intersecting bus routes, and Row 4 has a wooded riverside park. A Saturday count records 420 visitors on Main Street, 95 in the park, 40 on residential lanes, and 12 by the cornfields. Which area is busiest, and what map clue supports it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a community map of Maplewood, Row 1 has wide cornfields, Row 2 has quiet tree-lined houses, Row 3 has Main Street's grocery, bakery, library, and three intersecting bus routes, and Row 4 has a wooded riverside park. A Saturday count records 420 visitors on Main Street, 95 in the park, 40 on residential lanes, and 12 by the cornfields. Which area is busiest, and what map clue supports it? Answer with a single key word, number, tap, or card choice.",
-    "On a community map of Maplewood, Row 1 has wide cornfields, Row 2 has quiet tree-lined houses, Row 3 has Main Street's grocery, bakery, library, and three intersecting bus routes, and Row 4 has a wooded riverside park. A Saturday count records 420 visitors on Main Street, 95 in the park, 40 on residential lanes, and 12 by the cornfields. Which area is busiest, and what map clue supports it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community grid maps, land-use symbol tokens (homes, shops, farms, parks), and traffic count tables on the desk, on a community map of Maplewood, Row 1 has wide cornfields, Row 2 has quiet tree-lined houses, Row 3 has Main Street's grocery, bakery, library, and three intersecting bus routes, and Row 4 has a wooded riverside park. A Saturday count records 420 visitors on Main Street, 95 in the park, 40 on residential lanes, and 12 by the cornfields. Which area is busiest, and what map clue supports it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-community-land-use-independent", title: "Place daily activities on a community map: independent check",
     skillId: S_aivoGeography3MapCommunityLandUse, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-map-community-land-use"],
@@ -1009,10 +862,8 @@ const activities: Activity[] = [
   }, [
     "You are adding four symbols to a blank community map: Homes, Shops, Farm, and Park. The map shows rich flat soil at the edge of town, a creek with shade trees near the neighborhood, a central square where four paved avenues meet, and quiet side streets just north of the square. Which placement matches typical community land use? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are adding four symbols to a blank community map: Homes, Shops, Farm, and Park. The map shows rich flat soil at the edge of town, a creek with shade trees near the neighborhood, a central square where four paved avenues meet, and quiet side streets just north of the square. Which placement matches typical community land use? Answer with a single key word, number, tap, or card choice.",
-    "You are adding four symbols to a blank community map: Homes, Shops, Farm, and Park. The map shows rich flat soil at the edge of town, a creek with shade trees near the neighborhood, a central square where four paved avenues meet, and quiet side streets just north of the square. Which placement matches typical community land use? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community grid maps, land-use symbol tokens (homes, shops, farms, parks), and traffic count tables on the desk, you are adding four symbols to a blank community map: Homes, Shops, Farm, and Park. The map shows rich flat soil at the edge of town, a creek with shade trees near the neighborhood, a central square where four paved avenues meet, and quiet side streets just north of the square. Which placement matches typical community land use? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-community-land-use-match", title: "Place daily activities on a community map: sort and match",
     skillId: S_aivoGeography3MapCommunityLandUse, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-map-community-land-use"],
@@ -1026,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "Match each community place to the land-use category it belongs in on a town map. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each community place to the land-use category it belongs in on a town map. Tap, slide, or name each matching pair.",
-    "Match each community place to the land-use category it belongs in on a town map. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful community grid maps, land-use symbol tokens (homes, shops, farms, parks), and traffic count tables on the desk, match each community place to the land-use category it belongs in on a town map. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-community-land-use-check", title: "Place daily activities on a community map: formative check",
     skillId: S_aivoGeography3MapCommunityLandUse, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-map-community-land-use","rubric-cards"],
@@ -1038,10 +887,8 @@ const activities: Activity[] = [
   }, [
     "A student points to the huge farm area on the edge of a community map and claims it must be the busiest spot in town because it takes up the most space. How do route clues and observation counts test that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student points to the huge farm area on the edge of a community map and claims it must be the busiest spot in town because it takes up the most space. How do route clues and observation counts test that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student points to the huge farm area on the edge of a community map and claims it must be the busiest spot in town because it takes up the most space. How do route clues and observation counts test that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community grid maps, land-use symbol tokens (homes, shops, farms, parks), and traffic count tables on the desk, a student points to the huge farm area on the edge of a community map and claims it must be the busiest spot in town because it takes up the most space. How do route clues and observation counts test that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-community-land-use-reteach", title: "Place daily activities on a community map: another way in",
     skillId: S_aivoGeography3MapCommunityLandUse, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-map-community-land-use","steps"],
@@ -1049,10 +896,8 @@ const activities: Activity[] = [
   }, [
     "Imagine coloring a town map with four crayons: yellow for Homes, red for Shops, brown for Farms, and green for Parks. Put green along streams or open neighborhood space for play, brown on wide outer land for growing food, yellow along calm streets for living, and red where main roads and bus stops cross so lots of people can reach stores easily. To find the busiest spot, do not just look for the biggest colored patch—trace where the most road and path lines meet and check any people-count numbers in the legend. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine coloring a town map with four crayons: yellow for Homes, red for Shops, brown for Farms, and green for Parks. Put green along streams or open neighborhood space for play, brown on wide outer land for growing food, yellow along calm streets for living, and red where main roads and bus stops cross so lots of people can reach stores easily. To find the busiest spot, do not just look for the biggest colored patch—trace where the most road and path lines meet and check any people-count numbers in the legend. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine coloring a town map with four crayons: yellow for Homes, red for Shops, brown for Farms, and green for Parks. Put green along streams or open neighborhood space for play, brown on wide outer land for growing food, yellow along calm streets for living, and red where main roads and bus stops cross so lots of people can reach stores easily. To find the busiest spot, do not just look for the biggest colored patch—trace where the most road and path lines meet and check any people-count numbers in the legend. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community grid maps, land-use symbol tokens (homes, shops, farms, parks), and traffic count tables mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine coloring a town map with four crayons: yellow for Homes, red for Shops, brown for Farms, and green for Parks. Put green along streams or open neighborhood space for play, brown on wide outer land for growing food, yellow along calm streets for living, and red where main roads and bus stops cross so lots of people can reach stores easily. To find the busiest spot, do not just look for the biggest colored patch—trace where the most road and path lines meet and check any people-count numbers in the legend.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-community-land-use-transfer", title: "Place daily activities on a community map: reviewing a neighborhood bike-rack map",
     skillId: S_aivoGeography3MapCommunityLandUse, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -1062,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "Town planners want to add twenty new public bike racks in the busiest part of Cedarville. Their land-use and path map shows 310 hourly walkers at Station Plaza (shops + train stop + 4 sidewalks), 65 at Willow Park, 25 on Oak Lane homes, and 8 at North Farm. Where should the racks go first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Town planners want to add twenty new public bike racks in the busiest part of Cedarville. Their land-use and path map shows 310 hourly walkers at Station Plaza (shops + train stop + 4 sidewalks), 65 at Willow Park, 25 on Oak Lane homes, and 8 at North Farm. Where should the racks go first? Answer with a single key word, number, tap, or card choice.",
-    "Town planners want to add twenty new public bike racks in the busiest part of Cedarville. Their land-use and path map shows 310 hourly walkers at Station Plaza (shops + train stop + 4 sidewalks), 65 at Willow Park, 25 on Oak Lane homes, and 8 at North Farm. Where should the racks go first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community grid maps, land-use symbol tokens (homes, shops, farms, parks), and traffic count tables on the desk, town planners want to add twenty new public bike racks in the busiest part of Cedarville. Their land-use and path map shows 310 hourly walkers at Station Plaza (shops + train stop + 4 sidewalks), 65 at Willow Park, 25 on Oak Lane homes, and 8 at North Farm. Where should the racks go first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-community-land-use-show", title: "Place daily activities on a community map: show what you know",
     skillId: S_aivoGeography3MapCommunityLandUse, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-map-community-land-use","rubric-cards","help-cards"],
@@ -1075,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "On a completed land-use model of Brookside, homes line West Street, a wheat farm sits along the north border, a playground park follows South Creek, and shops cluster at Center Crossing where the highway, bus line, and three bike paths meet (510 daily visitors). Which analysis accurately reads this map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a completed land-use model of Brookside, homes line West Street, a wheat farm sits along the north border, a playground park follows South Creek, and shops cluster at Center Crossing where the highway, bus line, and three bike paths meet (510 daily visitors). Which analysis accurately reads this map? Answer with a single key word, number, tap, or card choice.",
-    "On a completed land-use model of Brookside, homes line West Street, a wheat farm sits along the north border, a playground park follows South Creek, and shops cluster at Center Crossing where the highway, bus line, and three bike paths meet (510 daily visitors). Which analysis accurately reads this map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community grid maps, land-use symbol tokens (homes, shops, farms, parks), and traffic count tables on the desk, on a completed land-use model of Brookside, homes line West Street, a wheat farm sits along the north border, a playground park follows South Creek, and shops cluster at Center Crossing where the highway, bus line, and three bike paths meet (510 daily visitors). Which analysis accurately reads this map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-state-landforms-instruction", title: "Locate the main landforms of a state: worked example",
     skillId: S_aivoGeography3MapStateLandforms, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-map-state-landforms","steps"],
@@ -1086,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "A physical relief map shows the shape and height of the land across a state using color shading, contour lines, or raised textures you can feel with your fingertips. Always check the map key before naming a landform! On a typical relief map, green marks low, flat plains or river valleys; yellow and tan mark rolling hills or mid-elevation plateaus; and brown, orange, or purple mark rugged mountain ranges. For example, on a relief map of California, brown ridges along the east trace the high Sierra Nevada mountains, while a long green oval down the middle marks the flat Central Valley. Reading the color or tactile key lets you locate major landforms accurately across any state. Follow the worked example step by step; replay or pause any part before continuing.",
     "A physical relief map shows the shape and height of the land across a state using color shading, contour lines, or raised textures you can feel with your fingertips. Always check the map key before naming a landform! On a typical relief map, green marks low, flat plains or river valleys; yellow and tan mark rolling hills or mid-elevation plateaus; and brown, orange, or purple mark rugged mountain ranges. For example, on a relief map of California, brown ridges along the east trace the high Sierra Nevada mountains, while a long green oval down the middle marks the flat Central Valley. Reading the color or tactile key lets you locate major landforms accurately across any state. Listen or read along; use a key word, tap, or card when ready.",
-    "A physical relief map shows the shape and height of the land across a state using color shading, contour lines, or raised textures you can feel with your fingertips. Always check the map key before naming a landform! On a typical relief map, green marks low, flat plains or river valleys; yellow and tan mark rolling hills or mid-elevation plateaus; and brown, orange, or purple mark rugged mountain ranges. For example, on a relief map of California, brown ridges along the east trace the high Sierra Nevada mountains, while a long green oval down the middle marks the flat Central Valley. Reading the color or tactile key lets you locate major landforms accurately across any state. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful state physical relief maps, raised tactile landform models, elevation color keys, and state landmark tags mirroring the lesson board while reading aloud; no response is required yet. Say: A physical relief map shows the shape and height of the land across a state using color shading, contour lines, or raised textures you can feel with your fingertips. Always check the map key before naming a landform! On a typical relief map, green marks low, flat plains or river valleys; yellow and tan mark rolling hills or mid-elevation plateaus; and brown, orange, or purple mark rugged mountain ranges. For example, on a relief map of California, brown ridges along the east trace the high Sierra Nevada mountains, while a long green oval down the middle marks the flat Central Valley. Reading the color or tactile key lets you locate major landforms accurately across any state.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-state-landforms-guided", title: "Locate the main landforms of a state: guided practice",
     skillId: S_aivoGeography3MapStateLandforms, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-map-state-landforms","steps"],
@@ -1098,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Examine a physical relief map of Colorado. The elevation key shows pale green/yellow for 3,500–5,000 ft plains and dark brown/white for peaks above 10,000 ft. The eastern third of Colorado is shaded pale yellow, and a wide band through central and western Colorado is dark brown with white peaks. Which landforms do those two shaded zones show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a physical relief map of Colorado. The elevation key shows pale green/yellow for 3,500–5,000 ft plains and dark brown/white for peaks above 10,000 ft. The eastern third of Colorado is shaded pale yellow, and a wide band through central and western Colorado is dark brown with white peaks. Which landforms do those two shaded zones show? Answer with a single key word, number, tap, or card choice.",
-    "Examine a physical relief map of Colorado. The elevation key shows pale green/yellow for 3,500–5,000 ft plains and dark brown/white for peaks above 10,000 ft. The eastern third of Colorado is shaded pale yellow, and a wide band through central and western Colorado is dark brown with white peaks. Which landforms do those two shaded zones show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical relief maps, raised tactile landform models, elevation color keys, and state landmark tags on the desk, examine a physical relief map of Colorado. The elevation key shows pale green/yellow for 3,500–5,000 ft plains and dark brown/white for peaks above 10,000 ft. The eastern third of Colorado is shaded pale yellow, and a wide band through central and western Colorado is dark brown with white peaks. Which landforms do those two shaded zones show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-state-landforms-independent", title: "Locate the main landforms of a state: independent check",
     skillId: S_aivoGeography3MapStateLandforms, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-map-state-landforms"],
@@ -1110,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "On a raised tactile relief map of North Carolina, the eastern region feels completely smooth and flat near the ocean, the middle region feels gently rolling, and the far western border has tall, steep ridges. Using the key (smooth = Coastal Plain, rolling = Piedmont hills, tall ridges = Blue Ridge Mountains), where are the Blue Ridge Mountains located? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a raised tactile relief map of North Carolina, the eastern region feels completely smooth and flat near the ocean, the middle region feels gently rolling, and the far western border has tall, steep ridges. Using the key (smooth = Coastal Plain, rolling = Piedmont hills, tall ridges = Blue Ridge Mountains), where are the Blue Ridge Mountains located? Answer with a single key word, number, tap, or card choice.",
-    "On a raised tactile relief map of North Carolina, the eastern region feels completely smooth and flat near the ocean, the middle region feels gently rolling, and the far western border has tall, steep ridges. Using the key (smooth = Coastal Plain, rolling = Piedmont hills, tall ridges = Blue Ridge Mountains), where are the Blue Ridge Mountains located? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical relief maps, raised tactile landform models, elevation color keys, and state landmark tags on the desk, on a raised tactile relief map of North Carolina, the eastern region feels completely smooth and flat near the ocean, the middle region feels gently rolling, and the far western border has tall, steep ridges. Using the key (smooth = Coastal Plain, rolling = Piedmont hills, tall ridges = Blue Ridge Mountains), where are the Blue Ridge Mountains located? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-state-landforms-match", title: "Locate the main landforms of a state: sort and match",
     skillId: S_aivoGeography3MapStateLandforms, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-map-state-landforms"],
@@ -1127,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "Match each physical relief map clue to the state landform it typically represents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each physical relief map clue to the state landform it typically represents. Tap, slide, or name each matching pair.",
-    "Match each physical relief map clue to the state landform it typically represents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful state physical relief maps, raised tactile landform models, elevation color keys, and state landmark tags on the desk, match each physical relief map clue to the state landform it typically represents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-state-landforms-check", title: "Locate the main landforms of a state: formative check",
     skillId: S_aivoGeography3MapStateLandforms, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-map-state-landforms","rubric-cards"],
@@ -1139,10 +972,8 @@ const activities: Activity[] = [
   }, [
     "A student looks at a state physical map and says, 'Green means forest and brown means dry desert everywhere on this map.' Why should the student recheck the map key? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student looks at a state physical map and says, 'Green means forest and brown means dry desert everywhere on this map.' Why should the student recheck the map key? Answer with a single key word, number, tap, or card choice.",
-    "A student looks at a state physical map and says, 'Green means forest and brown means dry desert everywhere on this map.' Why should the student recheck the map key? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical relief maps, raised tactile landform models, elevation color keys, and state landmark tags on the desk, a student looks at a state physical map and says, 'Green means forest and brown means dry desert everywhere on this map.' Why should the student recheck the map key? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-state-landforms-reteach", title: "Locate the main landforms of a state: another way in",
     skillId: S_aivoGeography3MapStateLandforms, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-map-state-landforms","steps"],
@@ -1150,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you open a state landform map, point to the key box in the corner first—never guess what colors mean! Read the key from lowest to highest, like climbing a staircase: sea-level lowlands at the bottom (often green), middle hills or plateaus in the middle (yellow or tan), and mountain ranges at the top (brown or purple). If you are using a raised tactile model, glide your hand slowly from east to west and north to south, noticing where the surface stays flat like a tabletop versus where steep ridges rise under your fingers. Then name both the landform and its compass part of the state. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you open a state landform map, point to the key box in the corner first—never guess what colors mean! Read the key from lowest to highest, like climbing a staircase: sea-level lowlands at the bottom (often green), middle hills or plateaus in the middle (yellow or tan), and mountain ranges at the top (brown or purple). If you are using a raised tactile model, glide your hand slowly from east to west and north to south, noticing where the surface stays flat like a tabletop versus where steep ridges rise under your fingers. Then name both the landform and its compass part of the state. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you open a state landform map, point to the key box in the corner first—never guess what colors mean! Read the key from lowest to highest, like climbing a staircase: sea-level lowlands at the bottom (often green), middle hills or plateaus in the middle (yellow or tan), and mountain ranges at the top (brown or purple). If you are using a raised tactile model, glide your hand slowly from east to west and north to south, noticing where the surface stays flat like a tabletop versus where steep ridges rise under your fingers. Then name both the landform and its compass part of the state. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful state physical relief maps, raised tactile landform models, elevation color keys, and state landmark tags mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you open a state landform map, point to the key box in the corner first—never guess what colors mean! Read the key from lowest to highest, like climbing a staircase: sea-level lowlands at the bottom (often green), middle hills or plateaus in the middle (yellow or tan), and mountain ranges at the top (brown or purple). If you are using a raised tactile model, glide your hand slowly from east to west and north to south, noticing where the surface stays flat like a tabletop versus where steep ridges rise under your fingers. Then name both the landform and its compass part of the state.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-state-landforms-transfer", title: "Locate the main landforms of a state: planning a state road-trip exhibit",
     skillId: S_aivoGeography3MapStateLandforms, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -1163,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "A museum exhibit shows a relief map of Washington State. Its key marks green for lowland valleys, orange-brown for high mountain ranges, and tan for dry elevated plateaus. You see green around Puget Sound in the northwest, a tall orange-brown north-south ridge down the middle (the Cascades), and broad tan land across the east (Columbia Plateau). Which description accurately uses the key? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum exhibit shows a relief map of Washington State. Its key marks green for lowland valleys, orange-brown for high mountain ranges, and tan for dry elevated plateaus. You see green around Puget Sound in the northwest, a tall orange-brown north-south ridge down the middle (the Cascades), and broad tan land across the east (Columbia Plateau). Which description accurately uses the key? Answer with a single key word, number, tap, or card choice.",
-    "A museum exhibit shows a relief map of Washington State. Its key marks green for lowland valleys, orange-brown for high mountain ranges, and tan for dry elevated plateaus. You see green around Puget Sound in the northwest, a tall orange-brown north-south ridge down the middle (the Cascades), and broad tan land across the east (Columbia Plateau). Which description accurately uses the key? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical relief maps, raised tactile landform models, elevation color keys, and state landmark tags on the desk, a museum exhibit shows a relief map of Washington State. Its key marks green for lowland valleys, orange-brown for high mountain ranges, and tan for dry elevated plateaus. You see green around Puget Sound in the northwest, a tall orange-brown north-south ridge down the middle (the Cascades), and broad tan land across the east (Columbia Plateau). Which description accurately uses the key? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-map-state-landforms-show", title: "Locate the main landforms of a state: show what you know",
     skillId: S_aivoGeography3MapStateLandforms, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-map-state-landforms","rubric-cards","help-cards"],
@@ -1176,10 +1003,8 @@ const activities: Activity[] = [
   }, [
     "Using a state physical map of California with an elevation key (green = low valley, dark brown = high mountains, light tan = desert basin), you trace a flat green strip through the middle, a tall dark-brown chain along the east side, and tan basins in the southeast. Which statement correctly locates two named landforms using the key? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using a state physical map of California with an elevation key (green = low valley, dark brown = high mountains, light tan = desert basin), you trace a flat green strip through the middle, a tall dark-brown chain along the east side, and tan basins in the southeast. Which statement correctly locates two named landforms using the key? Answer with a single key word, number, tap, or card choice.",
-    "Using a state physical map of California with an elevation key (green = low valley, dark brown = high mountains, light tan = desert basin), you trace a flat green strip through the middle, a tall dark-brown chain along the east side, and tan basins in the southeast. Which statement correctly locates two named landforms using the key? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical relief maps, raised tactile landform models, elevation color keys, and state landmark tags on the desk, using a state physical map of California with an elevation key (green = low valley, dark brown = high mountains, light tan = desert basin), you trace a flat green strip through the middle, a tall dark-brown chain along the east side, and tan basins in the southeast. Which statement correctly locates two named landforms using the key? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-match-homes-climate-instruction", title: "Link a home feature to local weather: worked example",
     skillId: S_aivoGeography3MatchHomesClimate, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-match-homes-climate","steps"],
@@ -1187,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "People around the world adapt house designs to solve the specific weather challenges of their local climate. In snowy alpine mountains, builders construct steeply pitched roofs so heavy snow slides off instead of crushing the rafters. In hot, dry desert towns, thick adobe or mud-brick walls with small shaded windows block blazing midday heat and hold gentle warmth during chilly desert nights. Along tropical river deltas prone to seasonal monsoon floods, families raise timber houses on sturdy stilts so floodwaters pass safely underneath while breezes cool the floor. Looking at a building's roof, walls, and foundation reveals clues about the climate it handles. Follow the worked example step by step; replay or pause any part before continuing.",
     "People around the world adapt house designs to solve the specific weather challenges of their local climate. In snowy alpine mountains, builders construct steeply pitched roofs so heavy snow slides off instead of crushing the rafters. In hot, dry desert towns, thick adobe or mud-brick walls with small shaded windows block blazing midday heat and hold gentle warmth during chilly desert nights. Along tropical river deltas prone to seasonal monsoon floods, families raise timber houses on sturdy stilts so floodwaters pass safely underneath while breezes cool the floor. Looking at a building's roof, walls, and foundation reveals clues about the climate it handles. Listen or read along; use a key word, tap, or card when ready.",
-    "People around the world adapt house designs to solve the specific weather challenges of their local climate. In snowy alpine mountains, builders construct steeply pitched roofs so heavy snow slides off instead of crushing the rafters. In hot, dry desert towns, thick adobe or mud-brick walls with small shaded windows block blazing midday heat and hold gentle warmth during chilly desert nights. Along tropical river deltas prone to seasonal monsoon floods, families raise timber houses on sturdy stilts so floodwaters pass safely underneath while breezes cool the floor. Looking at a building's roof, walls, and foundation reveals clues about the climate it handles. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful house cross-section diagrams, climate cards (alpine snow, arid desert, river floodplain, humid tropics), and feature tags mirroring the lesson board while reading aloud; no response is required yet. Say: People around the world adapt house designs to solve the specific weather challenges of their local climate. In snowy alpine mountains, builders construct steeply pitched roofs so heavy snow slides off instead of crushing the rafters. In hot, dry desert towns, thick adobe or mud-brick walls with small shaded windows block blazing midday heat and hold gentle warmth during chilly desert nights. Along tropical river deltas prone to seasonal monsoon floods, families raise timber houses on sturdy stilts so floodwaters pass safely underneath while breezes cool the floor. Looking at a building's roof, walls, and foundation reveals clues about the climate it handles.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-match-homes-climate-guided", title: "Link a home feature to local weather: guided practice",
     skillId: S_aivoGeography3MatchHomesClimate, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-match-homes-climate","steps"],
@@ -1199,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "Look at Cross-Section A: a house built with a very steep A-frame metal roof and triple-pane insulated windows. Which climate card matches Cross-Section A, and what problem does the steep roof solve? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Cross-Section A: a house built with a very steep A-frame metal roof and triple-pane insulated windows. Which climate card matches Cross-Section A, and what problem does the steep roof solve? Answer with a single key word, number, tap, or card choice.",
-    "Look at Cross-Section A: a house built with a very steep A-frame metal roof and triple-pane insulated windows. Which climate card matches Cross-Section A, and what problem does the steep roof solve? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful house cross-section diagrams, climate cards (alpine snow, arid desert, river floodplain, humid tropics), and feature tags on the desk, look at Cross-Section A: a house built with a very steep A-frame metal roof and triple-pane insulated windows. Which climate card matches Cross-Section A, and what problem does the steep roof solve? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-match-homes-climate-independent", title: "Link a home feature to local weather: independent check",
     skillId: S_aivoGeography3MatchHomesClimate, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-match-homes-climate"],
@@ -1211,10 +1032,8 @@ const activities: Activity[] = [
   }, [
     "Compare two house diagrams for a river-delta village that experiences five feet of seasonal floodwater during summer monsoons. Design 1 has a basement dug underground. Design 2 stands on eight-foot concrete and timber stilts with wide overhanging eaves. Which design fits this climate and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two house diagrams for a river-delta village that experiences five feet of seasonal floodwater during summer monsoons. Design 1 has a basement dug underground. Design 2 stands on eight-foot concrete and timber stilts with wide overhanging eaves. Which design fits this climate and why? Answer with a single key word, number, tap, or card choice.",
-    "Compare two house diagrams for a river-delta village that experiences five feet of seasonal floodwater during summer monsoons. Design 1 has a basement dug underground. Design 2 stands on eight-foot concrete and timber stilts with wide overhanging eaves. Which design fits this climate and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful house cross-section diagrams, climate cards (alpine snow, arid desert, river floodplain, humid tropics), and feature tags on the desk, compare two house diagrams for a river-delta village that experiences five feet of seasonal floodwater during summer monsoons. Design 1 has a basement dug underground. Design 2 stands on eight-foot concrete and timber stilts with wide overhanging eaves. Which design fits this climate and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-match-homes-climate-match", title: "Link a home feature to local weather: sort and match",
     skillId: S_aivoGeography3MatchHomesClimate, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-match-homes-climate"],
@@ -1228,10 +1047,8 @@ const activities: Activity[] = [
   }, [
     "Match each house design feature to the local climate challenge it helps solve. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each house design feature to the local climate challenge it helps solve. Tap, slide, or name each matching pair.",
-    "Match each house design feature to the local climate challenge it helps solve. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful house cross-section diagrams, climate cards (alpine snow, arid desert, river floodplain, humid tropics), and feature tags on the desk, match each house design feature to the local climate challenge it helps solve. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-match-homes-climate-check", title: "Link a home feature to local weather: formative check",
     skillId: S_aivoGeography3MatchHomesClimate, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-match-homes-climate","rubric-cards"],
@@ -1240,10 +1057,8 @@ const activities: Activity[] = [
   }, [
     "Why do traditional homes in hot, dry desert regions often have flat roofs and light-colored thick walls instead of dark metal steep roofs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do traditional homes in hot, dry desert regions often have flat roofs and light-colored thick walls instead of dark metal steep roofs? Answer with a single key word, number, tap, or card choice.",
-    "Why do traditional homes in hot, dry desert regions often have flat roofs and light-colored thick walls instead of dark metal steep roofs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful house cross-section diagrams, climate cards (alpine snow, arid desert, river floodplain, humid tropics), and feature tags on the desk, why do traditional homes in hot, dry desert regions often have flat roofs and light-colored thick walls instead of dark metal steep roofs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-match-homes-climate-reteach", title: "Link a home feature to local weather: another way in",
     skillId: S_aivoGeography3MatchHomesClimate, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-match-homes-climate","steps"],
@@ -1251,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "To match a house to its climate, play detective on three parts of the building: the Roof, the Walls, and the Base. Ask what weather trouble each part fights! A super-steep roof fights heavy snow weight. Thick earth or stone walls with small windows fight scorching desert sun. Open shutters and big porch roofs fight sticky tropical heat and driving rain. Tall stilts under the base fight rising floodwater. Once you name the weather problem and the building part that blocks it, you have a solid geographic reason. Follow the worked example step by step; replay or pause any part before continuing.",
     "To match a house to its climate, play detective on three parts of the building: the Roof, the Walls, and the Base. Ask what weather trouble each part fights! A super-steep roof fights heavy snow weight. Thick earth or stone walls with small windows fight scorching desert sun. Open shutters and big porch roofs fight sticky tropical heat and driving rain. Tall stilts under the base fight rising floodwater. Once you name the weather problem and the building part that blocks it, you have a solid geographic reason. Listen or read along; use a key word, tap, or card when ready.",
-    "To match a house to its climate, play detective on three parts of the building: the Roof, the Walls, and the Base. Ask what weather trouble each part fights! A super-steep roof fights heavy snow weight. Thick earth or stone walls with small windows fight scorching desert sun. Open shutters and big porch roofs fight sticky tropical heat and driving rain. Tall stilts under the base fight rising floodwater. Once you name the weather problem and the building part that blocks it, you have a solid geographic reason. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful house cross-section diagrams, climate cards (alpine snow, arid desert, river floodplain, humid tropics), and feature tags mirroring the lesson board while reading aloud; no response is required yet. Say: To match a house to its climate, play detective on three parts of the building: the Roof, the Walls, and the Base. Ask what weather trouble each part fights! A super-steep roof fights heavy snow weight. Thick earth or stone walls with small windows fight scorching desert sun. Open shutters and big porch roofs fight sticky tropical heat and driving rain. Tall stilts under the base fight rising floodwater. Once you name the weather problem and the building part that blocks it, you have a solid geographic reason.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-match-homes-climate-transfer", title: "Link a home feature to local weather: designing a field-station cabin",
     skillId: S_aivoGeography3MatchHomesClimate, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -1264,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "Scientists are building a small weather station in a hot, humid rainforest with daily downpours and sticky air. Which pair of architectural features best suits this environment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Scientists are building a small weather station in a hot, humid rainforest with daily downpours and sticky air. Which pair of architectural features best suits this environment? Answer with a single key word, number, tap, or card choice.",
-    "Scientists are building a small weather station in a hot, humid rainforest with daily downpours and sticky air. Which pair of architectural features best suits this environment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful house cross-section diagrams, climate cards (alpine snow, arid desert, river floodplain, humid tropics), and feature tags on the desk, scientists are building a small weather station in a hot, humid rainforest with daily downpours and sticky air. Which pair of architectural features best suits this environment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-match-homes-climate-show", title: "Link a home feature to local weather: show what you know",
     skillId: S_aivoGeography3MatchHomesClimate, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-match-homes-climate","rubric-cards","help-cards"],
@@ -1277,10 +1088,8 @@ const activities: Activity[] = [
   }, [
     "You are given two climate cards—Card 1: Snowy Northern Valley (110 in. annual snow, subzero winds) and Card 2: Arid Southwest Basin (105°F summers, 8 in. annual rain)—along with two building cross-sections. Which matching pair with reasoning is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are given two climate cards—Card 1: Snowy Northern Valley (110 in. annual snow, subzero winds) and Card 2: Arid Southwest Basin (105°F summers, 8 in. annual rain)—along with two building cross-sections. Which matching pair with reasoning is accurate? Answer with a single key word, number, tap, or card choice.",
-    "You are given two climate cards—Card 1: Snowy Northern Valley (110 in. annual snow, subzero winds) and Card 2: Arid Southwest Basin (105°F summers, 8 in. annual rain)—along with two building cross-sections. Which matching pair with reasoning is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful house cross-section diagrams, climate cards (alpine snow, arid desert, river floodplain, humid tropics), and feature tags on the desk, you are given two climate cards—Card 1: Snowy Northern Valley (110 in. annual snow, subzero winds) and Card 2: Arid Southwest Basin (105°F summers, 8 in. annual rain)—along with two building cross-sections. Which matching pair with reasoning is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-push-pull-instruction", title: "Sort reasons for moving in two directions: worked example",
     skillId: S_aivoGeography3SortPushPull, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-sort-push-pull","steps"],
@@ -1288,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "When people move from one place to another, geographers look closely at two directions of reasons: push factors (origin pressures that make staying difficult) and pull factors (destination attractions that draw people toward a new place). For example, a severe drought that dries up crops is a push factor at the origin, while a new medical clinic hiring workers in a neighboring city is a pull factor at the destination. Often a real migration story contains BOTH at once: a family might leave a river town after repeated spring floods (origin pressure) and specifically choose a highland town because relatives live there and schools have robotics clubs (destination attraction). Follow the worked example step by step; replay or pause any part before continuing.",
     "When people move from one place to another, geographers look closely at two directions of reasons: push factors (origin pressures that make staying difficult) and pull factors (destination attractions that draw people toward a new place). For example, a severe drought that dries up crops is a push factor at the origin, while a new medical clinic hiring workers in a neighboring city is a pull factor at the destination. Often a real migration story contains BOTH at once: a family might leave a river town after repeated spring floods (origin pressure) and specifically choose a highland town because relatives live there and schools have robotics clubs (destination attraction). Listen or read along; use a key word, tap, or card when ready.",
-    "When people move from one place to another, geographers look closely at two directions of reasons: push factors (origin pressures that make staying difficult) and pull factors (destination attractions that draw people toward a new place). For example, a severe drought that dries up crops is a push factor at the origin, while a new medical clinic hiring workers in a neighboring city is a pull factor at the destination. Often a real migration story contains BOTH at once: a family might leave a river town after repeated spring floods (origin pressure) and specifically choose a highland town because relatives live there and schools have robotics clubs (destination attraction). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way migration sorting mats (origin pressure, destination attraction, both) and family story cards mirroring the lesson board while reading aloud; no response is required yet. Say: When people move from one place to another, geographers look closely at two directions of reasons: push factors (origin pressures that make staying difficult) and pull factors (destination attractions that draw people toward a new place). For example, a severe drought that dries up crops is a push factor at the origin, while a new medical clinic hiring workers in a neighboring city is a pull factor at the destination. Often a real migration story contains BOTH at once: a family might leave a river town after repeated spring floods (origin pressure) and specifically choose a highland town because relatives live there and schools have robotics clubs (destination attraction).",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-push-pull-guided", title: "Sort reasons for moving in two directions: guided practice",
     skillId: S_aivoGeography3SortPushPull, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-sort-push-pull","steps"],
@@ -1300,10 +1107,8 @@ const activities: Activity[] = [
   }, [
     "Read this story card: 'After the timber mill in Pine Hollow closed, Jonah's parents could no longer find local work, so the family moved to River City.' Is the closed timber mill an origin pressure (push), a destination attraction (pull), or both? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this story card: 'After the timber mill in Pine Hollow closed, Jonah's parents could no longer find local work, so the family moved to River City.' Is the closed timber mill an origin pressure (push), a destination attraction (pull), or both? Answer with a single key word, number, tap, or card choice.",
-    "Read this story card: 'After the timber mill in Pine Hollow closed, Jonah's parents could no longer find local work, so the family moved to River City.' Is the closed timber mill an origin pressure (push), a destination attraction (pull), or both? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way migration sorting mats (origin pressure, destination attraction, both) and family story cards on the desk, read this story card: 'After the timber mill in Pine Hollow closed, Jonah's parents could no longer find local work, so the family moved to River City.' Is the closed timber mill an origin pressure (push), a destination attraction (pull), or both? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-push-pull-independent", title: "Sort reasons for moving in two directions: independent check",
     skillId: S_aivoGeography3SortPushPull, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-push-pull"],
@@ -1312,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "Read this migration card: 'Elena's family enjoyed their small town, yet they moved to Oakville because Oakville opened a state university with a program Elena's older brother wanted and Grandma lived two blocks away.' How should this story's reasons be classified? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this migration card: 'Elena's family enjoyed their small town, yet they moved to Oakville because Oakville opened a state university with a program Elena's older brother wanted and Grandma lived two blocks away.' How should this story's reasons be classified? Answer with a single key word, number, tap, or card choice.",
-    "Read this migration card: 'Elena's family enjoyed their small town, yet they moved to Oakville because Oakville opened a state university with a program Elena's older brother wanted and Grandma lived two blocks away.' How should this story's reasons be classified? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way migration sorting mats (origin pressure, destination attraction, both) and family story cards on the desk, read this migration card: 'Elena's family enjoyed their small town, yet they moved to Oakville because Oakville opened a state university with a program Elena's older brother wanted and Grandma lived two blocks away.' How should this story's reasons be classified? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-push-pull-match", title: "Sort reasons for moving in two directions: sort and match",
     skillId: S_aivoGeography3SortPushPull, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-push-pull"],
@@ -1329,10 +1132,8 @@ const activities: Activity[] = [
   }, [
     "Match each migration reason from a family's story to whether it acts as an origin pressure (push), a destination attraction (pull), or both combined. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each migration reason from a family's story to whether it acts as an origin pressure (push), a destination attraction (pull), or both combined. Tap, slide, or name each matching pair.",
-    "Match each migration reason from a family's story to whether it acts as an origin pressure (push), a destination attraction (pull), or both combined. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-way migration sorting mats (origin pressure, destination attraction, both) and family story cards on the desk, match each migration reason from a family's story to whether it acts as an origin pressure (push), a destination attraction (pull), or both combined. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-push-pull-check", title: "Sort reasons for moving in two directions: formative check",
     skillId: S_aivoGeography3SortPushPull, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-push-pull","rubric-cards"],
@@ -1341,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Read this story: 'Severe wildfires burned the pastureland outside Sam's hometown, and Sam's aunt offered his parents jobs at her bakery in Harbor Bend.' Why does a geographer classify this story under 'Both' rather than only one side? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this story: 'Severe wildfires burned the pastureland outside Sam's hometown, and Sam's aunt offered his parents jobs at her bakery in Harbor Bend.' Why does a geographer classify this story under 'Both' rather than only one side? Answer with a single key word, number, tap, or card choice.",
-    "Read this story: 'Severe wildfires burned the pastureland outside Sam's hometown, and Sam's aunt offered his parents jobs at her bakery in Harbor Bend.' Why does a geographer classify this story under 'Both' rather than only one side? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way migration sorting mats (origin pressure, destination attraction, both) and family story cards on the desk, read this story: 'Severe wildfires burned the pastureland outside Sam's hometown, and Sam's aunt offered his parents jobs at her bakery in Harbor Bend.' Why does a geographer classify this story under 'Both' rather than only one side? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-push-pull-reteach", title: "Sort reasons for moving in two directions: another way in",
     skillId: S_aivoGeography3SortPushPull, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-sort-push-pull","steps"],
@@ -1352,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Use two big directional arrows on your desk to sort migration stories: a red arrow pointing OUT of the old place labeled 'Origin Pressure (Push)' and a green arrow pointing INTO the new place labeled 'Destination Attraction (Pull).' As you read a story, underline every reason mentioned. Ask: 'Did this trouble happen in the place they left?'—put it on the red OUT arrow. Ask: 'Did this opportunity wait in the new place?'—put it on the green IN arrow. If a story has clues on both arrows, place the card in the middle 'Both' zone! Follow the worked example step by step; replay or pause any part before continuing.",
     "Use two big directional arrows on your desk to sort migration stories: a red arrow pointing OUT of the old place labeled 'Origin Pressure (Push)' and a green arrow pointing INTO the new place labeled 'Destination Attraction (Pull).' As you read a story, underline every reason mentioned. Ask: 'Did this trouble happen in the place they left?'—put it on the red OUT arrow. Ask: 'Did this opportunity wait in the new place?'—put it on the green IN arrow. If a story has clues on both arrows, place the card in the middle 'Both' zone! Listen or read along; use a key word, tap, or card when ready.",
-    "Use two big directional arrows on your desk to sort migration stories: a red arrow pointing OUT of the old place labeled 'Origin Pressure (Push)' and a green arrow pointing INTO the new place labeled 'Destination Attraction (Pull).' As you read a story, underline every reason mentioned. Ask: 'Did this trouble happen in the place they left?'—put it on the red OUT arrow. Ask: 'Did this opportunity wait in the new place?'—put it on the green IN arrow. If a story has clues on both arrows, place the card in the middle 'Both' zone! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way migration sorting mats (origin pressure, destination attraction, both) and family story cards mirroring the lesson board while reading aloud; no response is required yet. Say: Use two big directional arrows on your desk to sort migration stories: a red arrow pointing OUT of the old place labeled 'Origin Pressure (Push)' and a green arrow pointing INTO the new place labeled 'Destination Attraction (Pull).' As you read a story, underline every reason mentioned. Ask: 'Did this trouble happen in the place they left?'—put it on the red OUT arrow. Ask: 'Did this opportunity wait in the new place?'—put it on the green IN arrow. If a story has clues on both arrows, place the card in the middle 'Both' zone!",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-push-pull-transfer", title: "Sort reasons for moving in two directions: analyzing historic family letters",
     skillId: S_aivoGeography3SortPushPull, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -1365,10 +1162,8 @@ const activities: Activity[] = [
   }, [
     "An 1885 letter from a farmer moving from Ohio to Oregon reads: 'Our creek flooded our corn three springs in a row, and letters from Uncle George say the Willamette Valley has rich soil and a brand-new rail depot.' How does this letter connect push and pull factors to specific places? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An 1885 letter from a farmer moving from Ohio to Oregon reads: 'Our creek flooded our corn three springs in a row, and letters from Uncle George say the Willamette Valley has rich soil and a brand-new rail depot.' How does this letter connect push and pull factors to specific places? Answer with a single key word, number, tap, or card choice.",
-    "An 1885 letter from a farmer moving from Ohio to Oregon reads: 'Our creek flooded our corn three springs in a row, and letters from Uncle George say the Willamette Valley has rich soil and a brand-new rail depot.' How does this letter connect push and pull factors to specific places? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way migration sorting mats (origin pressure, destination attraction, both) and family story cards on the desk, an 1885 letter from a farmer moving from Ohio to Oregon reads: 'Our creek flooded our corn three springs in a row, and letters from Uncle George say the Willamette Valley has rich soil and a brand-new rail depot.' How does this letter connect push and pull factors to specific places? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-push-pull-show", title: "Sort reasons for moving in two directions: show what you know",
     skillId: S_aivoGeography3SortPushPull, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-push-pull","rubric-cards","help-cards"],
@@ -1378,10 +1173,8 @@ const activities: Activity[] = [
   }, [
     "Review three short migration stories: Story 1—a coastal factory shuts down so workers leave; Story 2—a nurse accepts a dream job near relatives in another city; Story 3—a prolonged dust storm ruins crops at home while a distant valley advertises irrigated orchard jobs. Which classification accurately sorts all three stories? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review three short migration stories: Story 1—a coastal factory shuts down so workers leave; Story 2—a nurse accepts a dream job near relatives in another city; Story 3—a prolonged dust storm ruins crops at home while a distant valley advertises irrigated orchard jobs. Which classification accurately sorts all three stories? Answer with a single key word, number, tap, or card choice.",
-    "Review three short migration stories: Story 1—a coastal factory shuts down so workers leave; Story 2—a nurse accepts a dream job near relatives in another city; Story 3—a prolonged dust storm ruins crops at home while a distant valley advertises irrigated orchard jobs. Which classification accurately sorts all three stories? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way migration sorting mats (origin pressure, destination attraction, both) and family story cards on the desk, review three short migration stories: Story 1—a coastal factory shuts down so workers leave; Story 2—a nurse accepts a dream job near relatives in another city; Story 3—a prolonged dust storm ruins crops at home while a distant valley advertises irrigated orchard jobs. Which classification accurately sorts all three stories? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-renewable-nonrenewable-instruction", title: "Sort sources by how they are replaced: worked example",
     skillId: S_aivoGeography3SortRenewableNonrenewable, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-sort-renewable-nonrenewable","steps"],
@@ -1389,10 +1182,8 @@ const activities: Activity[] = [
   }, [
     "Geographers sort natural resources into renewable and nonrenewable groups by checking how long nature takes to replace them relative to a human lifetime. Renewable resources—such as sunlight, blowing wind, flowing rivers, and replanted pine forests—can be replenished on human timescales of days, seasons, or decades. Nonrenewable resources—such as coal, crude oil, natural gas, and copper ore—took millions of years to form deep underground, so once mined and used they will not return within human lifetimes. Importantly, renewable does NOT mean unlimited: if people pump freshwater from an aquifer or log a forest faster than rain or seedlings can replace it, even a renewable resource can run dry locally. Follow the worked example step by step; replay or pause any part before continuing.",
     "Geographers sort natural resources into renewable and nonrenewable groups by checking how long nature takes to replace them relative to a human lifetime. Renewable resources—such as sunlight, blowing wind, flowing rivers, and replanted pine forests—can be replenished on human timescales of days, seasons, or decades. Nonrenewable resources—such as coal, crude oil, natural gas, and copper ore—took millions of years to form deep underground, so once mined and used they will not return within human lifetimes. Importantly, renewable does NOT mean unlimited: if people pump freshwater from an aquifer or log a forest faster than rain or seedlings can replace it, even a renewable resource can run dry locally. Listen or read along; use a key word, tap, or card when ready.",
-    "Geographers sort natural resources into renewable and nonrenewable groups by checking how long nature takes to replace them relative to a human lifetime. Renewable resources—such as sunlight, blowing wind, flowing rivers, and replanted pine forests—can be replenished on human timescales of days, seasons, or decades. Nonrenewable resources—such as coal, crude oil, natural gas, and copper ore—took millions of years to form deep underground, so once mined and used they will not return within human lifetimes. Importantly, renewable does NOT mean unlimited: if people pump freshwater from an aquifer or log a forest faster than rain or seedlings can replace it, even a renewable resource can run dry locally. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful resource fact cards with formation timescales, two-column sorting boards, and sustainability scenario strips mirroring the lesson board while reading aloud; no response is required yet. Say: Geographers sort natural resources into renewable and nonrenewable groups by checking how long nature takes to replace them relative to a human lifetime. Renewable resources—such as sunlight, blowing wind, flowing rivers, and replanted pine forests—can be replenished on human timescales of days, seasons, or decades. Nonrenewable resources—such as coal, crude oil, natural gas, and copper ore—took millions of years to form deep underground, so once mined and used they will not return within human lifetimes. Importantly, renewable does NOT mean unlimited: if people pump freshwater from an aquifer or log a forest faster than rain or seedlings can replace it, even a renewable resource can run dry locally.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-renewable-nonrenewable-guided", title: "Sort sources by how they are replaced: guided practice",
     skillId: S_aivoGeography3SortRenewableNonrenewable, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-sort-renewable-nonrenewable","steps"],
@@ -1401,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "Check two resource fact cards. Card 1 says: 'Coal formed from buried ancient swamp plants over 300 million years.' Card 2 says: 'Pine timber trees can be replanted and grown to harvest size in about 30 years.' How should these two resources be sorted? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check two resource fact cards. Card 1 says: 'Coal formed from buried ancient swamp plants over 300 million years.' Card 2 says: 'Pine timber trees can be replanted and grown to harvest size in about 30 years.' How should these two resources be sorted? Answer with a single key word, number, tap, or card choice.",
-    "Check two resource fact cards. Card 1 says: 'Coal formed from buried ancient swamp plants over 300 million years.' Card 2 says: 'Pine timber trees can be replanted and grown to harvest size in about 30 years.' How should these two resources be sorted? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful resource fact cards with formation timescales, two-column sorting boards, and sustainability scenario strips on the desk, check two resource fact cards. Card 1 says: 'Coal formed from buried ancient swamp plants over 300 million years.' Card 2 says: 'Pine timber trees can be replanted and grown to harvest size in about 30 years.' How should these two resources be sorted? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-renewable-nonrenewable-independent", title: "Sort sources by how they are replaced: independent check",
     skillId: S_aivoGeography3SortRenewableNonrenewable, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-renewable-nonrenewable"],
@@ -1413,10 +1202,8 @@ const activities: Activity[] = [
   }, [
     "A valley pumps freshwater from an underground aquifer at twice the rate that yearly snowmelt and rain can refill it. Even though freshwater is classified as a renewable resource, what does this scenario show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A valley pumps freshwater from an underground aquifer at twice the rate that yearly snowmelt and rain can refill it. Even though freshwater is classified as a renewable resource, what does this scenario show? Answer with a single key word, number, tap, or card choice.",
-    "A valley pumps freshwater from an underground aquifer at twice the rate that yearly snowmelt and rain can refill it. Even though freshwater is classified as a renewable resource, what does this scenario show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful resource fact cards with formation timescales, two-column sorting boards, and sustainability scenario strips on the desk, a valley pumps freshwater from an underground aquifer at twice the rate that yearly snowmelt and rain can refill it. Even though freshwater is classified as a renewable resource, what does this scenario show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-renewable-nonrenewable-match", title: "Sort sources by how they are replaced: sort and match",
     skillId: S_aivoGeography3SortRenewableNonrenewable, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-renewable-nonrenewable"],
@@ -1430,10 +1217,8 @@ const activities: Activity[] = [
   }, [
     "Match each natural resource to whether it is renewable on human timescales or nonrenewable. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each natural resource to whether it is renewable on human timescales or nonrenewable. Tap, slide, or name each matching pair.",
-    "Match each natural resource to whether it is renewable on human timescales or nonrenewable. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful resource fact cards with formation timescales, two-column sorting boards, and sustainability scenario strips on the desk, match each natural resource to whether it is renewable on human timescales or nonrenewable. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-renewable-nonrenewable-check", title: "Sort sources by how they are replaced: formative check",
     skillId: S_aivoGeography3SortRenewableNonrenewable, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-renewable-nonrenewable","rubric-cards"],
@@ -1442,10 +1227,8 @@ const activities: Activity[] = [
   }, [
     "A classmate places 'crude oil' in the Renewable pile and explains, 'More oil is still forming underground somewhere on Earth.' Why is crude oil classified as nonrenewable instead? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate places 'crude oil' in the Renewable pile and explains, 'More oil is still forming underground somewhere on Earth.' Why is crude oil classified as nonrenewable instead? Answer with a single key word, number, tap, or card choice.",
-    "A classmate places 'crude oil' in the Renewable pile and explains, 'More oil is still forming underground somewhere on Earth.' Why is crude oil classified as nonrenewable instead? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful resource fact cards with formation timescales, two-column sorting boards, and sustainability scenario strips on the desk, a classmate places 'crude oil' in the Renewable pile and explains, 'More oil is still forming underground somewhere on Earth.' Why is crude oil classified as nonrenewable instead? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-renewable-nonrenewable-reteach", title: "Sort sources by how they are replaced: another way in",
     skillId: S_aivoGeography3SortRenewableNonrenewable, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-sort-renewable-nonrenewable","steps"],
@@ -1453,10 +1236,8 @@ const activities: Activity[] = [
   }, [
     "To decide whether a resource is renewable or nonrenewable, ask one timescale question: 'Can nature refill or regrow this within a human lifetime—days, years, or a few decades?' Sunlight, wind, moving water, and managed forests get a YES (renewable). Coal, oil, natural gas, and metal ores took millions of years or exist in fixed underground deposits, so they get a NO (nonrenewable). Then add one smart reminder: even renewable gifts like clean groundwater and timber still need careful conservation so we never use them up faster than nature replaces them. Follow the worked example step by step; replay or pause any part before continuing.",
     "To decide whether a resource is renewable or nonrenewable, ask one timescale question: 'Can nature refill or regrow this within a human lifetime—days, years, or a few decades?' Sunlight, wind, moving water, and managed forests get a YES (renewable). Coal, oil, natural gas, and metal ores took millions of years or exist in fixed underground deposits, so they get a NO (nonrenewable). Then add one smart reminder: even renewable gifts like clean groundwater and timber still need careful conservation so we never use them up faster than nature replaces them. Listen or read along; use a key word, tap, or card when ready.",
-    "To decide whether a resource is renewable or nonrenewable, ask one timescale question: 'Can nature refill or regrow this within a human lifetime—days, years, or a few decades?' Sunlight, wind, moving water, and managed forests get a YES (renewable). Coal, oil, natural gas, and metal ores took millions of years or exist in fixed underground deposits, so they get a NO (nonrenewable). Then add one smart reminder: even renewable gifts like clean groundwater and timber still need careful conservation so we never use them up faster than nature replaces them. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful resource fact cards with formation timescales, two-column sorting boards, and sustainability scenario strips mirroring the lesson board while reading aloud; no response is required yet. Say: To decide whether a resource is renewable or nonrenewable, ask one timescale question: 'Can nature refill or regrow this within a human lifetime—days, years, or a few decades?' Sunlight, wind, moving water, and managed forests get a YES (renewable). Coal, oil, natural gas, and metal ores took millions of years or exist in fixed underground deposits, so they get a NO (nonrenewable). Then add one smart reminder: even renewable gifts like clean groundwater and timber still need careful conservation so we never use them up faster than nature replaces them.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-renewable-nonrenewable-transfer", title: "Sort sources by how they are replaced: at a town energy planning display",
     skillId: S_aivoGeography3SortRenewableNonrenewable, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -1466,10 +1247,8 @@ const activities: Activity[] = [
   }, [
     "A town's display lists five local supplies: rooftop solar power, wind turbines on the ridge, coal hauled by train, sustainably replanted cedar lumber, and mined copper wire. Which grouping sorts all five accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town's display lists five local supplies: rooftop solar power, wind turbines on the ridge, coal hauled by train, sustainably replanted cedar lumber, and mined copper wire. Which grouping sorts all five accurately? Answer with a single key word, number, tap, or card choice.",
-    "A town's display lists five local supplies: rooftop solar power, wind turbines on the ridge, coal hauled by train, sustainably replanted cedar lumber, and mined copper wire. Which grouping sorts all five accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful resource fact cards with formation timescales, two-column sorting boards, and sustainability scenario strips on the desk, a town's display lists five local supplies: rooftop solar power, wind turbines on the ridge, coal hauled by train, sustainably replanted cedar lumber, and mined copper wire. Which grouping sorts all five accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-renewable-nonrenewable-show", title: "Sort sources by how they are replaced: show what you know",
     skillId: S_aivoGeography3SortRenewableNonrenewable, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-renewable-nonrenewable","rubric-cards","help-cards"],
@@ -1479,10 +1258,8 @@ const activities: Activity[] = [
   }, [
     "Look at five resource cards with replacement facts: wind (continuous daily), groundwater aquifer (refills over decades with rain), natural gas (millions of years), managed forest timber (regrows in 25–40 years), and aluminum ore (fixed rock deposit). Which explanation sorts them accurately and avoids the 'unlimited' myth? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at five resource cards with replacement facts: wind (continuous daily), groundwater aquifer (refills over decades with rain), natural gas (millions of years), managed forest timber (regrows in 25–40 years), and aluminum ore (fixed rock deposit). Which explanation sorts them accurately and avoids the 'unlimited' myth? Answer with a single key word, number, tap, or card choice.",
-    "Look at five resource cards with replacement facts: wind (continuous daily), groundwater aquifer (refills over decades with rain), natural gas (millions of years), managed forest timber (regrows in 25–40 years), and aluminum ore (fixed rock deposit). Which explanation sorts them accurately and avoids the 'unlimited' myth? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful resource fact cards with formation timescales, two-column sorting boards, and sustainability scenario strips on the desk, look at five resource cards with replacement facts: wind (continuous daily), groundwater aquifer (refills over decades with rain), natural gas (millions of years), managed forest timber (regrows in 25–40 years), and aluminum ore (fixed rock deposit). Which explanation sorts them accurately and avoids the 'unlimited' myth? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-weather-climate-instruction", title: "Tell a day's weather from a long pattern: worked example",
     skillId: S_aivoGeography3SortWeatherClimate, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-sort-weather-climate","steps"],
@@ -1490,10 +1267,8 @@ const activities: Activity[] = [
   }, [
     "Weather and climate both talk about temperature, wind, and rain, yet they measure very different spans of time. Weather describes what the atmosphere is doing at a specific place right now, today, or over a few days—like 'On October 12, heavy hail fell in Omaha at 4:00 p.m.' Climate describes the usual pattern of a place calculated across many years, typically thirty years or more—like 'Over the past thirty years, Omaha averages cold snowy winters and warm humid summers.' Whenever you read a statement, circle the time clue first: one dated afternoon or week signals weather, whereas 'usually,' 'averages,' or 'over 30 years' signals climate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Weather and climate both talk about temperature, wind, and rain, yet they measure very different spans of time. Weather describes what the atmosphere is doing at a specific place right now, today, or over a few days—like 'On October 12, heavy hail fell in Omaha at 4:00 p.m.' Climate describes the usual pattern of a place calculated across many years, typically thirty years or more—like 'Over the past thirty years, Omaha averages cold snowy winters and warm humid summers.' Whenever you read a statement, circle the time clue first: one dated afternoon or week signals weather, whereas 'usually,' 'averages,' or 'over 30 years' signals climate. Listen or read along; use a key word, tap, or card when ready.",
-    "Weather and climate both talk about temperature, wind, and rain, yet they measure very different spans of time. Weather describes what the atmosphere is doing at a specific place right now, today, or over a few days—like 'On October 12, heavy hail fell in Omaha at 4:00 p.m.' Climate describes the usual pattern of a place calculated across many years, typically thirty years or more—like 'Over the past thirty years, Omaha averages cold snowy winters and warm humid summers.' Whenever you read a statement, circle the time clue first: one dated afternoon or week signals weather, whereas 'usually,' 'averages,' or 'over 30 years' signals climate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated weather log cards, 30-year climate summary cards, highlighter strips, and two-column sorting boards mirroring the lesson board while reading aloud; no response is required yet. Say: Weather and climate both talk about temperature, wind, and rain, yet they measure very different spans of time. Weather describes what the atmosphere is doing at a specific place right now, today, or over a few days—like 'On October 12, heavy hail fell in Omaha at 4:00 p.m.' Climate describes the usual pattern of a place calculated across many years, typically thirty years or more—like 'Over the past thirty years, Omaha averages cold snowy winters and warm humid summers.' Whenever you read a statement, circle the time clue first: one dated afternoon or week signals weather, whereas 'usually,' 'averages,' or 'over 30 years' signals climate.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-weather-climate-guided", title: "Tell a day's weather from a long pattern: guided practice",
     skillId: S_aivoGeography3SortWeatherClimate, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-sort-weather-climate","steps"],
@@ -1502,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "Compare two cards from Chicago's atmospheric records. Card A reads: 'On January 18, 2024, a blizzard dropped 9 inches of snow and winds reached 40 mph.' Card B reads: 'From 1991 to 2020, Chicago averaged 38 inches of snowfall each winter.' Which card describes climate, and what time clue proves it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two cards from Chicago's atmospheric records. Card A reads: 'On January 18, 2024, a blizzard dropped 9 inches of snow and winds reached 40 mph.' Card B reads: 'From 1991 to 2020, Chicago averaged 38 inches of snowfall each winter.' Which card describes climate, and what time clue proves it? Answer with a single key word, number, tap, or card choice.",
-    "Compare two cards from Chicago's atmospheric records. Card A reads: 'On January 18, 2024, a blizzard dropped 9 inches of snow and winds reached 40 mph.' Card B reads: 'From 1991 to 2020, Chicago averaged 38 inches of snowfall each winter.' Which card describes climate, and what time clue proves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated weather log cards, 30-year climate summary cards, highlighter strips, and two-column sorting boards on the desk, compare two cards from Chicago's atmospheric records. Card A reads: 'On January 18, 2024, a blizzard dropped 9 inches of snow and winds reached 40 mph.' Card B reads: 'From 1991 to 2020, Chicago averaged 38 inches of snowfall each winter.' Which card describes climate, and what time clue proves it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-weather-climate-independent", title: "Tell a day's weather from a long pattern: independent check",
     skillId: S_aivoGeography3SortWeatherClimate, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-weather-climate"],
@@ -1514,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "Read this report: 'Although Seattle's climate averages cool, cloudy winters, this Thursday afternoon broke records with clear blue skies and 74°F sunshine.' Which part of the report describes weather? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this report: 'Although Seattle's climate averages cool, cloudy winters, this Thursday afternoon broke records with clear blue skies and 74°F sunshine.' Which part of the report describes weather? Answer with a single key word, number, tap, or card choice.",
-    "Read this report: 'Although Seattle's climate averages cool, cloudy winters, this Thursday afternoon broke records with clear blue skies and 74°F sunshine.' Which part of the report describes weather? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated weather log cards, 30-year climate summary cards, highlighter strips, and two-column sorting boards on the desk, read this report: 'Although Seattle's climate averages cool, cloudy winters, this Thursday afternoon broke records with clear blue skies and 74°F sunshine.' Which part of the report describes weather? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-weather-climate-match", title: "Tell a day's weather from a long pattern: sort and match",
     skillId: S_aivoGeography3SortWeatherClimate, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-weather-climate"],
@@ -1531,10 +1302,8 @@ const activities: Activity[] = [
   }, [
     "Match each atmospheric record card to whether it describes short-term weather or long-term climate. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each atmospheric record card to whether it describes short-term weather or long-term climate. Tap, slide, or name each matching pair.",
-    "Match each atmospheric record card to whether it describes short-term weather or long-term climate. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dated weather log cards, 30-year climate summary cards, highlighter strips, and two-column sorting boards on the desk, match each atmospheric record card to whether it describes short-term weather or long-term climate. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-weather-climate-check", title: "Tell a day's weather from a long pattern: formative check",
     skillId: S_aivoGeography3SortWeatherClimate, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-weather-climate","rubric-cards"],
@@ -1543,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "On a chilly April morning in Phoenix, it rains steadily for three hours and the temperature drops to 58°F. A student asks, 'Does this mean Phoenix no longer has a dry desert climate?' What is the accurate geographic answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a chilly April morning in Phoenix, it rains steadily for three hours and the temperature drops to 58°F. A student asks, 'Does this mean Phoenix no longer has a dry desert climate?' What is the accurate geographic answer? Answer with a single key word, number, tap, or card choice.",
-    "On a chilly April morning in Phoenix, it rains steadily for three hours and the temperature drops to 58°F. A student asks, 'Does this mean Phoenix no longer has a dry desert climate?' What is the accurate geographic answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated weather log cards, 30-year climate summary cards, highlighter strips, and two-column sorting boards on the desk, on a chilly April morning in Phoenix, it rains steadily for three hours and the temperature drops to 58°F. A student asks, 'Does this mean Phoenix no longer has a dry desert climate?' What is the accurate geographic answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-weather-climate-reteach", title: "Tell a day's weather from a long pattern: another way in",
     skillId: S_aivoGeography3SortWeatherClimate, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-sort-weather-climate","steps"],
@@ -1554,10 +1321,8 @@ const activities: Activity[] = [
   }, [
     "Think of weather as the outfit you choose for THIS morning, and climate as every seasonal piece hanging inside your whole closet. Look right at the calendar clue in every sentence! Words like 'today,' 'last Tuesday,' 'this weekend,' or a single date like 'March 4' point to a short snapshot—that is Weather. Words like 'usually,' 'every summer,' 'averages,' or a span like '1990–2020' describe a long-term pattern—that is Climate. Circle the time clue before placing any card. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of weather as the outfit you choose for THIS morning, and climate as every seasonal piece hanging inside your whole closet. Look right at the calendar clue in every sentence! Words like 'today,' 'last Tuesday,' 'this weekend,' or a single date like 'March 4' point to a short snapshot—that is Weather. Words like 'usually,' 'every summer,' 'averages,' or a span like '1990–2020' describe a long-term pattern—that is Climate. Circle the time clue before placing any card. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of weather as the outfit you choose for THIS morning, and climate as every seasonal piece hanging inside your whole closet. Look right at the calendar clue in every sentence! Words like 'today,' 'last Tuesday,' 'this weekend,' or a single date like 'March 4' point to a short snapshot—that is Weather. Words like 'usually,' 'every summer,' 'averages,' or a span like '1990–2020' describe a long-term pattern—that is Climate. Circle the time clue before placing any card. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated weather log cards, 30-year climate summary cards, highlighter strips, and two-column sorting boards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of weather as the outfit you choose for THIS morning, and climate as every seasonal piece hanging inside your whole closet. Look right at the calendar clue in every sentence! Words like 'today,' 'last Tuesday,' 'this weekend,' or a single date like 'March 4' point to a short snapshot—that is Weather. Words like 'usually,' 'every summer,' 'averages,' or a span like '1990–2020' describe a long-term pattern—that is Climate. Circle the time clue before placing any card.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-weather-climate-transfer", title: "Tell a day's weather from a long pattern: reading a national park travel brochure",
     skillId: S_aivoGeography3SortWeatherClimate, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -1567,10 +1332,8 @@ const activities: Activity[] = [
   }, [
     "A brochure for Glacier National Park states: (1) 'July highs typically average 78°F with dry afternoons based on 30 years of ranger records.' (2) 'A passing cold front brought sleet to Logan Pass yesterday morning.' Which statement helps visitors understand the park's climate, and which reports recent weather? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A brochure for Glacier National Park states: (1) 'July highs typically average 78°F with dry afternoons based on 30 years of ranger records.' (2) 'A passing cold front brought sleet to Logan Pass yesterday morning.' Which statement helps visitors understand the park's climate, and which reports recent weather? Answer with a single key word, number, tap, or card choice.",
-    "A brochure for Glacier National Park states: (1) 'July highs typically average 78°F with dry afternoons based on 30 years of ranger records.' (2) 'A passing cold front brought sleet to Logan Pass yesterday morning.' Which statement helps visitors understand the park's climate, and which reports recent weather? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated weather log cards, 30-year climate summary cards, highlighter strips, and two-column sorting boards on the desk, a brochure for Glacier National Park states: (1) 'July highs typically average 78°F with dry afternoons based on 30 years of ranger records.' (2) 'A passing cold front brought sleet to Logan Pass yesterday morning.' Which statement helps visitors understand the park's climate, and which reports recent weather? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-sort-weather-climate-show", title: "Tell a day's weather from a long pattern: show what you know",
     skillId: S_aivoGeography3SortWeatherClimate, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-sort-weather-climate","rubric-cards","help-cards"],
@@ -1580,10 +1343,8 @@ const activities: Activity[] = [
   }, [
     "You sort six cards about Miami and Minneapolis into Weather and Climate piles. Which completed pair correctly matches each card with its time clue? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You sort six cards about Miami and Minneapolis into Weather and Climate piles. Which completed pair correctly matches each card with its time clue? Answer with a single key word, number, tap, or card choice.",
-    "You sort six cards about Miami and Minneapolis into Weather and Climate piles. Which completed pair correctly matches each card with its time clue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated weather log cards, 30-year climate summary cards, highlighter strips, and two-column sorting boards on the desk, you sort six cards about Miami and Minneapolis into Weather and Climate piles. Which completed pair correctly matches each card with its time clue? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-trace-culture-sharing-instruction", title: "Follow a shared idea to another place: worked example",
     skillId: S_aivoGeography3TraceCultureSharing, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-trace-culture-sharing","steps"],
@@ -1591,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "Foods, words, and games often travel far from where they first began as people trade, migrate, and share ideas across regions. For example, historians have documented that tomatoes were first domesticated in the Andes and Mesoamerica, carried across the Atlantic on 1500s Spanish ships to Europe, adopted into southern Italian cooking by the 1700s, and then brought in family recipes by Italian immigrants to United States cities in the late 1800s. When tracing culture sharing on a story map, we connect an earlier place to a later place through a real carrier or route—and we carefully separate documented paths backed by written logs or recipes from unverified guesses. Follow the worked example step by step; replay or pause any part before continuing.",
     "Foods, words, and games often travel far from where they first began as people trade, migrate, and share ideas across regions. For example, historians have documented that tomatoes were first domesticated in the Andes and Mesoamerica, carried across the Atlantic on 1500s Spanish ships to Europe, adopted into southern Italian cooking by the 1700s, and then brought in family recipes by Italian immigrants to United States cities in the late 1800s. When tracing culture sharing on a story map, we connect an earlier place to a later place through a real carrier or route—and we carefully separate documented paths backed by written logs or recipes from unverified guesses. Listen or read along; use a key word, tap, or card when ready.",
-    "Foods, words, and games often travel far from where they first began as people trade, migrate, and share ideas across regions. For example, historians have documented that tomatoes were first domesticated in the Andes and Mesoamerica, carried across the Atlantic on 1500s Spanish ships to Europe, adopted into southern Italian cooking by the 1700s, and then brought in family recipes by Italian immigrants to United States cities in the late 1800s. When tracing culture sharing on a story map, we connect an earlier place to a later place through a real carrier or route—and we carefully separate documented paths backed by written logs or recipes from unverified guesses. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sourced story-map route strips, dated origin cards, carrier/route icons, and documented-vs-inferred tags mirroring the lesson board while reading aloud; no response is required yet. Say: Foods, words, and games often travel far from where they first began as people trade, migrate, and share ideas across regions. For example, historians have documented that tomatoes were first domesticated in the Andes and Mesoamerica, carried across the Atlantic on 1500s Spanish ships to Europe, adopted into southern Italian cooking by the 1700s, and then brought in family recipes by Italian immigrants to United States cities in the late 1800s. When tracing culture sharing on a story map, we connect an earlier place to a later place through a real carrier or route—and we carefully separate documented paths backed by written logs or recipes from unverified guesses.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-trace-culture-sharing-guided", title: "Follow a shared idea to another place: guided practice",
     skillId: S_aivoGeography3TraceCultureSharing, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-trace-culture-sharing","steps"],
@@ -1603,10 +1362,8 @@ const activities: Activity[] = [
   }, [
     "A sourced word-history card traces the English word 'chocolate': (1) Aztec speakers in central Mexico used the Nahuatl word 'xocolātl' for a cacao drink; (2) 1500s Spanish letters recorded it as 'chocolate' when cacao crossed the Atlantic to Spain; (3) English cookbooks adopted 'chocolate' in the 1600s. What is the documented intermediary route in this story map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sourced word-history card traces the English word 'chocolate': (1) Aztec speakers in central Mexico used the Nahuatl word 'xocolātl' for a cacao drink; (2) 1500s Spanish letters recorded it as 'chocolate' when cacao crossed the Atlantic to Spain; (3) English cookbooks adopted 'chocolate' in the 1600s. What is the documented intermediary route in this story map? Answer with a single key word, number, tap, or card choice.",
-    "A sourced word-history card traces the English word 'chocolate': (1) Aztec speakers in central Mexico used the Nahuatl word 'xocolātl' for a cacao drink; (2) 1500s Spanish letters recorded it as 'chocolate' when cacao crossed the Atlantic to Spain; (3) English cookbooks adopted 'chocolate' in the 1600s. What is the documented intermediary route in this story map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sourced story-map route strips, dated origin cards, carrier/route icons, and documented-vs-inferred tags on the desk, a sourced word-history card traces the English word 'chocolate': (1) Aztec speakers in central Mexico used the Nahuatl word 'xocolātl' for a cacao drink; (2) 1500s Spanish letters recorded it as 'chocolate' when cacao crossed the Atlantic to Spain; (3) English cookbooks adopted 'chocolate' in the 1600s. What is the documented intermediary route in this story map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-trace-culture-sharing-independent", title: "Follow a shared idea to another place: independent check",
     skillId: S_aivoGeography3TraceCultureSharing, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-trace-culture-sharing"],
@@ -1615,10 +1372,8 @@ const activities: Activity[] = [
   }, [
     "Read a story map about paper folding (origami): Documented temple records show Buddhist monks carried papermaking from China through Korea to Japan around 610 CE, where Japanese artists developed ceremonial paper folding. A classmate guesses, 'Maybe Vikings sailed paper cranes to Canada in 700 CE too.' Which part of the map is documented and which is inferred? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read a story map about paper folding (origami): Documented temple records show Buddhist monks carried papermaking from China through Korea to Japan around 610 CE, where Japanese artists developed ceremonial paper folding. A classmate guesses, 'Maybe Vikings sailed paper cranes to Canada in 700 CE too.' Which part of the map is documented and which is inferred? Answer with a single key word, number, tap, or card choice.",
-    "Read a story map about paper folding (origami): Documented temple records show Buddhist monks carried papermaking from China through Korea to Japan around 610 CE, where Japanese artists developed ceremonial paper folding. A classmate guesses, 'Maybe Vikings sailed paper cranes to Canada in 700 CE too.' Which part of the map is documented and which is inferred? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sourced story-map route strips, dated origin cards, carrier/route icons, and documented-vs-inferred tags on the desk, read a story map about paper folding (origami): Documented temple records show Buddhist monks carried papermaking from China through Korea to Japan around 610 CE, where Japanese artists developed ceremonial paper folding. A classmate guesses, 'Maybe Vikings sailed paper cranes to Canada in 700 CE too.' Which part of the map is documented and which is inferred? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-trace-culture-sharing-match", title: "Follow a shared idea to another place: sort and match",
     skillId: S_aivoGeography3TraceCultureSharing, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-trace-culture-sharing"],
@@ -1632,10 +1387,8 @@ const activities: Activity[] = [
   }, [
     "Match each step in a food or game's journey to its role on a culture-sharing story map. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step in a food or game's journey to its role on a culture-sharing story map. Tap, slide, or name each matching pair.",
-    "Match each step in a food or game's journey to its role on a culture-sharing story map. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sourced story-map route strips, dated origin cards, carrier/route icons, and documented-vs-inferred tags on the desk, match each step in a food or game's journey to its role on a culture-sharing story map. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-trace-culture-sharing-check", title: "Follow a shared idea to another place: formative check",
     skillId: S_aivoGeography3TraceCultureSharing, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-trace-culture-sharing","rubric-cards"],
@@ -1644,10 +1397,8 @@ const activities: Activity[] = [
   }, [
     "Documented museum records show West African enslaved people brought okra seeds and cooking methods to the American South in the 1700s, helping shape dishes like gumbo. Why is naming the carrier or route essential on a culture-sharing map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Documented museum records show West African enslaved people brought okra seeds and cooking methods to the American South in the 1700s, helping shape dishes like gumbo. Why is naming the carrier or route essential on a culture-sharing map? Answer with a single key word, number, tap, or card choice.",
-    "Documented museum records show West African enslaved people brought okra seeds and cooking methods to the American South in the 1700s, helping shape dishes like gumbo. Why is naming the carrier or route essential on a culture-sharing map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sourced story-map route strips, dated origin cards, carrier/route icons, and documented-vs-inferred tags on the desk, documented museum records show West African enslaved people brought okra seeds and cooking methods to the American South in the 1700s, helping shape dishes like gumbo. Why is naming the carrier or route essential on a culture-sharing map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-trace-culture-sharing-reteach", title: "Follow a shared idea to another place: another way in",
     skillId: S_aivoGeography3TraceCultureSharing, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-trace-culture-sharing","steps"],
@@ -1655,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "Build every culture-sharing story map in three solid stepping stones: Start, Bridge, and New Home. Stone 1 (Start) marks the earlier documented place and time. Stone 2 (Bridge) names the real people or route—such as merchants, sailors, migrants, or written books—that carried the food, word, or game onward. Stone 3 (New Home) shows the later place where people used or adapted it. Finally, use a dashed line—never a solid line—for anything that is only guessed instead of proven by a dated record. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build every culture-sharing story map in three solid stepping stones: Start, Bridge, and New Home. Stone 1 (Start) marks the earlier documented place and time. Stone 2 (Bridge) names the real people or route—such as merchants, sailors, migrants, or written books—that carried the food, word, or game onward. Stone 3 (New Home) shows the later place where people used or adapted it. Finally, use a dashed line—never a solid line—for anything that is only guessed instead of proven by a dated record. Listen or read along; use a key word, tap, or card when ready.",
-    "Build every culture-sharing story map in three solid stepping stones: Start, Bridge, and New Home. Stone 1 (Start) marks the earlier documented place and time. Stone 2 (Bridge) names the real people or route—such as merchants, sailors, migrants, or written books—that carried the food, word, or game onward. Stone 3 (New Home) shows the later place where people used or adapted it. Finally, use a dashed line—never a solid line—for anything that is only guessed instead of proven by a dated record. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sourced story-map route strips, dated origin cards, carrier/route icons, and documented-vs-inferred tags mirroring the lesson board while reading aloud; no response is required yet. Say: Build every culture-sharing story map in three solid stepping stones: Start, Bridge, and New Home. Stone 1 (Start) marks the earlier documented place and time. Stone 2 (Bridge) names the real people or route—such as merchants, sailors, migrants, or written books—that carried the food, word, or game onward. Stone 3 (New Home) shows the later place where people used or adapted it. Finally, use a dashed line—never a solid line—for anything that is only guessed instead of proven by a dated record.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-trace-culture-sharing-transfer", title: "Follow a shared idea to another place: building a school cultural cookbook map",
     skillId: S_aivoGeography3TraceCultureSharing, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -1668,10 +1417,8 @@ const activities: Activity[] = [
   }, [
     "Your class traces the word 'banana' using encyclopedia entries: (1) West African Wolof speakers used a name like 'banaana'; (2) 1500s Portuguese traders along the West African coast recorded the word and carried banana plants to the Canary Islands and the Americas; (3) English speakers adopted 'banana' from Portuguese and Spanish trade lists. Which summary accurately reads this story map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class traces the word 'banana' using encyclopedia entries: (1) West African Wolof speakers used a name like 'banaana'; (2) 1500s Portuguese traders along the West African coast recorded the word and carried banana plants to the Canary Islands and the Americas; (3) English speakers adopted 'banana' from Portuguese and Spanish trade lists. Which summary accurately reads this story map? Answer with a single key word, number, tap, or card choice.",
-    "Your class traces the word 'banana' using encyclopedia entries: (1) West African Wolof speakers used a name like 'banaana'; (2) 1500s Portuguese traders along the West African coast recorded the word and carried banana plants to the Canary Islands and the Americas; (3) English speakers adopted 'banana' from Portuguese and Spanish trade lists. Which summary accurately reads this story map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sourced story-map route strips, dated origin cards, carrier/route icons, and documented-vs-inferred tags on the desk, your class traces the word 'banana' using encyclopedia entries: (1) West African Wolof speakers used a name like 'banaana'; (2) 1500s Portuguese traders along the West African coast recorded the word and carried banana plants to the Canary Islands and the Americas; (3) English speakers adopted 'banana' from Portuguese and Spanish trade lists. Which summary accurately reads this story map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-trace-culture-sharing-show", title: "Follow a shared idea to another place: show what you know",
     skillId: S_aivoGeography3TraceCultureSharing, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-trace-culture-sharing","rubric-cards","help-cards"],
@@ -1681,10 +1428,8 @@ const activities: Activity[] = [
   }, [
     "Look at a sourced story map for the game of chess: Documented texts place early chaturanga in India (around 600 CE), Persian court writings record shatranj (600s–700s), and Islamic trade and scholarship in Spain introduced chess to Europe (900s–1000s). A dashed arrow asks whether sailors carried chess straight from India to Iceland without written proof. Which statement distinguishes the documented path from an inference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a sourced story map for the game of chess: Documented texts place early chaturanga in India (around 600 CE), Persian court writings record shatranj (600s–700s), and Islamic trade and scholarship in Spain introduced chess to Europe (900s–1000s). A dashed arrow asks whether sailors carried chess straight from India to Iceland without written proof. Which statement distinguishes the documented path from an inference? Answer with a single key word, number, tap, or card choice.",
-    "Look at a sourced story map for the game of chess: Documented texts place early chaturanga in India (around 600 CE), Persian court writings record shatranj (600s–700s), and Islamic trade and scholarship in Spain introduced chess to Europe (900s–1000s). A dashed arrow asks whether sailors carried chess straight from India to Iceland without written proof. Which statement distinguishes the documented path from an inference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sourced story-map route strips, dated origin cards, carrier/route icons, and documented-vs-inferred tags on the desk, look at a sourced story map for the game of chess: Documented texts place early chaturanga in India (around 600 CE), Persian court writings record shatranj (600s–700s), and Islamic trade and scholarship in Spain introduced chess to Europe (900s–1000s). A dashed arrow asks whether sailors carried chess straight from India to Iceland without written proof. Which statement distinguishes the documented path from an inference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-use-intermediate-directions-instruction", title: "Use directions between compass points: worked example",
     skillId: S_aivoGeography3UseIntermediateDirections, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-use-intermediate-directions","steps"],
@@ -1692,10 +1437,8 @@ const activities: Activity[] = [
   }, [
     "The four main cardinal directions—north, south, east, and west—work well when a place lies straight up, down, left, or right. Often, though, a destination sits diagonally between two main points, so geographers use the four intermediate directions: northeast (between north and east), southeast (between south and east), southwest (between south and west), and northwest (between north and west). Always center your compass rose on the STARTING place first! On a standard US map, if you start in Kansas and head diagonally up and right toward Maine, you travel northeast; if you start in Kansas and head diagonally down and left toward Arizona, you travel southwest. Follow the worked example step by step; replay or pause any part before continuing.",
     "The four main cardinal directions—north, south, east, and west—work well when a place lies straight up, down, left, or right. Often, though, a destination sits diagonally between two main points, so geographers use the four intermediate directions: northeast (between north and east), southeast (between south and east), southwest (between south and west), and northwest (between north and west). Always center your compass rose on the STARTING place first! On a standard US map, if you start in Kansas and head diagonally up and right toward Maine, you travel northeast; if you start in Kansas and head diagonally down and left toward Arizona, you travel southwest. Listen or read along; use a key word, tap, or card when ready.",
-    "The four main cardinal directions—north, south, east, and west—work well when a place lies straight up, down, left, or right. Often, though, a destination sits diagonally between two main points, so geographers use the four intermediate directions: northeast (between north and east), southeast (between south and east), southwest (between south and west), and northwest (between north and west). Always center your compass rose on the STARTING place first! On a standard US map, if you start in Kansas and head diagonally up and right toward Maine, you travel northeast; if you start in Kansas and head diagonally down and left toward Arizona, you travel southwest. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful eight-point compass rose overlays, labeled US regional maps, transparent direction grids, and start-to-end route arrows mirroring the lesson board while reading aloud; no response is required yet. Say: The four main cardinal directions—north, south, east, and west—work well when a place lies straight up, down, left, or right. Often, though, a destination sits diagonally between two main points, so geographers use the four intermediate directions: northeast (between north and east), southeast (between south and east), southwest (between south and west), and northwest (between north and west). Always center your compass rose on the STARTING place first! On a standard US map, if you start in Kansas and head diagonally up and right toward Maine, you travel northeast; if you start in Kansas and head diagonally down and left toward Arizona, you travel southwest.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-use-intermediate-directions-guided", title: "Use directions between compass points: guided practice",
     skillId: S_aivoGeography3UseIntermediateDirections, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-use-intermediate-directions","steps"],
@@ -1704,10 +1447,8 @@ const activities: Activity[] = [
   }, [
     "Place the center of your compass rose on Kansas on a standard US map (north at top). To travel from Kansas to Washington State—which lies farther north and farther west—which intermediate direction do you travel? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Place the center of your compass rose on Kansas on a standard US map (north at top). To travel from Kansas to Washington State—which lies farther north and farther west—which intermediate direction do you travel? Answer with a single key word, number, tap, or card choice.",
-    "Place the center of your compass rose on Kansas on a standard US map (north at top). To travel from Kansas to Washington State—which lies farther north and farther west—which intermediate direction do you travel? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful eight-point compass rose overlays, labeled US regional maps, transparent direction grids, and start-to-end route arrows on the desk, place the center of your compass rose on Kansas on a standard US map (north at top). To travel from Kansas to Washington State—which lies farther north and farther west—which intermediate direction do you travel? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-use-intermediate-directions-independent", title: "Use directions between compass points: independent check",
     skillId: S_aivoGeography3UseIntermediateDirections, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-use-intermediate-directions"],
@@ -1716,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "On a standard US map, start in Missouri and trace a straight line to Georgia, which lies farther south and farther east. Which intermediate direction describes traveling from Missouri to Georgia? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a standard US map, start in Missouri and trace a straight line to Georgia, which lies farther south and farther east. Which intermediate direction describes traveling from Missouri to Georgia? Answer with a single key word, number, tap, or card choice.",
-    "On a standard US map, start in Missouri and trace a straight line to Georgia, which lies farther south and farther east. Which intermediate direction describes traveling from Missouri to Georgia? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful eight-point compass rose overlays, labeled US regional maps, transparent direction grids, and start-to-end route arrows on the desk, on a standard US map, start in Missouri and trace a straight line to Georgia, which lies farther south and farther east. Which intermediate direction describes traveling from Missouri to Georgia? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-use-intermediate-directions-match", title: "Use directions between compass points: sort and match",
     skillId: S_aivoGeography3UseIntermediateDirections, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-use-intermediate-directions"],
@@ -1733,10 +1472,8 @@ const activities: Activity[] = [
   }, [
     "Starting from Kansas in the center of a standard US map, match each destination state to the intermediate direction you travel to reach it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Starting from Kansas in the center of a standard US map, match each destination state to the intermediate direction you travel to reach it. Tap, slide, or name each matching pair.",
-    "Starting from Kansas in the center of a standard US map, match each destination state to the intermediate direction you travel to reach it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful eight-point compass rose overlays, labeled US regional maps, transparent direction grids, and start-to-end route arrows on the desk, starting from Kansas in the center of a standard US map, match each destination state to the intermediate direction you travel to reach it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-use-intermediate-directions-check", title: "Use directions between compass points: formative check",
     skillId: S_aivoGeography3UseIntermediateDirections, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-use-intermediate-directions","rubric-cards"],
@@ -1745,10 +1482,8 @@ const activities: Activity[] = [
   }, [
     "Traveling from Colorado to Illinois heads northeast. If you turn around and travel back from Illinois to Colorado, which intermediate direction do you follow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Traveling from Colorado to Illinois heads northeast. If you turn around and travel back from Illinois to Colorado, which intermediate direction do you follow? Answer with a single key word, number, tap, or card choice.",
-    "Traveling from Colorado to Illinois heads northeast. If you turn around and travel back from Illinois to Colorado, which intermediate direction do you follow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful eight-point compass rose overlays, labeled US regional maps, transparent direction grids, and start-to-end route arrows on the desk, traveling from Colorado to Illinois heads northeast. If you turn around and travel back from Illinois to Colorado, which intermediate direction do you follow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-use-intermediate-directions-reteach", title: "Use directions between compass points: another way in",
     skillId: S_aivoGeography3UseIntermediateDirections, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-3-use-intermediate-directions","steps"],
@@ -1756,10 +1491,8 @@ const activities: Activity[] = [
   }, [
     "Never rush intermediate directions—solve them in two calm steps using a clear compass rose! Step 1: put your finger right on the START place named after the word 'from.' Step 2: ask 'Do I go up (North) or down (South) to reach the end?' Write N or S first—north and south ALWAYS come first in the name! Step 3: ask 'Do I go right (East) or left (West)?' Write E or W second. Put them together: North + East = Northeast, South + West = Southwest. Checking start-to-end order stops accidental flips. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never rush intermediate directions—solve them in two calm steps using a clear compass rose! Step 1: put your finger right on the START place named after the word 'from.' Step 2: ask 'Do I go up (North) or down (South) to reach the end?' Write N or S first—north and south ALWAYS come first in the name! Step 3: ask 'Do I go right (East) or left (West)?' Write E or W second. Put them together: North + East = Northeast, South + West = Southwest. Checking start-to-end order stops accidental flips. Listen or read along; use a key word, tap, or card when ready.",
-    "Never rush intermediate directions—solve them in two calm steps using a clear compass rose! Step 1: put your finger right on the START place named after the word 'from.' Step 2: ask 'Do I go up (North) or down (South) to reach the end?' Write N or S first—north and south ALWAYS come first in the name! Step 3: ask 'Do I go right (East) or left (West)?' Write E or W second. Put them together: North + East = Northeast, South + West = Southwest. Checking start-to-end order stops accidental flips. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful eight-point compass rose overlays, labeled US regional maps, transparent direction grids, and start-to-end route arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Never rush intermediate directions—solve them in two calm steps using a clear compass rose! Step 1: put your finger right on the START place named after the word 'from.' Step 2: ask 'Do I go up (North) or down (South) to reach the end?' Write N or S first—north and south ALWAYS come first in the name! Step 3: ask 'Do I go right (East) or left (West)?' Write E or W second. Put them together: North + East = Northeast, South + West = Southwest. Checking start-to-end order stops accidental flips.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-use-intermediate-directions-transfer", title: "Use directions between compass points: navigating a state park trail map",
     skillId: S_aivoGeography3UseIntermediateDirections, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g3-transfer","band:3-5"],
@@ -1769,10 +1502,8 @@ const activities: Activity[] = [
   }, [
     "On a park map with north at the top, the Ranger Cabin sits in the center. Lookouts lie diagonally around it: Pine Peak sits up and right; Cedar Marsh sits down and left; Eagle Cliff sits up and left; Heron Cove sits down and right. Which direction leads from the Ranger Cabin to Cedar Marsh? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a park map with north at the top, the Ranger Cabin sits in the center. Lookouts lie diagonally around it: Pine Peak sits up and right; Cedar Marsh sits down and left; Eagle Cliff sits up and left; Heron Cove sits down and right. Which direction leads from the Ranger Cabin to Cedar Marsh? Answer with a single key word, number, tap, or card choice.",
-    "On a park map with north at the top, the Ranger Cabin sits in the center. Lookouts lie diagonally around it: Pine Peak sits up and right; Cedar Marsh sits down and left; Eagle Cliff sits up and left; Heron Cove sits down and right. Which direction leads from the Ranger Cabin to Cedar Marsh? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful eight-point compass rose overlays, labeled US regional maps, transparent direction grids, and start-to-end route arrows on the desk, on a park map with north at the top, the Ranger Cabin sits in the center. Lookouts lie diagonally around it: Pine Peak sits up and right; Cedar Marsh sits down and left; Eagle Cliff sits up and left; Heron Cove sits down and right. Which direction leads from the Ranger Cabin to Cedar Marsh? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
-  remActivity({
+  ], "3-5", "geography-g3", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g3-aivo-geography-3-use-intermediate-directions-show", title: "Use directions between compass points: show what you know",
     skillId: S_aivoGeography3UseIntermediateDirections, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-3-use-intermediate-directions","rubric-cards","help-cards"],
@@ -1782,9 +1513,7 @@ const activities: Activity[] = [
   }, [
     "Center your compass rose on Missouri on a standard US map. Which complete set correctly names all four intermediate directions from Missouri to New York, Florida, Arizona, and Washington? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Center your compass rose on Missouri on a standard US map. Which complete set correctly names all four intermediate directions from Missouri to New York, Florida, Arizona, and Washington? Answer with a single key word, number, tap, or card choice.",
-    "Center your compass rose on Missouri on a standard US map. Which complete set correctly names all four intermediate directions from Missouri to New York, Florida, Arizona, and Washington? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful eight-point compass rose overlays, labeled US regional maps, transparent direction grids, and start-to-end route arrows on the desk, center your compass rose on Missouri on a standard US map. Which complete set correctly names all four intermediate directions from Missouri to New York, Florida, Arizona, and Washington? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g3"),
+  ], "3-5", "geography-g3", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1804,7 +1533,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Geography · Grade 3 · Skill Lessons · Fall 2026", "3-5", "schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts; two-column region comparison charts, climate summaries, landform photos, and daily-life cards; classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips"),
+  levelAdaptations: remWaveLevelAdaptations("Geography · Grade 3 · Skill Lessons · Fall 2026", "3-5", "schoolyard site profile cards, sun-hour logs, soil texture jars, and plant need charts; two-column region comparison charts, climate summaries, landform photos, and daily-life cards; classroom globes, flat world wall maps, orange-peel flattening models, and continent locator strips", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

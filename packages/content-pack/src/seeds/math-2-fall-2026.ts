@@ -24,9 +24,12 @@
  * Two additions were promoted from the nova draft supplement, and four
  * (`math-2-prereq-*`) are prerequisite probes for ccss-math.1.OA.A.1 and
  * ccss-math.1.NBT.B.2. See docs/curriculum/k12-7/review/math-2-fall-2026.md.
+ *
+ * Review of the original material: owner-attested:2026-11-16.
+ * Adapted NON_VERBAL provenance is recorded on each LevelVariant.
  */
-import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import type { AgentReview, ContentPack, LevelVariant, ResponseMode } from "../types.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const MAKE_TEN_9_PLUS_6_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 335 100'><g stroke='#333' fill='none'><rect x='5' y='5' width='150' height='60'/><path d='M35 5v60M65 5v60M95 5v60M125 5v60M5 35h150'/><rect x='180' y='5' width='150' height='60'/><path d='M210 5v60M240 5v60M270 5v60M300 5v60M180 35h150'/></g><g fill='#63c'><circle cx='20' cy='20' r='10'/><circle cx='50' cy='20' r='10'/><circle cx='80' cy='20' r='10'/><circle cx='110' cy='20' r='10'/><circle cx='140' cy='20' r='10'/><circle cx='20' cy='50' r='10'/><circle cx='50' cy='50' r='10'/><circle cx='80' cy='50' r='10'/><circle cx='110' cy='50' r='10'/></g><g fill='#e73'><circle cx='195' cy='20' r='10'/><circle cx='225' cy='20' r='10'/><circle cx='255' cy='20' r='10'/><circle cx='285' cy='20' r='10'/><circle cx='315' cy='20' r='10'/><circle cx='195' cy='50' r='10'/></g><path d='M195 62q-25 28-50 0' stroke='#c22' stroke-width='3' fill='none'/><polygon points='145,68 156,62 152,74' fill='#c22'/></svg>`;
 const BLOCKS_247_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110'><g fill='#fc6' stroke='#963'><rect x='5' y='30' width='50' height='50'/><rect x='65' y='30' width='50' height='50'/></g><path stroke='#963' stroke-width='.5' d='M10 30v50M15 30v50M20 30v50M25 30v50M30 30v50M35 30v50M40 30v50M45 30v50M50 30v50M5 35h50M5 40h50M5 45h50M5 50h50M5 55h50M5 60h50M5 65h50M5 70h50M5 75h50M70 30v50M75 30v50M80 30v50M85 30v50M90 30v50M95 30v50M100 30v50M105 30v50M110 30v50M65 35h50M65 40h50M65 45h50M65 50h50M65 55h50M65 60h50M65 65h50M65 70h50M65 75h50'/><g fill='#f90' stroke='#963'><rect x='130' y='30' width='12' height='50'/><rect x='150' y='30' width='12' height='50'/><rect x='170' y='30' width='12' height='50'/><rect x='190' y='30' width='12' height='50'/></g><g fill='#3a7' stroke='#153'><rect x='215' y='36' width='13' height='13'/><rect x='235' y='36' width='13' height='13'/><rect x='255' y='36' width='13' height='13'/><rect x='275' y='36' width='13' height='13'/><rect x='215' y='58' width='13' height='13'/><rect x='235' y='58' width='13' height='13'/><rect x='255' y='58' width='13' height='13'/></g></svg>`;
@@ -65,6 +68,101 @@ const CUBE_VS_FLAT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3
 const PICK_FIVE_ANGLES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 112'><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='46' y='16'>A</text><text x='136' y='16'>B</text><text x='226' y='16'>C</text><text x='314' y='16'>D</text></g><polygon points='18,86 74,86 64,38 28,38' fill='#6bd' stroke='#258' stroke-width='2'/><polygon points='110,88 162,88 168,52 136,28 104,52' fill='#fb4' stroke='#950' stroke-width='2'/><polygon points='196,60 211,34 241,34 256,60 241,86 211,86' fill='#8d8' stroke='#273' stroke-width='2'/><polygon points='288,88 338,88 346,56 320,28 286,48' fill='#e8a' stroke='#825' stroke-width='2'/></svg>`;
 const RULER_BOOKMARK_6_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='15' width='150' height='18' rx='3' fill='#d96' stroke='#742'/><circle cx='28' cy='24' r='3' fill='#fff'/><rect x='10' y='45' width='320' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='165' y1='37' x2='165' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
 const RULER_PLACE_CARDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 150'><rect x='6' y='6' width='168' height='64' rx='6' fill='#faf8f2' stroke='#bbb'/><rect x='22' y='16' width='90' height='10' fill='#fd6' stroke='#860'/><rect x='18' y='34' width='142' height='18' fill='#dfe' stroke='#333'/><path stroke='#333' d='M22 34v7M52 34v7M82 34v7M112 34v7M142 34v7'/><text x='22' y='50' font-size='7' text-anchor='middle'>0</text><text x='52' y='50' font-size='7' text-anchor='middle'>1</text><text x='90' y='63' font-size='9' fill='#333' text-anchor='middle'>0 mark at left end</text><rect x='186' y='6' width='168' height='64' rx='6' fill='#faf8f2' stroke='#bbb'/><rect x='222' y='16' width='90' height='10' fill='#fd6' stroke='#860'/><rect x='194' y='34' width='142' height='18' fill='#dfe' stroke='#333'/><path stroke='#333' d='M198 34v7M222 34v7M252 34v7M282 34v7'/><text x='198' y='50' font-size='7' text-anchor='middle'>0</text><text x='222' y='50' font-size='7' text-anchor='middle'>1</text><text x='270' y='63' font-size='9' fill='#333' text-anchor='middle'>1 cm mark at left end</text><rect x='6' y='78' width='168' height='64' rx='6' fill='#faf8f2' stroke='#bbb'/><rect x='22' y='92' width='110' height='10' fill='#fd6' stroke='#860'/><rect x='18' y='105' width='142' height='18' fill='#dfe' stroke='#333'/><text x='90' y='135' font-size='9' fill='#333' text-anchor='middle'>Straight edge flat along strip</text><rect x='186' y='78' width='168' height='64' rx='6' fill='#faf8f2' stroke='#bbb'/><rect x='210' y='96' width='110' height='10' fill='#fd6' stroke='#860'/><g transform='rotate(-16 265 110)'><rect x='198' y='103' width='134' height='16' fill='#dfe' stroke='#333'/></g><text x='270' y='135' font-size='9' fill='#333' text-anchor='middle'>Slanted across the strip</text></svg>`;
+
+// ─────────────────────── NON_VERBAL variants (agent_checked) ───────────────────────
+// Each NON_VERBAL variant is written for that level: a prompt of at most 20
+// words, at most two answers with labels of at most three words, non-speech
+// response modes, and an evidence claim that says what the narrower task does
+// and does not show. A separate agent run reviews each variant and adds its
+// `agentReview` record; until then the planner does not serve it.
+
+type NvChoice = NonNullable<LevelVariant["choices"]>[number];
+
+/** Ways to choose one of two answers without speech. */
+const NV_CHOOSE_MODES: ResponseMode[] = ["selection", "pointing", "aac_symbol", "eye_gaze", "switch_scan"];
+/** Ways to place a card without dragging it by hand. */
+const NV_PLACE_MODES: ResponseMode[] = ["manipulation", "pointing", "eye_gaze", "switch_scan"];
+/** Ways to follow a worked example without speech. */
+const NV_WATCH_MODES: ResponseMode[] = ["pointing", "eye_gaze", "switch_scan"];
+
+const correct = (id: string, label: string): NvChoice => ({ id, label, correct: true });
+const distractor = (id: string, label: string): NvChoice => ({ id, label, correct: false });
+
+function nonVerbal(variant: Omit<LevelVariant, "authoredBy" | "agentReview">): LevelVariant {
+  return { ...variant, authoredBy: "agent_checked" };
+}
+
+/** An unscored worked example: the learner watches and may tap along. */
+function nvWatch(prompt: string, note: string): LevelVariant {
+  return nonVerbal({
+    prompt,
+    responseMode: "pointing",
+    responseModes: [...NV_WATCH_MODES],
+    supports: ["each step lights up as it is shown", "tapping along is optional; no answer is asked"],
+    scoring: "observational",
+    evidenceClaim: { demand: "unscored_expression", note },
+  });
+}
+
+/** A keyed choice between two answers; exactly one is correct. */
+function nvChoose(prompt: string, choices: NvChoice[], note: string, extraSupports: string[] = []): LevelVariant {
+  return nonVerbal({
+    prompt,
+    responseMode: "selection",
+    responseModes: [...NV_CHOOSE_MODES],
+    choices,
+    supports: [
+      ...extraSupports,
+      "two large answer cards, chosen by touch, eye gaze or switch scan",
+      "extra thinking time; no spoken answer",
+    ],
+    scoring: "accuracy",
+    evidenceClaim: { demand: "recognition", note },
+  });
+}
+
+/**
+ * A keyed choice between two answers served as a two-cell `tap`, in place of a
+ * drag-and-drop: a single switch can step through two cells but cannot drag.
+ */
+function nvTap(prompt: string, choices: NvChoice[], note: string, extraSupports: string[] = []): LevelVariant {
+  return { ...nvChoose(prompt, choices, note, extraSupports), type: "tap" };
+}
+
+/** What a two-answer NON_VERBAL item shows, by kind of item. */
+const NV_NOTE = {
+  story:
+    "Choosing between two answers shows solving this story; the wrong answer comes from using the other operation. Saying or writing the answer is not asked, and a guess is right one time in two.",
+  tensOnes:
+    "Choosing between two answers shows reading tens and ones; the wrong answer swaps the tens and the ones. Building or writing the number is not asked, and a guess is right one time in two.",
+  fact:
+    "Choosing between two answers shows finding this fact within 20; the wrong answer is one off or uses the other operation. It does not show quick recall, and a guess is right one time in two.",
+  makeTen:
+    "Choosing between two totals shows making a ten to add; the wrong total adds every counter after the ten is full. Recall without the ten frames is not asked, and a guess is right one time in two.",
+  placeValue:
+    "Choosing between two answers shows reading hundreds, tens and ones; the wrong answer drops a zero or puts a digit in the wrong place. Building or writing the number is not asked, and a guess is right one time in two.",
+  addSub:
+    "Choosing between two answers shows adding or subtracting within 100; the wrong answer skips or misuses the trade between tens and ones. Writing the steps is not asked, and a guess is right one time in two.",
+  ruler:
+    "Choosing between two lengths in the same unit shows reading a ruler or tape from 0; the wrong length counts the marks instead of the spaces. Choosing the unit is not asked, and a guess is right one time in two.",
+  nearest:
+    "Choosing between two lengths shows measuring to the nearest centimetre; the wrong length is the mark just before the end. Saying the length is not asked, and a guess is right one time in two.",
+  shapeName:
+    "Choosing between two answers shows naming a shape by counting its sides; the wrong answer is one side off. Drawing or building the shape is not asked, and a guess is right one time in two.",
+};
+
+/** Separate review run for this pack's NON_VERBAL variants (D4 as amended 2026-12-06). */
+const NV_REVIEW: AgentReview = {
+  writer: "claude-code-nv-writer-math-20261207",
+  reviewer: "claude-code-nv-review-math-20261207",
+  reviewedAt: "2026-12-07T14:38:26Z",
+  batch: "cc-nv-k12-7-math-2026-12-07",
+};
+/** Marks a variant this review passed. */
+const reviewed = (v: LevelVariant): LevelVariant => ({ ...v, agentReview: NV_REVIEW });
+/** The same review run's re-check of the variants rewritten after its first pass. */
+const NV_REVIEW_RECHECK: AgentReview = { ...NV_REVIEW, reviewedAt: "2026-12-07T14:49:29Z" };
+const rechecked = (v: LevelVariant): LevelVariant => ({ ...v, agentReview: NV_REVIEW_RECHECK });
 
 const draft: Omit<ContentPack, "review"> = {
   id: "math-2-fall-2026",
@@ -364,12 +462,10 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["animated counter slide", "single-word count-along"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch the counter slide into the empty space, then tap the full ten frame and the five counters that are left.",
-            responseMode: "pointing",
-            supports: ["tap-along highlighting", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvWatch(
+            "9 + 6: move 1 counter to fill the ten. 10 + 5 = 15, so 9 + 6 = 15.",
+            "A worked example of making a ten to add 9 + 6. No response is scored.",
+          )),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: lay out a real ten frame with nine counters and a cup of six counters; guide the learner's hand to move one counter into the empty space, then sweep the full frame together.",
@@ -398,12 +494,10 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one block type highlights at a time", "number word spoken and printed"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Each flat, rod, and cube lights up while its count plays. Tap the block that lights up.",
-            responseMode: "pointing",
-            supports: ["tap-along highlighting", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvWatch(
+            "2 flats: 100, 200. 4 rods: 210 to 240. 7 cubes: 241 to 247. That makes 247.",
+            "A worked example showing 247 as 2 hundreds, 4 tens and 7 ones. No response is scored.",
+          )),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: hand the learner a hundred flat, a ten rod, and a ones cube one at a time to hold and stack; guide them to place each block on its matching mat while the screen names it.",
@@ -433,12 +527,10 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one jotting line highlights at a time", "numbers spoken and printed"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch each line of the jotting light up: the tens, the ones, then the total. Tap each line as it lights up.",
-            responseMode: "pointing",
-            supports: ["tap-along highlighting", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvWatch(
+            "26 + 17. Tens: 20 + 10 = 30. Ones: 6 + 7 = 13. Then 30 + 13 = 43.",
+            "A worked example of adding the tens, then the ones, for 26 + 17. No response is scored.",
+          )),
         },
       },
     },
@@ -461,12 +553,10 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["slowed trade animation", "one step highlighted at a time"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch one rod break into ten cubes. Tap the seven cubes and the one rod as they are taken away, then tap the blocks that are left.",
-            responseMode: "pointing",
-            supports: ["tap-along highlighting", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvWatch(
+            "52 − 17. Trade 1 ten for 10 ones: 4 tens, 12 ones. Take away 7 ones and 1 ten: 35.",
+            "A worked example of trading a ten to subtract 52 − 17. No response is scored.",
+          )),
         },
       },
     },
@@ -488,12 +578,10 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["the two ends of the eraser flash on the ruler", "number and unit spoken and printed"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch the two ends of the eraser flash on the ruler. Tap the 0 mark, then tap the mark where the eraser ends.",
-            responseMode: "pointing",
-            supports: ["tap-along highlighting", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvWatch(
+            "The eraser starts at 0 and ends at 5. It is 5 centimetres long.",
+            "A worked example of measuring from the 0 mark. No response is scored.",
+          )),
         },
       },
     },
@@ -515,12 +603,10 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["the two nearby marks flash in turn", "number and unit spoken and printed"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch the 6 mark and the 7 mark flash. The closer mark, 7, stays lit. Tap the mark that stays lit.",
-            responseMode: "pointing",
-            supports: ["tap-along highlighting", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvWatch(
+            "The leaf tip is between 6 and 7, closer to 7. It is about 7 centimetres long.",
+            "A worked example of measuring to the nearest centimetre. No response is scored.",
+          )),
         },
       },
     },
@@ -546,11 +632,10 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["each side flashes as it is counted", "shape name spoken on touch"],
           },
-          NON_VERBAL: {
-            prompt: "Watch each side of the orange shape light up as it is counted. Tap each side as it lights up.",
-            responseMode: "pointing",
-            supports: ["tap-along side highlighting", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvWatch(
+            "Count the sides of the orange shape: 1, 2, 3, 4, 5. Five sides make a pentagon.",
+            "A worked example of naming a shape by counting its sides. No response is scored.",
+          )),
         },
       },
     },
@@ -572,11 +657,10 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["each square face highlights in order", "face label spoken on touch"],
           },
-          NON_VERBAL: {
-            prompt: "Watch each square face of the cube light up as it is counted. Tap each face as it lights up.",
-            responseMode: "pointing",
-            supports: ["tap-along face highlighting", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvWatch(
+            "A cube has 6 square faces: 1 on top, 1 on the bottom, 4 around the sides.",
+            "A worked example counting the 6 square faces of a cube. No response is scored.",
+          )),
         },
       },
     },
@@ -624,11 +708,11 @@ const draft: Omit<ContentPack, "review"> = {
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
         variants: {
-          NON_VERBAL: {
-            prompt: "Tap each flat, each rod, and each cube once. Then tap the number the blocks show.",
-            responseMode: "selection",
-            supports: ["tap-each-block counting overlay", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "2 flats, 4 rods, 7 cubes. Count hundreds, tens and ones. What number is it?",
+            [correct("c247", "247"), distractor("c427", "427")],
+            NV_NOTE.placeValue,
+          )),
         },
       },
     },
@@ -650,11 +734,11 @@ const draft: Omit<ContentPack, "review"> = {
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
         variants: {
-          NON_VERBAL: {
-            prompt: "Tap the ruler number where the pencil tip ends, then tap the matching length card.",
-            responseMode: "selection",
-            supports: ["pencil endpoints flash on the ruler", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The pencil starts at 0. Its tip ends at the 11 mark. How long is the pencil?",
+            [distractor("c12", "12 centimetres"), correct("c11", "11 centimetres")],
+            NV_NOTE.ruler,
+          )),
         },
       },
     },
@@ -682,12 +766,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["counters slide when touched", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Drag three counters into the empty spaces to fill the ten frame. Then tap the number that shows 7 + 5.",
-            responseMode: "selection",
-            supports: ["drag-to-fill ten frame", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "7 + 5. Move 3 counters to make a full ten. What is 7 + 5?",
+            [distractor("c15", "15"), correct("c12", "12")],
+            NV_NOTE.makeTen,
+          )),
         },
       },
     },
@@ -714,12 +797,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["empty tens space outlined on screen", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Tap each flat and each cube once. No rods means a 0 in the tens place. Tap the number the blocks show.",
-            responseMode: "selection",
-            supports: ["tap-each-block counting overlay", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "3 flats, no rods, 5 cubes. No rods means 0 tens. What number is it?",
+            [distractor("c35", "35"), correct("c305", "305")],
+            NV_NOTE.placeValue,
+          )),
         },
       },
     },
@@ -746,12 +828,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one step highlighted at a time", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Drag ten of the ones cubes together to trade them for a rod. Count the rods and the cubes that are left, then tap the number that shows 45 + 28.",
-            responseMode: "selection",
-            supports: ["drag-to-trade regrouping board", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "45 + 28. Tens: 60. Ones: 5 + 8 = 13, which is 1 ten and 3 ones. What is 45 + 28?",
+            [correct("c73", "73"), distractor("c63", "63")],
+            NV_NOTE.addSub,
+          )),
         },
       },
     },
@@ -779,12 +860,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one step highlighted at a time", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Drag six cubes and two rods to the take-away tray. Then tap the number that shows what is left.",
-            responseMode: "selection",
-            supports: ["drag-to-take-away tray", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "54 − 26. After the trade: 4 tens and 14 ones. Take away 6 ones and 2 tens. What is left?",
+            [distractor("c32", "32"), correct("c28", "28")],
+            NV_NOTE.addSub,
+          )),
         },
       },
     },
@@ -811,11 +891,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["tip position flashes on the ruler", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the ruler mark closest to the marker's tip. Then tap the matching length card.",
-            responseMode: "selection",
-            supports: ["tip position flashes on the ruler", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The marker starts at 0. Its tip is between two marks. Which mark is closer? About how long?",
+            [distractor("c7", "About 7 centimetres"), correct("c8", "About 8 centimetres")],
+            NV_NOTE.nearest,
+          )),
         },
       },
     },
@@ -845,12 +925,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["sides flash one at a time", "cards show side and corner pictures"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Tap each side of the yellow shape as it lights up, then tap the card that shows the same number of sides and corners.",
-            responseMode: "selection",
-            supports: ["tap-each-side counting overlay", "picture cards replace word labels"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The yellow hexagon has 6 sides. Count the corners where two sides meet. How many angles?",
+            [distractor("six-four", "4 angles"), correct("six-six", "6 angles")],
+            "Choosing between 6 and 4 angles shows counting the angles of a lopsided hexagon. The side count is given, naming the shape is not asked, and a guess is right one time in two.",
+          )),
         },
       },
     },
@@ -877,12 +956,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["two halves highlight together", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Tap each unfolded square face of the cube as it lights up, then tap the card that shows how many faces a cube has.",
-            responseMode: "selection",
-            supports: ["tap-each-face counting overlay", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The cube is unfolded. Count the 4 middle faces, then the rest. How many square faces?",
+            [correct("six-faces", "6 square faces"), distractor("four-faces", "4 square faces")],
+            "Choosing between 6 and 4 faces shows counting every face of a cube, not only the middle strip. A guess is right one time in two.",
+          )),
         },
       },
     },
@@ -981,12 +1059,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt:
-              "8 children are on the bus and 3 more get on. Tap the number that shows how many children are on the bus now.",
-            responseMode: "selection",
-            supports: ["child counters can be tapped to count, with no spoken count", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "8 children are on the bus. 3 more get on. How many children are on the bus now?",
+            [distractor("c5", "5"), correct("c11", "11")],
+            NV_NOTE.story,
+          )),
         },
       },
     },
@@ -1017,11 +1094,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "12 muffins are on the tray and 4 are sold. Tap the number that shows how many are left.",
-            responseMode: "selection",
-            supports: ["muffin counters can be tapped to cross them off, with no spoken count", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "A baker has 12 muffins. She sells 4. How many muffins are left?",
+            [correct("c8", "8"), distractor("c16", "16")],
+            NV_NOTE.story,
+          )),
         },
       },
     },
@@ -1051,11 +1128,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the number that has 9 tens and 3 ones.",
-            responseMode: "selection",
-            supports: ["a rod symbol and a cube symbol sit beside the words tens and ones", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Which number is 9 tens and 3 ones?",
+            [distractor("c39", "39"), correct("c93", "93")],
+            NV_NOTE.tensOnes,
+          )),
         },
       },
     },
@@ -1085,11 +1162,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["each choice read aloud on touch", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Look at the number 56. Tap the card that tells how many tens it has.",
-            responseMode: "selection",
-            supports: ["each choice read aloud on touch", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Look at the number 56. How many tens does it have?",
+            [correct("t5", "5 tens"), distractor("t6", "6 tens")],
+            NV_NOTE.tensOnes,
+          )),
         },
       },
     },
@@ -1120,11 +1197,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the number that shows 11 − 7.",
-            responseMode: "selection",
-            supports: ["the fact stays on screen in large print", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Find 11 − 7. Take the time you need.",
+            [distractor("c18", "18"), correct("c4", "4")],
+            NV_NOTE.fact,
+          )),
         },
       },
     },
@@ -1153,11 +1230,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the number that has 6 hundreds, 0 tens and 3 ones.",
-            responseMode: "selection",
-            supports: ["flat, rod and cube symbols sit beside the words hundreds, tens and ones", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Which number is 6 hundreds, 0 tens and 3 ones?",
+            [correct("c603", "603"), distractor("c63", "63")],
+            NV_NOTE.placeValue,
+          )),
         },
       },
     },
@@ -1186,11 +1263,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the number that shows 28 + 34.",
-            responseMode: "selection",
-            supports: ["the sum stays on screen in large print", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Find 28 + 34. Work at your own pace.",
+            [distractor("c52", "52"), correct("c62", "62")],
+            NV_NOTE.addSub,
+          )),
         },
       },
     },
@@ -1219,11 +1296,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the number that shows 64 − 27.",
-            responseMode: "selection",
-            supports: ["the subtraction stays on screen in large print", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Find 64 − 27. Work at your own pace.",
+            [correct("c37", "37"), distractor("c43", "43")],
+            NV_NOTE.addSub,
+          )),
         },
       },
     },
@@ -1253,11 +1330,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["length cards read aloud on touch", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Look at where the feather ends on the ruler. Tap the card that tells how long it is.",
-            responseMode: "selection",
-            supports: ["length cards read aloud on touch", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The feather starts at 0 on a centimetre ruler. How long is the feather?",
+            [distractor("c8cm", "8 centimetres"), correct("c7cm", "7 centimetres")],
+            NV_NOTE.ruler,
+          )),
         },
       },
     },
@@ -1287,11 +1364,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["sides mark silently when touched", "shape names spoken on touch"],
           },
-          NON_VERBAL: {
-            prompt: "Tap each side of the shape once to count. Then tap the name card that fits.",
-            responseMode: "selection",
-            supports: ["sides mark silently when touched", "shape names spoken on touch"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Count the sides of the purple shape. What is its name?",
+            [correct("pent", "A pentagon"), distractor("hex", "A hexagon")],
+            NV_NOTE.shapeName,
+          )),
         },
       },
     },
@@ -1314,12 +1391,10 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["slowed trade animation", "one step highlighted at a time"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch the ten ones snap together into a rod. Drag the new rod over to the rod pile.",
-            responseMode: "manipulation",
-            supports: ["drag-to-trade regrouping board", "snap-to-pile assistance"],
-          },
+          NON_VERBAL: reviewed(nvWatch(
+            "38 + 25. 8 + 5 = 13 ones. Trade 10 ones for a rod: 6 rods and 3 ones. 63.",
+            "A worked example of trading 10 ones for a ten to add 38 + 25. No response is scored.",
+          )),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: give the learner ten loose cubes and one ten rod; guide them to sweep the ten cubes into your hand and receive the rod in trade, repeating the swap until the learner reaches for the rod on their own.",
@@ -1347,12 +1422,11 @@ const draft: Omit<ContentPack, "review"> = {
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
         variants: {
-          NON_VERBAL: {
-            prompt:
-              "Tap each ruler space under the crayon one at a time, then tap the length card that matches your taps.",
-            responseMode: "selection",
-            supports: ["spaces highlight as they are tapped", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The crayon starts at 2 and ends at 9. Count the spaces it covers. How long is it?",
+            [distractor("c9", "9 centimetres"), correct("c7", "7 centimetres")],
+            "Choosing between 7 and 9 centimetres shows counting the spaces when a thing does not start at 0; 9 is the end mark. A guess is right one time in two.",
+          )),
         },
       },
     },
@@ -1382,12 +1456,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["each hop lights up in turn", "numbers spoken and printed"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch the hops light up: 8 to 10, then 10 to 14. Now find 9 on the line. Tap the number that shows how far it is from 9 to 10.",
-            responseMode: "selection",
-            supports: ["tap-along highlighting", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The line shows 8 + 6 = 14. Now 9 + 4: how far is it from 9 to 10?",
+            [correct("c1", "1"), distractor("c4", "4")],
+            "Choosing between 1 and 4 shows the first hop to 10 when making a ten for 9 + 4; 4 is hopping the whole number at once. The rest of the fact is not asked, and a guess is right one time in two.",
+          )),
         },
       },
     },
@@ -1415,12 +1488,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one chart column highlights at a time", "box names spoken on touch"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch each kind of block light up in its box for 134. Now look at the number 215. Tap the box that gets exactly one block.",
-            responseMode: "selection",
-            supports: ["the number 215 stays on screen above the chart", "large box targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "134 has 1 flat, 3 rods and 4 cubes. For 215, which box gets exactly 1 block?",
+            [distractor("box-hundreds", "The hundreds box"), correct("box-tens", "The tens box")],
+            "Choosing between the tens box and the hundreds box shows reading the place of the 1 in 215; the wrong box copies the 134 example. A guess is right one time in two.",
+          )),
         },
       },
     },
@@ -1448,12 +1520,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["each hop lights up in turn", "numbers spoken and printed"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch the hops light up from 18 to 43. Now think of 27. Tap the number that shows how far it is from 27 up to 30.",
-            responseMode: "selection",
-            supports: ["a second line from 27 to 30 appears with its tick marks", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The line shows 43 − 18 by counting up. Now 61 − 27: how far is it from 27 to 30?",
+            [distractor("c7", "7"), correct("c3", "3")],
+            "Choosing between 3 and 7 shows the first count-up hop from 27 to the next ten; 7 is the ones digit of 27. The rest of 61 − 27 is not asked, and a guess is right one time in two.",
+          )),
         },
       },
     },
@@ -1480,11 +1551,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["cubes mark silently when touched", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Tap each cube once. Then tap the length card that matches your taps.",
-            responseMode: "selection",
-            supports: ["cubes mark silently when touched", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Each cube covers one space on the ruler. Count the cubes. How long is the paper clip?",
+            [correct("c4", "4 centimetres"), distractor("c5", "5 centimetres")],
+            NV_NOTE.ruler,
+          )),
         },
       },
     },
@@ -1511,12 +1582,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["each side lights up as a finger passes it", "cards read aloud on touch"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Tap each side of the green shape once, starting at the red dot. Then tap the card that fits.",
-            responseMode: "selection",
-            supports: ["sides mark silently when touched", "cards read aloud on touch"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Start at the red dot on the green shape. Count each side as you go around. Which card fits?",
+            [distractor("five-sides", "5 sides: pentagon"), correct("four-sides", "4 sides: quadrilateral")],
+            NV_NOTE.shapeName,
+          )),
         },
       },
     },
@@ -1577,11 +1647,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["sides flash one at a time on touch", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Tap each side of a shape to count it, then tap the shape with six sides.",
-            responseMode: "pointing",
-            supports: ["tap-each-side counting overlay", "large shape targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Count the sides of each shape. Which shape has exactly 6 sides?",
+            [distractor("pent", "The pentagon"), correct("hex", "The hexagon")],
+            NV_NOTE.shapeName,
+          )),
         },
       },
     },
@@ -1602,11 +1672,11 @@ const draft: Omit<ContentPack, "review"> = {
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL"],
         variants: {
-          NON_VERBAL: {
-            prompt: "Drag each sum card onto the number card it matches.",
-            responseMode: "manipulation",
-            supports: ["snap-to-zone assistance", "wrong drops bounce back gently"],
-          },
+          NON_VERBAL: rechecked(nvTap(
+            "Which number does 400 + 8 make?",
+            [correct("e408", "408"), distractor("n48", "48")],
+            "Choosing 408 over 48 shows that 400 + 8 keeps a 0 in the tens place; 48 drops it. Matching the 625 and 910 cards and placing cards are not asked, and a guess is right one time in two.",
+          )),
         },
       },
     },
@@ -1652,11 +1722,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the number that shows 9 + 9.",
-            responseMode: "selection",
-            supports: ["the fact stays on screen in large print", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Find 9 + 9. Take your time.",
+            [correct("c18", "18"), distractor("c17", "17")],
+            NV_NOTE.fact,
+          )),
         },
       },
     },
@@ -1683,11 +1753,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Look at the two ten frames. Tap the number that shows all the counters.",
-            responseMode: "selection",
-            supports: ["counters can be dragged between the two frames", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The ten frames show 8 and 5. Make a ten in your head. How many in all?",
+            [distractor("c15", "15"), correct("c13", "13")],
+            NV_NOTE.makeTen,
+          )),
         },
       },
     },
@@ -1714,11 +1784,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["blocks mark silently when touched", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Tap each flat and each rod once. Then tap the number the blocks show.",
-            responseMode: "selection",
-            supports: ["blocks mark silently when touched", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Count the flats, rods and cubes. Check every place. What number is it?",
+            [correct("c420", "420"), distractor("c42", "42")],
+            NV_NOTE.placeValue,
+          )),
         },
       },
     },
@@ -1743,11 +1813,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the number that shows 48 + 26.",
-            responseMode: "selection",
-            supports: ["the sum stays on screen in large print", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Find 48 + 26. Take your time.",
+            [distractor("c64", "64"), correct("c74", "74")],
+            NV_NOTE.addSub,
+          )),
         },
       },
     },
@@ -1773,11 +1843,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "The blocks show 83. Take away 45. Tap the number that is left.",
-            responseMode: "selection",
-            supports: ["blocks can be dragged to a take-away tray, and a rod can be traded for ten cubes", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The blocks show 83. Take away 45. What is left?",
+            [correct("c38", "38"), distractor("c42", "42")],
+            NV_NOTE.addSub,
+          )),
         },
       },
     },
@@ -1804,11 +1874,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["length cards read aloud on touch", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Look at where the comb ends on the ruler. Tap the card with the nearest length.",
-            responseMode: "selection",
-            supports: ["length cards read aloud on touch", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The comb starts at 0 and ends between two marks. About how long is it, to the nearest centimetre?",
+            [distractor("c9", "About 9 centimetres"), correct("c10", "About 10 centimetres")],
+            NV_NOTE.nearest,
+          )),
         },
       },
     },
@@ -1834,11 +1904,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["length cards read aloud on touch", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Look at where the ribbon ends on the ruler. Tap the card that tells how long it is.",
-            responseMode: "selection",
-            supports: ["length cards read aloud on touch", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The ribbon starts at 0 on a centimetre ruler. How long is the ribbon?",
+            [correct("c9cm", "9 centimetres"), distractor("c10cm", "10 centimetres")],
+            NV_NOTE.ruler,
+          )),
         },
       },
     },
@@ -1865,11 +1935,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["shape cards read aloud on touch", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Look at shapes A, B, and C. Tap the shape that is a solid cube.",
-            responseMode: "selection",
-            supports: ["shape cards show A, B, and C clearly", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Which is a solid cube with 6 square faces: Shape A or Shape B?",
+            [distractor("shape-a", "Shape A"), correct("shape-b", "Shape B")],
+            "Choosing between Shape B (a cube) and Shape A (a flat square) shows telling a solid cube from a flat shape. Shape C is not offered, and a guess is right one time in two.",
+          )),
         },
       },
     },
@@ -1897,11 +1967,12 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: ["corners mark silently when touched", "bin names read aloud"],
           },
-          NON_VERBAL: {
-            prompt: "Tap corners on each shape to count, then drag each shape card to 5 angles or Not 5 angles.",
-            responseMode: "manipulation",
-            supports: ["corners mark silently when touched", "snap-to-zone assistance"],
-          },
+          NON_VERBAL: rechecked(nvTap(
+            "Count the angles. Which shape has 5 angles: Shape C or Shape D?",
+            [distractor("shape-c", "Shape C"), correct("shape-d", "Shape D")],
+            "Choosing between Shape D (5 angles, uneven sides) and Shape C (6 angles) shows counting angles. Sorting the cards and Shapes A and B are not asked, and a guess is right one time in two.",
+            ["corners can be tapped to mark them, with no spoken count"],
+          )),
         },
       },
     },
@@ -1968,11 +2039,21 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "drawing",
             supports: ["tens-and-ones jotting lines on canvas", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Draw tens rods and ones cubes or write steps to show 39 + 25 and write the total.",
-            responseMode: "drawing",
-            supports: ["stampable rods and cubes on canvas", "tens-and-ones grid lines"],
-          },
+          NON_VERBAL: reviewed(nonVerbal({
+            prompt: "Show 39 + 25 with rod and cube stamps, then show the total.",
+            responseMode: "manipulation",
+            responseModes: ["manipulation", "drawing", "pointing", "eye_gaze", "switch_scan"],
+            supports: [
+              "rod and cube stamps on a tens-and-ones grid, in place of writing",
+              "number cards to point to for the total",
+              "an adult places each stamp where the learner points or looks",
+            ],
+            scoring: "observational",
+            evidenceClaim: {
+              demand: "cued_formulation",
+              note: "The learner models 39 + 25 with rod and cube stamps and points to the total; an adult records what was shown against the rubric. The stamps cue a tens-and-ones split, and a written jotting is not asked.",
+            },
+          })),
         },
       },
     },
@@ -1999,11 +2080,12 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: ["chart column labels read aloud on touch", "snap-to-zone assistance"],
           },
-          NON_VERBAL: {
-            prompt: "Build 504 by dragging each block card into Hundreds, Tens, Ones, or Leave in tray.",
-            responseMode: "manipulation",
-            supports: ["block icons printed on each card", "snap-to-zone assistance"],
-          },
+          NON_VERBAL: rechecked(nvTap(
+            "To build 504, which rod card goes in Tens?",
+            [correct("zero-rods", "0 ten-rods"), distractor("four-rods", "4 ten-rods")],
+            "Choosing 0 ten-rods over 4 shows knowing 504 has 0 tens. Building the hundreds and ones and placing the cards are not asked, and a guess is right one time in two.",
+            ["the number 504 stays on screen"],
+          )),
         },
       },
     },
@@ -2031,11 +2113,12 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: ["cards read aloud on touch", "snap-to-zone assistance"],
           },
-          NON_VERBAL: {
-            prompt: "Look at the picture on each card. Drag each card to Right way to place the ruler or Common mistake to avoid.",
-            responseMode: "manipulation",
-            supports: ["cards read aloud on touch", "snap-to-zone assistance"],
-          },
+          NON_VERBAL: rechecked(nvTap(
+            "To measure the strip, which is the right way to place the ruler?",
+            [correct("mark-zero", "Start at 0"), distractor("start-one", "Start at 1")],
+            "Choosing 'start at 0' over 'start at 1' shows where a ruler starts. Sorting the cards and laying the ruler flat rather than slanted are not asked, and a guess is right one time in two.",
+            ["each answer card shows its ruler picture"],
+          )),
         },
       },
     },
@@ -2064,11 +2147,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["length cards read aloud on touch", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Look at the centimetre ruler under the bookmark. Tap the card that tells its length.",
-            responseMode: "selection",
-            supports: ["length cards read aloud on touch", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Sam lines up a bookmark with 0 on a centimetre ruler. Where does its end stop? How long?",
+            [correct("c6cm", "6 centimetres"), distractor("c7cm", "7 centimetres")],
+            NV_NOTE.ruler,
+          )),
         },
       },
     },
@@ -2139,12 +2222,21 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "single_word",
             supports: ["single-word answer accepted", "example photos of household shapes"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Find something with four corners and something round. Bring each to the camera and tap its corners to show your count.",
+          NON_VERBAL: rechecked(nonVerbal({
+            prompt: "Find one thing with 4 corners and one with no corners. Show each one, and point to the 4 corners.",
+            type: "narration",
             responseMode: "gesture",
-            supports: ["show-to-camera response accepted", "facilitator confirms the corner taps"],
-          },
+            responseModes: ["gesture", "pointing", "manipulation", "aac_symbol"],
+            supports: [
+              "shape symbols on paper or an AAC board to point to for each thing, if the learner wants",
+              "an adult records the two things shown and the corners pointed to",
+            ],
+            scoring: "observational",
+            evidenceClaim: {
+              demand: "transfer",
+              note: "An adult records the two things the learner shows and the corners pointed to on the four-cornered one. Naming the shapes and explaining are not asked, and nothing is scored.",
+            },
+          })),
         },
       },
     },
@@ -2172,11 +2264,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Kai's beanbags land on 7 and 9. Tap the number that shows the two added together.",
-            responseMode: "selection",
-            supports: ["number mat pictured with the 7 and the 9 lit up", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Kai's beanbags land on 7 and 9. His score is the two numbers added. What is his score?",
+            [correct("c16", "16"), distractor("c15", "15")],
+            NV_NOTE.fact,
+          )),
         },
       },
     },
@@ -2203,12 +2295,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Look at the shelf: 4 loose pencils, 6 boxes of ten and 2 crates of one hundred. Tap the number that shows all the pencils.",
-            responseMode: "selection",
-            supports: ["crate, box and loose-pencil pictures labeled 100, 10 and 1", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "On the shelf: 4 loose pencils, 6 boxes of 10, 2 crates of 100. How many pencils?",
+            [distractor("c462", "462 pencils"), correct("c264", "264 pencils")],
+            NV_NOTE.placeValue,
+          )),
         },
       },
     },
@@ -2235,11 +2326,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Monday: 27 cans. Tuesday: 48 cans. Tap the number that shows all the cans.",
-            responseMode: "selection",
-            supports: ["the two amounts stay on screen in large print", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The class brings 27 cans on Monday and 48 on Tuesday. How many cans in all?",
+            [correct("c75", "75 cans"), distractor("c65", "65 cans")],
+            NV_NOTE.addSub,
+          )),
         },
       },
     },
@@ -2267,12 +2358,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["height cards read aloud on touch", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt:
-              "The tape is marked in inches, with 0 at the soil. Look at the top of the plant. Tap the card that tells how tall the plant is.",
-            responseMode: "selection",
-            supports: ["height cards read aloud on touch", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "The tape is marked in inches, with 0 at the soil. How tall is the bean plant?",
+            [distractor("c9in", "9 inches"), correct("c8in", "8 inches")],
+            NV_NOTE.ruler,
+          )),
         },
       },
     },
@@ -2300,11 +2390,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["sides mark silently when touched", "shape names spoken on touch"],
           },
-          NON_VERBAL: {
-            prompt: "Tap each side of one honeycomb cell to count. Then tap the name card that fits.",
-            responseMode: "selection",
-            supports: ["sides mark silently when touched", "shape names spoken on touch"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Count the sides of one honeycomb cell. What shape is it?",
+            [correct("hex", "A hexagon"), distractor("pent", "A pentagon")],
+            NV_NOTE.shapeName,
+          )),
         },
       },
     },
@@ -2331,12 +2421,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Started with 94 bread rolls. 36 are bought. Tap the number that shows how many rolls are left.",
-            responseMode: "selection",
-            supports: ["the two amounts stay on screen in large print", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Nora makes 94 bread rolls. Customers buy 36. How many rolls are left?",
+            [distractor("c62", "62 rolls"), correct("c58", "58 rolls")],
+            NV_NOTE.addSub,
+          )),
         },
       },
     },
@@ -2480,11 +2569,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["shape pictures beside each choice", "one-phrase prompt audio"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the shape card that has four equal sides and four square corners.",
-            responseMode: "selection",
-            supports: ["shape pictures replace word labels", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "A shape has 4 equal sides and 4 square corners. What shape must it be?",
+            [distractor("rect", "A rectangle"), correct("sq", "A square")],
+            "Choosing between a square and a rectangle shows using both attributes, equal sides and square corners. The rhombus is not offered, and a guess is right one time in two.",
+          )),
         },
       },
     },
@@ -2546,12 +2635,20 @@ const draft: Omit<ContentPack, "review"> = {
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
-          NON_VERBAL: {
-            prompt:
-              "Drag side-sticks onto the canvas to build a five-sided shape, then a six-sided shape.",
+          NON_VERBAL: reviewed(nonVerbal({
+            prompt: "Build a shape with 5 sides and a shape with 6 sides from stick pieces.",
             responseMode: "manipulation",
-            supports: ["stick-building palette replaces freehand drawing", "corners snap together"],
-          },
+            responseModes: [...NV_PLACE_MODES],
+            supports: [
+              "straight stick pieces that join at the corners, in place of drawing",
+              "an adult places each stick where the learner points or looks",
+            ],
+            scoring: "observational",
+            evidenceClaim: {
+              demand: "independent_generation",
+              note: "The learner builds a pentagon and a hexagon from stick pieces; an adult records the side counts against the rubric. Drawing by hand is not asked.",
+            },
+          })),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: offer a chunky foam pentagon and hexagon and a two-well sorting tray; invite the learner to feel each shape's corners and place each one into its matching well, photographing the result.",
@@ -2623,11 +2720,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the number that shows 12 − 9.",
-            responseMode: "selection",
-            supports: ["the fact stays on screen in large print", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Find 12 − 9. Take the time you need.",
+            [correct("c3", "3"), distractor("c4", "4")],
+            NV_NOTE.fact,
+          )),
         },
       },
     },
@@ -2691,11 +2788,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["each choice read aloud on touch", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Look at the number 905. Tap the card that shows what the 9 stands for.",
-            responseMode: "selection",
-            supports: ["answer cards show 9 flats, 9 rods or 9 cubes beside the words", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "In the number 905, what does the 9 stand for?",
+            [distractor("nine-tens", "9 tens"), correct("nine-hundreds", "9 hundreds")],
+            NV_NOTE.placeValue,
+          )),
         },
       },
     },
@@ -2759,11 +2856,11 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
-          NON_VERBAL: {
-            prompt: "Tap the number that shows 84 − 57.",
-            responseMode: "selection",
-            supports: ["the subtraction stays on screen in large print", "large answer targets"],
-          },
+          NON_VERBAL: reviewed(nvChoose(
+            "Find 84 − 57. Work at your own pace.",
+            [correct("c27", "27"), distractor("c33", "33")],
+            NV_NOTE.addSub,
+          )),
         },
       },
     },
@@ -2837,18 +2934,18 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: ["length cards read aloud on touch", "snap-to-zone assistance"],
           },
-          NON_VERBAL: {
-            prompt: "Drag each length card onto the thing that is that long.",
-            responseMode: "manipulation",
-            supports: ["length cards read aloud on touch", "snap-to-zone assistance"],
-          },
+          NON_VERBAL: rechecked(nvTap(
+            "The beads, straw and ribbon all start at 0. How long is the straw?",
+            [distractor("len-4", "4 centimetres"), correct("len-7", "7 centimetres")],
+            "Choosing 7 centimetres for the straw shows reading a length from 0 on a ruler. Placing the cards and the beads and ribbon lengths are not asked, and a guess is right one time in two.",
+          )),
         },
       },
     },
   ],
 };
 
-export const math2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const math2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-16T00:00:00Z",

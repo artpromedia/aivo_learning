@@ -17,7 +17,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const SALUDOS_CHART_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 120'><g><circle cx='55' cy='42' r='16' fill='#fd5' stroke='#d90' stroke-width='2'/><g stroke='#d90' stroke-width='2' stroke-linecap='round'><line x1='55' y1='16' x2='55' y2='24'/><line x1='55' y1='60' x2='55' y2='68'/><line x1='29' y1='42' x2='37' y2='42'/><line x1='73' y1='42' x2='81' y2='42'/></g><text x='55' y='100' font-size='12' text-anchor='middle' fill='#333'>Buenos días</text></g><g><path d='M130 58 a30 30 0 0 1 60 0 z' fill='#f80'/><line x1='122' y1='58' x2='198' y2='58' stroke='#a60' stroke-width='3'/><text x='160' y='100' font-size='12' text-anchor='middle' fill='#333'>Buenas tardes</text></g><g><path d='M272 24 a19 19 0 1 0 8 36 a15 15 0 1 1 -8 -36 z' fill='#7a8fd4'/><circle cx='246' cy='30' r='2' fill='#7a8fd4'/><circle cx='300' cy='50' r='2' fill='#7a8fd4'/><text x='268' y='100' font-size='12' text-anchor='middle' fill='#333'>Buenas noches</text></g></svg>`;
 const DIALOGO_NOMBRE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 115'><rect x='5' y='5' width='135' height='38' rx='12' fill='#e7ddf5' stroke='#7757a8' stroke-width='2'/><text x='72' y='29' font-size='12' text-anchor='middle' fill='#333'>¿Cómo te llamas?</text><polygon points='34,43 50,43 34,58' fill='#e7ddf5' stroke='#7757a8' stroke-width='2'/><rect x='110' y='68' width='135' height='38' rx='12' fill='#d9efe3' stroke='#2e7d5b' stroke-width='2'/><text x='177' y='92' font-size='12' text-anchor='middle' fill='#333'>Me llamo Ana.</text><polygon points='214,68 230,68 230,53' fill='#d9efe3' stroke='#2e7d5b' stroke-width='2'/></svg>`;
@@ -897,7 +897,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const worldLanguagesNoviceLowFall2026: ContentPack = sealAuthoredPack(draft, {
+export const worldLanguagesNoviceLowFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

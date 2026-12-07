@@ -75,6 +75,7 @@ Requests for changes in another owner's paths go in the handoff log.
 | D8 | Studio session score: credit supported steps or independent work only (raised in the CC4 handoff) | Accepted by the owner, 2026-12-05, as recommended: `mastery_after` and the evidence row's `correct` count independent work only; supported steps count as attempts and stay visible as supported. XP unchanged. Past rows are restated by migration 0473 (owner follow-up, 2026-12-05). |
 | D10 | The offline envelope route offers no reserve row a real fill writes (it reads top-level `passed` flags the fill does not write; see the CC9 handoff). Read the fill's own gate receipts so devices receive offline lessons? | pending. Changing it turns on offline lessons for web and mobile. |
 | D9 | Hold the curriculum email templates for human copy review before they send | Decided by the owner, 2026-12-05: no hold. All six kinds, `needs_review` included, send once family-svc enables them. |
+| D11 | The staging seed preflight (`scripts/e2e/lesson-servability.mjs`) abandons its probe session through the web BFF, but `POST /api/learning/lesson-shell/:param/abandon` is not on `apps/web/src/lib/services/bff-allowlist.ts`, so the BFF answers 404 and the probe session stays in progress. No client calls the route. Allowlist it (Antigravity's file; it opens a learner-callable write), or change how the probe cleans up? | pending |
 
 ## Migrations
 
@@ -100,8 +101,8 @@ Ask the lead for a number before writing a migration.
 | CC6 | U1, U2, S6 | Claude Code | 2 | done (both flags default off; owner turns them on) | `102f3e5a`, see handoff log |
 | CC7 | U3 | Claude Code | 3 | blocked (D1; CX4 done) | |
 | CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
-| CC9 | S4 | Claude Code | 2 | in progress (offline check `9f03bfee`, next-unit fill `c5a209da`, event route `f2e332e0`; the publication enqueue waits on Devin's drain routing, the rebase call on Codex) | `9f03bfee`, `c5a209da`, `f2e332e0` |
-| CC10 | L2, L3 | Claude Code | 3 | blocked (D5; CX5 done) | |
+| CC9 | S4 | Claude Code | 2 | lead's part done (offline check `9f03bfee`, next-unit fill `c5a209da`, event route `f2e332e0`, publication enqueue `24228251`, identity-svc delivery `80faa328`; family-svc delivery is Devin's `05cef8fd`). Open: Codex's `pacing.plan.rebased` call | `9f03bfee`, `c5a209da`, `f2e332e0`, `80faa328`, `24228251` |
+| CC10 | L2, L3 | Codex | 3 | moved to lesson-video-fix CC14 | [Current task board](../lesson-video-fix/COORDINATION.md#task-board) |
 | CC11 | S5 (classwork) | Claude Code | 2 | done | `75f1e09b` |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
 | CX1 | M3 | Codex | 1 | done | `c658b843` |
@@ -737,6 +738,8 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Contract, in the outbox terms brain-svc's consumer uses: `x-service-token` and `x-internal-service` of `family-svc`, `identity-svc` or `brain-svc`; body `{eventType, payload}`; 200 applied or skipped (a replay moves nothing, because only ready rows move); 400 `invalid_event` with `problems` (dead-letter); 403 for an unlisted caller; 503 retryable.
 - Nothing calls the route yet. Requests, updated:
   - **Devin:** the earlier request stands. Add a `learning-svc` audience to family-svc's drain (`deliverFamilyOutboxRowInner` in `services/family-svc/src/lib/relationship-outbox.ts`) through `deliverToService` with `LEARNING_SVC_URL`, as `brain-svc` is routed. Once it lands, the lead adds the second enqueue (audience `learning-svc`, target `/api/learning/internal/curriculum-event`) beside each `brain-svc` enqueue in `packages/db/src/curriculum-publication.ts`. I found no identity-svc drain that delivers these events, so the earlier mention of identity-svc can be ignored unless you know of one.
+  - **Devin (done):** family-svc now routes `learning-svc` rows through `deliverToService` to `{LEARNING_SVC_URL}{row.targetPath}` with service auth and retry/dead-letter handling. `LEARNING_SVC_URL` is available from `aivo-svc-urls`, which staging and production family-svc Helm values mount. A targeted grep found no identity-svc drain for curriculum events (its invite-email outbox is unrelated). The lead can add the second enqueue beside the `brain-svc` enqueue now.
+    - Verification: outbox tests 13/13; certification manifest tests 103/103 and `check-manifest` pass; `api:check` passes after rebuilding family-svc. The full family-svc suite ran 1,200 tests (1,193 passed, 6 skipped, 1 failed) in the unchanged BX06 term-parser case; its file passed 17/17 in isolation against the same database and environment. The suite-only failure did not reproduce in isolation; its cause is unconfirmed.
   - **Codex:** after `_advance_pacing_receipt` changes a learner's plan, `POST {LEARNING_SVC_URL}/api/learning/internal/curriculum-event` with `x-internal-service: brain-svc`, the service token, and `{"eventType": "pacing.plan.rebased", "payload": {"tenantId": "<uuid>", "learnerIds": ["<uuid>", ...], "subject": "math"}}`, at most 500 learner ids per call. Retry on 503.
 - Commands (local Postgres 16, `LESSON_CHOICE_SHUFFLE=off`): learning-svc `tsc --noEmit`; `tests/cc9-reserve-curriculum-events.test.ts` (new, 10 cases: parser, caller and token checks, ended with replay and another version, superseded day rule, published including another subject, scheduled day rule, CLASSROOM scope with a same-tenant learner outside the class and another tenant, platform event and an unpinned row, rebased with a row filled ahead, rebased with the resolver down) 10/10. Removing the scope filter, the superseded day rule or the filled-ahead rule each fails its case. Regression: `cc9-reserve-curriculum-check` 10/10, `lesson-reserve.integration` 25/25, `ws6-reserve-rls-offline` 11/11, `ws6-reserve-envelopes-sync` 3/3, `lesson-reserve-deadline` 1/1, `lesson-reserve-generate` 2/2, `cc5-instructional-target` 7/7; `check-manifest` (registered, shard 3, minCases 10) and its P01 pin; both no-bypass gates; `pnpm release:gate` shows only the three family-svc findings already requested of Devin, and `journeys:inventory` passes.
 
@@ -753,3 +756,76 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - `fd8d7c22` (staging seed preflight): on `dfd2c472` the preflight got past the earlier 503. Prepare answered 202, the probe read the session through the status GET, and that replay carried no `contentSource`, so the probe failed a served lesson as "not generated". The POST replay had the same gap, so a client that reconciled lost the source label too. Both replays now answer with the stored session's `contentSource`, `generationMode` and `serveState`. The probe also reported "probe session NOT abandoned"; I have not looked into that yet.
 - Commands: `node scripts/ci/check-log-pii.mjs` PASS; `check-rbac-audit`, `check-audit-trail`, `check-feature-flag-audit` all 0 findings; `pnpm release:gate` 66/66; family-svc `check:openapi-coverage` 61 uncovered against a baseline of 61; `api:generate` then `check-generated` in sync; `@aivo/feature-flags` vitest 143/143 and `tsc`; family-svc `tsc`, `parent-curriculum-workspace` 8/8, `teacher-syllabus` 5/5; ai-svc full pytest 3675 passed, 24 skipped; brain-svc `mypy` (CI's 2.3.0 with the service's requirements, which reproduced CI's three errors before the change) clean, full pytest 993 passed; learning-svc `tsc`, `lesson-shell-prepare-recovery` 6/6 (both reconcile cases fail with the replay change removed), `lesson-reserve.integration` 25/25, `gate-fallback-to-authored` 7/7.
 - Codex's `5c8023dd` (CX8 handoff) was already merged; nothing new on any teammate branch at 12:40 UTC.
+
+### Claude Code, 2026-12-05 14:20 UTC, PR #550 merged; mobile welcome wait
+
+- The owner approved PR #550 and asked the lead to merge it when CI finished. It merged into `main` as `fbbe8401` (a merge commit, so the hashes this log cites stay reachable from `main`), at head `d63b4b69` with all ten required checks green. The open items listed in the PR moved to follow-up work. Later teammate work goes to a new PR from this branch, now restarted from `main`.
+- Mobile E2E on `d63b4b69` was the first run of this workflow since 29 November to get past the seed preflight, which passed with a generated lesson. Every device flow passed except `learner-lesson-complete` on Android and iOS: after Start the flow waited 30 s for `lesson-root-welcome`, and the lesson came 30.2 s after the tap on iOS (POST answered 202 after 25.3 s, two polls answered 202, the third 200). learning-svc holds a prepare for up to 25 s (`AIVO_PREPARE_INTERACTIVE_BUDGET_MS`) and the app polls for up to 120 s (`PREPARE_RECONCILE_BUDGET_MS`), so the 30 s wait failed a served lesson. This branch raises that wait to 120 s in `learner-lesson-complete.yaml` and `learner-lesson-complete-recovery.yaml`; every assertion stays. These are Antigravity's files; the owner asked the lead to fix CI failures directly. The per-flow caps already cover the extra 90 s: the lesson flow's worst observed run is 789 s on Android and 1155 s on iOS (`e2e-timing-baseline.json`), against a 1200 s floor and 1.25 times the 1275 s iOS plan.
+- New decision D11: the probe abandon call above. The preflight prints "probe session NOT abandoned" on every run for this reason.
+- Commands: `apps/mobile` `node scripts/audit-maestro-flows.mjs` and `lint-maestro-tags.mjs` pass; `node --experimental-strip-types --test` on `e2e-flow-contracts`, `e2e-plan`, `e2e-timing-baseline` and `e2e-journey-coverage`: 104/104.
+- No new commits on the Codex, Devin or Antigravity branches at 14:03 UTC.
+
+### Claude Code, 2026-12-05 17:55 UTC, CC9 publication enqueue; Devin merged
+
+- Merged Devin's `fix/lesson-journey-e2e-devin` at `1f923dd3` (a fast-forward): `05cef8fd` routes `learning-svc` outbox rows in family-svc's drain, `66620741` removes the teacher-syllabus `tools` entry from the certification manifest, `1f923dd3` is his board note. All three stay in his paths.
+- `24228251` (CC9, last lead step): each curriculum assignment event `packages/db/src/curriculum-publication.ts` enqueues for brain-svc (published, scheduled, superseded, ended) now gets a `learning-svc` twin in the same transaction, targeting `/api/learning/internal/curriculum-event`. The twin's idempotency key is the brain key with a `learning|` prefix. The brain row keeps its key, because family-svc's `curriculum-application-status.ts` reads `curriculum-assignment-live|<id>`.
+- `80faa328`: my CC9 entry above said no identity-svc drain delivers these events, and Devin's note repeated it. That was wrong. A district publish runs the same publication code inside identity-svc, and identity-svc's own drain (`createIdentityOutboxDeliver` in `services/identity-svc/src/lib/staff-invite-operations.ts`) routed only `brain-svc` and `billing-svc`. A `learning-svc` row would have fallen through to the comms handlers and dead-lettered as "no handler". It now goes to `LEARNING_SVC_URL` plus the row's target path with `x-internal-service: identity-svc`, which learning-svc's route already accepts. identity-svc mounts `aivo-svc-urls`, which defines `LEARNING_SVC_URL`, in staging and production. This is Devin's file; the owner asked the lead to fix such gaps directly.
+- `8e7bfd28` (Devin's suite-only bx06 failure): the DB-backed parse-mode case in `bx06-objective-mapping.test.ts`, and `curriculum-alignment-lifecycle.test.ts` and `weekly-plan-recovery.test.ts`, drove the parse worker with an unscoped `runOneParseJob(db)`. With files running in parallel on one database, any of them can claim another file's queued job and parse it against the wrong stub. `weekly-plan-recovery` claims up to 12 hours ahead with an unreachable term parser, so it exhausts whatever it takes. All three now pass `tenantIds`, as `sca-ingestion-parse-jobs` and `parent-curriculum-workspace` already did. My full run did not reproduce the failure (the race depends on timing), so the fix rests on the code path, not on a reproduction. Devin's files, fixed by the lead under the same instruction.
+- Codex still owes the `pacing.plan.rebased` call above; nothing else in CC9 is open.
+- Commands (local Postgres 16): `tsc --noEmit` for `@aivo/db`, identity-svc, family-svc and learning-svc; identity-svc `cc9-curriculum-event-delivery` (new, 4 cases) 4/4 and the related staff-invite outbox tests 11/11; family-svc `curriculum-publication-atomic` and `syllabus-link` 40/40; learning-svc `cc9-reserve-curriculum-events` 10/10. Removing the identity-svc route or the twin enqueue fails its tests. `bx06-objective-mapping`, `curriculum-alignment-lifecycle` and `weekly-plan-recovery` run together: 36/36. `db-certification.mjs check-manifest` passes; `pnpm release:gate` 66/66. In the full family-svc run, `care-support-evidence` and `role-task-http` fail only because this container had no `app_runtime` login (CI provisions one); with one provisioned by `db-certification.mjs provision-runtime-role`, `care-support-evidence` passes 11/11 and `role-task-http` 1/1. A second full run with that login: 1,193 passed, 6 skipped (3 need a live clamd, 3 need `tesseract`/`pdftoppm`), and one failure, `B16-1`: it seeds a learner with a fixed id and never deletes it, so a second run on one database hits a duplicate key (CI's fresh database hides this). `2e7d4f24` keeps the id's `00000420` prefix, which its capacity-leak check needs, and randomizes the rest; the file passes 8/8 twice in a row, and the unfixed file fails `B16-1` on the same database. Devin's file, same instruction.
+
+### Claude Code, 2026-12-05 19:30 UTC, mobile lesson flows: Studio hint crash
+
+- Mobile E2E on `dd678924` (run 47551349475, staging serving `02923b55`) was the first run in which the lesson flows got past the welcome: with the 120 s wait from `998f6532`, the welcome came after 25 s in `learner-lesson-complete-recovery` (Android) and in `learner-lesson-complete` (iOS). In both, the app then showed the screen error boundary ("Something went wrong") right after Start.
+- Cause, from the Android logcat: `Text strings must be rendered within a <Text> component.` in `StudioEditorNative` > `ScanTarget` > `View`. The Studio hint control rendered its "Get a hint" label as a bare string inside `ScanTarget`'s `View`, so any scored Studio step with a hint crashed on a device. The Jest renderer accepts bare strings, which is why the existing hint test passed.
+- `5f744a0e` wraps the label in `Text`. The hint test now walks the rendered tree and fails on any string outside a host `Text`; it fails on `View: Get a hint` without the fix. This is Antigravity's file; the owner asked the lead to fix CI failures directly.
+- Not fixed here: in the same run, Android `learner-lesson-complete` waited the full 120 s and ended on staging's `lesson_generation_unavailable` refusal for Nova. That is a server answer from `02923b55`, so the deploy of `fbbe8401` comes before judging it.
+- Commands: `apps/mobile` `npm ci`; `jest` `lessonShellGeneratedWorkspace` 34/34 (33/34 with the fix reverted), all `src/__tests__/components/lesson*` 252/252; `tsc --noEmit` clean; `eslint` on both files: no errors (one existing hooks warning at line 406).
+
+### Claude Code, 2026-12-05 21:10 UTC, mobile lesson flows: generated Studio steps could not be tapped
+
+- Android shard 1 on `ea67918b` (run 47560151551) got both lesson flows past the welcome and the hint, then stalled them for all 40 iterations on a generated "mark" step: a prompt about the corner of a sheet of paper, three options and Send.
+- Cause 1: every control in the generated workspaces (Studio Send, hint, exit, conflict choices, revise, start fresh, and all generated-activity controls) was a `ScanTarget` around `Text`. Without `asChild`, `ScanTarget` renders a `View` with accessibility handlers only, so switch scanning and screen readers could use the controls but a finger press did nothing. A Jest probe confirmed `fireEvent.press` on Send never called `onAnswer`.
+- Cause 2: the options and Send had no contract ids, so a walk had nothing positional to tap.
+- `57ae33c2`:
+  - These controls are now studio `Action`s (Pressables) registered with scanning through `StudioActionScanContext`, with ids `studio-*` and `activity-*`.
+  - `StudioWorkSurface` gives mark options and order tiles the positional ids `studio-option-N` and `studio-tile-N`.
+  - New helper `.maestro/helpers/drive-generated-studio.yaml` picks the first option. After each "not yet" it moves the pick one option down. It taps Send only while Send is enabled, after the docked-bar settle. All three lesson walks call it after the teaching studio.
+  - The id audit and `e2e-coverage` now also read `packages/studio-slices/src/native`, which the app imports.
+- Owners: `apps/mobile` is Antigravity's and `packages/studio-slices` is shared. The owner asked the lead to fix E2E failures directly.
+- Not driven yet: compose, sketch, board and observe Studio tasks have no positional ids, and multi-pick mark tasks are not handled.
+- Commands:
+  - `jest` `lessonShellGeneratedWorkspace`: 37/37. The three new finger-press cases fail without the change.
+  - `jest` on all of `src/__tests__/components`: 2868/2868.
+  - `npm test` (node): 1562/1562. The new walk-simulator case fails when the flow lacks the helper.
+  - `audit-maestro-flows` and `lint-maestro-tags`: clean.
+  - `tsc --noEmit`: clean.
+  - `eslint`: no errors (one existing hooks warning).
+
+### Claude Code, 2026-12-06 23:50 UTC, main merged; district journey hygiene race
+
+- `e8d3c21d` merges `main` (#554, the manually dispatched video-worker image supply-chain workflow) into this branch. #551 was behind `main`, and branch protection would not merge it until it was updated. No files overlap.
+- `api-lanes` (and the required `api-e2e` it feeds) failed on `e8d3c21d` in run 47707721337, in the district certification journey:
+  - Attempt 1 ran out of its 180 s budget while the dev server compiled cold routes.
+  - The retry failed the hygiene check on three 404s: district learners, settings and schools.
+- Cause: the hygiene ledger pauses on drill-down subpages and re-arms back on the dashboard, but it judged each response by when it landed. The learners subpage reads those three routes, which the harness deliberately leaves unstubbed. After a client-side `goBack()` its reads can still be in flight, and `waitForLoadState("networkidle")` does not wait for a same-document navigation. On the warm retry they landed after re-arming. Passing runs (`6c5b5c60`, `main` `5d671eff`) made the same 404 requests but caught them while paused.
+- `70f88992`: the ledger records each request issued while armed and judges responses and failures by that. Every request the dashboard issues still counts wherever its response lands, so the gate covers the same surface as before.
+- Owner: `e2e/` is shared harness. The owner asked the lead to fix CI failures directly.
+- Commands:
+  - `npm run typecheck` in `e2e`: clean.
+  - The journey run as CI runs it (stub on 4610, `--project=ui-chromium`, `--repeat-each=3`): 3/3 passed.
+
+### Claude Code, 2026-12-07 00:30 UTC, mobile lesson flows: wrong answer on a generated Studio step
+
+- First device evidence for `57ae33c2`. In iOS shard 1 of run 47707721442 (`e8d3c21d`), `learner-lesson-complete` reached a generated Studio "mark" step in Try Together, tapped `studio-option-0`, and tapped an enabled `studio-send`. The finger-press fix works on a phone.
+- The answer was wrong. The shell then shows its `feedback-retry` banner over the generated step, and the walk's shell-retry block ran in the same pass. That block scrolls, without `optional`, for `lesson-choice-1|lesson-scene-attest|band-check`. A generated step has none of them, so the flow failed with "No visible element found" before `drive-generated-studio.yaml` could move the pick on the next pass.
+- The walk simulator missed this because its generated step did not show `feedback-retry`. With the model corrected, the existing generated-Studio case fails with the device's exact message.
+- Fix:
+  - In all three walks, the shell-retry commands now run only while `generated-studio-workspace-native` is not visible.
+  - The `lesson-chrome` shape test now pins that guard.
+- Commands:
+  - `lesson-walk-sim`: 11/11.
+  - `npm test` (node): 1562/1562.
+  - `audit-maestro-flows` and `lint-maestro-tags`: clean.
+  - `tsc --noEmit`: clean.
+  - `eslint` on the changed tests: clean.

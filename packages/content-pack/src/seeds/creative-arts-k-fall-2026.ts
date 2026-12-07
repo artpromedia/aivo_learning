@@ -16,7 +16,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const IDEA_CLOUD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110'><path d='M40 80 q-25 0 -25 -20 q0 -16 15 -18 q2 -18 22 -18 q14 0 18 10 q6 -6 16 -4 q14 3 14 16 q14 2 14 16 q0 18 -22 18 z' fill='#eef4fb' stroke='#5b7fb5' stroke-width='3'/><circle cx='34' cy='92' r='6' fill='#eef4fb' stroke='#5b7fb5' stroke-width='2'/><circle cx='22' cy='103' r='4' fill='#eef4fb' stroke='#5b7fb5' stroke-width='2'/><polygon points='60,38 63,48 73,48 65,54 68,64 60,58 52,64 55,54 47,48 57,48' fill='#f4c430'/><path d='M95 42 a6 6 0 0 1 12 0 q0 6 -6 11 q-6 -5 -6 -11 z' fill='#e35b7f'/><path d='M120 55 q6 -8 12 0 q-2 6 -6 6 q-4 0 -6 -6 z' fill='#4aa3c0'/><circle cx='126' cy='52' r='1.5' fill='#123'/></svg>`;
 const ARTIST_STEPS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 90'><g><rect x='5' y='5' width='66' height='60' rx='8' fill='#fdf6e3' stroke='#c9a227' stroke-width='2'/><circle cx='38' cy='28' r='10' fill='#f4c430' stroke='#c9a227' stroke-width='2'/><rect x='34' y='38' width='8' height='6' fill='#c9a227'/><text x='38' y='60' font-size='10' text-anchor='middle' fill='#7a6210'>THINK</text></g><g><rect x='81' y='5' width='66' height='60' rx='8' fill='#f0f7ef' stroke='#4a8a4a' stroke-width='2'/><rect x='95' y='20' width='38' height='26' fill='#fff' stroke='#4a8a4a' stroke-width='2'/><line x1='99' y1='40' x2='115' y2='26' stroke='#d43' stroke-width='3' stroke-linecap='round'/><text x='114' y='60' font-size='10' text-anchor='middle' fill='#2c5a2c'>MAKE</text></g><g><rect x='157' y='5' width='66' height='60' rx='8' fill='#eef2fb' stroke='#4a62a8' stroke-width='2'/><circle cx='186' cy='30' r='9' fill='none' stroke='#4a62a8' stroke-width='3'/><line x1='192' y1='37' x2='200' y2='45' stroke='#4a62a8' stroke-width='3' stroke-linecap='round'/><text x='190' y='60' font-size='9' text-anchor='middle' fill='#2c3a6b'>LOOK AGAIN</text></g><g><rect x='233' y='5' width='62' height='60' rx='8' fill='#fbeef2' stroke='#b0326b' stroke-width='2'/><rect x='245' y='18' width='26' height='20' fill='#fff' stroke='#b0326b' stroke-width='2'/><circle cx='253' cy='46' r='4' fill='#b0326b'/><circle cx='265' cy='46' r='4' fill='#b0326b'/><text x='264' y='60' font-size='10' text-anchor='middle' fill='#6b1c40'>SHARE</text></g></svg>`;
@@ -865,7 +865,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const creativeArtsKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const creativeArtsKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

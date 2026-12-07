@@ -169,6 +169,12 @@ export const spedIepPlans = pgTable(
     lifecycleState: varchar("lifecycle_state", { length: 30 })
       .notNull()
       .default("evidence_collecting"),
+    /**
+     * iep | section_504 | mtss_tier2 | mtss_tier3 (DB-09, 0484). Every plan
+     * written before 0484 is an IEP. The database refuses any other value and
+     * any change to a stored plan's type: open a new plan instead.
+     */
+    planType: varchar("plan_type", { length: 20 }).notNull().default("iep"),
     activeVersionId: uuid("active_version_id"),
     effectiveStart: date("effective_start"),
     effectiveEnd: date("effective_end"),
@@ -190,6 +196,15 @@ export const spedIepPlans = pgTable(
      */
     rightsTransferredAt: timestamp("rights_transferred_at", { withTimezone: true }),
     rightsTransferNoticeId: uuid("rights_transfer_notice_id"),
+    /**
+     * The language (BCP 47 tag) the team recorded for written notice to the
+     * parent (34 C.F.R. §300.503(c); DB-15, 0480). A new notice defaults to
+     * it. Set together with who recorded it and when, or not at all (CHECK
+     * in the migration).
+     */
+    parentNoticeLanguage: varchar("parent_notice_language", { length: 30 }),
+    parentNoticeLanguageRecordedBy: uuid("parent_notice_language_recorded_by"),
+    parentNoticeLanguageRecordedAt: timestamp("parent_notice_language_recorded_at", { withTimezone: true }),
     ...spedAudit(),
     ...spedLineage(),
     ...spedGovernance("iep_legal_record", "legal_record_retention"),
@@ -350,6 +365,10 @@ export const spedObjectives = pgTable(
     ...spedLineage(),
     ...spedGovernance("iep_legal_record", "legal_record_retention"),
     ...spedMigrationProvenance(),
+    /** [{skillGraphId, skillId}] explicit skill-graph links, as on goals (DB-11, 0496). */
+    skillRefs: jsonb("skill_refs").notNull().default([]),
+    /** [{framework, code, description?}] explicit standard links, as on goals (DB-11, 0496). */
+    standardRefs: jsonb("standard_refs").notNull().default([]),
   },
   (t) => [
     index("sped_objectives_goal_idx").on(t.goalId, t.sequence),

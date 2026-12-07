@@ -23,6 +23,7 @@ import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import * as SecureStore from "expo-secure-store";
 import { Icon } from "@mobile/icons";
 import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
+import { LegalLinks } from "@mobile/components/LegalLinks";
 import { formatQuietHoursPreview, localTimeZone } from "@/lib/notification-preferences-display";
 
 type ChannelPrefs = {
@@ -87,8 +88,9 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   const [draft, setDraft] = React.useState(profile);
   const [saving, setSaving] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
-  const prefs = useData<Prefs>(() => api.getNotificationPreferences(userId), [userId], {});
-  const sessions = useData<AccountSession[]>(() => api.listAccountSessions(), [], []);
+  const isLearner = role === "learner";
+  const prefs = useData<Prefs>(() => (isLearner ? present<Prefs>({}) : api.getNotificationPreferences(userId)), [isLearner, userId], {});
+  const sessions = useData<AccountSession[]>(() => (isLearner ? present<AccountSession[]>([]) : api.listAccountSessions()), [isLearner], []);
   // Long-lived accounts accumulate hundreds of session rows (one per sign-in),
   // which buried the sign-out controls below an unbounded list. Show the
   // newest few; the rest sit behind an explicit expander.
@@ -96,7 +98,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   // Web parity (parent SettingsView SecurityTab): real linked-provider state
   // from identity-svc /api/auth/links. Read-only here — the link/unlink flow
   // needs the provider's OAuth SDK and lives on the web security surface.
-  const accountLinks = useData<AccountLinkProvider[]>(() => api.listAccountLinks(), [], []);
+  const accountLinks = useData<AccountLinkProvider[]>(() => (isLearner ? present<AccountLinkProvider[]>([]) : api.listAccountLinks()), [isLearner], []);
   const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Web parity (parent SettingsView): the parent settings surface also reads the
@@ -198,20 +200,22 @@ export function Settings({ tablet }: { tablet?: boolean }) {
 
       <View style={[tablet && s.twoCol]}>
         <View style={[tablet && { flex: 1.1, minWidth: 0 }]}>
-          <MobileCard>
-            <View style={s.profileHead}>
-              <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
-                <StatusBadge label={role} tone="info" />
-              </View>
-            </View>
-            <MobileField label={t("nameLabel")} value={draft.name} onChangeText={setDraftName} style={s.input} placeholder={t("fullNamePlaceholder")} hint={profileT("profileReadHint")} />
-            <MobileField label={t("emailLabel")} value={draft.email} onChangeText={setDraftEmail} style={s.input} placeholder={t("emailPlaceholder")} autoCapitalize="none" keyboardType="email-address" />
-            <View style={{ marginTop: 14 }}>
-              <MobileButton label={saving ? t("saving") : t("saveProfile")} onPress={saveProfile} disabled={saving || !draft.name.trim() || !draft.email.trim() || (draft.name.trim() === profile.name && draft.email.trim() === profile.email)} />
-            </View>
-          </MobileCard>
+          {!isLearner ? (
+            <>
+              <MobileCard>
+                <View style={s.profileHead}>
+                  <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+                    <StatusBadge label={role} tone="info" />
+                  </View>
+                </View>
+                <MobileField label={t("nameLabel")} value={draft.name} onChangeText={setDraftName} style={s.input} placeholder={t("fullNamePlaceholder")} hint={profileT("profileReadHint")} />
+                <MobileField label={t("emailLabel")} value={draft.email} onChangeText={setDraftEmail} style={s.input} placeholder={t("emailPlaceholder")} autoCapitalize="none" keyboardType="email-address" />
+                <View style={{ marginTop: 14 }}>
+                  <MobileButton label={saving ? t("saving") : t("saveProfile")} onPress={saveProfile} disabled={saving || !draft.name.trim() || !draft.email.trim() || (draft.name.trim() === profile.name && draft.email.trim() === profile.email)} />
+                </View>
+              </MobileCard>
 
-          <MobileCard style={{ marginTop: 14 }}>
+              <MobileCard style={{ marginTop: 14 }}>
             <Text style={s.cardTitle}>{t("notifications")}</Text>
             <Text style={s.cardSub}>{t("notificationsSub")}</Text>
             <ToggleRow
@@ -234,21 +238,28 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               disabled={prefs.status === "loading"}
               onValueChange={(v) => void persistNotification({ push: { ...push, enabled: v } })}
             />
-            <ToggleRow
-              title={tn("rows.0.label")}
-              desc={tn("rows.0.desc")}
-              value={push.progressUpdates !== false}
-              disabled={prefs.status === "loading"}
-              onValueChange={(v) => persistChannel("push", { progressUpdates: v })}
-            />
-            <Divider />
-            <ToggleRow
-              title={tn("rows.2.label")}
-              desc={tn("rows.2.desc")}
-              value={push.sessionReminders !== false}
-              disabled={prefs.status === "loading"}
-              onValueChange={(v) => persistChannel("push", { sessionReminders: v })}
-            />
+            {(() => {
+              const notifRows = typeof tn.raw === "function" ? (tn.raw<Array<{ label?: string; desc?: string }>>("rows") ?? []) : [];
+              return (
+                <>
+                  <ToggleRow
+                    title={notifRows[0]?.label ?? tn("push")}
+                    desc={notifRows[0]?.desc}
+                    value={push.progressUpdates !== false}
+                    disabled={prefs.status === "loading"}
+                    onValueChange={(v) => persistChannel("push", { progressUpdates: v })}
+                  />
+                  <Divider />
+                  <ToggleRow
+                    title={notifRows[2]?.label ?? tn("push")}
+                    desc={notifRows[2]?.desc}
+                    value={push.sessionReminders !== false}
+                    disabled={prefs.status === "loading"}
+                    onValueChange={(v) => persistChannel("push", { sessionReminders: v })}
+                  />
+                </>
+              );
+            })()}
             <Divider />
             <ToggleRow
               title={tn("sms")}
@@ -347,6 +358,8 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               </View>
             ))}
           </MobileCard>
+            </>
+          ) : null}
 
           {/* Language & region. Reads the SAME account-scoped record the web writes, so a
               parent who chose Spanish on one surface finds Spanish here without choosing
@@ -370,7 +383,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
           <MobileCard style={!tablet ? { marginTop: 14 } : undefined}>
             <Text style={s.cardTitle}>{t("security")}</Text>
             <Text style={s.cardSub}>{t("securitySub")}</Text>
-            {(!accountEntryEnabled() || !clerkEnabled() || role === "learner") && <Pressable onPress={() => setScreen("change-password")} accessibilityRole="button" style={s.linkRow}>
+            {!isLearner && (!accountEntryEnabled() || !clerkEnabled()) && <Pressable onPress={() => setScreen("change-password")} accessibilityRole="button" style={s.linkRow}>
               <Icon name="lock" size={18} color={C.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={s.rowTitle}>{t("changePassword")}</Text>
@@ -378,42 +391,46 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               </View>
               <Icon name="chevron" size={15} color={C.slateMutedLight} />
             </Pressable>}
-            {accountEntryEnabled() && clerkEnabled() && role !== "learner" && <AccountSecurity />}
-            <ResultState<AccountSession[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
-              {(list) => {
-                const ordered = [...list].sort(
-                  (a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
-                );
-                const visible = showAllSessions ? ordered : ordered.slice(0, 5);
-                const hidden = ordered.length - visible.length;
-                return (
-                  <View style={{ marginTop: 10 }}>
-                    {visible.map((session, index) => (
-                      <View key={session.id} style={[s.sessionRow, index < visible.length - 1 && s.divider]}>
-                        <Icon name={session.current ? "home" : "sessions"} size={17} color={session.current ? C.teal : C.slateMuted} />
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text style={s.rowTitle}>{session.current ? t("thisDevice") : t("signedInDevice")}</Text>
-                          <Text style={s.rowSub}>{t("sessionDates", { created: fmtDate(session.createdAt), expires: fmtDate(session.expiresAt) })}</Text>
-                        </View>
-                        {!session.current ? (
-                          <Pressable onPress={() => void signOutDevice(session.id)} accessibilityRole="button">
-                            <Text style={s.dangerText}>{t("signOut")}</Text>
+            {accountEntryEnabled() && clerkEnabled() && !isLearner && <AccountSecurity />}
+            {!isLearner ? (
+              <>
+                <ResultState<AccountSession[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
+                  {(list) => {
+                    const ordered = [...list].sort(
+                      (a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
+                    );
+                    const visible = showAllSessions ? ordered : ordered.slice(0, 5);
+                    const hidden = ordered.length - visible.length;
+                    return (
+                      <View style={{ marginTop: 10 }}>
+                        {visible.map((session, index) => (
+                          <View key={session.id} style={[s.sessionRow, index < visible.length - 1 && s.divider]}>
+                            <Icon name={session.current ? "home" : "sessions"} size={17} color={session.current ? C.teal : C.slateMuted} />
+                            <View style={{ flex: 1, minWidth: 0 }}>
+                              <Text style={s.rowTitle}>{session.current ? t("thisDevice") : t("signedInDevice")}</Text>
+                              <Text style={s.rowSub}>{t("sessionDates", { created: fmtDate(session.createdAt), expires: fmtDate(session.expiresAt) })}</Text>
+                            </View>
+                            {!session.current ? (
+                              <Pressable onPress={() => void signOutDevice(session.id)} accessibilityRole="button">
+                                <Text style={s.dangerText}>{t("signOut")}</Text>
+                              </Pressable>
+                            ) : null}
+                          </View>
+                        ))}
+                        {hidden > 0 ? (
+                          <Pressable onPress={() => setShowAllSessions(true)} accessibilityRole="button" style={s.linkRow}>
+                            <Text style={[s.rowTitle, { color: C.primary }]}>{t("showMoreSessions", { count: hidden })}</Text>
                           </Pressable>
                         ) : null}
                       </View>
-                    ))}
-                    {hidden > 0 ? (
-                      <Pressable onPress={() => setShowAllSessions(true)} accessibilityRole="button" style={s.linkRow}>
-                        <Text style={[s.rowTitle, { color: C.primary }]}>{t("showMoreSessions", { count: hidden })}</Text>
-                      </Pressable>
-                    ) : null}
-                  </View>
-                );
-              }}
-            </ResultState>
-            <Pressable onPress={() => void signOutOtherDevices()} accessibilityRole="button" style={s.outline}>
-              <Text style={s.outlineText}>{t("signOutOthers")}</Text>
-            </Pressable>
+                    );
+                  }}
+                </ResultState>
+                <Pressable onPress={() => void signOutOtherDevices()} accessibilityRole="button" style={s.outline}>
+                  <Text style={s.outlineText}>{t("signOutOthers")}</Text>
+                </Pressable>
+              </>
+            ) : null}
             {/* Ending THIS device's session routes through AppContext.logout
                 (focus-guard interception, push dereg, nav reset to sign-in) —
                 the per-session rows above only revoke OTHER devices via the
@@ -421,7 +438,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
             <Pressable onPress={logout} accessibilityRole="button" style={s.outline}>
               <Text style={[s.outlineText, { color: C.dangerInk }]}>{t("signOutThisDevice")}</Text>
             </Pressable>
-            {accountLinks.status === "success" && (accountLinks.data ?? []).length > 0 ? (
+            {!isLearner && accountLinks.status === "success" && (accountLinks.data ?? []).length > 0 ? (
               <View style={{ marginTop: SPACE.md }}>
                 <Text style={s.rowTitle}>{t("connectedAccounts")}</Text>
                 <Text style={s.rowSub}>{t("connectedAccountsSub")}</Text>
@@ -470,6 +487,12 @@ export function Settings({ tablet }: { tablet?: boolean }) {
           <RoleAccess role={role} setScreen={setScreen} />
 
           <AboutAivoCard />
+
+          {role !== "learner" ? (
+            <MobileCard style={{ marginTop: 14 }} testID="settings-legal-card">
+              <LegalLinks align="left" testIDPrefix="settings-legal" />
+            </MobileCard>
+          ) : null}
 
           {/* Store compliance (Apple 5.1.1(v) + Play): every ADULT account owner
               can initiate deletion of their own account in-app. Learner profiles
@@ -606,6 +629,7 @@ function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
     <MobileCard style={{ marginTop: 14 }}>
       <Text style={s.cardTitle}>{t("title")}</Text>
       <Text style={s.cardSub}>{t("sub")}</Text>
+      <Text testID="delete-account-store-note" style={[s.rowSub, { marginBottom: SPACE.sm }]}>{t("storeSubscriptionNote")}</Text>
       {deletion.status === "loading" ? <MobileState kind="loading" /> : null}
       {deletion.status === "error" ? <MobileState kind="unavailable" onRetry={deletion.reload} /> : null}
       {deletion.status === "success" && deletion.data ? (

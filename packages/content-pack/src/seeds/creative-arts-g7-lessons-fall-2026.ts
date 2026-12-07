@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w2-art-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-art-7-vary-rhythm-types", "Choose a visual rhythm", "Creative Arts · Grade 7 · Skill Lessons · Fall 2026 · Grade 7", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Choose a visual rhythm: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess an artistic decision or concept in context. No separately authored material choice or participation routine in this pack observes that decision or concept."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-build-functional-clay-instruction", title: "Engineer a usable clay connection: worked example",
     skillId: S_aivoArt7BuildFunctionalClay, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-build-functional-clay","steps"],
@@ -76,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "Clay shrinks roughly five to ten percent as water evaporates during drying, so any handle, spout, lid flange, or decorative lug attached carelessly will crack right off the vessel body. Reliable ceramic engineering depends on four disciplined steps: join parts when both pieces match at leather-hard moisture, deeply score both contact surfaces into rough cross-hatches, apply creamy slip as binder, and weld the seam firmly with a thin reinforcing coil smoothed into the joint. Drying the finished piece slowly under loosely draped plastic prevents thin handles or lid rims from shrinking faster than thicker walls. Follow the worked example step by step; replay or pause any part before continuing.",
     "Clay shrinks roughly five to ten percent as water evaporates during drying, so any handle, spout, lid flange, or decorative lug attached carelessly will crack right off the vessel body. Reliable ceramic engineering depends on four disciplined steps: join parts when both pieces match at leather-hard moisture, deeply score both contact surfaces into rough cross-hatches, apply creamy slip as binder, and weld the seam firmly with a thin reinforcing coil smoothed into the joint. Drying the finished piece slowly under loosely draped plastic prevents thin handles or lid rims from shrinking faster than thicker walls. Listen or read along; use a key word, tap, or card when ready.",
-    "Clay shrinks roughly five to ten percent as water evaporates during drying, so any handle, spout, lid flange, or decorative lug attached carelessly will crack right off the vessel body. Reliable ceramic engineering depends on four disciplined steps: join parts when both pieces match at leather-hard moisture, deeply score both contact surfaces into rough cross-hatches, apply creamy slip as binder, and weld the seam firmly with a thin reinforcing coil smoothed into the joint. Drying the finished piece slowly under loosely draped plastic prevents thin handles or lid rims from shrinking faster than thicker walls. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent mirroring the lesson board while reading aloud; no response is required yet. Say: Clay shrinks roughly five to ten percent as water evaporates during drying, so any handle, spout, lid flange, or decorative lug attached carelessly will crack right off the vessel body. Reliable ceramic engineering depends on four disciplined steps: join parts when both pieces match at leather-hard moisture, deeply score both contact surfaces into rough cross-hatches, apply creamy slip as binder, and weld the seam firmly with a thin reinforcing coil smoothed into the joint. Drying the finished piece slowly under loosely draped plastic prevents thin handles or lid rims from shrinking faster than thicker walls.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-build-functional-clay-guided", title: "Engineer a usable clay connection: guided practice",
     skillId: S_aivoArt7BuildFunctionalClay, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-build-functional-clay","steps"],
@@ -88,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "A classmate pulls a soft, wet clay mug handle and presses it smoothly against a bone-dry ceramic cup without scratching the surfaces, then leaves the mug on a sunny windowsill. What is the likeliest structural result as it dries? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate pulls a soft, wet clay mug handle and presses it smoothly against a bone-dry ceramic cup without scratching the surfaces, then leaves the mug on a sunny windowsill. What is the likeliest structural result as it dries? Answer with a single key word, number, tap, or card choice.",
-    "A classmate pulls a soft, wet clay mug handle and presses it smoothly against a bone-dry ceramic cup without scratching the surfaces, then leaves the mug on a sunny windowsill. What is the likeliest structural result as it dries? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent on the desk, a classmate pulls a soft, wet clay mug handle and presses it smoothly against a bone-dry ceramic cup without scratching the surfaces, then leaves the mug on a sunny windowsill. What is the likeliest structural result as it dries? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-build-functional-clay-independent", title: "Engineer a usable clay connection: independent check",
     skillId: S_aivoArt7BuildFunctionalClay, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-build-functional-clay"],
@@ -101,10 +98,8 @@ const activities: Activity[] = [
   }, [
     "You are designing a ceramic storage jar with a removable lid that should not slide off when the jar tilts slightly. Which functional feature keeps a clay lid seated securely on the rim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are designing a ceramic storage jar with a removable lid that should not slide off when the jar tilts slightly. Which functional feature keeps a clay lid seated securely on the rim? Answer with a single key word, number, tap, or card choice.",
-    "You are designing a ceramic storage jar with a removable lid that should not slide off when the jar tilts slightly. Which functional feature keeps a clay lid seated securely on the rim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent on the desk, you are designing a ceramic storage jar with a removable lid that should not slide off when the jar tilts slightly. Which functional feature keeps a clay lid seated securely on the rim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-build-functional-clay-match", title: "Engineer a usable clay connection: sort and match",
     skillId: S_aivoArt7BuildFunctionalClay, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-build-functional-clay"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Match each ceramic construction step to the drying or functional failure it prevents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each ceramic construction step to the drying or functional failure it prevents. Tap, slide, or name each matching pair.",
-    "Match each ceramic construction step to the drying or functional failure it prevents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent on the desk, match each ceramic construction step to the drying or functional failure it prevents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-build-functional-clay-check", title: "Engineer a usable clay connection: formative check",
     skillId: S_aivoArt7BuildFunctionalClay, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-build-functional-clay","rubric-cards"],
@@ -132,10 +125,8 @@ const activities: Activity[] = [
   }, [
     "Inspecting a leather-hard teapot on the studio shelf, you spot a hairline fissure opening right where the spout meets the curved belly. Which diagnostic explanation best accounts for this crack? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspecting a leather-hard teapot on the studio shelf, you spot a hairline fissure opening right where the spout meets the curved belly. Which diagnostic explanation best accounts for this crack? Answer with a single key word, number, tap, or card choice.",
-    "Inspecting a leather-hard teapot on the studio shelf, you spot a hairline fissure opening right where the spout meets the curved belly. Which diagnostic explanation best accounts for this crack? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent on the desk, inspecting a leather-hard teapot on the studio shelf, you spot a hairline fissure opening right where the spout meets the curved belly. Which diagnostic explanation best accounts for this crack? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-build-functional-clay-reteach", title: "Engineer a usable clay connection: another way in",
     skillId: S_aivoArt7BuildFunctionalClay, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-build-functional-clay","steps"],
@@ -143,10 +134,8 @@ const activities: Activity[] = [
   }, [
     "Think of clay joinery like Velcro dipped in glue, followed by slow climate control. Smooth clay pressed against smooth clay is just two slippery boards touching—the moment moisture leaves and the clay contracts, they part ways. Scratching deep ridges into both sides creates mechanical teeth; slip fills every groove to weld the teeth into one continuous clay body; tucking a slender coil along the seam adds bridge strength; and wrapping the piece loosely in plastic slows drying so thin handles and sturdy walls shrink together in step. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of clay joinery like Velcro dipped in glue, followed by slow climate control. Smooth clay pressed against smooth clay is just two slippery boards touching—the moment moisture leaves and the clay contracts, they part ways. Scratching deep ridges into both sides creates mechanical teeth; slip fills every groove to weld the teeth into one continuous clay body; tucking a slender coil along the seam adds bridge strength; and wrapping the piece loosely in plastic slows drying so thin handles and sturdy walls shrink together in step. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of clay joinery like Velcro dipped in glue, followed by slow climate control. Smooth clay pressed against smooth clay is just two slippery boards touching—the moment moisture leaves and the clay contracts, they part ways. Scratching deep ridges into both sides creates mechanical teeth; slip fills every groove to weld the teeth into one continuous clay body; tucking a slender coil along the seam adds bridge strength; and wrapping the piece loosely in plastic slows drying so thin handles and sturdy walls shrink together in step. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent mirroring the lesson board while reading aloud; no response is required yet. Say: Think of clay joinery like Velcro dipped in glue, followed by slow climate control. Smooth clay pressed against smooth clay is just two slippery boards touching—the moment moisture leaves and the clay contracts, they part ways. Scratching deep ridges into both sides creates mechanical teeth; slip fills every groove to weld the teeth into one continuous clay body; tucking a slender coil along the seam adds bridge strength; and wrapping the piece loosely in plastic slows drying so thin handles and sturdy walls shrink together in step.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-build-functional-clay-transfer", title: "Engineer a usable clay connection: for a community ceramics sale bowl",
     skillId: S_aivoArt7BuildFunctionalClay, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -157,10 +146,8 @@ const activities: Activity[] = [
   }, [
     "Your middle-school studio prepares functional pinch-and-coil soup mugs with ergonomic handles for an empty-bowls fundraiser. Before releasing a handle join for slow drying, what quick inspection confirms structural readiness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your middle-school studio prepares functional pinch-and-coil soup mugs with ergonomic handles for an empty-bowls fundraiser. Before releasing a handle join for slow drying, what quick inspection confirms structural readiness? Answer with a single key word, number, tap, or card choice.",
-    "Your middle-school studio prepares functional pinch-and-coil soup mugs with ergonomic handles for an empty-bowls fundraiser. Before releasing a handle join for slow drying, what quick inspection confirms structural readiness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent on the desk, your middle-school studio prepares functional pinch-and-coil soup mugs with ergonomic handles for an empty-bowls fundraiser. Before releasing a handle join for slow drying, what quick inspection confirms structural readiness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-build-functional-clay-show", title: "Engineer a usable clay connection: show what you know",
     skillId: S_aivoArt7BuildFunctionalClay, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-build-functional-clay","rubric-cards","help-cards"],
@@ -171,10 +158,8 @@ const activities: Activity[] = [
   }, [
     "Compare two students' construction logs for a lidded ceramic keepsake box. Maya joined leather-hard slab walls and a flanged lid by scoring, slipping, welding interior coils, and tenting the box under plastic to dry evenly. Devon pressed soft slab walls together with wet fingers, skipped interior coils, and set the uncovered box by a drafty vent. Which analysis accurately evaluates Maya's ceramic engineering? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two students' construction logs for a lidded ceramic keepsake box. Maya joined leather-hard slab walls and a flanged lid by scoring, slipping, welding interior coils, and tenting the box under plastic to dry evenly. Devon pressed soft slab walls together with wet fingers, skipped interior coils, and set the uncovered box by a drafty vent. Which analysis accurately evaluates Maya's ceramic engineering? Answer with a single key word, number, tap, or card choice.",
-    "Compare two students' construction logs for a lidded ceramic keepsake box. Maya joined leather-hard slab walls and a flanged lid by scoring, slipping, welding interior coils, and tenting the box under plastic to dry evenly. Devon pressed soft slab walls together with wet fingers, skipped interior coils, and set the uncovered box by a drafty vent. Which analysis accurately evaluates Maya's ceramic engineering? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent on the desk, compare two students' construction logs for a lidded ceramic keepsake box. Maya joined leather-hard slab walls and a flanged lid by scoring, slipping, welding interior coils, and tenting the box under plastic to dry evenly. Devon pressed soft slab walls together with wet fingers, skipped interior coils, and set the uncovered box by a drafty vent. Which analysis accurately evaluates Maya's ceramic engineering? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-combine-depth-cues-instruction", title: "Coordinate several distance signals: worked example",
     skillId: S_aivoArt7CombineDepthCues, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-combine-depth-cues","steps"],
@@ -182,10 +167,8 @@ const activities: Activity[] = [
   }, [
     "Persuasive pictorial depth rarely rests on one trick alone; middle-school artists coordinate four mutually reinforcing distance signals inside a single scene. First, overlap places closer silhouettes decisively in front of farther ones. Second, size diminution shrinks repeated elements—like fence posts, trees, or boats—as they recede. Third, vertical placement lifts distant ground-plane objects higher toward the horizon line while anchoring nearer ones lower on the page. Fourth, atmospheric and detail fade softens value contrast, edges, and fine texture as air accumulates between viewer and distance. When all four cues agree, flat paper opens into believable three-dimensional space. Follow the worked example step by step; replay or pause any part before continuing.",
     "Persuasive pictorial depth rarely rests on one trick alone; middle-school artists coordinate four mutually reinforcing distance signals inside a single scene. First, overlap places closer silhouettes decisively in front of farther ones. Second, size diminution shrinks repeated elements—like fence posts, trees, or boats—as they recede. Third, vertical placement lifts distant ground-plane objects higher toward the horizon line while anchoring nearer ones lower on the page. Fourth, atmospheric and detail fade softens value contrast, edges, and fine texture as air accumulates between viewer and distance. When all four cues agree, flat paper opens into believable three-dimensional space. Listen or read along; use a key word, tap, or card when ready.",
-    "Persuasive pictorial depth rarely rests on one trick alone; middle-school artists coordinate four mutually reinforcing distance signals inside a single scene. First, overlap places closer silhouettes decisively in front of farther ones. Second, size diminution shrinks repeated elements—like fence posts, trees, or boats—as they recede. Third, vertical placement lifts distant ground-plane objects higher toward the horizon line while anchoring nearer ones lower on the page. Fourth, atmospheric and detail fade softens value contrast, edges, and fine texture as air accumulates between viewer and distance. When all four cues agree, flat paper opens into believable three-dimensional space. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade) mirroring the lesson board while reading aloud; no response is required yet. Say: Persuasive pictorial depth rarely rests on one trick alone; middle-school artists coordinate four mutually reinforcing distance signals inside a single scene. First, overlap places closer silhouettes decisively in front of farther ones. Second, size diminution shrinks repeated elements—like fence posts, trees, or boats—as they recede. Third, vertical placement lifts distant ground-plane objects higher toward the horizon line while anchoring nearer ones lower on the page. Fourth, atmospheric and detail fade softens value contrast, edges, and fine texture as air accumulates between viewer and distance. When all four cues agree, flat paper opens into believable three-dimensional space.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-combine-depth-cues-guided", title: "Coordinate several distance signals: guided practice",
     skillId: S_aivoArt7CombineDepthCues, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-combine-depth-cues","steps"],
@@ -194,10 +177,8 @@ const activities: Activity[] = [
   }, [
     "In a student's mountain valley landscape, nearby pine trees sit near the bottom edge and overlap the river, yet the distant alpine peaks on the horizon are painted with sharper black outlines and darker ink contrast than the foreground boulders. Which depth cue is contradicting the others? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a student's mountain valley landscape, nearby pine trees sit near the bottom edge and overlap the river, yet the distant alpine peaks on the horizon are painted with sharper black outlines and darker ink contrast than the foreground boulders. Which depth cue is contradicting the others? Answer with a single key word, number, tap, or card choice.",
-    "In a student's mountain valley landscape, nearby pine trees sit near the bottom edge and overlap the river, yet the distant alpine peaks on the horizon are painted with sharper black outlines and darker ink contrast than the foreground boulders. Which depth cue is contradicting the others? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade) on the desk, in a student's mountain valley landscape, nearby pine trees sit near the bottom edge and overlap the river, yet the distant alpine peaks on the horizon are painted with sharper black outlines and darker ink contrast than the foreground boulders. Which depth cue is contradicting the others? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-combine-depth-cues-independent", title: "Coordinate several distance signals: independent check",
     skillId: S_aivoArt7CombineDepthCues, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-combine-depth-cues"],
@@ -207,10 +188,8 @@ const activities: Activity[] = [
   }, [
     "You sketch three sailboats on a calm bay receding toward a high horizon line. Boat 1 sits near the bottom edge; Boat 2 sits mid-bay; Boat 3 approaches the distant shore. How should size, vertical placement, and detail work together from Boat 1 to Boat 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You sketch three sailboats on a calm bay receding toward a high horizon line. Boat 1 sits near the bottom edge; Boat 2 sits mid-bay; Boat 3 approaches the distant shore. How should size, vertical placement, and detail work together from Boat 1 to Boat 3? Answer with a single key word, number, tap, or card choice.",
-    "You sketch three sailboats on a calm bay receding toward a high horizon line. Boat 1 sits near the bottom edge; Boat 2 sits mid-bay; Boat 3 approaches the distant shore. How should size, vertical placement, and detail work together from Boat 1 to Boat 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade) on the desk, you sketch three sailboats on a calm bay receding toward a high horizon line. Boat 1 sits near the bottom edge; Boat 2 sits mid-bay; Boat 3 approaches the distant shore. How should size, vertical placement, and detail work together from Boat 1 to Boat 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-combine-depth-cues-match", title: "Coordinate several distance signals: sort and match",
     skillId: S_aivoArt7CombineDepthCues, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-combine-depth-cues"],
@@ -225,10 +204,8 @@ const activities: Activity[] = [
   }, [
     "Match each specific visual choice in a coastal pier drawing to the spatial depth cue it supplies. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each specific visual choice in a coastal pier drawing to the spatial depth cue it supplies. Tap, slide, or name each matching pair.",
-    "Match each specific visual choice in a coastal pier drawing to the spatial depth cue it supplies. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade) on the desk, match each specific visual choice in a coastal pier drawing to the spatial depth cue it supplies. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-combine-depth-cues-check", title: "Coordinate several distance signals: formative check",
     skillId: S_aivoArt7CombineDepthCues, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-combine-depth-cues","rubric-cards"],
@@ -238,10 +215,8 @@ const activities: Activity[] = [
   }, [
     "A classmate draws a row of lampposts descending down a park path: each farther lamppost gets smaller and higher toward the horizon, yet the student draws the distant park bench sitting in front of the nearest tree trunk. Why does the space immediately feel confusing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate draws a row of lampposts descending down a park path: each farther lamppost gets smaller and higher toward the horizon, yet the student draws the distant park bench sitting in front of the nearest tree trunk. Why does the space immediately feel confusing? Answer with a single key word, number, tap, or card choice.",
-    "A classmate draws a row of lampposts descending down a park path: each farther lamppost gets smaller and higher toward the horizon, yet the student draws the distant park bench sitting in front of the nearest tree trunk. Why does the space immediately feel confusing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade) on the desk, a classmate draws a row of lampposts descending down a park path: each farther lamppost gets smaller and higher toward the horizon, yet the student draws the distant park bench sitting in front of the nearest tree trunk. Why does the space immediately feel confusing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-combine-depth-cues-reteach", title: "Coordinate several distance signals: another way in",
     skillId: S_aivoArt7CombineDepthCues, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-combine-depth-cues","steps"],
@@ -249,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "Think of staging pictorial depth like directing four musicians to play in the same key. Overlap says who stands in front; scale change shrinks objects consistently with distance; vertical placement climbs objects upward on the ground plane toward eye level; and atmospheric fade dials back crisp lines, dark shadows, and warm intensity far away. If three musicians play 'deep space' while the fourth shouts with razor-sharp black lines on a distant hill, the illusion snaps flat. Running a quick four-cue check across foreground, midground, and background makes all four cues pull together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of staging pictorial depth like directing four musicians to play in the same key. Overlap says who stands in front; scale change shrinks objects consistently with distance; vertical placement climbs objects upward on the ground plane toward eye level; and atmospheric fade dials back crisp lines, dark shadows, and warm intensity far away. If three musicians play 'deep space' while the fourth shouts with razor-sharp black lines on a distant hill, the illusion snaps flat. Running a quick four-cue check across foreground, midground, and background makes all four cues pull together. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of staging pictorial depth like directing four musicians to play in the same key. Overlap says who stands in front; scale change shrinks objects consistently with distance; vertical placement climbs objects upward on the ground plane toward eye level; and atmospheric fade dials back crisp lines, dark shadows, and warm intensity far away. If three musicians play 'deep space' while the fourth shouts with razor-sharp black lines on a distant hill, the illusion snaps flat. Running a quick four-cue check across foreground, midground, and background makes all four cues pull together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade) mirroring the lesson board while reading aloud; no response is required yet. Say: Think of staging pictorial depth like directing four musicians to play in the same key. Overlap says who stands in front; scale change shrinks objects consistently with distance; vertical placement climbs objects upward on the ground plane toward eye level; and atmospheric fade dials back crisp lines, dark shadows, and warm intensity far away. If three musicians play 'deep space' while the fourth shouts with razor-sharp black lines on a distant hill, the illusion snaps flat. Running a quick four-cue check across foreground, midground, and background makes all four cues pull together.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-combine-depth-cues-transfer", title: "Coordinate several distance signals: for a video-game background concept sheet",
     skillId: S_aivoArt7CombineDepthCues, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -263,10 +236,8 @@ const activities: Activity[] = [
   }, [
     "You design a scrolling side-view forest environment for a middle-school game club where players need to distinguish walkable foreground ledges from far background scenery instantly. How do coordinated depth cues help gameplay clarity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You design a scrolling side-view forest environment for a middle-school game club where players need to distinguish walkable foreground ledges from far background scenery instantly. How do coordinated depth cues help gameplay clarity? Answer with a single key word, number, tap, or card choice.",
-    "You design a scrolling side-view forest environment for a middle-school game club where players need to distinguish walkable foreground ledges from far background scenery instantly. How do coordinated depth cues help gameplay clarity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade) on the desk, you design a scrolling side-view forest environment for a middle-school game club where players need to distinguish walkable foreground ledges from far background scenery instantly. How do coordinated depth cues help gameplay clarity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-combine-depth-cues-show", title: "Coordinate several distance signals: show what you know",
     skillId: S_aivoArt7CombineDepthCues, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-combine-depth-cues","rubric-cards","help-cards"],
@@ -277,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "Examine a peer's watercolor desert canyon scene: large foreground cacti sit low on the sheet with crisp spines overlapping the winding trail; mid-distance mesas shrink and climb higher; far mesas dissolve into pale muted lavender washes with soft edges. Which critique explains why the depth reads convincingly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a peer's watercolor desert canyon scene: large foreground cacti sit low on the sheet with crisp spines overlapping the winding trail; mid-distance mesas shrink and climb higher; far mesas dissolve into pale muted lavender washes with soft edges. Which critique explains why the depth reads convincingly? Answer with a single key word, number, tap, or card choice.",
-    "Examine a peer's watercolor desert canyon scene: large foreground cacti sit low on the sheet with crisp spines overlapping the winding trail; mid-distance mesas shrink and climb higher; far mesas dissolve into pale muted lavender washes with soft edges. Which critique explains why the depth reads convincingly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade) on the desk, examine a peer's watercolor desert canyon scene: large foreground cacti sit low on the sheet with crisp spines overlapping the winding trail; mid-distance mesas shrink and climb higher; far mesas dissolve into pale muted lavender washes with soft edges. Which critique explains why the depth reads convincingly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-design-for-use-instruction", title: "Prepare a graphic for its destination: worked example",
     skillId: S_aivoArt7DesignForUse, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-design-for-use","steps"],
@@ -288,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "Functional graphic design answers directly to where and how an audience will actually encounter it—not just how it looks zoomed in two inches from your laptop screen. Before placing a single letter or icon, designers verify final physical dimensions and resolution (typically 300 pixels per inch for sharp print posters, versus exact pixel ratios for hallway screens or slides), leave safe margins or print bleed so edges are never accidentally sliced off, and build clear typographic hierarchy so headlines read cleanly from across a hallway while date, time, and location stay legible up close. Follow the worked example step by step; replay or pause any part before continuing.",
     "Functional graphic design answers directly to where and how an audience will actually encounter it—not just how it looks zoomed in two inches from your laptop screen. Before placing a single letter or icon, designers verify final physical dimensions and resolution (typically 300 pixels per inch for sharp print posters, versus exact pixel ratios for hallway screens or slides), leave safe margins or print bleed so edges are never accidentally sliced off, and build clear typographic hierarchy so headlines read cleanly from across a hallway while date, time, and location stay legible up close. Listen or read along; use a key word, tap, or card when ready.",
-    "Functional graphic design answers directly to where and how an audience will actually encounter it—not just how it looks zoomed in two inches from your laptop screen. Before placing a single letter or icon, designers verify final physical dimensions and resolution (typically 300 pixels per inch for sharp print posters, versus exact pixel ratios for hallway screens or slides), leave safe margins or print bleed so edges are never accidentally sliced off, and build clear typographic hierarchy so headlines read cleanly from across a hallway while date, time, and location stay legible up close. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Functional graphic design answers directly to where and how an audience will actually encounter it—not just how it looks zoomed in two inches from your laptop screen. Before placing a single letter or icon, designers verify final physical dimensions and resolution (typically 300 pixels per inch for sharp print posters, versus exact pixel ratios for hallway screens or slides), leave safe margins or print bleed so edges are never accidentally sliced off, and build clear typographic hierarchy so headlines read cleanly from across a hallway while date, time, and location stay legible up close.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-design-for-use-guided", title: "Prepare a graphic for its destination: guided practice",
     skillId: S_aivoArt7DesignForUse, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-design-for-use","steps"],
@@ -300,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "A student designs an 11x17-inch hallway print poster for the winter art showcase on a tiny 400x600-pixel digital canvas using delicate 9-point script text for the event date. What practical breakdown will occur once it prints at full poster size? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student designs an 11x17-inch hallway print poster for the winter art showcase on a tiny 400x600-pixel digital canvas using delicate 9-point script text for the event date. What practical breakdown will occur once it prints at full poster size? Answer with a single key word, number, tap, or card choice.",
-    "A student designs an 11x17-inch hallway print poster for the winter art showcase on a tiny 400x600-pixel digital canvas using delicate 9-point script text for the event date. What practical breakdown will occur once it prints at full poster size? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet on the desk, a student designs an 11x17-inch hallway print poster for the winter art showcase on a tiny 400x600-pixel digital canvas using delicate 9-point script text for the event date. What practical breakdown will occur once it prints at full poster size? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-design-for-use-independent", title: "Prepare a graphic for its destination: independent check",
     skillId: S_aivoArt7DesignForUse, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-design-for-use"],
@@ -313,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "You are laying out a vertical flyer for a school book swap that will be trimmed on a paper cutter and pinned to crowded bulletin boards. Why do designers keep essential text at least half an inch inside the trim edge while extending background colors slightly past the trim line (bleed)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are laying out a vertical flyer for a school book swap that will be trimmed on a paper cutter and pinned to crowded bulletin boards. Why do designers keep essential text at least half an inch inside the trim edge while extending background colors slightly past the trim line (bleed)? Answer with a single key word, number, tap, or card choice.",
-    "You are laying out a vertical flyer for a school book swap that will be trimmed on a paper cutter and pinned to crowded bulletin boards. Why do designers keep essential text at least half an inch inside the trim edge while extending background colors slightly past the trim line (bleed)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet on the desk, you are laying out a vertical flyer for a school book swap that will be trimmed on a paper cutter and pinned to crowded bulletin boards. Why do designers keep essential text at least half an inch inside the trim edge while extending background colors slightly past the trim line (bleed)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-design-for-use-match", title: "Prepare a graphic for its destination: sort and match",
     skillId: S_aivoArt7DesignForUse, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-design-for-use"],
@@ -331,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-world graphic destination to the technical setup choice that ensures clean display. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-world graphic destination to the technical setup choice that ensures clean display. Tap, slide, or name each matching pair.",
-    "Match each real-world graphic destination to the technical setup choice that ensures clean display. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet on the desk, match each real-world graphic destination to the technical setup choice that ensures clean display. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-design-for-use-check", title: "Prepare a graphic for its destination: formative check",
     skillId: S_aivoArt7DesignForUse, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-design-for-use","rubric-cards"],
@@ -344,10 +305,8 @@ const activities: Activity[] = [
   }, [
     "Before sending a concert poster file to the print shop, Jordan tests it by taping a full-size draft on the classroom wall and stepping back eight feet. From that distance, the intricate title lettering blends into the busy watercolor background, and the ticket price disappears completely. What design revision best improves functional use? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before sending a concert poster file to the print shop, Jordan tests it by taping a full-size draft on the classroom wall and stepping back eight feet. From that distance, the intricate title lettering blends into the busy watercolor background, and the ticket price disappears completely. What design revision best improves functional use? Answer with a single key word, number, tap, or card choice.",
-    "Before sending a concert poster file to the print shop, Jordan tests it by taping a full-size draft on the classroom wall and stepping back eight feet. From that distance, the intricate title lettering blends into the busy watercolor background, and the ticket price disappears completely. What design revision best improves functional use? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet on the desk, before sending a concert poster file to the print shop, Jordan tests it by taping a full-size draft on the classroom wall and stepping back eight feet. From that distance, the intricate title lettering blends into the busy watercolor background, and the ticket price disappears completely. What design revision best improves functional use? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-design-for-use-reteach", title: "Prepare a graphic for its destination: another way in",
     skillId: S_aivoArt7DesignForUse, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-design-for-use","steps"],
@@ -355,10 +314,8 @@ const activities: Activity[] = [
   }, [
     "Think of designing for real use like packing gear for a specific destination: hiking boots belong on a mountain trail, not a swimming pool. A poster pinned in a bright corridor needs high print resolution (300 PPI at final dimensions), crisp margins, and punchy contrast readable across ten feet; a widescreen digital slide needs landscape proportions and concise scannable lines; a tiny sticker needs thick bold shapes that survive shrinking down to two inches. Always test your draft at actual viewing size and distance before declaring the file finished. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of designing for real use like packing gear for a specific destination: hiking boots belong on a mountain trail, not a swimming pool. A poster pinned in a bright corridor needs high print resolution (300 PPI at final dimensions), crisp margins, and punchy contrast readable across ten feet; a widescreen digital slide needs landscape proportions and concise scannable lines; a tiny sticker needs thick bold shapes that survive shrinking down to two inches. Always test your draft at actual viewing size and distance before declaring the file finished. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of designing for real use like packing gear for a specific destination: hiking boots belong on a mountain trail, not a swimming pool. A poster pinned in a bright corridor needs high print resolution (300 PPI at final dimensions), crisp margins, and punchy contrast readable across ten feet; a widescreen digital slide needs landscape proportions and concise scannable lines; a tiny sticker needs thick bold shapes that survive shrinking down to two inches. Always test your draft at actual viewing size and distance before declaring the file finished. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Think of designing for real use like packing gear for a specific destination: hiking boots belong on a mountain trail, not a swimming pool. A poster pinned in a bright corridor needs high print resolution (300 PPI at final dimensions), crisp margins, and punchy contrast readable across ten feet; a widescreen digital slide needs landscape proportions and concise scannable lines; a tiny sticker needs thick bold shapes that survive shrinking down to two inches. Always test your draft at actual viewing size and distance before declaring the file finished.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-design-for-use-transfer", title: "Prepare a graphic for its destination: for a school garden informational sign",
     skillId: S_aivoArt7DesignForUse, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -369,10 +326,8 @@ const activities: Activity[] = [
   }, [
     "The environmental club asks you to create an 18x24-inch weatherproof outdoor trail sign identifying native pollinator plants along a sunny walkway. Which file-and-layout specification prepares the sign cleanly for its destination? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The environmental club asks you to create an 18x24-inch weatherproof outdoor trail sign identifying native pollinator plants along a sunny walkway. Which file-and-layout specification prepares the sign cleanly for its destination? Answer with a single key word, number, tap, or card choice.",
-    "The environmental club asks you to create an 18x24-inch weatherproof outdoor trail sign identifying native pollinator plants along a sunny walkway. Which file-and-layout specification prepares the sign cleanly for its destination? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet on the desk, the environmental club asks you to create an 18x24-inch weatherproof outdoor trail sign identifying native pollinator plants along a sunny walkway. Which file-and-layout specification prepares the sign cleanly for its destination? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-design-for-use-show", title: "Prepare a graphic for its destination: show what you know",
     skillId: S_aivoArt7DesignForUse, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-design-for-use","rubric-cards","help-cards"],
@@ -383,10 +338,8 @@ const activities: Activity[] = [
   }, [
     "Compare two student submissions for a printed 8.5x11-inch Robotics Open House flyer. File A is sized 8.5x11 inches at 300 PPI with 0.5-inch safe margins, a bold readable title, clear subheadings for date/room, and crisp vector icons. File B is a 500-pixel-wide square screenshot packed with pale gray cursive text touching the very outer edges. Why does File A meet design-for-use standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two student submissions for a printed 8.5x11-inch Robotics Open House flyer. File A is sized 8.5x11 inches at 300 PPI with 0.5-inch safe margins, a bold readable title, clear subheadings for date/room, and crisp vector icons. File B is a 500-pixel-wide square screenshot packed with pale gray cursive text touching the very outer edges. Why does File A meet design-for-use standards? Answer with a single key word, number, tap, or card choice.",
-    "Compare two student submissions for a printed 8.5x11-inch Robotics Open House flyer. File A is sized 8.5x11 inches at 300 PPI with 0.5-inch safe margins, a bold readable title, clear subheadings for date/room, and crisp vector icons. File B is a 500-pixel-wide square screenshot packed with pale gray cursive text touching the very outer edges. Why does File A meet design-for-use standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet on the desk, compare two student submissions for a printed 8.5x11-inch Robotics Open House flyer. File A is sized 8.5x11 inches at 300 PPI with 0.5-inch safe margins, a bold readable title, clear subheadings for date/room, and crisp vector icons. File B is a 500-pixel-wide square screenshot packed with pale gray cursive text touching the very outer edges. Why does File A meet design-for-use standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-draw-two-point-instruction", title: "Construct a corner in perspective: worked example",
     skillId: S_aivoArt7DrawTwoPoint, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-draw-two-point","steps"],
@@ -394,10 +347,8 @@ const activities: Activity[] = [
   }, [
     "Two-point perspective depicts objects or buildings turned at an angle so that a vertical corner edge faces the viewer closest, while its left and right wall planes recede simultaneously in two directions. Both the left vanishing point (VP1) and the right vanishing point (VP2) must sit along one shared horizontal horizon line—placing them fairly wide apart near the paper's edges prevents awkward pinched distortion. Every upright edge (building corners, window frames, doorways) stays strictly vertical; every receding horizontal edge on the left-facing plane aligns strictly to VP1, and every receding horizontal edge on the right-facing plane aligns strictly to VP2. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two-point perspective depicts objects or buildings turned at an angle so that a vertical corner edge faces the viewer closest, while its left and right wall planes recede simultaneously in two directions. Both the left vanishing point (VP1) and the right vanishing point (VP2) must sit along one shared horizontal horizon line—placing them fairly wide apart near the paper's edges prevents awkward pinched distortion. Every upright edge (building corners, window frames, doorways) stays strictly vertical; every receding horizontal edge on the left-facing plane aligns strictly to VP1, and every receding horizontal edge on the right-facing plane aligns strictly to VP2. Listen or read along; use a key word, tap, or card when ready.",
-    "Two-point perspective depicts objects or buildings turned at an angle so that a vertical corner edge faces the viewer closest, while its left and right wall planes recede simultaneously in two directions. Both the left vanishing point (VP1) and the right vanishing point (VP2) must sit along one shared horizontal horizon line—placing them fairly wide apart near the paper's edges prevents awkward pinched distortion. Every upright edge (building corners, window frames, doorways) stays strictly vertical; every receding horizontal edge on the left-facing plane aligns strictly to VP1, and every receding horizontal edge on the right-facing plane aligns strictly to VP2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 18-inch transparent ruler, set square, 2H and HB graphite pencils, kneaded eraser, and 11x14 drawing paper mirroring the lesson board while reading aloud; no response is required yet. Say: Two-point perspective depicts objects or buildings turned at an angle so that a vertical corner edge faces the viewer closest, while its left and right wall planes recede simultaneously in two directions. Both the left vanishing point (VP1) and the right vanishing point (VP2) must sit along one shared horizontal horizon line—placing them fairly wide apart near the paper's edges prevents awkward pinched distortion. Every upright edge (building corners, window frames, doorways) stays strictly vertical; every receding horizontal edge on the left-facing plane aligns strictly to VP1, and every receding horizontal edge on the right-facing plane aligns strictly to VP2.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-draw-two-point-guided", title: "Construct a corner in perspective: guided practice",
     skillId: S_aivoArt7DrawTwoPoint, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-draw-two-point","steps"],
@@ -406,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "You are building a two-point perspective sketch of a street-corner bookstore. After establishing one horizon line with VP1 on the far left and VP2 on the far right, you draw the nearest vertical corner rising above and below the horizon. Where must the top and bottom roofline edges of the right-facing brick wall aim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are building a two-point perspective sketch of a street-corner bookstore. After establishing one horizon line with VP1 on the far left and VP2 on the far right, you draw the nearest vertical corner rising above and below the horizon. Where must the top and bottom roofline edges of the right-facing brick wall aim? Answer with a single key word, number, tap, or card choice.",
-    "You are building a two-point perspective sketch of a street-corner bookstore. After establishing one horizon line with VP1 on the far left and VP2 on the far right, you draw the nearest vertical corner rising above and below the horizon. Where must the top and bottom roofline edges of the right-facing brick wall aim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 18-inch transparent ruler, set square, 2H and HB graphite pencils, kneaded eraser, and 11x14 drawing paper on the desk, you are building a two-point perspective sketch of a street-corner bookstore. After establishing one horizon line with VP1 on the far left and VP2 on the far right, you draw the nearest vertical corner rising above and below the horizon. Where must the top and bottom roofline edges of the right-facing brick wall aim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-draw-two-point-independent", title: "Construct a corner in perspective: independent check",
     skillId: S_aivoArt7DrawTwoPoint, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-draw-two-point"],
@@ -419,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Inspecting a classmate's two-point perspective wooden crate sitting below the horizon line, you notice the front vertical corner and the left and right outer vertical edges all lean outward like an upside-down trapezoid. What rule corrects the crate's structure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspecting a classmate's two-point perspective wooden crate sitting below the horizon line, you notice the front vertical corner and the left and right outer vertical edges all lean outward like an upside-down trapezoid. What rule corrects the crate's structure? Answer with a single key word, number, tap, or card choice.",
-    "Inspecting a classmate's two-point perspective wooden crate sitting below the horizon line, you notice the front vertical corner and the left and right outer vertical edges all lean outward like an upside-down trapezoid. What rule corrects the crate's structure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 18-inch transparent ruler, set square, 2H and HB graphite pencils, kneaded eraser, and 11x14 drawing paper on the desk, inspecting a classmate's two-point perspective wooden crate sitting below the horizon line, you notice the front vertical corner and the left and right outer vertical edges all lean outward like an upside-down trapezoid. What rule corrects the crate's structure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-draw-two-point-match", title: "Construct a corner in perspective: sort and match",
     skillId: S_aivoArt7DrawTwoPoint, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-draw-two-point"],
@@ -437,10 +384,8 @@ const activities: Activity[] = [
   }, [
     "Match each structural element of a two-point perspective corner building to its geometric rule. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each structural element of a two-point perspective corner building to its geometric rule. Tap, slide, or name each matching pair.",
-    "Match each structural element of a two-point perspective corner building to its geometric rule. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 18-inch transparent ruler, set square, 2H and HB graphite pencils, kneaded eraser, and 11x14 drawing paper on the desk, match each structural element of a two-point perspective corner building to its geometric rule. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-draw-two-point-check", title: "Construct a corner in perspective: formative check",
     skillId: S_aivoArt7DrawTwoPoint, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-draw-two-point","rubric-cards"],
@@ -450,10 +395,8 @@ const activities: Activity[] = [
   }, [
     "Why does placing VP1 and VP2 only three inches apart in the middle of an 11x14 sheet make a two-point perspective box look warped and unnaturally pinched? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does placing VP1 and VP2 only three inches apart in the middle of an 11x14 sheet make a two-point perspective box look warped and unnaturally pinched? Answer with a single key word, number, tap, or card choice.",
-    "Why does placing VP1 and VP2 only three inches apart in the middle of an 11x14 sheet make a two-point perspective box look warped and unnaturally pinched? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 18-inch transparent ruler, set square, 2H and HB graphite pencils, kneaded eraser, and 11x14 drawing paper on the desk, why does placing VP1 and VP2 only three inches apart in the middle of an 11x14 sheet make a two-point perspective box look warped and unnaturally pinched? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-draw-two-point-reteach", title: "Construct a corner in perspective: another way in",
     skillId: S_aivoArt7DrawTwoPoint, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-draw-two-point","steps"],
@@ -461,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "Picture standing at a crosswalk looking at the sharp front corner of a brick library building. One straight vertical corner edge splits the building into two retreating wings: the left street wall slides away toward your left vanishing point (VP1), and the right street wall slides away toward your right vanishing point (VP2). Notice that your eyes can only sit at ONE eye level at a time—so VP1 and VP2 always share one level horizon line. Every window sill on the left wing obeys VP1, every window sill on the right wing obeys VP2, and every vertical doorframe stands straight up toward the sky. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture standing at a crosswalk looking at the sharp front corner of a brick library building. One straight vertical corner edge splits the building into two retreating wings: the left street wall slides away toward your left vanishing point (VP1), and the right street wall slides away toward your right vanishing point (VP2). Notice that your eyes can only sit at ONE eye level at a time—so VP1 and VP2 always share one level horizon line. Every window sill on the left wing obeys VP1, every window sill on the right wing obeys VP2, and every vertical doorframe stands straight up toward the sky. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture standing at a crosswalk looking at the sharp front corner of a brick library building. One straight vertical corner edge splits the building into two retreating wings: the left street wall slides away toward your left vanishing point (VP1), and the right street wall slides away toward your right vanishing point (VP2). Notice that your eyes can only sit at ONE eye level at a time—so VP1 and VP2 always share one level horizon line. Every window sill on the left wing obeys VP1, every window sill on the right wing obeys VP2, and every vertical doorframe stands straight up toward the sky. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 18-inch transparent ruler, set square, 2H and HB graphite pencils, kneaded eraser, and 11x14 drawing paper mirroring the lesson board while reading aloud; no response is required yet. Say: Picture standing at a crosswalk looking at the sharp front corner of a brick library building. One straight vertical corner edge splits the building into two retreating wings: the left street wall slides away toward your left vanishing point (VP1), and the right street wall slides away toward your right vanishing point (VP2). Notice that your eyes can only sit at ONE eye level at a time—so VP1 and VP2 always share one level horizon line. Every window sill on the left wing obeys VP1, every window sill on the right wing obeys VP2, and every vertical doorframe stands straight up toward the sky.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-draw-two-point-transfer", title: "Construct a corner in perspective: when drafting an interior stage set",
     skillId: S_aivoArt7DrawTwoPoint, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -475,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "A drama-club teammate draws an angled wooden podium sitting on the stage floor below the audience's eye level in two-point perspective. Because the podium sits completely below the horizon line, how do you construct its visible flat top surface? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A drama-club teammate draws an angled wooden podium sitting on the stage floor below the audience's eye level in two-point perspective. Because the podium sits completely below the horizon line, how do you construct its visible flat top surface? Answer with a single key word, number, tap, or card choice.",
-    "A drama-club teammate draws an angled wooden podium sitting on the stage floor below the audience's eye level in two-point perspective. Because the podium sits completely below the horizon line, how do you construct its visible flat top surface? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 18-inch transparent ruler, set square, 2H and HB graphite pencils, kneaded eraser, and 11x14 drawing paper on the desk, a drama-club teammate draws an angled wooden podium sitting on the stage floor below the audience's eye level in two-point perspective. Because the podium sits completely below the horizon line, how do you construct its visible flat top surface? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-draw-two-point-show", title: "Construct a corner in perspective: show what you know",
     skillId: S_aivoArt7DrawTwoPoint, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-draw-two-point","rubric-cards","help-cards"],
@@ -489,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "Review a student's two-point drawing of a corner bakery sitting straddling eye level: VP1 and VP2 sit on opposite sides of one straight horizon line, all wall corners and door jambs stand plumb vertical, the left awning recedes to VP1, and the right second-story windows mistakenly recede to VP1 as well. What exact correction fixes the drawing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a student's two-point drawing of a corner bakery sitting straddling eye level: VP1 and VP2 sit on opposite sides of one straight horizon line, all wall corners and door jambs stand plumb vertical, the left awning recedes to VP1, and the right second-story windows mistakenly recede to VP1 as well. What exact correction fixes the drawing? Answer with a single key word, number, tap, or card choice.",
-    "Review a student's two-point drawing of a corner bakery sitting straddling eye level: VP1 and VP2 sit on opposite sides of one straight horizon line, all wall corners and door jambs stand plumb vertical, the left awning recedes to VP1, and the right second-story windows mistakenly recede to VP1 as well. What exact correction fixes the drawing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 18-inch transparent ruler, set square, 2H and HB graphite pencils, kneaded eraser, and 11x14 drawing paper on the desk, review a student's two-point drawing of a corner bakery sitting straddling eye level: VP1 and VP2 sit on opposite sides of one straight horizon line, all wall corners and door jambs stand plumb vertical, the left awning recedes to VP1, and the right second-story windows mistakenly recede to VP1 as well. What exact correction fixes the drawing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-extend-value-range-instruction", title: "Reserve the brightest drawing accents: worked example",
     skillId: S_aivoArt7ExtendValueRange, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-extend-value-range","steps"],
@@ -500,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "Beginning drawings often live entirely inside pale grays—Steps 1 through 4—making objects look washed out and flat. Extending your tonal range across at least seven distinct steps unlocks dramatic volume and crisp light: Step 1 (pure bare paper white) is reserved exclusively for the tiniest direct specular highlights; Steps 2 through 5 map subtle light halftones, midtones, and reflected light; and Steps 6 through 7 plunge into rich core shadows and dark occlusion crevices using soft 4B–8B graphite or charcoal. Protecting pure white exclusively for true highlights makes light appear to glow off the page. Follow the worked example step by step; replay or pause any part before continuing.",
     "Beginning drawings often live entirely inside pale grays—Steps 1 through 4—making objects look washed out and flat. Extending your tonal range across at least seven distinct steps unlocks dramatic volume and crisp light: Step 1 (pure bare paper white) is reserved exclusively for the tiniest direct specular highlights; Steps 2 through 5 map subtle light halftones, midtones, and reflected light; and Steps 6 through 7 plunge into rich core shadows and dark occlusion crevices using soft 4B–8B graphite or charcoal. Protecting pure white exclusively for true highlights makes light appear to glow off the page. Listen or read along; use a key word, tap, or card when ready.",
-    "Beginning drawings often live entirely inside pale grays—Steps 1 through 4—making objects look washed out and flat. Extending your tonal range across at least seven distinct steps unlocks dramatic volume and crisp light: Step 1 (pure bare paper white) is reserved exclusively for the tiniest direct specular highlights; Steps 2 through 5 map subtle light halftones, midtones, and reflected light; and Steps 6 through 7 plunge into rich core shadows and dark occlusion crevices using soft 4B–8B graphite or charcoal. Protecting pure white exclusively for true highlights makes light appear to glow off the page. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful graded graphite set (2H, HB, 2B, 4B, 6B, 8B) or compressed charcoal sticks, 7-step value scale card, kneaded eraser, chamois cloth, and medium-tooth drawing paper mirroring the lesson board while reading aloud; no response is required yet. Say: Beginning drawings often live entirely inside pale grays—Steps 1 through 4—making objects look washed out and flat. Extending your tonal range across at least seven distinct steps unlocks dramatic volume and crisp light: Step 1 (pure bare paper white) is reserved exclusively for the tiniest direct specular highlights; Steps 2 through 5 map subtle light halftones, midtones, and reflected light; and Steps 6 through 7 plunge into rich core shadows and dark occlusion crevices using soft 4B–8B graphite or charcoal. Protecting pure white exclusively for true highlights makes light appear to glow off the page.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-extend-value-range-guided", title: "Reserve the brightest drawing accents: guided practice",
     skillId: S_aivoArt7ExtendValueRange, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-extend-value-range","steps"],
@@ -512,10 +447,8 @@ const activities: Activity[] = [
   }, [
     "Inspecting your classmate's charcoal still life of a glossy black mug and a pale ceramic egg, you notice half the tabletop, the entire egg, and the entire background remain untouched bright white paper, while the mug never gets darker than medium gray. Which two adjustments push the drawing into a convincing seven-step range? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspecting your classmate's charcoal still life of a glossy black mug and a pale ceramic egg, you notice half the tabletop, the entire egg, and the entire background remain untouched bright white paper, while the mug never gets darker than medium gray. Which two adjustments push the drawing into a convincing seven-step range? Answer with a single key word, number, tap, or card choice.",
-    "Inspecting your classmate's charcoal still life of a glossy black mug and a pale ceramic egg, you notice half the tabletop, the entire egg, and the entire background remain untouched bright white paper, while the mug never gets darker than medium gray. Which two adjustments push the drawing into a convincing seven-step range? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful graded graphite set (2H, HB, 2B, 4B, 6B, 8B) or compressed charcoal sticks, 7-step value scale card, kneaded eraser, chamois cloth, and medium-tooth drawing paper on the desk, inspecting your classmate's charcoal still life of a glossy black mug and a pale ceramic egg, you notice half the tabletop, the entire egg, and the entire background remain untouched bright white paper, while the mug never gets darker than medium gray. Which two adjustments push the drawing into a convincing seven-step range? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-extend-value-range-independent", title: "Reserve the brightest drawing accents: independent check",
     skillId: S_aivoArt7ExtendValueRange, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-extend-value-range"],
@@ -525,10 +458,8 @@ const activities: Activity[] = [
   }, [
     "You have graded pencils from 2H through 6B for a seven-step value portrait study. Why does pressing hard with a single hard 2H pencil rarely produce a velvety Step 7 dark? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You have graded pencils from 2H through 6B for a seven-step value portrait study. Why does pressing hard with a single hard 2H pencil rarely produce a velvety Step 7 dark? Answer with a single key word, number, tap, or card choice.",
-    "You have graded pencils from 2H through 6B for a seven-step value portrait study. Why does pressing hard with a single hard 2H pencil rarely produce a velvety Step 7 dark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful graded graphite set (2H, HB, 2B, 4B, 6B, 8B) or compressed charcoal sticks, 7-step value scale card, kneaded eraser, chamois cloth, and medium-tooth drawing paper on the desk, you have graded pencils from 2H through 6B for a seven-step value portrait study. Why does pressing hard with a single hard 2H pencil rarely produce a velvety Step 7 dark? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-extend-value-range-match", title: "Reserve the brightest drawing accents: sort and match",
     skillId: S_aivoArt7ExtendValueRange, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-extend-value-range"],
@@ -543,10 +474,8 @@ const activities: Activity[] = [
   }, [
     "Match each lit-object anatomy zone on a seven-step sphere study to the value band it belongs in. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each lit-object anatomy zone on a seven-step sphere study to the value band it belongs in. Tap, slide, or name each matching pair.",
-    "Match each lit-object anatomy zone on a seven-step sphere study to the value band it belongs in. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful graded graphite set (2H, HB, 2B, 4B, 6B, 8B) or compressed charcoal sticks, 7-step value scale card, kneaded eraser, chamois cloth, and medium-tooth drawing paper on the desk, match each lit-object anatomy zone on a seven-step sphere study to the value band it belongs in. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-extend-value-range-check", title: "Reserve the brightest drawing accents: formative check",
     skillId: S_aivoArt7ExtendValueRange, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-extend-value-range","rubric-cards"],
@@ -556,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "In a graphite still life of a silver spoon resting on white linen, why should the white linen cloth itself be lightly toned to Step 2 or Step 3 in most areas rather than left totally blank Step 1 paper? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a graphite still life of a silver spoon resting on white linen, why should the white linen cloth itself be lightly toned to Step 2 or Step 3 in most areas rather than left totally blank Step 1 paper? Answer with a single key word, number, tap, or card choice.",
-    "In a graphite still life of a silver spoon resting on white linen, why should the white linen cloth itself be lightly toned to Step 2 or Step 3 in most areas rather than left totally blank Step 1 paper? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful graded graphite set (2H, HB, 2B, 4B, 6B, 8B) or compressed charcoal sticks, 7-step value scale card, kneaded eraser, chamois cloth, and medium-tooth drawing paper on the desk, in a graphite still life of a silver spoon resting on white linen, why should the white linen cloth itself be lightly toned to Step 2 or Step 3 in most areas rather than left totally blank Step 1 paper? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-extend-value-range-reteach", title: "Reserve the brightest drawing accents: another way in",
     skillId: S_aivoArt7ExtendValueRange, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-extend-value-range","steps"],
@@ -567,10 +494,8 @@ const activities: Activity[] = [
   }, [
     "Think of a seven-step value scale like lighting a theater stage. If every house light in the auditorium stays blazing bright (untouched Step 1 white paper everywhere), turning on a spotlight on the main actor barely registers. Once you dim the surrounding room into Steps 2 through 5 and deepen the backstage curtains into Steps 6 and 7, one tiny pinpoint of pure Step 1 white suddenly sparkles like real sunlight on glass. Hold your finished drawing six feet away and squint: you should instantly spot rich velvet darks, nuanced middle steps, and tiny protected jewels of pure white. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a seven-step value scale like lighting a theater stage. If every house light in the auditorium stays blazing bright (untouched Step 1 white paper everywhere), turning on a spotlight on the main actor barely registers. Once you dim the surrounding room into Steps 2 through 5 and deepen the backstage curtains into Steps 6 and 7, one tiny pinpoint of pure Step 1 white suddenly sparkles like real sunlight on glass. Hold your finished drawing six feet away and squint: you should instantly spot rich velvet darks, nuanced middle steps, and tiny protected jewels of pure white. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a seven-step value scale like lighting a theater stage. If every house light in the auditorium stays blazing bright (untouched Step 1 white paper everywhere), turning on a spotlight on the main actor barely registers. Once you dim the surrounding room into Steps 2 through 5 and deepen the backstage curtains into Steps 6 and 7, one tiny pinpoint of pure Step 1 white suddenly sparkles like real sunlight on glass. Hold your finished drawing six feet away and squint: you should instantly spot rich velvet darks, nuanced middle steps, and tiny protected jewels of pure white. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful graded graphite set (2H, HB, 2B, 4B, 6B, 8B) or compressed charcoal sticks, 7-step value scale card, kneaded eraser, chamois cloth, and medium-tooth drawing paper mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a seven-step value scale like lighting a theater stage. If every house light in the auditorium stays blazing bright (untouched Step 1 white paper everywhere), turning on a spotlight on the main actor barely registers. Once you dim the surrounding room into Steps 2 through 5 and deepen the backstage curtains into Steps 6 and 7, one tiny pinpoint of pure Step 1 white suddenly sparkles like real sunlight on glass. Hold your finished drawing six feet away and squint: you should instantly spot rich velvet darks, nuanced middle steps, and tiny protected jewels of pure white.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-extend-value-range-transfer", title: "Reserve the brightest drawing accents: when sketching a metallic instrument in charcoal",
     skillId: S_aivoArt7ExtendValueRange, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -581,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "You draw a brass trumpet under a bright studio lamp using vine and compressed charcoal on toned paper. After laying in midtones (Steps 3–5) and deep darks (Steps 6–7), how do you establish crisp Step 1 highlights accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You draw a brass trumpet under a bright studio lamp using vine and compressed charcoal on toned paper. After laying in midtones (Steps 3–5) and deep darks (Steps 6–7), how do you establish crisp Step 1 highlights accurately? Answer with a single key word, number, tap, or card choice.",
-    "You draw a brass trumpet under a bright studio lamp using vine and compressed charcoal on toned paper. After laying in midtones (Steps 3–5) and deep darks (Steps 6–7), how do you establish crisp Step 1 highlights accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful graded graphite set (2H, HB, 2B, 4B, 6B, 8B) or compressed charcoal sticks, 7-step value scale card, kneaded eraser, chamois cloth, and medium-tooth drawing paper on the desk, you draw a brass trumpet under a bright studio lamp using vine and compressed charcoal on toned paper. After laying in midtones (Steps 3–5) and deep darks (Steps 6–7), how do you establish crisp Step 1 highlights accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-extend-value-range-show", title: "Reserve the brightest drawing accents: show what you know",
     skillId: S_aivoArt7ExtendValueRange, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-extend-value-range","rubric-cards","help-cards"],
@@ -595,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "Two students compare seven-step value studies of a glass pitcher. Study A uses subtle light grays on the lit tabletop, deep 6B darks inside the cast shadow and rim reflections, smoothly graduated midtones across the glass, and reserves bare Step 1 paper strictly for pinpoint glints. Study B leaves 70 percent of the page bare Step 1 white and shades the cast shadow in light Step 3 gray. Which analysis accurately evaluates Study A? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two students compare seven-step value studies of a glass pitcher. Study A uses subtle light grays on the lit tabletop, deep 6B darks inside the cast shadow and rim reflections, smoothly graduated midtones across the glass, and reserves bare Step 1 paper strictly for pinpoint glints. Study B leaves 70 percent of the page bare Step 1 white and shades the cast shadow in light Step 3 gray. Which analysis accurately evaluates Study A? Answer with a single key word, number, tap, or card choice.",
-    "Two students compare seven-step value studies of a glass pitcher. Study A uses subtle light grays on the lit tabletop, deep 6B darks inside the cast shadow and rim reflections, smoothly graduated midtones across the glass, and reserves bare Step 1 paper strictly for pinpoint glints. Study B leaves 70 percent of the page bare Step 1 white and shades the cast shadow in light Step 3 gray. Which analysis accurately evaluates Study A? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful graded graphite set (2H, HB, 2B, 4B, 6B, 8B) or compressed charcoal sticks, 7-step value scale card, kneaded eraser, chamois cloth, and medium-tooth drawing paper on the desk, two students compare seven-step value studies of a glass pitcher. Study A uses subtle light grays on the lit tabletop, deep 6B darks inside the cast shadow and rim reflections, smoothly graduated midtones across the glass, and reserves bare Step 1 paper strictly for pinpoint glints. Study B leaves 70 percent of the page bare Step 1 white and shades the cast shadow in light Step 3 gray. Which analysis accurately evaluates Study A? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-flag-taste-judgment-instruction", title: "Separate liking from evaluation: worked example",
     skillId: S_aivoArt7FlagTasteJudgment, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-flag-taste-judgment","steps"],
@@ -607,10 +528,8 @@ const activities: Activity[] = [
   }, [
     "Mature studio critique separates two very different kinds of statements: personal taste and goal-based evaluation. Personal taste reports your private preferences ('I do not love dark colors,' 'I enjoy calm floral scenes')—preferences are valid feelings, yet they do not measure whether an artwork succeeded on its own terms. Goal-based judgment tests concrete visible evidence directly against what the artist aimed to accomplish ('Does the tight diagonal framing actually convey claustrophobia? Is the poster's date readable?'). Labeling taste apart from goal-based evaluation protects artists from confusing one viewer's stylistic preference with a genuine craft or communication issue. Follow the worked example step by step; replay or pause any part before continuing.",
     "Mature studio critique separates two very different kinds of statements: personal taste and goal-based evaluation. Personal taste reports your private preferences ('I do not love dark colors,' 'I enjoy calm floral scenes')—preferences are valid feelings, yet they do not measure whether an artwork succeeded on its own terms. Goal-based judgment tests concrete visible evidence directly against what the artist aimed to accomplish ('Does the tight diagonal framing actually convey claustrophobia? Is the poster's date readable?'). Labeling taste apart from goal-based evaluation protects artists from confusing one viewer's stylistic preference with a genuine craft or communication issue. Listen or read along; use a key word, tap, or card when ready.",
-    "Mature studio critique separates two very different kinds of statements: personal taste and goal-based evaluation. Personal taste reports your private preferences ('I do not love dark colors,' 'I enjoy calm floral scenes')—preferences are valid feelings, yet they do not measure whether an artwork succeeded on its own terms. Goal-based judgment tests concrete visible evidence directly against what the artist aimed to accomplish ('Does the tight diagonal framing actually convey claustrophobia? Is the poster's date readable?'). Labeling taste apart from goal-based evaluation protects artists from confusing one viewer's stylistic preference with a genuine craft or communication issue. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sample critique transcripts, two-color sorting flags (Personal Taste vs. Goal-Based Judgment), artist intent cards, and studio critique protocol chart mirroring the lesson board while reading aloud; no response is required yet. Say: Mature studio critique separates two very different kinds of statements: personal taste and goal-based evaluation. Personal taste reports your private preferences ('I do not love dark colors,' 'I enjoy calm floral scenes')—preferences are valid feelings, yet they do not measure whether an artwork succeeded on its own terms. Goal-based judgment tests concrete visible evidence directly against what the artist aimed to accomplish ('Does the tight diagonal framing actually convey claustrophobia? Is the poster's date readable?'). Labeling taste apart from goal-based evaluation protects artists from confusing one viewer's stylistic preference with a genuine craft or communication issue.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-flag-taste-judgment-guided", title: "Separate liking from evaluation: guided practice",
     skillId: S_aivoArt7FlagTasteJudgment, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-flag-taste-judgment","steps"],
@@ -620,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Review the Critique Transcript above. Which pair of comments correctly classifies as goal-based judgments tested against the artist's stated objective? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Critique Transcript above. Which pair of comments correctly classifies as goal-based judgments tested against the artist's stated objective? Answer with a single key word, number, tap, or card choice.",
-    "Review the Critique Transcript above. Which pair of comments correctly classifies as goal-based judgments tested against the artist's stated objective? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sample critique transcripts, two-color sorting flags (Personal Taste vs. Goal-Based Judgment), artist intent cards, and studio critique protocol chart on the desk, review the Critique Transcript above. Which pair of comments correctly classifies as goal-based judgments tested against the artist's stated objective? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-flag-taste-judgment-independent", title: "Separate liking from evaluation: independent check",
     skillId: S_aivoArt7FlagTasteJudgment, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-flag-taste-judgment"],
@@ -634,10 +551,8 @@ const activities: Activity[] = [
   }, [
     "During a ceramic sculpture critique, the sculptor states their goal: 'Build an asymmetrical, jagged volcanic vessel that feels unstable and rugged.' A reviewer responds: 'I usually like smooth, tidy round bowls better, so I think you should sand all the ridges flat.' How should the critique facilitator label and respond to that comment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a ceramic sculpture critique, the sculptor states their goal: 'Build an asymmetrical, jagged volcanic vessel that feels unstable and rugged.' A reviewer responds: 'I usually like smooth, tidy round bowls better, so I think you should sand all the ridges flat.' How should the critique facilitator label and respond to that comment? Answer with a single key word, number, tap, or card choice.",
-    "During a ceramic sculpture critique, the sculptor states their goal: 'Build an asymmetrical, jagged volcanic vessel that feels unstable and rugged.' A reviewer responds: 'I usually like smooth, tidy round bowls better, so I think you should sand all the ridges flat.' How should the critique facilitator label and respond to that comment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sample critique transcripts, two-color sorting flags (Personal Taste vs. Goal-Based Judgment), artist intent cards, and studio critique protocol chart on the desk, during a ceramic sculpture critique, the sculptor states their goal: 'Build an asymmetrical, jagged volcanic vessel that feels unstable and rugged.' A reviewer responds: 'I usually like smooth, tidy round bowls better, so I think you should sand all the ridges flat.' How should the critique facilitator label and respond to that comment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-flag-taste-judgment-match", title: "Separate liking from evaluation: sort and match",
     skillId: S_aivoArt7FlagTasteJudgment, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-flag-taste-judgment"],
@@ -653,10 +568,8 @@ const activities: Activity[] = [
   }, [
     "Match each studio feedback remark to whether it expresses personal taste or a goal-based evaluation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each studio feedback remark to whether it expresses personal taste or a goal-based evaluation. Tap, slide, or name each matching pair.",
-    "Match each studio feedback remark to whether it expresses personal taste or a goal-based evaluation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sample critique transcripts, two-color sorting flags (Personal Taste vs. Goal-Based Judgment), artist intent cards, and studio critique protocol chart on the desk, match each studio feedback remark to whether it expresses personal taste or a goal-based evaluation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-flag-taste-judgment-check", title: "Separate liking from evaluation: formative check",
     skillId: S_aivoArt7FlagTasteJudgment, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-flag-taste-judgment","rubric-cards"],
@@ -667,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "Why is it helpful—rather than rude—for a reviewer to explicitly tag their own remark with 'This is personal taste, not a flaw against your goal'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is it helpful—rather than rude—for a reviewer to explicitly tag their own remark with 'This is personal taste, not a flaw against your goal'? Answer with a single key word, number, tap, or card choice.",
-    "Why is it helpful—rather than rude—for a reviewer to explicitly tag their own remark with 'This is personal taste, not a flaw against your goal'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sample critique transcripts, two-color sorting flags (Personal Taste vs. Goal-Based Judgment), artist intent cards, and studio critique protocol chart on the desk, why is it helpful—rather than rude—for a reviewer to explicitly tag their own remark with 'This is personal taste, not a flaw against your goal'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-flag-taste-judgment-reteach", title: "Separate liking from evaluation: another way in",
     skillId: S_aivoArt7FlagTasteJudgment, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-flag-taste-judgment","steps"],
@@ -679,10 +590,8 @@ const activities: Activity[] = [
   }, [
     "Imagine judging a horror film using the criteria for a slapstick comedy: saying 'I did not laugh once, so it failed' misses the filmmaker's goal completely. In studio art, taste says 'What do I personally enjoy?' while evaluation asks 'How well do these visible choices deliver what the artist intended?' You are always allowed to have personal tastes—just put a clear label on them so the artist knows which comments reflect your personal style and which comments spotlight real opportunities to sharpen their piece's own purpose. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine judging a horror film using the criteria for a slapstick comedy: saying 'I did not laugh once, so it failed' misses the filmmaker's goal completely. In studio art, taste says 'What do I personally enjoy?' while evaluation asks 'How well do these visible choices deliver what the artist intended?' You are always allowed to have personal tastes—just put a clear label on them so the artist knows which comments reflect your personal style and which comments spotlight real opportunities to sharpen their piece's own purpose. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine judging a horror film using the criteria for a slapstick comedy: saying 'I did not laugh once, so it failed' misses the filmmaker's goal completely. In studio art, taste says 'What do I personally enjoy?' while evaluation asks 'How well do these visible choices deliver what the artist intended?' You are always allowed to have personal tastes—just put a clear label on them so the artist knows which comments reflect your personal style and which comments spotlight real opportunities to sharpen their piece's own purpose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sample critique transcripts, two-color sorting flags (Personal Taste vs. Goal-Based Judgment), artist intent cards, and studio critique protocol chart mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine judging a horror film using the criteria for a slapstick comedy: saying 'I did not laugh once, so it failed' misses the filmmaker's goal completely. In studio art, taste says 'What do I personally enjoy?' while evaluation asks 'How well do these visible choices deliver what the artist intended?' You are always allowed to have personal tastes—just put a clear label on them so the artist knows which comments reflect your personal style and which comments spotlight real opportunities to sharpen their piece's own purpose.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-flag-taste-judgment-transfer", title: "Separate liking from evaluation: during a student exhibition jury meeting",
     skillId: S_aivoArt7FlagTasteJudgment, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -694,10 +603,8 @@ const activities: Activity[] = [
   }, [
     "Three seventh graders serve on a hallway gallery jury reviewing submissions meant to communicate 'Urban Resilience.' One juror tries to reject a stark charcoal drawing of cracked sidewalk weeds solely because 'it looks gloomy and I prefer upbeat sunset colors.' Which intervention upholds fair evaluation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three seventh graders serve on a hallway gallery jury reviewing submissions meant to communicate 'Urban Resilience.' One juror tries to reject a stark charcoal drawing of cracked sidewalk weeds solely because 'it looks gloomy and I prefer upbeat sunset colors.' Which intervention upholds fair evaluation? Answer with a single key word, number, tap, or card choice.",
-    "Three seventh graders serve on a hallway gallery jury reviewing submissions meant to communicate 'Urban Resilience.' One juror tries to reject a stark charcoal drawing of cracked sidewalk weeds solely because 'it looks gloomy and I prefer upbeat sunset colors.' Which intervention upholds fair evaluation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sample critique transcripts, two-color sorting flags (Personal Taste vs. Goal-Based Judgment), artist intent cards, and studio critique protocol chart on the desk, three seventh graders serve on a hallway gallery jury reviewing submissions meant to communicate 'Urban Resilience.' One juror tries to reject a stark charcoal drawing of cracked sidewalk weeds solely because 'it looks gloomy and I prefer upbeat sunset colors.' Which intervention upholds fair evaluation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-flag-taste-judgment-show", title: "Separate liking from evaluation: show what you know",
     skillId: S_aivoArt7FlagTasteJudgment, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-flag-taste-judgment","rubric-cards","help-cards"],
@@ -709,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "Inspect two written peer critiques of the rush-hour linocut from the Critique Transcript. Peer A writes: 'Taste: I usually gravitate toward softer pastel work. Goal judgment: Your compressed black silhouettes build claustrophobia effectively, though raising contrast behind the date will strengthen poster legibility.' Peer B writes: 'This poster looks way too stressful and dark, so you should repaint it with calm blue waves instead.' Which analysis correctly evaluates Peer A's feedback? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect two written peer critiques of the rush-hour linocut from the Critique Transcript. Peer A writes: 'Taste: I usually gravitate toward softer pastel work. Goal judgment: Your compressed black silhouettes build claustrophobia effectively, though raising contrast behind the date will strengthen poster legibility.' Peer B writes: 'This poster looks way too stressful and dark, so you should repaint it with calm blue waves instead.' Which analysis correctly evaluates Peer A's feedback? Answer with a single key word, number, tap, or card choice.",
-    "Inspect two written peer critiques of the rush-hour linocut from the Critique Transcript. Peer A writes: 'Taste: I usually gravitate toward softer pastel work. Goal judgment: Your compressed black silhouettes build claustrophobia effectively, though raising contrast behind the date will strengthen poster legibility.' Peer B writes: 'This poster looks way too stressful and dark, so you should repaint it with calm blue waves instead.' Which analysis correctly evaluates Peer A's feedback? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sample critique transcripts, two-color sorting flags (Personal Taste vs. Goal-Based Judgment), artist intent cards, and studio critique protocol chart on the desk, inspect two written peer critiques of the rush-hour linocut from the Critique Transcript. Peer A writes: 'Taste: I usually gravitate toward softer pastel work. Goal judgment: Your compressed black silhouettes build claustrophobia effectively, though raising contrast behind the date will strengthen poster legibility.' Peer B writes: 'This poster looks way too stressful and dark, so you should repaint it with calm blue waves instead.' Which analysis correctly evaluates Peer A's feedback? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-layer-acrylic-stages-instruction", title: "Develop an acrylic painting in layers: worked example",
     skillId: S_aivoArt7LayerAcrylicStages, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-layer-acrylic-stages","steps"],
@@ -720,10 +625,8 @@ const activities: Activity[] = [
   }, [
     "Because acrylic paint dries quickly into a permanent, water-resistant film, strong painters build an image systematically in four purposeful stages rather than trying to render tiny highlights on blank white canvas right away. Stage 1 (block-in) establishes big compositional masses and general value territories rapidly with thinned paint, eliminating stark bare canvas. Stage 2 (midtones) models core volumes, local color shifts, and soft plane transitions cleanly over the dried block-in. Stage 3 (details) sharpens crisp edges, focal textures, and bright specular accents last. Stage 4 (finish) unifies atmosphere or surface texture with either a thin translucent glaze (paint thinned with acrylic medium) or controlled dry-brush scumbling. Follow the worked example step by step; replay or pause any part before continuing.",
     "Because acrylic paint dries quickly into a permanent, water-resistant film, strong painters build an image systematically in four purposeful stages rather than trying to render tiny highlights on blank white canvas right away. Stage 1 (block-in) establishes big compositional masses and general value territories rapidly with thinned paint, eliminating stark bare canvas. Stage 2 (midtones) models core volumes, local color shifts, and soft plane transitions cleanly over the dried block-in. Stage 3 (details) sharpens crisp edges, focal textures, and bright specular accents last. Stage 4 (finish) unifies atmosphere or surface texture with either a thin translucent glaze (paint thinned with acrylic medium) or controlled dry-brush scumbling. Listen or read along; use a key word, tap, or card when ready.",
-    "Because acrylic paint dries quickly into a permanent, water-resistant film, strong painters build an image systematically in four purposeful stages rather than trying to render tiny highlights on blank white canvas right away. Stage 1 (block-in) establishes big compositional masses and general value territories rapidly with thinned paint, eliminating stark bare canvas. Stage 2 (midtones) models core volumes, local color shifts, and soft plane transitions cleanly over the dried block-in. Stage 3 (details) sharpens crisp edges, focal textures, and bright specular accents last. Stage 4 (finish) unifies atmosphere or surface texture with either a thin translucent glaze (paint thinned with acrylic medium) or controlled dry-brush scumbling. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful heavyweight acrylic canvas pad, flat and filbert synthetic brushes, acrylic paints, acrylic matte glazing medium, palette knife, water rinse jars, and four-stage layer map mirroring the lesson board while reading aloud; no response is required yet. Say: Because acrylic paint dries quickly into a permanent, water-resistant film, strong painters build an image systematically in four purposeful stages rather than trying to render tiny highlights on blank white canvas right away. Stage 1 (block-in) establishes big compositional masses and general value territories rapidly with thinned paint, eliminating stark bare canvas. Stage 2 (midtones) models core volumes, local color shifts, and soft plane transitions cleanly over the dried block-in. Stage 3 (details) sharpens crisp edges, focal textures, and bright specular accents last. Stage 4 (finish) unifies atmosphere or surface texture with either a thin translucent glaze (paint thinned with acrylic medium) or controlled dry-brush scumbling.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-layer-acrylic-stages-guided", title: "Develop an acrylic painting in layers: guided practice",
     skillId: S_aivoArt7LayerAcrylicStages, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-layer-acrylic-stages","steps"],
@@ -732,10 +635,8 @@ const activities: Activity[] = [
   }, [
     "A student begins an acrylic painting of an autumn lantern in a misty orchard by spending twenty-five minutes painting microscopic brass rivets on the lantern while the surrounding orchard, sky, and lantern body remain completely blank white canvas. Which workflow adjustment follows layered acrylic practice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student begins an acrylic painting of an autumn lantern in a misty orchard by spending twenty-five minutes painting microscopic brass rivets on the lantern while the surrounding orchard, sky, and lantern body remain completely blank white canvas. Which workflow adjustment follows layered acrylic practice? Answer with a single key word, number, tap, or card choice.",
-    "A student begins an acrylic painting of an autumn lantern in a misty orchard by spending twenty-five minutes painting microscopic brass rivets on the lantern while the surrounding orchard, sky, and lantern body remain completely blank white canvas. Which workflow adjustment follows layered acrylic practice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful heavyweight acrylic canvas pad, flat and filbert synthetic brushes, acrylic paints, acrylic matte glazing medium, palette knife, water rinse jars, and four-stage layer map on the desk, a student begins an acrylic painting of an autumn lantern in a misty orchard by spending twenty-five minutes painting microscopic brass rivets on the lantern while the surrounding orchard, sky, and lantern body remain completely blank white canvas. Which workflow adjustment follows layered acrylic practice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-layer-acrylic-stages-independent", title: "Develop an acrylic painting in layers: independent check",
     skillId: S_aivoArt7LayerAcrylicStages, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-layer-acrylic-stages"],
@@ -745,10 +646,8 @@ const activities: Activity[] = [
   }, [
     "After letting the blocked-in layers, modeled midtones, and crisp highlights of a nocturnal alleyway painting dry completely, Aria mixes a tiny drop of ultramarine acrylic into clear matte glazing medium and brushes a transparent veil over the shadowed brick wall. What does this Stage 4 glaze accomplish? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After letting the blocked-in layers, modeled midtones, and crisp highlights of a nocturnal alleyway painting dry completely, Aria mixes a tiny drop of ultramarine acrylic into clear matte glazing medium and brushes a transparent veil over the shadowed brick wall. What does this Stage 4 glaze accomplish? Answer with a single key word, number, tap, or card choice.",
-    "After letting the blocked-in layers, modeled midtones, and crisp highlights of a nocturnal alleyway painting dry completely, Aria mixes a tiny drop of ultramarine acrylic into clear matte glazing medium and brushes a transparent veil over the shadowed brick wall. What does this Stage 4 glaze accomplish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful heavyweight acrylic canvas pad, flat and filbert synthetic brushes, acrylic paints, acrylic matte glazing medium, palette knife, water rinse jars, and four-stage layer map on the desk, after letting the blocked-in layers, modeled midtones, and crisp highlights of a nocturnal alleyway painting dry completely, Aria mixes a tiny drop of ultramarine acrylic into clear matte glazing medium and brushes a transparent veil over the shadowed brick wall. What does this Stage 4 glaze accomplish? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-layer-acrylic-stages-match", title: "Develop an acrylic painting in layers: sort and match",
     skillId: S_aivoArt7LayerAcrylicStages, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-layer-acrylic-stages"],
@@ -763,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "Match each studio acrylic action to the painting stage it belongs in. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each studio acrylic action to the painting stage it belongs in. Tap, slide, or name each matching pair.",
-    "Match each studio acrylic action to the painting stage it belongs in. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful heavyweight acrylic canvas pad, flat and filbert synthetic brushes, acrylic paints, acrylic matte glazing medium, palette knife, water rinse jars, and four-stage layer map on the desk, match each studio acrylic action to the painting stage it belongs in. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-layer-acrylic-stages-check", title: "Develop an acrylic painting in layers: formative check",
     skillId: S_aivoArt7LayerAcrylicStages, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-layer-acrylic-stages","rubric-cards"],
@@ -776,10 +673,8 @@ const activities: Activity[] = [
   }, [
     "Why does rushing to brush a transparent glaze over damp, half-cured acrylic midtones instead of waiting for the underlayer to dry completely cause frustration? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does rushing to brush a transparent glaze over damp, half-cured acrylic midtones instead of waiting for the underlayer to dry completely cause frustration? Answer with a single key word, number, tap, or card choice.",
-    "Why does rushing to brush a transparent glaze over damp, half-cured acrylic midtones instead of waiting for the underlayer to dry completely cause frustration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful heavyweight acrylic canvas pad, flat and filbert synthetic brushes, acrylic paints, acrylic matte glazing medium, palette knife, water rinse jars, and four-stage layer map on the desk, why does rushing to brush a transparent glaze over damp, half-cured acrylic midtones instead of waiting for the underlayer to dry completely cause frustration? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-layer-acrylic-stages-reteach", title: "Develop an acrylic painting in layers: another way in",
     skillId: S_aivoArt7LayerAcrylicStages, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-layer-acrylic-stages","steps"],
@@ -787,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "Picture staged acrylic painting like building and dressing a house from frame to finish. Stage 1 pours the foundation and raises big walls (large color-and-value block-ins covering the white canvas). Stage 2 hangs the drywall and paints balanced room colors (sculpted midtones and core forms). Stage 3 installs the crisp trim and hardware (sharp focal details and highlights). Stage 4 adjusts the final mood lighting or weathered patina (a transparent glaze veil or subtle dry-brush skimming). Skipping straight to trim before raising walls forces constant repainting around tiny islands. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture staged acrylic painting like building and dressing a house from frame to finish. Stage 1 pours the foundation and raises big walls (large color-and-value block-ins covering the white canvas). Stage 2 hangs the drywall and paints balanced room colors (sculpted midtones and core forms). Stage 3 installs the crisp trim and hardware (sharp focal details and highlights). Stage 4 adjusts the final mood lighting or weathered patina (a transparent glaze veil or subtle dry-brush skimming). Skipping straight to trim before raising walls forces constant repainting around tiny islands. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture staged acrylic painting like building and dressing a house from frame to finish. Stage 1 pours the foundation and raises big walls (large color-and-value block-ins covering the white canvas). Stage 2 hangs the drywall and paints balanced room colors (sculpted midtones and core forms). Stage 3 installs the crisp trim and hardware (sharp focal details and highlights). Stage 4 adjusts the final mood lighting or weathered patina (a transparent glaze veil or subtle dry-brush skimming). Skipping straight to trim before raising walls forces constant repainting around tiny islands. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful heavyweight acrylic canvas pad, flat and filbert synthetic brushes, acrylic paints, acrylic matte glazing medium, palette knife, water rinse jars, and four-stage layer map mirroring the lesson board while reading aloud; no response is required yet. Say: Picture staged acrylic painting like building and dressing a house from frame to finish. Stage 1 pours the foundation and raises big walls (large color-and-value block-ins covering the white canvas). Stage 2 hangs the drywall and paints balanced room colors (sculpted midtones and core forms). Stage 3 installs the crisp trim and hardware (sharp focal details and highlights). Stage 4 adjusts the final mood lighting or weathered patina (a transparent glaze veil or subtle dry-brush skimming). Skipping straight to trim before raising walls forces constant repainting around tiny islands.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-layer-acrylic-stages-transfer", title: "Develop an acrylic painting in layers: when painting a textured theater prop panel",
     skillId: S_aivoArt7LayerAcrylicStages, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -801,10 +694,8 @@ const activities: Activity[] = [
   }, [
     "Your scenic crew paints flat plywood flats to resemble mossy carved stone arches for a middle-school play. After blocking in dark slate gray (Stage 1), modeling stone blocks in warm/cool mid-grays (Stage 2), and painting crisp crack edges (Stage 3), which Stage 4 finish adds convincing aged grit quickly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your scenic crew paints flat plywood flats to resemble mossy carved stone arches for a middle-school play. After blocking in dark slate gray (Stage 1), modeling stone blocks in warm/cool mid-grays (Stage 2), and painting crisp crack edges (Stage 3), which Stage 4 finish adds convincing aged grit quickly? Answer with a single key word, number, tap, or card choice.",
-    "Your scenic crew paints flat plywood flats to resemble mossy carved stone arches for a middle-school play. After blocking in dark slate gray (Stage 1), modeling stone blocks in warm/cool mid-grays (Stage 2), and painting crisp crack edges (Stage 3), which Stage 4 finish adds convincing aged grit quickly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful heavyweight acrylic canvas pad, flat and filbert synthetic brushes, acrylic paints, acrylic matte glazing medium, palette knife, water rinse jars, and four-stage layer map on the desk, your scenic crew paints flat plywood flats to resemble mossy carved stone arches for a middle-school play. After blocking in dark slate gray (Stage 1), modeling stone blocks in warm/cool mid-grays (Stage 2), and painting crisp crack edges (Stage 3), which Stage 4 finish adds convincing aged grit quickly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-layer-acrylic-stages-show", title: "Develop an acrylic painting in layers: show what you know",
     skillId: S_aivoArt7LayerAcrylicStages, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-layer-acrylic-stages","rubric-cards","help-cards"],
@@ -815,10 +706,8 @@ const activities: Activity[] = [
   }, [
     "Review a student's four sequential progress photos of an acrylic seascape: Photo 1 shows broad thinned indigo sea and pale ochre sky masses; Photo 2 models rolling wave swells and foam shadows; Photo 3 adds crisp sunlit spray and distant gull accents; Photo 4 lays a luminous warm-amber transparent glaze across the upper clouds. Which critique identifies why each stage strengthens the next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a student's four sequential progress photos of an acrylic seascape: Photo 1 shows broad thinned indigo sea and pale ochre sky masses; Photo 2 models rolling wave swells and foam shadows; Photo 3 adds crisp sunlit spray and distant gull accents; Photo 4 lays a luminous warm-amber transparent glaze across the upper clouds. Which critique identifies why each stage strengthens the next? Answer with a single key word, number, tap, or card choice.",
-    "Review a student's four sequential progress photos of an acrylic seascape: Photo 1 shows broad thinned indigo sea and pale ochre sky masses; Photo 2 models rolling wave swells and foam shadows; Photo 3 adds crisp sunlit spray and distant gull accents; Photo 4 lays a luminous warm-amber transparent glaze across the upper clouds. Which critique identifies why each stage strengthens the next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful heavyweight acrylic canvas pad, flat and filbert synthetic brushes, acrylic paints, acrylic matte glazing medium, palette knife, water rinse jars, and four-stage layer map on the desk, review a student's four sequential progress photos of an acrylic seascape: Photo 1 shows broad thinned indigo sea and pale ochre sky masses; Photo 2 models rolling wave swells and foam shadows; Photo 3 adds crisp sunlit spray and distant gull accents; Photo 4 lays a luminous warm-amber transparent glaze across the upper clouds. Which critique identifies why each stage strengthens the next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-limit-mixing-palette-instruction", title: "Extend a restricted palette: worked example",
     skillId: S_aivoArt7LimitMixingPalette, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-limit-mixing-palette","steps"],
@@ -826,10 +715,8 @@ const activities: Activity[] = [
   }, [
     "Working from a limited palette of just three chromatic pigments plus white—for instance, cadmium red, yellow ochre, ultramarine blue, and titanium white—forces intentional color mixing and automatically builds rich visual harmony across an entire painting. Instead of grabbing twelve pre-mixed tubes that clash awkwardly, you mix secondaries (oranges, greens, violets), adjust tints with white, and create luminous chromatic neutrals and deep darks by blending all three primaries together in shifting proportions. Because every color on the canvas shares the same three parent pigments, even vibrant accents feel organically connected. Follow the worked example step by step; replay or pause any part before continuing.",
     "Working from a limited palette of just three chromatic pigments plus white—for instance, cadmium red, yellow ochre, ultramarine blue, and titanium white—forces intentional color mixing and automatically builds rich visual harmony across an entire painting. Instead of grabbing twelve pre-mixed tubes that clash awkwardly, you mix secondaries (oranges, greens, violets), adjust tints with white, and create luminous chromatic neutrals and deep darks by blending all three primaries together in shifting proportions. Because every color on the canvas shares the same three parent pigments, even vibrant accents feel organically connected. Listen or read along; use a key word, tap, or card when ready.",
-    "Working from a limited palette of just three chromatic pigments plus white—for instance, cadmium red, yellow ochre, ultramarine blue, and titanium white—forces intentional color mixing and automatically builds rich visual harmony across an entire painting. Instead of grabbing twelve pre-mixed tubes that clash awkwardly, you mix secondaries (oranges, greens, violets), adjust tints with white, and create luminous chromatic neutrals and deep darks by blending all three primaries together in shifting proportions. Because every color on the canvas shares the same three parent pigments, even vibrant accents feel organically connected. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful restricted four-tube acrylic or tempera set (one red, one yellow, one blue, plus titanium white), palette knife, mixing swatch grid, flat brushes, and primed painting board mirroring the lesson board while reading aloud; no response is required yet. Say: Working from a limited palette of just three chromatic pigments plus white—for instance, cadmium red, yellow ochre, ultramarine blue, and titanium white—forces intentional color mixing and automatically builds rich visual harmony across an entire painting. Instead of grabbing twelve pre-mixed tubes that clash awkwardly, you mix secondaries (oranges, greens, violets), adjust tints with white, and create luminous chromatic neutrals and deep darks by blending all three primaries together in shifting proportions. Because every color on the canvas shares the same three parent pigments, even vibrant accents feel organically connected.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-limit-mixing-palette-guided", title: "Extend a restricted palette: guided practice",
     skillId: S_aivoArt7LimitMixingPalette, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-limit-mixing-palette","steps"],
@@ -838,10 +725,8 @@ const activities: Activity[] = [
   }, [
     "You are painting an indoor still life using only three pigments plus white: crimson red, warm yellow, ultramarine blue, and titanium white. You need a deep velvety dark for the shadowed corner behind a ceramic bowl—without using a tube of black. How do you mix it from your restricted palette? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are painting an indoor still life using only three pigments plus white: crimson red, warm yellow, ultramarine blue, and titanium white. You need a deep velvety dark for the shadowed corner behind a ceramic bowl—without using a tube of black. How do you mix it from your restricted palette? Answer with a single key word, number, tap, or card choice.",
-    "You are painting an indoor still life using only three pigments plus white: crimson red, warm yellow, ultramarine blue, and titanium white. You need a deep velvety dark for the shadowed corner behind a ceramic bowl—without using a tube of black. How do you mix it from your restricted palette? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted four-tube acrylic or tempera set (one red, one yellow, one blue, plus titanium white), palette knife, mixing swatch grid, flat brushes, and primed painting board on the desk, you are painting an indoor still life using only three pigments plus white: crimson red, warm yellow, ultramarine blue, and titanium white. You need a deep velvety dark for the shadowed corner behind a ceramic bowl—without using a tube of black. How do you mix it from your restricted palette? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-limit-mixing-palette-independent", title: "Extend a restricted palette: independent check",
     skillId: S_aivoArt7LimitMixingPalette, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-limit-mixing-palette"],
@@ -851,10 +736,8 @@ const activities: Activity[] = [
   }, [
     "During a restricted-palette landscape painted strictly from vermilion red, ochre yellow, Prussian blue, and white, you mix bright green from blue and yellow—yet the pine needles look far too electric for a misty hillside. How do you soften that green without reaching for a new tube? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a restricted-palette landscape painted strictly from vermilion red, ochre yellow, Prussian blue, and white, you mix bright green from blue and yellow—yet the pine needles look far too electric for a misty hillside. How do you soften that green without reaching for a new tube? Answer with a single key word, number, tap, or card choice.",
-    "During a restricted-palette landscape painted strictly from vermilion red, ochre yellow, Prussian blue, and white, you mix bright green from blue and yellow—yet the pine needles look far too electric for a misty hillside. How do you soften that green without reaching for a new tube? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted four-tube acrylic or tempera set (one red, one yellow, one blue, plus titanium white), palette knife, mixing swatch grid, flat brushes, and primed painting board on the desk, during a restricted-palette landscape painted strictly from vermilion red, ochre yellow, Prussian blue, and white, you mix bright green from blue and yellow—yet the pine needles look far too electric for a misty hillside. How do you soften that green without reaching for a new tube? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-limit-mixing-palette-match", title: "Extend a restricted palette: sort and match",
     skillId: S_aivoArt7LimitMixingPalette, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-limit-mixing-palette"],
@@ -869,10 +752,8 @@ const activities: Activity[] = [
   }, [
     "Match each desired paint tone to the mixing combination that builds it from a red-yellow-blue-plus-white restricted palette. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each desired paint tone to the mixing combination that builds it from a red-yellow-blue-plus-white restricted palette. Tap, slide, or name each matching pair.",
-    "Match each desired paint tone to the mixing combination that builds it from a red-yellow-blue-plus-white restricted palette. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful restricted four-tube acrylic or tempera set (one red, one yellow, one blue, plus titanium white), palette knife, mixing swatch grid, flat brushes, and primed painting board on the desk, match each desired paint tone to the mixing combination that builds it from a red-yellow-blue-plus-white restricted palette. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-limit-mixing-palette-check", title: "Extend a restricted palette: formative check",
     skillId: S_aivoArt7LimitMixingPalette, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-limit-mixing-palette","rubric-cards"],
@@ -882,10 +763,8 @@ const activities: Activity[] = [
   }, [
     "Why do paintings completed from a three-color-plus-white palette often look noticeably more unified than paintings dabbed straight from fifteen separate factory-mixed paint tubes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do paintings completed from a three-color-plus-white palette often look noticeably more unified than paintings dabbed straight from fifteen separate factory-mixed paint tubes? Answer with a single key word, number, tap, or card choice.",
-    "Why do paintings completed from a three-color-plus-white palette often look noticeably more unified than paintings dabbed straight from fifteen separate factory-mixed paint tubes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted four-tube acrylic or tempera set (one red, one yellow, one blue, plus titanium white), palette knife, mixing swatch grid, flat brushes, and primed painting board on the desk, why do paintings completed from a three-color-plus-white palette often look noticeably more unified than paintings dabbed straight from fifteen separate factory-mixed paint tubes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-limit-mixing-palette-reteach", title: "Extend a restricted palette: another way in",
     skillId: S_aivoArt7LimitMixingPalette, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-limit-mixing-palette","steps"],
@@ -893,10 +772,8 @@ const activities: Activity[] = [
   }, [
     "Think of a restricted palette like cooking a whole meal from three staple spices plus salt: every dish tastes distinct—spicy, savory, mellow, bright—yet the entire table belongs together harmoniously. With just one red, one yellow, one blue, and white, you already own the entire wheel: pairs give you oranges, greens, and violets; white unlocks airy light tints; and mixing all three primaries together gives you warm browns, cool grays, and luminous deep darks without ever touching black paint. Building a quick mixing map before painting reveals dozens of colors hiding inside four tubes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a restricted palette like cooking a whole meal from three staple spices plus salt: every dish tastes distinct—spicy, savory, mellow, bright—yet the entire table belongs together harmoniously. With just one red, one yellow, one blue, and white, you already own the entire wheel: pairs give you oranges, greens, and violets; white unlocks airy light tints; and mixing all three primaries together gives you warm browns, cool grays, and luminous deep darks without ever touching black paint. Building a quick mixing map before painting reveals dozens of colors hiding inside four tubes. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a restricted palette like cooking a whole meal from three staple spices plus salt: every dish tastes distinct—spicy, savory, mellow, bright—yet the entire table belongs together harmoniously. With just one red, one yellow, one blue, and white, you already own the entire wheel: pairs give you oranges, greens, and violets; white unlocks airy light tints; and mixing all three primaries together gives you warm browns, cool grays, and luminous deep darks without ever touching black paint. Building a quick mixing map before painting reveals dozens of colors hiding inside four tubes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful restricted four-tube acrylic or tempera set (one red, one yellow, one blue, plus titanium white), palette knife, mixing swatch grid, flat brushes, and primed painting board mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a restricted palette like cooking a whole meal from three staple spices plus salt: every dish tastes distinct—spicy, savory, mellow, bright—yet the entire table belongs together harmoniously. With just one red, one yellow, one blue, and white, you already own the entire wheel: pairs give you oranges, greens, and violets; white unlocks airy light tints; and mixing all three primaries together gives you warm browns, cool grays, and luminous deep darks without ever touching black paint. Building a quick mixing map before painting reveals dozens of colors hiding inside four tubes.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-limit-mixing-palette-transfer", title: "Extend a restricted palette: while packing a travel plein-air kit",
     skillId: S_aivoArt7LimitMixingPalette, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -907,10 +784,8 @@ const activities: Activity[] = [
   }, [
     "You pack a lightweight pocket gouache set for an outdoor courtyard sketch with room for only four small paint pans: burnt sienna (red-earth), yellow ochre, ultramarine blue, and titanium white. Can this four-pan kit convincingly depict mossy limestone walls, terracotta roof tiles, blue sky, and shadowed doorways? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You pack a lightweight pocket gouache set for an outdoor courtyard sketch with room for only four small paint pans: burnt sienna (red-earth), yellow ochre, ultramarine blue, and titanium white. Can this four-pan kit convincingly depict mossy limestone walls, terracotta roof tiles, blue sky, and shadowed doorways? Answer with a single key word, number, tap, or card choice.",
-    "You pack a lightweight pocket gouache set for an outdoor courtyard sketch with room for only four small paint pans: burnt sienna (red-earth), yellow ochre, ultramarine blue, and titanium white. Can this four-pan kit convincingly depict mossy limestone walls, terracotta roof tiles, blue sky, and shadowed doorways? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted four-tube acrylic or tempera set (one red, one yellow, one blue, plus titanium white), palette knife, mixing swatch grid, flat brushes, and primed painting board on the desk, you pack a lightweight pocket gouache set for an outdoor courtyard sketch with room for only four small paint pans: burnt sienna (red-earth), yellow ochre, ultramarine blue, and titanium white. Can this four-pan kit convincingly depict mossy limestone walls, terracotta roof tiles, blue sky, and shadowed doorways? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-limit-mixing-palette-show", title: "Extend a restricted palette: show what you know",
     skillId: S_aivoArt7LimitMixingPalette, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-limit-mixing-palette","rubric-cards","help-cards"],
@@ -921,10 +796,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate two students' swatch charts and paintings created under the three-color-plus-white challenge (crimson, lemon yellow, ultramarine, white). Student A mixes sixteen distinct swatches—including muted sage, warm rust, cool slate, pale peach, and deep plum-black—and uses them to paint a lively corner cafe. Student B uses unmixed red, yellow, and blue patches directly from the palette plus pure white clouds. Why does Student A better demonstrate extending a restricted palette? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate two students' swatch charts and paintings created under the three-color-plus-white challenge (crimson, lemon yellow, ultramarine, white). Student A mixes sixteen distinct swatches—including muted sage, warm rust, cool slate, pale peach, and deep plum-black—and uses them to paint a lively corner cafe. Student B uses unmixed red, yellow, and blue patches directly from the palette plus pure white clouds. Why does Student A better demonstrate extending a restricted palette? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate two students' swatch charts and paintings created under the three-color-plus-white challenge (crimson, lemon yellow, ultramarine, white). Student A mixes sixteen distinct swatches—including muted sage, warm rust, cool slate, pale peach, and deep plum-black—and uses them to paint a lively corner cafe. Student B uses unmixed red, yellow, and blue patches directly from the palette plus pure white clouds. Why does Student A better demonstrate extending a restricted palette? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted four-tube acrylic or tempera set (one red, one yellow, one blue, plus titanium white), palette knife, mixing swatch grid, flat brushes, and primed painting board on the desk, evaluate two students' swatch charts and paintings created under the three-color-plus-white challenge (crimson, lemon yellow, ultramarine, white). Student A mixes sixteen distinct swatches—including muted sage, warm rust, cool slate, pale peach, and deep plum-black—and uses them to paint a lively corner cafe. Student B uses unmixed red, yellow, and blue patches directly from the palette plus pure white clouds. Why does Student A better demonstrate extending a restricted palette? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-model-within-hue-instruction", title: "Turn a form with color temperature: worked example",
     skillId: S_aivoArt7ModelWithinHue, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-model-within-hue","steps"],
@@ -932,10 +805,8 @@ const activities: Activity[] = [
   }, [
     "Adding tube black directly into a bright hue to paint shadows often turns rich forms chalky, muddy, or lifeless—for example, black plus yellow turns murky olive-green instead of glowing shaded gold. Skilled painters turn rounded surfaces within one hue family by shifting color temperature alongside value: under warm sunlight, the lit side leans slightly warmer within the hue while the shadowed side cools down (such as sunlit yellow-orange turning into cool shaded ochre-violet, or warm vermilion red shifting into cool deep crimson-burgundy). Temperature shift keeps shadowed forms breathing with believable reflected light and optical depth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adding tube black directly into a bright hue to paint shadows often turns rich forms chalky, muddy, or lifeless—for example, black plus yellow turns murky olive-green instead of glowing shaded gold. Skilled painters turn rounded surfaces within one hue family by shifting color temperature alongside value: under warm sunlight, the lit side leans slightly warmer within the hue while the shadowed side cools down (such as sunlit yellow-orange turning into cool shaded ochre-violet, or warm vermilion red shifting into cool deep crimson-burgundy). Temperature shift keeps shadowed forms breathing with believable reflected light and optical depth. Listen or read along; use a key word, tap, or card when ready.",
-    "Adding tube black directly into a bright hue to paint shadows often turns rich forms chalky, muddy, or lifeless—for example, black plus yellow turns murky olive-green instead of glowing shaded gold. Skilled painters turn rounded surfaces within one hue family by shifting color temperature alongside value: under warm sunlight, the lit side leans slightly warmer within the hue while the shadowed side cools down (such as sunlit yellow-orange turning into cool shaded ochre-violet, or warm vermilion red shifting into cool deep crimson-burgundy). Temperature shift keeps shadowed forms breathing with believable reflected light and optical depth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful warm and cool pigment pairs within single hue families (e.g., cadmium yellow + lemon yellow, alizarin crimson + vermilion, ultramarine + phthalo blue), matte mixing board, round brushes, and cylindrical still-life forms mirroring the lesson board while reading aloud; no response is required yet. Say: Adding tube black directly into a bright hue to paint shadows often turns rich forms chalky, muddy, or lifeless—for example, black plus yellow turns murky olive-green instead of glowing shaded gold. Skilled painters turn rounded surfaces within one hue family by shifting color temperature alongside value: under warm sunlight, the lit side leans slightly warmer within the hue while the shadowed side cools down (such as sunlit yellow-orange turning into cool shaded ochre-violet, or warm vermilion red shifting into cool deep crimson-burgundy). Temperature shift keeps shadowed forms breathing with believable reflected light and optical depth.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-model-within-hue-guided", title: "Turn a form with color temperature: guided practice",
     skillId: S_aivoArt7ModelWithinHue, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-model-within-hue","steps"],
@@ -944,10 +815,8 @@ const activities: Activity[] = [
   }, [
     "You are painting a glossy red apple lit by a warm sunlit window and want to model its rounded volume within the red hue family without touching tube black. Which warm-to-cool transition turns the apple convincingly from bright highlight side into core shadow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are painting a glossy red apple lit by a warm sunlit window and want to model its rounded volume within the red hue family without touching tube black. Which warm-to-cool transition turns the apple convincingly from bright highlight side into core shadow? Answer with a single key word, number, tap, or card choice.",
-    "You are painting a glossy red apple lit by a warm sunlit window and want to model its rounded volume within the red hue family without touching tube black. Which warm-to-cool transition turns the apple convincingly from bright highlight side into core shadow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warm and cool pigment pairs within single hue families (e.g., cadmium yellow + lemon yellow, alizarin crimson + vermilion, ultramarine + phthalo blue), matte mixing board, round brushes, and cylindrical still-life forms on the desk, you are painting a glossy red apple lit by a warm sunlit window and want to model its rounded volume within the red hue family without touching tube black. Which warm-to-cool transition turns the apple convincingly from bright highlight side into core shadow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-model-within-hue-independent", title: "Turn a form with color temperature: independent check",
     skillId: S_aivoArt7ModelWithinHue, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-model-within-hue"],
@@ -957,10 +826,8 @@ const activities: Activity[] = [
   }, [
     "While painting a leafy green pear under warm afternoon sun, Luis adds pure black to his bright green to create the shadowed underside, and notices the shadow looks dead, sooty, and flat. What color-temperature mix produces a richer, lively green shadow instead? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While painting a leafy green pear under warm afternoon sun, Luis adds pure black to his bright green to create the shadowed underside, and notices the shadow looks dead, sooty, and flat. What color-temperature mix produces a richer, lively green shadow instead? Answer with a single key word, number, tap, or card choice.",
-    "While painting a leafy green pear under warm afternoon sun, Luis adds pure black to his bright green to create the shadowed underside, and notices the shadow looks dead, sooty, and flat. What color-temperature mix produces a richer, lively green shadow instead? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warm and cool pigment pairs within single hue families (e.g., cadmium yellow + lemon yellow, alizarin crimson + vermilion, ultramarine + phthalo blue), matte mixing board, round brushes, and cylindrical still-life forms on the desk, while painting a leafy green pear under warm afternoon sun, Luis adds pure black to his bright green to create the shadowed underside, and notices the shadow looks dead, sooty, and flat. What color-temperature mix produces a richer, lively green shadow instead? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-model-within-hue-match", title: "Turn a form with color temperature: sort and match",
     skillId: S_aivoArt7ModelWithinHue, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-model-within-hue"],
@@ -975,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "Match each single-hue subject to the temperature-shifted light-to-shadow progression that models form without black. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each single-hue subject to the temperature-shifted light-to-shadow progression that models form without black. Tap, slide, or name each matching pair.",
-    "Match each single-hue subject to the temperature-shifted light-to-shadow progression that models form without black. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful warm and cool pigment pairs within single hue families (e.g., cadmium yellow + lemon yellow, alizarin crimson + vermilion, ultramarine + phthalo blue), matte mixing board, round brushes, and cylindrical still-life forms on the desk, match each single-hue subject to the temperature-shifted light-to-shadow progression that models form without black. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-model-within-hue-check", title: "Turn a form with color temperature: formative check",
     skillId: S_aivoArt7ModelWithinHue, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-model-within-hue","rubric-cards"],
@@ -988,10 +853,8 @@ const activities: Activity[] = [
   }, [
     "Suppose an artist paints a blue ceramic mug lit by a cool north-facing overcast window instead of warm yellow sunlight. Following the principle of warm-cool reciprocity, how can shifting temperature turn the mug's rounded form convincingly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose an artist paints a blue ceramic mug lit by a cool north-facing overcast window instead of warm yellow sunlight. Following the principle of warm-cool reciprocity, how can shifting temperature turn the mug's rounded form convincingly? Answer with a single key word, number, tap, or card choice.",
-    "Suppose an artist paints a blue ceramic mug lit by a cool north-facing overcast window instead of warm yellow sunlight. Following the principle of warm-cool reciprocity, how can shifting temperature turn the mug's rounded form convincingly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warm and cool pigment pairs within single hue families (e.g., cadmium yellow + lemon yellow, alizarin crimson + vermilion, ultramarine + phthalo blue), matte mixing board, round brushes, and cylindrical still-life forms on the desk, suppose an artist paints a blue ceramic mug lit by a cool north-facing overcast window instead of warm yellow sunlight. Following the principle of warm-cool reciprocity, how can shifting temperature turn the mug's rounded form convincingly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-model-within-hue-reteach", title: "Turn a form with color temperature: another way in",
     skillId: S_aivoArt7ModelWithinHue, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-model-within-hue","steps"],
@@ -999,10 +862,8 @@ const activities: Activity[] = [
   }, [
     "Think of a single hue—like red, blue, or green—not as one flat crayon, but as a neighborhood with a sunny warm street on one edge and a breezy cool street on the other. Warm red leans slightly toward orange; cool red leans slightly toward violet. Warm blue leans toward teal; cool blue leans toward deep violet-indigo. When light wraps around a curved object, your eye reads both a drop in brightness AND a shift across that warm-to-cool street. Steering between warm and cool cousins inside the same hue makes shadows glow with depth instead of collapsing into flat soot. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a single hue—like red, blue, or green—not as one flat crayon, but as a neighborhood with a sunny warm street on one edge and a breezy cool street on the other. Warm red leans slightly toward orange; cool red leans slightly toward violet. Warm blue leans toward teal; cool blue leans toward deep violet-indigo. When light wraps around a curved object, your eye reads both a drop in brightness AND a shift across that warm-to-cool street. Steering between warm and cool cousins inside the same hue makes shadows glow with depth instead of collapsing into flat soot. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a single hue—like red, blue, or green—not as one flat crayon, but as a neighborhood with a sunny warm street on one edge and a breezy cool street on the other. Warm red leans slightly toward orange; cool red leans slightly toward violet. Warm blue leans toward teal; cool blue leans toward deep violet-indigo. When light wraps around a curved object, your eye reads both a drop in brightness AND a shift across that warm-to-cool street. Steering between warm and cool cousins inside the same hue makes shadows glow with depth instead of collapsing into flat soot. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful warm and cool pigment pairs within single hue families (e.g., cadmium yellow + lemon yellow, alizarin crimson + vermilion, ultramarine + phthalo blue), matte mixing board, round brushes, and cylindrical still-life forms mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a single hue—like red, blue, or green—not as one flat crayon, but as a neighborhood with a sunny warm street on one edge and a breezy cool street on the other. Warm red leans slightly toward orange; cool red leans slightly toward violet. Warm blue leans toward teal; cool blue leans toward deep violet-indigo. When light wraps around a curved object, your eye reads both a drop in brightness AND a shift across that warm-to-cool street. Steering between warm and cool cousins inside the same hue makes shadows glow with depth instead of collapsing into flat soot.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-model-within-hue-transfer", title: "Turn a form with color temperature: in a digital character-shading workshop",
     skillId: S_aivoArt7ModelWithinHue, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -1013,10 +874,8 @@ const activities: Activity[] = [
   }, [
     "While digitally painting folded emerald-green drapery on a tablet, you notice that dragging the color picker straight down toward pure black makes the cloth folds look dirty and lifeless. How do digital illustrators apply hue-temperature modeling on the color wheel? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While digitally painting folded emerald-green drapery on a tablet, you notice that dragging the color picker straight down toward pure black makes the cloth folds look dirty and lifeless. How do digital illustrators apply hue-temperature modeling on the color wheel? Answer with a single key word, number, tap, or card choice.",
-    "While digitally painting folded emerald-green drapery on a tablet, you notice that dragging the color picker straight down toward pure black makes the cloth folds look dirty and lifeless. How do digital illustrators apply hue-temperature modeling on the color wheel? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warm and cool pigment pairs within single hue families (e.g., cadmium yellow + lemon yellow, alizarin crimson + vermilion, ultramarine + phthalo blue), matte mixing board, round brushes, and cylindrical still-life forms on the desk, while digitally painting folded emerald-green drapery on a tablet, you notice that dragging the color picker straight down toward pure black makes the cloth folds look dirty and lifeless. How do digital illustrators apply hue-temperature modeling on the color wheel? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-model-within-hue-show", title: "Turn a form with color temperature: show what you know",
     skillId: S_aivoArt7ModelWithinHue, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-model-within-hue","rubric-cards","help-cards"],
@@ -1027,10 +886,8 @@ const activities: Activity[] = [
   }, [
     "Compare two monochromatic green botanical paintings of a folded agave leaf. Painting 1 models the curved blades from warm sunlit chartreuse-green through rich emerald midtones into cool deep blue-spruce shadows without using black. Painting 2 adds progressive drops of tube black to one middle green across every shadow. Why does Painting 1 achieve stronger volumetric modeling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two monochromatic green botanical paintings of a folded agave leaf. Painting 1 models the curved blades from warm sunlit chartreuse-green through rich emerald midtones into cool deep blue-spruce shadows without using black. Painting 2 adds progressive drops of tube black to one middle green across every shadow. Why does Painting 1 achieve stronger volumetric modeling? Answer with a single key word, number, tap, or card choice.",
-    "Compare two monochromatic green botanical paintings of a folded agave leaf. Painting 1 models the curved blades from warm sunlit chartreuse-green through rich emerald midtones into cool deep blue-spruce shadows without using black. Painting 2 adds progressive drops of tube black to one middle green across every shadow. Why does Painting 1 achieve stronger volumetric modeling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warm and cool pigment pairs within single hue families (e.g., cadmium yellow + lemon yellow, alizarin crimson + vermilion, ultramarine + phthalo blue), matte mixing board, round brushes, and cylindrical still-life forms on the desk, compare two monochromatic green botanical paintings of a folded agave leaf. Painting 1 models the curved blades from warm sunlit chartreuse-green through rich emerald midtones into cool deep blue-spruce shadows without using black. Painting 2 adds progressive drops of tube black to one middle green across every shadow. Why does Painting 1 achieve stronger volumetric modeling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-notice-whos-missing-instruction", title: "Examine representation in a collection: worked example",
     skillId: S_aivoArt7NoticeWhosMissing, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-notice-whos-missing","steps"],
@@ -1039,10 +896,8 @@ const activities: Activity[] = [
   }, [
     "Every historical art collection, textbook survey, or museum gallery is the result of human choices—who held wealth to commission portraits, who was admitted to academies, whose works survived preservation, and what curators chose to hang. Examining representation means conducting an evidence-based audit: tally who appears at center stage, how they are portrayed, who stands at the margins or goes unnamed, and whose daily lives, communities, and artistic voices are omitted completely. Asking 'Who is visible here, and who is missing—and why?' deepens art-historical literacy without reducing works to simplistic stereotypes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every historical art collection, textbook survey, or museum gallery is the result of human choices—who held wealth to commission portraits, who was admitted to academies, whose works survived preservation, and what curators chose to hang. Examining representation means conducting an evidence-based audit: tally who appears at center stage, how they are portrayed, who stands at the margins or goes unnamed, and whose daily lives, communities, and artistic voices are omitted completely. Asking 'Who is visible here, and who is missing—and why?' deepens art-historical literacy without reducing works to simplistic stereotypes. Listen or read along; use a key word, tap, or card when ready.",
-    "Every historical art collection, textbook survey, or museum gallery is the result of human choices—who held wealth to commission portraits, who was admitted to academies, whose works survived preservation, and what curators chose to hang. Examining representation means conducting an evidence-based audit: tally who appears at center stage, how they are portrayed, who stands at the margins or goes unnamed, and whose daily lives, communities, and artistic voices are omitted completely. Asking 'Who is visible here, and who is missing—and why?' deepens art-historical literacy without reducing works to simplistic stereotypes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful curated 12-work historical collection packets (portraits, civic murals, and genre paintings), representation audit table, museum label cards, and primary-source patronage notes mirroring the lesson board while reading aloud; no response is required yet. Say: Every historical art collection, textbook survey, or museum gallery is the result of human choices—who held wealth to commission portraits, who was admitted to academies, whose works survived preservation, and what curators chose to hang. Examining representation means conducting an evidence-based audit: tally who appears at center stage, how they are portrayed, who stands at the margins or goes unnamed, and whose daily lives, communities, and artistic voices are omitted completely. Asking 'Who is visible here, and who is missing—and why?' deepens art-historical literacy without reducing works to simplistic stereotypes.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-notice-whos-missing-guided", title: "Examine representation in a collection: guided practice",
     skillId: S_aivoArt7NoticeWhosMissing, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-notice-whos-missing","steps"],
@@ -1052,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Collection Audit Packet above. Which observation accurately reports both who is centered and who is missing, backed directly by evidence in the twelve-work set? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Collection Audit Packet above. Which observation accurately reports both who is centered and who is missing, backed directly by evidence in the twelve-work set? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Collection Audit Packet above. Which observation accurately reports both who is centered and who is missing, backed directly by evidence in the twelve-work set? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 12-work historical collection packets (portraits, civic murals, and genre paintings), representation audit table, museum label cards, and primary-source patronage notes on the desk, examine the Collection Audit Packet above. Which observation accurately reports both who is centered and who is missing, backed directly by evidence in the twelve-work set? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-notice-whos-missing-independent", title: "Examine representation in a collection: independent check",
     skillId: S_aivoArt7NoticeWhosMissing, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-notice-whos-missing"],
@@ -1066,10 +919,8 @@ const activities: Activity[] = [
   }, [
     "During a class audit of twenty historic city monuments built between 1880 and 1930, students tally eighteen sculptures of male generals and governors, one allegorical winged figure, and one unnamed mother-and-child relief. What historical question follows most productively from this visual evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a class audit of twenty historic city monuments built between 1880 and 1930, students tally eighteen sculptures of male generals and governors, one allegorical winged figure, and one unnamed mother-and-child relief. What historical question follows most productively from this visual evidence? Answer with a single key word, number, tap, or card choice.",
-    "During a class audit of twenty historic city monuments built between 1880 and 1930, students tally eighteen sculptures of male generals and governors, one allegorical winged figure, and one unnamed mother-and-child relief. What historical question follows most productively from this visual evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 12-work historical collection packets (portraits, civic murals, and genre paintings), representation audit table, museum label cards, and primary-source patronage notes on the desk, during a class audit of twenty historic city monuments built between 1880 and 1930, students tally eighteen sculptures of male generals and governors, one allegorical winged figure, and one unnamed mother-and-child relief. What historical question follows most productively from this visual evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-notice-whos-missing-match", title: "Examine representation in a collection: sort and match",
     skillId: S_aivoArt7NoticeWhosMissing, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-notice-whos-missing"],
@@ -1085,10 +936,8 @@ const activities: Activity[] = [
   }, [
     "Match each museum-collection audit finding to the historical or curatorial factor that helps explain it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each museum-collection audit finding to the historical or curatorial factor that helps explain it. Tap, slide, or name each matching pair.",
-    "Match each museum-collection audit finding to the historical or curatorial factor that helps explain it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful curated 12-work historical collection packets (portraits, civic murals, and genre paintings), representation audit table, museum label cards, and primary-source patronage notes on the desk, match each museum-collection audit finding to the historical or curatorial factor that helps explain it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-notice-whos-missing-check", title: "Examine representation in a collection: formative check",
     skillId: S_aivoArt7NoticeWhosMissing, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-notice-whos-missing","rubric-cards"],
@@ -1099,10 +948,8 @@ const activities: Activity[] = [
   }, [
     "Why is counting specific roles, naming status, and creator credits in an art survey more reliable than making a quick general impression after flipping past two pages? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is counting specific roles, naming status, and creator credits in an art survey more reliable than making a quick general impression after flipping past two pages? Answer with a single key word, number, tap, or card choice.",
-    "Why is counting specific roles, naming status, and creator credits in an art survey more reliable than making a quick general impression after flipping past two pages? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 12-work historical collection packets (portraits, civic murals, and genre paintings), representation audit table, museum label cards, and primary-source patronage notes on the desk, why is counting specific roles, naming status, and creator credits in an art survey more reliable than making a quick general impression after flipping past two pages? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-notice-whos-missing-reteach", title: "Examine representation in a collection: another way in",
     skillId: S_aivoArt7NoticeWhosMissing, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-notice-whos-missing","steps"],
@@ -1111,10 +958,8 @@ const activities: Activity[] = [
   }, [
     "Think of a museum gallery or textbook chapter like a class photo taken with a narrow lens: whoever stands right in front of the camera becomes the whole story people remember, while everyone standing outside the frame disappears unless someone asks to widen the shot. When you audit a group of historical artworks, keep two columns open—'Who is shown (and how)?' and 'Who is absent or unnamed?' Looking closely at patronage, access to training, and curatorial choices explains how those gaps formed and inspires fuller, more truthful exhibitions today. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a museum gallery or textbook chapter like a class photo taken with a narrow lens: whoever stands right in front of the camera becomes the whole story people remember, while everyone standing outside the frame disappears unless someone asks to widen the shot. When you audit a group of historical artworks, keep two columns open—'Who is shown (and how)?' and 'Who is absent or unnamed?' Looking closely at patronage, access to training, and curatorial choices explains how those gaps formed and inspires fuller, more truthful exhibitions today. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a museum gallery or textbook chapter like a class photo taken with a narrow lens: whoever stands right in front of the camera becomes the whole story people remember, while everyone standing outside the frame disappears unless someone asks to widen the shot. When you audit a group of historical artworks, keep two columns open—'Who is shown (and how)?' and 'Who is absent or unnamed?' Looking closely at patronage, access to training, and curatorial choices explains how those gaps formed and inspires fuller, more truthful exhibitions today. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful curated 12-work historical collection packets (portraits, civic murals, and genre paintings), representation audit table, museum label cards, and primary-source patronage notes mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a museum gallery or textbook chapter like a class photo taken with a narrow lens: whoever stands right in front of the camera becomes the whole story people remember, while everyone standing outside the frame disappears unless someone asks to widen the shot. When you audit a group of historical artworks, keep two columns open—'Who is shown (and how)?' and 'Who is absent or unnamed?' Looking closely at patronage, access to training, and curatorial choices explains how those gaps formed and inspires fuller, more truthful exhibitions today.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-notice-whos-missing-transfer", title: "Examine representation in a collection: when curating a school hallway art history wall",
     skillId: S_aivoArt7NoticeWhosMissing, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -1126,10 +971,8 @@ const activities: Activity[] = [
   }, [
     "Your grade team checks the draft lineup of ten famous artists featured on the art room's permanent timeline poster and discovers all ten lived in Western Europe before 1950. How can students apply representation-audit thinking constructively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your grade team checks the draft lineup of ten famous artists featured on the art room's permanent timeline poster and discovers all ten lived in Western Europe before 1950. How can students apply representation-audit thinking constructively? Answer with a single key word, number, tap, or card choice.",
-    "Your grade team checks the draft lineup of ten famous artists featured on the art room's permanent timeline poster and discovers all ten lived in Western Europe before 1950. How can students apply representation-audit thinking constructively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 12-work historical collection packets (portraits, civic murals, and genre paintings), representation audit table, museum label cards, and primary-source patronage notes on the desk, your grade team checks the draft lineup of ten famous artists featured on the art room's permanent timeline poster and discovers all ten lived in Western Europe before 1950. How can students apply representation-audit thinking constructively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-notice-whos-missing-show", title: "Examine representation in a collection: show what you know",
     skillId: S_aivoArt7NoticeWhosMissing, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-notice-whos-missing","rubric-cards","help-cards"],
@@ -1141,10 +984,8 @@ const activities: Activity[] = [
   }, [
     "Review two student audit reports on the Collection Audit Packet. Report A tallies 9 aristocratic portraits, 2 mythologies, 1 landscape with unnamed laborers, and 12 male academic artists, concluding that wealth and academy barriers centered elite men while omitting working communities' perspectives and women artists. Report B writes only, 'Old paintings are unfair because everybody looks rich.' Why is Report A a stronger historical analysis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review two student audit reports on the Collection Audit Packet. Report A tallies 9 aristocratic portraits, 2 mythologies, 1 landscape with unnamed laborers, and 12 male academic artists, concluding that wealth and academy barriers centered elite men while omitting working communities' perspectives and women artists. Report B writes only, 'Old paintings are unfair because everybody looks rich.' Why is Report A a stronger historical analysis? Answer with a single key word, number, tap, or card choice.",
-    "Review two student audit reports on the Collection Audit Packet. Report A tallies 9 aristocratic portraits, 2 mythologies, 1 landscape with unnamed laborers, and 12 male academic artists, concluding that wealth and academy barriers centered elite men while omitting working communities' perspectives and women artists. Report B writes only, 'Old paintings are unfair because everybody looks rich.' Why is Report A a stronger historical analysis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 12-work historical collection packets (portraits, civic murals, and genre paintings), representation audit table, museum label cards, and primary-source patronage notes on the desk, review two student audit reports on the Collection Audit Packet. Report A tallies 9 aristocratic portraits, 2 mythologies, 1 landscape with unnamed laborers, and 12 male academic artists, concluding that wealth and academy barriers centered elite men while omitting working communities' perspectives and women artists. Report B writes only, 'Old paintings are unfair because everybody looks rich.' Why is Report A a stronger historical analysis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-photograph-work-cleanly-instruction", title: "Document art without distracting distortion: worked example",
     skillId: S_aivoArt7PhotographWorkCleanly, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-photograph-work-cleanly","steps"],
@@ -1152,10 +993,8 @@ const activities: Activity[] = [
   }, [
     "Even extraordinary studio work loses credibility in a digital portfolio if a sloppy snapshot distorts its proportions, washes out values in harsh flash glare, or cuts off corners on a cluttered kitchen table. Clean artwork documentation relies on four straightforward habits: mount flat work vertically on a neutral wall or lay it flat on a clean surface, illuminate it evenly with soft diffused side light (such as indirect daylight near a window, avoiding direct camera flash that causes shiny glare on graphite or acrylic), align the camera lens strictly parallel to the artwork's center using an on-screen grid to prevent keystone tilt, and lock crisp focus before trimming cleanly to the artwork's true edges. Follow the worked example step by step; replay or pause any part before continuing.",
     "Even extraordinary studio work loses credibility in a digital portfolio if a sloppy snapshot distorts its proportions, washes out values in harsh flash glare, or cuts off corners on a cluttered kitchen table. Clean artwork documentation relies on four straightforward habits: mount flat work vertically on a neutral wall or lay it flat on a clean surface, illuminate it evenly with soft diffused side light (such as indirect daylight near a window, avoiding direct camera flash that causes shiny glare on graphite or acrylic), align the camera lens strictly parallel to the artwork's center using an on-screen grid to prevent keystone tilt, and lock crisp focus before trimming cleanly to the artwork's true edges. Listen or read along; use a key word, tap, or card when ready.",
-    "Even extraordinary studio work loses credibility in a digital portfolio if a sloppy snapshot distorts its proportions, washes out values in harsh flash glare, or cuts off corners on a cluttered kitchen table. Clean artwork documentation relies on four straightforward habits: mount flat work vertically on a neutral wall or lay it flat on a clean surface, illuminate it evenly with soft diffused side light (such as indirect daylight near a window, avoiding direct camera flash that causes shiny glare on graphite or acrylic), align the camera lens strictly parallel to the artwork's center using an on-screen grid to prevent keystone tilt, and lock crisp focus before trimming cleanly to the artwork's true edges. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful smartphone or digital camera, tripod or steady book stack, neutral foam-core display board, diffused natural window light or paired angled lamps, grid overlay enabled, and digital cropping checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Even extraordinary studio work loses credibility in a digital portfolio if a sloppy snapshot distorts its proportions, washes out values in harsh flash glare, or cuts off corners on a cluttered kitchen table. Clean artwork documentation relies on four straightforward habits: mount flat work vertically on a neutral wall or lay it flat on a clean surface, illuminate it evenly with soft diffused side light (such as indirect daylight near a window, avoiding direct camera flash that causes shiny glare on graphite or acrylic), align the camera lens strictly parallel to the artwork's center using an on-screen grid to prevent keystone tilt, and lock crisp focus before trimming cleanly to the artwork's true edges.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-photograph-work-cleanly-guided", title: "Document art without distracting distortion: guided practice",
     skillId: S_aivoArt7PhotographWorkCleanly, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-photograph-work-cleanly","steps"],
@@ -1164,10 +1003,8 @@ const activities: Activity[] = [
   }, [
     "You photograph a finished acrylic portrait laying flat on a desk by standing beside the table and aiming your phone down at a steep angle with the camera flash turned on. What two flaws immediately degrade the resulting digital portfolio image? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You photograph a finished acrylic portrait laying flat on a desk by standing beside the table and aiming your phone down at a steep angle with the camera flash turned on. What two flaws immediately degrade the resulting digital portfolio image? Answer with a single key word, number, tap, or card choice.",
-    "You photograph a finished acrylic portrait laying flat on a desk by standing beside the table and aiming your phone down at a steep angle with the camera flash turned on. What two flaws immediately degrade the resulting digital portfolio image? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or digital camera, tripod or steady book stack, neutral foam-core display board, diffused natural window light or paired angled lamps, grid overlay enabled, and digital cropping checklist on the desk, you photograph a finished acrylic portrait laying flat on a desk by standing beside the table and aiming your phone down at a steep angle with the camera flash turned on. What two flaws immediately degrade the resulting digital portfolio image? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-photograph-work-cleanly-independent", title: "Document art without distracting distortion: independent check",
     skillId: S_aivoArt7PhotographWorkCleanly, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-photograph-work-cleanly"],
@@ -1177,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "You need to photograph a delicate charcoal drawing on 18x24 paper for an online scholarship submission. Which lighting setup delivers the cleanest, glare-free tonal accuracy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You need to photograph a delicate charcoal drawing on 18x24 paper for an online scholarship submission. Which lighting setup delivers the cleanest, glare-free tonal accuracy? Answer with a single key word, number, tap, or card choice.",
-    "You need to photograph a delicate charcoal drawing on 18x24 paper for an online scholarship submission. Which lighting setup delivers the cleanest, glare-free tonal accuracy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or digital camera, tripod or steady book stack, neutral foam-core display board, diffused natural window light or paired angled lamps, grid overlay enabled, and digital cropping checklist on the desk, you need to photograph a delicate charcoal drawing on 18x24 paper for an online scholarship submission. Which lighting setup delivers the cleanest, glare-free tonal accuracy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-photograph-work-cleanly-match", title: "Document art without distracting distortion: sort and match",
     skillId: S_aivoArt7PhotographWorkCleanly, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-photograph-work-cleanly"],
@@ -1195,10 +1030,8 @@ const activities: Activity[] = [
   }, [
     "Match each portfolio-photograph flaw to the camera or lighting adjustment that prevents it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each portfolio-photograph flaw to the camera or lighting adjustment that prevents it. Tap, slide, or name each matching pair.",
-    "Match each portfolio-photograph flaw to the camera or lighting adjustment that prevents it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful smartphone or digital camera, tripod or steady book stack, neutral foam-core display board, diffused natural window light or paired angled lamps, grid overlay enabled, and digital cropping checklist on the desk, match each portfolio-photograph flaw to the camera or lighting adjustment that prevents it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-photograph-work-cleanly-check", title: "Document art without distracting distortion: formative check",
     skillId: S_aivoArt7PhotographWorkCleanly, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-photograph-work-cleanly","rubric-cards"],
@@ -1208,10 +1041,8 @@ const activities: Activity[] = [
   }, [
     "When documenting a three-dimensional glazed ceramic vessel instead of a flat painting, what backdrop and focus setup displays the sculpture most faithfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When documenting a three-dimensional glazed ceramic vessel instead of a flat painting, what backdrop and focus setup displays the sculpture most faithfully? Answer with a single key word, number, tap, or card choice.",
-    "When documenting a three-dimensional glazed ceramic vessel instead of a flat painting, what backdrop and focus setup displays the sculpture most faithfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or digital camera, tripod or steady book stack, neutral foam-core display board, diffused natural window light or paired angled lamps, grid overlay enabled, and digital cropping checklist on the desk, when documenting a three-dimensional glazed ceramic vessel instead of a flat painting, what backdrop and focus setup displays the sculpture most faithfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-photograph-work-cleanly-reteach", title: "Document art without distracting distortion: another way in",
     skillId: S_aivoArt7PhotographWorkCleanly, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-photograph-work-cleanly","steps"],
@@ -1219,10 +1050,8 @@ const activities: Activity[] = [
   }, [
     "Think of photographing your artwork like acting as an invisible museum camera—your job is to deliver the viewer straight to the art without calling attention to the photo itself. Run the four-point clean-shot check every time: (1) Even light (soft indirect daylight, zero harsh flash), (2) Square geometry (camera lens dead-level and parallel to the center of the artwork, checked with your gridlines), (3) Tack-sharp focus (brace your elbows or use a stand), and (4) Clean crop (show the complete artwork neatly with zero distracting table clutter or clipped edges). Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of photographing your artwork like acting as an invisible museum camera—your job is to deliver the viewer straight to the art without calling attention to the photo itself. Run the four-point clean-shot check every time: (1) Even light (soft indirect daylight, zero harsh flash), (2) Square geometry (camera lens dead-level and parallel to the center of the artwork, checked with your gridlines), (3) Tack-sharp focus (brace your elbows or use a stand), and (4) Clean crop (show the complete artwork neatly with zero distracting table clutter or clipped edges). Listen or read along; use a key word, tap, or card when ready.",
-    "Think of photographing your artwork like acting as an invisible museum camera—your job is to deliver the viewer straight to the art without calling attention to the photo itself. Run the four-point clean-shot check every time: (1) Even light (soft indirect daylight, zero harsh flash), (2) Square geometry (camera lens dead-level and parallel to the center of the artwork, checked with your gridlines), (3) Tack-sharp focus (brace your elbows or use a stand), and (4) Clean crop (show the complete artwork neatly with zero distracting table clutter or clipped edges). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful smartphone or digital camera, tripod or steady book stack, neutral foam-core display board, diffused natural window light or paired angled lamps, grid overlay enabled, and digital cropping checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Think of photographing your artwork like acting as an invisible museum camera—your job is to deliver the viewer straight to the art without calling attention to the photo itself. Run the four-point clean-shot check every time: (1) Even light (soft indirect daylight, zero harsh flash), (2) Square geometry (camera lens dead-level and parallel to the center of the artwork, checked with your gridlines), (3) Tack-sharp focus (brace your elbows or use a stand), and (4) Clean crop (show the complete artwork neatly with zero distracting table clutter or clipped edges).",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-photograph-work-cleanly-transfer", title: "Document art without distracting distortion: when submitting digital art to an online contest",
     skillId: S_aivoArt7PhotographWorkCleanly, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -1233,10 +1062,8 @@ const activities: Activity[] = [
   }, [
     "Before uploading your relief print to a regional digital competition, you zoom in on your test photo: the borders are straight and lighting is even, yet one corner of the print is cropped slightly off and a bright yellow marker lies beside the edge. What final step readies the file? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before uploading your relief print to a regional digital competition, you zoom in on your test photo: the borders are straight and lighting is even, yet one corner of the print is cropped slightly off and a bright yellow marker lies beside the edge. What final step readies the file? Answer with a single key word, number, tap, or card choice.",
-    "Before uploading your relief print to a regional digital competition, you zoom in on your test photo: the borders are straight and lighting is even, yet one corner of the print is cropped slightly off and a bright yellow marker lies beside the edge. What final step readies the file? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or digital camera, tripod or steady book stack, neutral foam-core display board, diffused natural window light or paired angled lamps, grid overlay enabled, and digital cropping checklist on the desk, before uploading your relief print to a regional digital competition, you zoom in on your test photo: the borders are straight and lighting is even, yet one corner of the print is cropped slightly off and a bright yellow marker lies beside the edge. What final step readies the file? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-photograph-work-cleanly-show", title: "Document art without distracting distortion: show what you know",
     skillId: S_aivoArt7PhotographWorkCleanly, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-photograph-work-cleanly","rubric-cards","help-cards"],
@@ -1247,10 +1074,8 @@ const activities: Activity[] = [
   }, [
     "Compare two portfolio snapshots of the exact same watercolor landscape. Photo A is evenly illuminated by soft window light, aligned squarely with all four true borders parallel to the frame, razor-sharp in focus, and cropped neatly against neutral mat board. Photo B is angled sharply from below with a bright ceiling-bulb hotspot across the sky and soft motion blur. Which statement evaluates Photo A accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two portfolio snapshots of the exact same watercolor landscape. Photo A is evenly illuminated by soft window light, aligned squarely with all four true borders parallel to the frame, razor-sharp in focus, and cropped neatly against neutral mat board. Photo B is angled sharply from below with a bright ceiling-bulb hotspot across the sky and soft motion blur. Which statement evaluates Photo A accurately? Answer with a single key word, number, tap, or card choice.",
-    "Compare two portfolio snapshots of the exact same watercolor landscape. Photo A is evenly illuminated by soft window light, aligned squarely with all four true borders parallel to the frame, razor-sharp in focus, and cropped neatly against neutral mat board. Photo B is angled sharply from below with a bright ceiling-bulb hotspot across the sky and soft motion blur. Which statement evaluates Photo A accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or digital camera, tripod or steady book stack, neutral foam-core display board, diffused natural window light or paired angled lamps, grid overlay enabled, and digital cropping checklist on the desk, compare two portfolio snapshots of the exact same watercolor landscape. Photo A is evenly illuminated by soft window light, aligned squarely with all four true borders parallel to the frame, razor-sharp in focus, and cropped neatly against neutral mat board. Photo B is angled sharply from below with a bright ceiling-bulb hotspot across the sky and soft motion blur. Which statement evaluates Photo A accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-plan-structure-armature-instruction", title: "Use a composition's underlying shape: worked example",
     skillId: S_aivoArt7PlanStructureArmature, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-plan-structure-armature","steps"],
@@ -1258,10 +1083,8 @@ const activities: Activity[] = [
   }, [
     "Beneath memorable paintings and photographs lies a hidden skeleton called a compositional armature—a clean geometric pathway that organizes weight and leads the viewer's eye through the frame. A triangular (or pyramidal) armature anchors stability, calm, and dignity by grounding a broad base up toward a clear apex; an L-shaped armature frames an open asymmetric vista along one vertical and one horizontal edge while letting the focal point breathe; an S-curve armature carries the gaze gracefully along a winding path from foreground into deep space. Planning your sketch on a chosen armature—and verifying it by tracing the skeleton onto a transparent overlay—turns scattered objects into a unified visual journey. Follow the worked example step by step; replay or pause any part before continuing.",
     "Beneath memorable paintings and photographs lies a hidden skeleton called a compositional armature—a clean geometric pathway that organizes weight and leads the viewer's eye through the frame. A triangular (or pyramidal) armature anchors stability, calm, and dignity by grounding a broad base up toward a clear apex; an L-shaped armature frames an open asymmetric vista along one vertical and one horizontal edge while letting the focal point breathe; an S-curve armature carries the gaze gracefully along a winding path from foreground into deep space. Planning your sketch on a chosen armature—and verifying it by tracing the skeleton onto a transparent overlay—turns scattered objects into a unified visual journey. Listen or read along; use a key word, tap, or card when ready.",
-    "Beneath memorable paintings and photographs lies a hidden skeleton called a compositional armature—a clean geometric pathway that organizes weight and leads the viewer's eye through the frame. A triangular (or pyramidal) armature anchors stability, calm, and dignity by grounding a broad base up toward a clear apex; an L-shaped armature frames an open asymmetric vista along one vertical and one horizontal edge while letting the focal point breathe; an S-curve armature carries the gaze gracefully along a winding path from foreground into deep space. Planning your sketch on a chosen armature—and verifying it by tracing the skeleton onto a transparent overlay—turns scattered objects into a unified visual journey. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful clear acetate or tracing-paper overlays, fine dry-erase or red diagramming markers, historical composition prints, graphite pencils, and thumbnail armature templates (Triangle, L, S-Curve) mirroring the lesson board while reading aloud; no response is required yet. Say: Beneath memorable paintings and photographs lies a hidden skeleton called a compositional armature—a clean geometric pathway that organizes weight and leads the viewer's eye through the frame. A triangular (or pyramidal) armature anchors stability, calm, and dignity by grounding a broad base up toward a clear apex; an L-shaped armature frames an open asymmetric vista along one vertical and one horizontal edge while letting the focal point breathe; an S-curve armature carries the gaze gracefully along a winding path from foreground into deep space. Planning your sketch on a chosen armature—and verifying it by tracing the skeleton onto a transparent overlay—turns scattered objects into a unified visual journey.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-plan-structure-armature-guided", title: "Use a composition's underlying shape: guided practice",
     skillId: S_aivoArt7PlanStructureArmature, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-plan-structure-armature","steps"],
@@ -1270,10 +1093,8 @@ const activities: Activity[] = [
   }, [
     "You want to design a calm, monumental still life of stacked ceramics and folded linen that communicates rock-solid stability and timeless balance. Which compositional armature naturally reinforces that grounded feeling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to design a calm, monumental still life of stacked ceramics and folded linen that communicates rock-solid stability and timeless balance. Which compositional armature naturally reinforces that grounded feeling? Answer with a single key word, number, tap, or card choice.",
-    "You want to design a calm, monumental still life of stacked ceramics and folded linen that communicates rock-solid stability and timeless balance. Which compositional armature naturally reinforces that grounded feeling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful clear acetate or tracing-paper overlays, fine dry-erase or red diagramming markers, historical composition prints, graphite pencils, and thumbnail armature templates (Triangle, L, S-Curve) on the desk, you want to design a calm, monumental still life of stacked ceramics and folded linen that communicates rock-solid stability and timeless balance. Which compositional armature naturally reinforces that grounded feeling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-plan-structure-armature-independent", title: "Use a composition's underlying shape: independent check",
     skillId: S_aivoArt7PlanStructureArmature, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-plan-structure-armature"],
@@ -1283,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "In a countryside oil painting, a winding dirt creek enters from the lower-left corner, bends gently right around a grove of birches, and curves back leftward toward a sunlit barn in the distance. If you place tracing paper over this painting to diagram its underlying armature, what shape emerges? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a countryside oil painting, a winding dirt creek enters from the lower-left corner, bends gently right around a grove of birches, and curves back leftward toward a sunlit barn in the distance. If you place tracing paper over this painting to diagram its underlying armature, what shape emerges? Answer with a single key word, number, tap, or card choice.",
-    "In a countryside oil painting, a winding dirt creek enters from the lower-left corner, bends gently right around a grove of birches, and curves back leftward toward a sunlit barn in the distance. If you place tracing paper over this painting to diagram its underlying armature, what shape emerges? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful clear acetate or tracing-paper overlays, fine dry-erase or red diagramming markers, historical composition prints, graphite pencils, and thumbnail armature templates (Triangle, L, S-Curve) on the desk, in a countryside oil painting, a winding dirt creek enters from the lower-left corner, bends gently right around a grove of birches, and curves back leftward toward a sunlit barn in the distance. If you place tracing paper over this painting to diagram its underlying armature, what shape emerges? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-plan-structure-armature-match", title: "Use a composition's underlying shape: sort and match",
     skillId: S_aivoArt7PlanStructureArmature, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-plan-structure-armature"],
@@ -1301,10 +1120,8 @@ const activities: Activity[] = [
   }, [
     "Match each compositional arrangement to the underlying structural armature it uses. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each compositional arrangement to the underlying structural armature it uses. Tap, slide, or name each matching pair.",
-    "Match each compositional arrangement to the underlying structural armature it uses. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful clear acetate or tracing-paper overlays, fine dry-erase or red diagramming markers, historical composition prints, graphite pencils, and thumbnail armature templates (Triangle, L, S-Curve) on the desk, match each compositional arrangement to the underlying structural armature it uses. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-plan-structure-armature-check", title: "Use a composition's underlying shape: formative check",
     skillId: S_aivoArt7PlanStructureArmature, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-plan-structure-armature","rubric-cards"],
@@ -1314,10 +1131,8 @@ const activities: Activity[] = [
   }, [
     "Why is drawing a simple bold armature line onto a clear tracing-paper overlay after sketching your rough composition such an effective diagnostic test? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is drawing a simple bold armature line onto a clear tracing-paper overlay after sketching your rough composition such an effective diagnostic test? Answer with a single key word, number, tap, or card choice.",
-    "Why is drawing a simple bold armature line onto a clear tracing-paper overlay after sketching your rough composition such an effective diagnostic test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful clear acetate or tracing-paper overlays, fine dry-erase or red diagramming markers, historical composition prints, graphite pencils, and thumbnail armature templates (Triangle, L, S-Curve) on the desk, why is drawing a simple bold armature line onto a clear tracing-paper overlay after sketching your rough composition such an effective diagnostic test? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-plan-structure-armature-reteach", title: "Use a composition's underlying shape: another way in",
     skillId: S_aivoArt7PlanStructureArmature, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-plan-structure-armature","steps"],
@@ -1325,10 +1140,8 @@ const activities: Activity[] = [
   }, [
     "Think of a compositional armature like the steel skeleton inside a skyscraper or the trail map winding through a national park. Viewers do not stare at bare steel beams—they admire the windows, light, and textures—yet without that clear internal spine, the building collapses into visual clutter. Pick your trail before drawing detailed objects: choose a Triangle when you want poise and grounded focus, an L when you want a strong vertical-horizontal frame opening onto airy space, or an S-curve when you want viewers to linger along a graceful meandering journey. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a compositional armature like the steel skeleton inside a skyscraper or the trail map winding through a national park. Viewers do not stare at bare steel beams—they admire the windows, light, and textures—yet without that clear internal spine, the building collapses into visual clutter. Pick your trail before drawing detailed objects: choose a Triangle when you want poise and grounded focus, an L when you want a strong vertical-horizontal frame opening onto airy space, or an S-curve when you want viewers to linger along a graceful meandering journey. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a compositional armature like the steel skeleton inside a skyscraper or the trail map winding through a national park. Viewers do not stare at bare steel beams—they admire the windows, light, and textures—yet without that clear internal spine, the building collapses into visual clutter. Pick your trail before drawing detailed objects: choose a Triangle when you want poise and grounded focus, an L when you want a strong vertical-horizontal frame opening onto airy space, or an S-curve when you want viewers to linger along a graceful meandering journey. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful clear acetate or tracing-paper overlays, fine dry-erase or red diagramming markers, historical composition prints, graphite pencils, and thumbnail armature templates (Triangle, L, S-Curve) mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a compositional armature like the steel skeleton inside a skyscraper or the trail map winding through a national park. Viewers do not stare at bare steel beams—they admire the windows, light, and textures—yet without that clear internal spine, the building collapses into visual clutter. Pick your trail before drawing detailed objects: choose a Triangle when you want poise and grounded focus, an L when you want a strong vertical-horizontal frame opening onto airy space, or an S-curve when you want viewers to linger along a graceful meandering journey.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-plan-structure-armature-transfer", title: "Use a composition's underlying shape: when designing a book-cover illustration",
     skillId: S_aivoArt7PlanStructureArmature, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -1339,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "A publisher asks for a middle-grade mystery cover featuring a tall shadowed iron gate on the left margin and a low stone garden wall stretching across the bottom, leaving open twilight space on the upper right for the book's title and a glowing attic window. Which armature structures this cover cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A publisher asks for a middle-grade mystery cover featuring a tall shadowed iron gate on the left margin and a low stone garden wall stretching across the bottom, leaving open twilight space on the upper right for the book's title and a glowing attic window. Which armature structures this cover cleanly? Answer with a single key word, number, tap, or card choice.",
-    "A publisher asks for a middle-grade mystery cover featuring a tall shadowed iron gate on the left margin and a low stone garden wall stretching across the bottom, leaving open twilight space on the upper right for the book's title and a glowing attic window. Which armature structures this cover cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful clear acetate or tracing-paper overlays, fine dry-erase or red diagramming markers, historical composition prints, graphite pencils, and thumbnail armature templates (Triangle, L, S-Curve) on the desk, a publisher asks for a middle-grade mystery cover featuring a tall shadowed iron gate on the left margin and a low stone garden wall stretching across the bottom, leaving open twilight space on the upper right for the book's title and a glowing attic window. Which armature structures this cover cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-plan-structure-armature-show", title: "Use a composition's underlying shape: show what you know",
     skillId: S_aivoArt7PlanStructureArmature, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-plan-structure-armature","rubric-cards","help-cards"],
@@ -1353,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "A student lays a tracing-paper overlay across their landscape drawing of a coastal headland and traces one fluid continuous ribbon linking a foreground driftwood log, curving tide-pool edge, and sweeping cliff path up to a distant sailboat. Which critique accurately evaluates this armature diagram? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student lays a tracing-paper overlay across their landscape drawing of a coastal headland and traces one fluid continuous ribbon linking a foreground driftwood log, curving tide-pool edge, and sweeping cliff path up to a distant sailboat. Which critique accurately evaluates this armature diagram? Answer with a single key word, number, tap, or card choice.",
-    "A student lays a tracing-paper overlay across their landscape drawing of a coastal headland and traces one fluid continuous ribbon linking a foreground driftwood log, curving tide-pool edge, and sweeping cliff path up to a distant sailboat. Which critique accurately evaluates this armature diagram? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful clear acetate or tracing-paper overlays, fine dry-erase or red diagramming markers, historical composition prints, graphite pencils, and thumbnail armature templates (Triangle, L, S-Curve) on the desk, a student lays a tracing-paper overlay across their landscape drawing of a coastal headland and traces one fluid continuous ribbon linking a foreground driftwood log, curving tide-pool edge, and sweeping cliff path up to a distant sailboat. Which critique accurately evaluates this armature diagram? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-reflect-on-meaning-instruction", title: "Revisit an artwork's central idea: worked example",
     skillId: S_aivoArt7ReflectOnMeaning, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-reflect-on-meaning","steps"],
@@ -1364,10 +1173,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through a complex artwork, it is easy to become completely absorbed in technical surface fixes—smoothing a brush line, sharpening a pencil tip, straightening a margin—while forgetting to ask the deeper studio question: 'What is this piece actually coming to mean?' A midway meaning reflection pauses production long enough to step back and inspect what emotional tone, story, or question your visual choices are sending out right now. Recording your reflection in writing, voice memo, or AAC symbols reveals whether your evolving materials still align with your central idea—or whether a surprising new meaning deserves to take the lead before final finishing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Halfway through a complex artwork, it is easy to become completely absorbed in technical surface fixes—smoothing a brush line, sharpening a pencil tip, straightening a margin—while forgetting to ask the deeper studio question: 'What is this piece actually coming to mean?' A midway meaning reflection pauses production long enough to step back and inspect what emotional tone, story, or question your visual choices are sending out right now. Recording your reflection in writing, voice memo, or AAC symbols reveals whether your evolving materials still align with your central idea—or whether a surprising new meaning deserves to take the lead before final finishing. Listen or read along; use a key word, tap, or card when ready.",
-    "Halfway through a complex artwork, it is easy to become completely absorbed in technical surface fixes—smoothing a brush line, sharpening a pencil tip, straightening a margin—while forgetting to ask the deeper studio question: 'What is this piece actually coming to mean?' A midway meaning reflection pauses production long enough to step back and inspect what emotional tone, story, or question your visual choices are sending out right now. Recording your reflection in writing, voice memo, or AAC symbols reveals whether your evolving materials still align with your central idea—or whether a surprising new meaning deserves to take the lead before final finishing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful in-progress artwork on easel or desk, midway meaning-check journal prompt sheet, audio-recording tablet option, AAC reflection sentence stems, and artist-intent sticky flags mirroring the lesson board while reading aloud; no response is required yet. Say: Halfway through a complex artwork, it is easy to become completely absorbed in technical surface fixes—smoothing a brush line, sharpening a pencil tip, straightening a margin—while forgetting to ask the deeper studio question: 'What is this piece actually coming to mean?' A midway meaning reflection pauses production long enough to step back and inspect what emotional tone, story, or question your visual choices are sending out right now. Recording your reflection in writing, voice memo, or AAC symbols reveals whether your evolving materials still align with your central idea—or whether a surprising new meaning deserves to take the lead before final finishing.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-reflect-on-meaning-guided", title: "Revisit an artwork's central idea: guided practice",
     skillId: S_aivoArt7ReflectOnMeaning, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-reflect-on-meaning","steps"],
@@ -1376,10 +1183,8 @@ const activities: Activity[] = [
   }, [
     "Midway through assembling a mixed-media collage about neighborhood change, Keiko pauses to write a reflection. Which journal entry truly examines meaning rather than only surface appearance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through assembling a mixed-media collage about neighborhood change, Keiko pauses to write a reflection. Which journal entry truly examines meaning rather than only surface appearance? Answer with a single key word, number, tap, or card choice.",
-    "Midway through assembling a mixed-media collage about neighborhood change, Keiko pauses to write a reflection. Which journal entry truly examines meaning rather than only surface appearance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful in-progress artwork on easel or desk, midway meaning-check journal prompt sheet, audio-recording tablet option, AAC reflection sentence stems, and artist-intent sticky flags on the desk, midway through assembling a mixed-media collage about neighborhood change, Keiko pauses to write a reflection. Which journal entry truly examines meaning rather than only surface appearance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-reflect-on-meaning-independent", title: "Revisit an artwork's central idea: independent check",
     skillId: S_aivoArt7ReflectOnMeaning, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-reflect-on-meaning"],
@@ -1389,10 +1194,8 @@ const activities: Activity[] = [
   }, [
     "Why is reflecting on an artwork's emerging meaning midway through studio work more powerful than waiting until the final piece is framed and hung on the wall? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is reflecting on an artwork's emerging meaning midway through studio work more powerful than waiting until the final piece is framed and hung on the wall? Answer with a single key word, number, tap, or card choice.",
-    "Why is reflecting on an artwork's emerging meaning midway through studio work more powerful than waiting until the final piece is framed and hung on the wall? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful in-progress artwork on easel or desk, midway meaning-check journal prompt sheet, audio-recording tablet option, AAC reflection sentence stems, and artist-intent sticky flags on the desk, why is reflecting on an artwork's emerging meaning midway through studio work more powerful than waiting until the final piece is framed and hung on the wall? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-reflect-on-meaning-match", title: "Revisit an artwork's central idea: sort and match",
     skillId: S_aivoArt7ReflectOnMeaning, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-reflect-on-meaning"],
@@ -1407,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "Match each midway studio reflection excerpt to whether it focuses on emerging meaning or strictly on surface craft logistics. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each midway studio reflection excerpt to whether it focuses on emerging meaning or strictly on surface craft logistics. Tap, slide, or name each matching pair.",
-    "Match each midway studio reflection excerpt to whether it focuses on emerging meaning or strictly on surface craft logistics. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful in-progress artwork on easel or desk, midway meaning-check journal prompt sheet, audio-recording tablet option, AAC reflection sentence stems, and artist-intent sticky flags on the desk, match each midway studio reflection excerpt to whether it focuses on emerging meaning or strictly on surface craft logistics. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-reflect-on-meaning-check", title: "Revisit an artwork's central idea: formative check",
     skillId: S_aivoArt7ReflectOnMeaning, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-reflect-on-meaning","rubric-cards"],
@@ -1420,10 +1221,8 @@ const activities: Activity[] = [
   }, [
     "Midway through painting a portrait of her grandmother's hands shelling peas, Sofia records a short audio memo: 'I started wanting to show neat botanical details, yet cropping tightly on her scarred knuckles and bright green pods has turned this into a tribute to quiet daily care—so I am softening the background clutter to keep viewers focused on her hands.' What makes Sofia's reflection exemplary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through painting a portrait of her grandmother's hands shelling peas, Sofia records a short audio memo: 'I started wanting to show neat botanical details, yet cropping tightly on her scarred knuckles and bright green pods has turned this into a tribute to quiet daily care—so I am softening the background clutter to keep viewers focused on her hands.' What makes Sofia's reflection exemplary? Answer with a single key word, number, tap, or card choice.",
-    "Midway through painting a portrait of her grandmother's hands shelling peas, Sofia records a short audio memo: 'I started wanting to show neat botanical details, yet cropping tightly on her scarred knuckles and bright green pods has turned this into a tribute to quiet daily care—so I am softening the background clutter to keep viewers focused on her hands.' What makes Sofia's reflection exemplary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful in-progress artwork on easel or desk, midway meaning-check journal prompt sheet, audio-recording tablet option, AAC reflection sentence stems, and artist-intent sticky flags on the desk, midway through painting a portrait of her grandmother's hands shelling peas, Sofia records a short audio memo: 'I started wanting to show neat botanical details, yet cropping tightly on her scarred knuckles and bright green pods has turned this into a tribute to quiet daily care—so I am softening the background clutter to keep viewers focused on her hands.' What makes Sofia's reflection exemplary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-reflect-on-meaning-reteach", title: "Revisit an artwork's central idea: another way in",
     skillId: S_aivoArt7ReflectOnMeaning, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-reflect-on-meaning","steps"],
@@ -1431,10 +1230,8 @@ const activities: Activity[] = [
   }, [
     "Think of a midway meaning pause like checking your compass halfway up a mountain trail instead of staring nonstop at your shoelaces. Staring at your shoelaces (checking smooth blending, clean cutting, neat outlines) keeps you from tripping, yet only lifting your head lets you verify where the journey is actually heading. Step six feet back from your in-progress piece and ask: 'If a stranger walked in right now knowing nothing about me, what emotion or idea would these shapes, colors, and contrasts whisper to them?' Write, speak, or tap your honest answer—then decide how the second half of making should deepen it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a midway meaning pause like checking your compass halfway up a mountain trail instead of staring nonstop at your shoelaces. Staring at your shoelaces (checking smooth blending, clean cutting, neat outlines) keeps you from tripping, yet only lifting your head lets you verify where the journey is actually heading. Step six feet back from your in-progress piece and ask: 'If a stranger walked in right now knowing nothing about me, what emotion or idea would these shapes, colors, and contrasts whisper to them?' Write, speak, or tap your honest answer—then decide how the second half of making should deepen it. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a midway meaning pause like checking your compass halfway up a mountain trail instead of staring nonstop at your shoelaces. Staring at your shoelaces (checking smooth blending, clean cutting, neat outlines) keeps you from tripping, yet only lifting your head lets you verify where the journey is actually heading. Step six feet back from your in-progress piece and ask: 'If a stranger walked in right now knowing nothing about me, what emotion or idea would these shapes, colors, and contrasts whisper to them?' Write, speak, or tap your honest answer—then decide how the second half of making should deepen it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful in-progress artwork on easel or desk, midway meaning-check journal prompt sheet, audio-recording tablet option, AAC reflection sentence stems, and artist-intent sticky flags mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a midway meaning pause like checking your compass halfway up a mountain trail instead of staring nonstop at your shoelaces. Staring at your shoelaces (checking smooth blending, clean cutting, neat outlines) keeps you from tripping, yet only lifting your head lets you verify where the journey is actually heading. Step six feet back from your in-progress piece and ask: 'If a stranger walked in right now knowing nothing about me, what emotion or idea would these shapes, colors, and contrasts whisper to them?' Write, speak, or tap your honest answer—then decide how the second half of making should deepen it.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-reflect-on-meaning-transfer", title: "Revisit an artwork's central idea: during an independent sculpture studio check-in",
     skillId: S_aivoArt7ReflectOnMeaning, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -1445,10 +1242,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through constructing a recycled cardboard bird mobile meant to express freedom, a peer notices the thick dark twine cords look more like tight prison bars trapping the birds. What productive midway action follows that conceptual insight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through constructing a recycled cardboard bird mobile meant to express freedom, a peer notices the thick dark twine cords look more like tight prison bars trapping the birds. What productive midway action follows that conceptual insight? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through constructing a recycled cardboard bird mobile meant to express freedom, a peer notices the thick dark twine cords look more like tight prison bars trapping the birds. What productive midway action follows that conceptual insight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful in-progress artwork on easel or desk, midway meaning-check journal prompt sheet, audio-recording tablet option, AAC reflection sentence stems, and artist-intent sticky flags on the desk, halfway through constructing a recycled cardboard bird mobile meant to express freedom, a peer notices the thick dark twine cords look more like tight prison bars trapping the birds. What productive midway action follows that conceptual insight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-reflect-on-meaning-show", title: "Revisit an artwork's central idea: show what you know",
     skillId: S_aivoArt7ReflectOnMeaning, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-reflect-on-meaning","rubric-cards","help-cards"],
@@ -1459,10 +1254,8 @@ const activities: Activity[] = [
   }, [
     "Compare two seventh-grade midway reflections on an unfinished watercolor of an abandoned greenhouse. Reflection 1 writes: 'I finished painting the roof glass and will add green leaves next Tuesday.' Reflection 2 records: 'Seeing wild vines burst through broken panes shifted my piece from sadness about decay toward quiet hope about nature reclaiming space—so I will brighten the sunlit leaf tips while keeping the rusted frame muted.' Which analysis distinguishes Reflection 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two seventh-grade midway reflections on an unfinished watercolor of an abandoned greenhouse. Reflection 1 writes: 'I finished painting the roof glass and will add green leaves next Tuesday.' Reflection 2 records: 'Seeing wild vines burst through broken panes shifted my piece from sadness about decay toward quiet hope about nature reclaiming space—so I will brighten the sunlit leaf tips while keeping the rusted frame muted.' Which analysis distinguishes Reflection 2? Answer with a single key word, number, tap, or card choice.",
-    "Compare two seventh-grade midway reflections on an unfinished watercolor of an abandoned greenhouse. Reflection 1 writes: 'I finished painting the roof glass and will add green leaves next Tuesday.' Reflection 2 records: 'Seeing wild vines burst through broken panes shifted my piece from sadness about decay toward quiet hope about nature reclaiming space—so I will brighten the sunlit leaf tips while keeping the rusted frame muted.' Which analysis distinguishes Reflection 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful in-progress artwork on easel or desk, midway meaning-check journal prompt sheet, audio-recording tablet option, AAC reflection sentence stems, and artist-intent sticky flags on the desk, compare two seventh-grade midway reflections on an unfinished watercolor of an abandoned greenhouse. Reflection 1 writes: 'I finished painting the roof glass and will add green leaves next Tuesday.' Reflection 2 records: 'Seeing wild vines burst through broken panes shifted my piece from sadness about decay toward quiet hope about nature reclaiming space—so I will brighten the sunlit leaf tips while keeping the rusted frame muted.' Which analysis distinguishes Reflection 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-score-against-criteria-instruction", title: "Use an agreed art rubric: worked example",
     skillId: S_aivoArt7ScoreAgainstCriteria, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-score-against-criteria","steps"],
@@ -1471,10 +1264,8 @@ const activities: Activity[] = [
   }, [
     "Fair, trustworthy critique does not invent secret rules after the art is already on the wall; it evaluates every work transparently against criteria agreed on in advance, pairing every rubric rating with concrete observable evidence. Saying 'Proficient on Value Range because it looks pretty good' gives the artist nothing actionable. Saying 'Proficient on Value Range because five clear tones appear from mid-light cup to deep cast shadow, though pure white still covers half the background cloth' shows exactly where the work stands and why—making evaluation objective, respectful, and immediately useful for revision. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fair, trustworthy critique does not invent secret rules after the art is already on the wall; it evaluates every work transparently against criteria agreed on in advance, pairing every rubric rating with concrete observable evidence. Saying 'Proficient on Value Range because it looks pretty good' gives the artist nothing actionable. Saying 'Proficient on Value Range because five clear tones appear from mid-light cup to deep cast shadow, though pure white still covers half the background cloth' shows exactly where the work stands and why—making evaluation objective, respectful, and immediately useful for revision. Listen or read along; use a key word, tap, or card when ready.",
-    "Fair, trustworthy critique does not invent secret rules after the art is already on the wall; it evaluates every work transparently against criteria agreed on in advance, pairing every rubric rating with concrete observable evidence. Saying 'Proficient on Value Range because it looks pretty good' gives the artist nothing actionable. Saying 'Proficient on Value Range because five clear tones appear from mid-light cup to deep cast shadow, though pure white still covers half the background cloth' shows exactly where the work stands and why—making evaluation objective, respectful, and immediately useful for revision. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful class co-created three-level studio rubric (perspective accuracy, value contrast, clean edge craft), evidence-citation critique sheet, anonymous sample artworks, and highlight sticky tabs mirroring the lesson board while reading aloud; no response is required yet. Say: Fair, trustworthy critique does not invent secret rules after the art is already on the wall; it evaluates every work transparently against criteria agreed on in advance, pairing every rubric rating with concrete observable evidence. Saying 'Proficient on Value Range because it looks pretty good' gives the artist nothing actionable. Saying 'Proficient on Value Range because five clear tones appear from mid-light cup to deep cast shadow, though pure white still covers half the background cloth' shows exactly where the work stands and why—making evaluation objective, respectful, and immediately useful for revision.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-score-against-criteria-guided", title: "Use an agreed art rubric: guided practice",
     skillId: S_aivoArt7ScoreAgainstCriteria, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-score-against-criteria","steps"],
@@ -1484,10 +1275,8 @@ const activities: Activity[] = [
   }, [
     "Using the Agreed Class Rubric above, you inspect a charcoal still life showing seven distinct tonal steps with pure white saved only for a sharp glint on a wineglass, consistent overlap and receding table shadows, and one large accidental thumbprint smearing across the clean white outer border. Which rubric evaluation cites accurate evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Agreed Class Rubric above, you inspect a charcoal still life showing seven distinct tonal steps with pure white saved only for a sharp glint on a wineglass, consistent overlap and receding table shadows, and one large accidental thumbprint smearing across the clean white outer border. Which rubric evaluation cites accurate evidence? Answer with a single key word, number, tap, or card choice.",
-    "Using the Agreed Class Rubric above, you inspect a charcoal still life showing seven distinct tonal steps with pure white saved only for a sharp glint on a wineglass, consistent overlap and receding table shadows, and one large accidental thumbprint smearing across the clean white outer border. Which rubric evaluation cites accurate evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class co-created three-level studio rubric (perspective accuracy, value contrast, clean edge craft), evidence-citation critique sheet, anonymous sample artworks, and highlight sticky tabs on the desk, using the Agreed Class Rubric above, you inspect a charcoal still life showing seven distinct tonal steps with pure white saved only for a sharp glint on a wineglass, consistent overlap and receding table shadows, and one large accidental thumbprint smearing across the clean white outer border. Which rubric evaluation cites accurate evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-score-against-criteria-independent", title: "Use an agreed art rubric: independent check",
     skillId: S_aivoArt7ScoreAgainstCriteria, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-score-against-criteria"],
@@ -1498,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "During a peer critique using the Agreed Class Rubric, a classmate writes 'Developing on Spatial Depth because I do not really like glass bottles as still-life subjects.' Why does this judgment break criterion-referenced critique? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a peer critique using the Agreed Class Rubric, a classmate writes 'Developing on Spatial Depth because I do not really like glass bottles as still-life subjects.' Why does this judgment break criterion-referenced critique? Answer with a single key word, number, tap, or card choice.",
-    "During a peer critique using the Agreed Class Rubric, a classmate writes 'Developing on Spatial Depth because I do not really like glass bottles as still-life subjects.' Why does this judgment break criterion-referenced critique? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class co-created three-level studio rubric (perspective accuracy, value contrast, clean edge craft), evidence-citation critique sheet, anonymous sample artworks, and highlight sticky tabs on the desk, during a peer critique using the Agreed Class Rubric, a classmate writes 'Developing on Spatial Depth because I do not really like glass bottles as still-life subjects.' Why does this judgment break criterion-referenced critique? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-score-against-criteria-match", title: "Use an agreed art rubric: sort and match",
     skillId: S_aivoArt7ScoreAgainstCriteria, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-score-against-criteria"],
@@ -1517,10 +1304,8 @@ const activities: Activity[] = [
   }, [
     "Match each critique statement to the agreed rubric criterion it provides direct visual evidence for. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each critique statement to the agreed rubric criterion it provides direct visual evidence for. Tap, slide, or name each matching pair.",
-    "Match each critique statement to the agreed rubric criterion it provides direct visual evidence for. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful class co-created three-level studio rubric (perspective accuracy, value contrast, clean edge craft), evidence-citation critique sheet, anonymous sample artworks, and highlight sticky tabs on the desk, match each critique statement to the agreed rubric criterion it provides direct visual evidence for. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-score-against-criteria-check", title: "Use an agreed art rubric: formative check",
     skillId: S_aivoArt7ScoreAgainstCriteria, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-score-against-criteria","rubric-cards"],
@@ -1531,10 +1316,8 @@ const activities: Activity[] = [
   }, [
     "Why do middle-school art studios establish and share rubric criteria before studio making begins rather than unveiling them only on critique day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do middle-school art studios establish and share rubric criteria before studio making begins rather than unveiling them only on critique day? Answer with a single key word, number, tap, or card choice.",
-    "Why do middle-school art studios establish and share rubric criteria before studio making begins rather than unveiling them only on critique day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class co-created three-level studio rubric (perspective accuracy, value contrast, clean edge craft), evidence-citation critique sheet, anonymous sample artworks, and highlight sticky tabs on the desk, why do middle-school art studios establish and share rubric criteria before studio making begins rather than unveiling them only on critique day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-score-against-criteria-reteach", title: "Use an agreed art rubric: another way in",
     skillId: S_aivoArt7ScoreAgainstCriteria, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-score-against-criteria","steps"],
@@ -1543,10 +1326,8 @@ const activities: Activity[] = [
   }, [
     "Think of a shared art rubric like the official checklist at an architectural inspection. An inspector does not score electrical wiring lower just because they dislike blue front doors—they inspect each criterion row separately, point straight to physical proof ('grounded outlet installed cleanly,' 'door frame slightly out of level'), and keep every judgment transparent. In studio critique, anchor every score to two things: the exact agreed criterion row and the exact visible spot on the artwork that proves your rating. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a shared art rubric like the official checklist at an architectural inspection. An inspector does not score electrical wiring lower just because they dislike blue front doors—they inspect each criterion row separately, point straight to physical proof ('grounded outlet installed cleanly,' 'door frame slightly out of level'), and keep every judgment transparent. In studio critique, anchor every score to two things: the exact agreed criterion row and the exact visible spot on the artwork that proves your rating. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a shared art rubric like the official checklist at an architectural inspection. An inspector does not score electrical wiring lower just because they dislike blue front doors—they inspect each criterion row separately, point straight to physical proof ('grounded outlet installed cleanly,' 'door frame slightly out of level'), and keep every judgment transparent. In studio critique, anchor every score to two things: the exact agreed criterion row and the exact visible spot on the artwork that proves your rating. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful class co-created three-level studio rubric (perspective accuracy, value contrast, clean edge craft), evidence-citation critique sheet, anonymous sample artworks, and highlight sticky tabs mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a shared art rubric like the official checklist at an architectural inspection. An inspector does not score electrical wiring lower just because they dislike blue front doors—they inspect each criterion row separately, point straight to physical proof ('grounded outlet installed cleanly,' 'door frame slightly out of level'), and keep every judgment transparent. In studio critique, anchor every score to two things: the exact agreed criterion row and the exact visible spot on the artwork that proves your rating.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-score-against-criteria-transfer", title: "Use an agreed art rubric: when peer-reviewing school yearbook covers",
     skillId: S_aivoArt7ScoreAgainstCriteria, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -1558,10 +1339,8 @@ const activities: Activity[] = [
   }, [
     "The yearbook committee agrees in advance on three cover criteria: (1) readable school name from six feet away, (2) balanced negative space, and (3) clean bleed-ready margins. When reviewing Draft 3—which features striking artwork yet places thin pale text right on the trim edge—what is the fairest criterion-based critique? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The yearbook committee agrees in advance on three cover criteria: (1) readable school name from six feet away, (2) balanced negative space, and (3) clean bleed-ready margins. When reviewing Draft 3—which features striking artwork yet places thin pale text right on the trim edge—what is the fairest criterion-based critique? Answer with a single key word, number, tap, or card choice.",
-    "The yearbook committee agrees in advance on three cover criteria: (1) readable school name from six feet away, (2) balanced negative space, and (3) clean bleed-ready margins. When reviewing Draft 3—which features striking artwork yet places thin pale text right on the trim edge—what is the fairest criterion-based critique? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class co-created three-level studio rubric (perspective accuracy, value contrast, clean edge craft), evidence-citation critique sheet, anonymous sample artworks, and highlight sticky tabs on the desk, the yearbook committee agrees in advance on three cover criteria: (1) readable school name from six feet away, (2) balanced negative space, and (3) clean bleed-ready margins. When reviewing Draft 3—which features striking artwork yet places thin pale text right on the trim edge—what is the fairest criterion-based critique? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-score-against-criteria-show", title: "Use an agreed art rubric: show what you know",
     skillId: S_aivoArt7ScoreAgainstCriteria, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-score-against-criteria","rubric-cards","help-cards"],
@@ -1573,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "Review two peer evaluations of a student's charcoal bowl drawing scored against the Agreed Class Rubric. Critique X writes: 'Value Range: Proficient—shows five clean steps from soft light rim to dark shadow, though the white tablecloth stays untouched Step 1. Spatial Depth: Proficient—clear overlap and cast shadow anchor the bowl on the table.' Critique Y writes: 'Great shading overall! Solid A-minus effort!' Why does Critique X demonstrate criterion-based evaluation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review two peer evaluations of a student's charcoal bowl drawing scored against the Agreed Class Rubric. Critique X writes: 'Value Range: Proficient—shows five clean steps from soft light rim to dark shadow, though the white tablecloth stays untouched Step 1. Spatial Depth: Proficient—clear overlap and cast shadow anchor the bowl on the table.' Critique Y writes: 'Great shading overall! Solid A-minus effort!' Why does Critique X demonstrate criterion-based evaluation? Answer with a single key word, number, tap, or card choice.",
-    "Review two peer evaluations of a student's charcoal bowl drawing scored against the Agreed Class Rubric. Critique X writes: 'Value Range: Proficient—shows five clean steps from soft light rim to dark shadow, though the white tablecloth stays untouched Step 1. Spatial Depth: Proficient—clear overlap and cast shadow anchor the bowl on the table.' Critique Y writes: 'Great shading overall! Solid A-minus effort!' Why does Critique X demonstrate criterion-based evaluation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class co-created three-level studio rubric (perspective accuracy, value contrast, clean edge craft), evidence-citation critique sheet, anonymous sample artworks, and highlight sticky tabs on the desk, review two peer evaluations of a student's charcoal bowl drawing scored against the Agreed Class Rubric. Critique X writes: 'Value Range: Proficient—shows five clean steps from soft light rim to dark shadow, though the white tablecloth stays untouched Step 1. Spatial Depth: Proficient—clear overlap and cast shadow anchor the bowl on the table.' Critique Y writes: 'Great shading overall! Solid A-minus effort!' Why does Critique X demonstrate criterion-based evaluation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-set-own-constraints-instruction", title: "Work within chosen boundaries: worked example",
     skillId: S_aivoArt7SetOwnConstraints, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-set-own-constraints","steps"],
@@ -1584,10 +1361,8 @@ const activities: Activity[] = [
   }, [
     "Unlimited freedom—'make anything you want at any size in any medium'—often triggers creative paralysis or scattered, unfocused work. Experienced artists deliberately set personal constraints before beginning, such as limiting dimensions to a 6x6-inch square, restricting color to indigo and burnt sienna, or building an entire sculpture strictly from corrugated cardboard and paper fasteners without glue. Rather than boxing creativity in, clear self-chosen boundaries eliminate endless trivial decisions and push you to invent clever, unified solutions within your rules. Follow the worked example step by step; replay or pause any part before continuing.",
     "Unlimited freedom—'make anything you want at any size in any medium'—often triggers creative paralysis or scattered, unfocused work. Experienced artists deliberately set personal constraints before beginning, such as limiting dimensions to a 6x6-inch square, restricting color to indigo and burnt sienna, or building an entire sculpture strictly from corrugated cardboard and paper fasteners without glue. Rather than boxing creativity in, clear self-chosen boundaries eliminate endless trivial decisions and push you to invent clever, unified solutions within your rules. Listen or read along; use a key word, tap, or card when ready.",
-    "Unlimited freedom—'make anything you want at any size in any medium'—often triggers creative paralysis or scattered, unfocused work. Experienced artists deliberately set personal constraints before beginning, such as limiting dimensions to a 6x6-inch square, restricting color to indigo and burnt sienna, or building an entire sculpture strictly from corrugated cardboard and paper fasteners without glue. Rather than boxing creativity in, clear self-chosen boundaries eliminate endless trivial decisions and push you to invent clever, unified solutions within your rules. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful self-contract project brief sheet, studio material swatch cards, dimension/format ruler, limited-palette card, and constraint reflection log mirroring the lesson board while reading aloud; no response is required yet. Say: Unlimited freedom—'make anything you want at any size in any medium'—often triggers creative paralysis or scattered, unfocused work. Experienced artists deliberately set personal constraints before beginning, such as limiting dimensions to a 6x6-inch square, restricting color to indigo and burnt sienna, or building an entire sculpture strictly from corrugated cardboard and paper fasteners without glue. Rather than boxing creativity in, clear self-chosen boundaries eliminate endless trivial decisions and push you to invent clever, unified solutions within your rules.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-set-own-constraints-guided", title: "Work within chosen boundaries: guided practice",
     skillId: S_aivoArt7SetOwnConstraints, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-set-own-constraints","steps"],
@@ -1596,10 +1371,8 @@ const activities: Activity[] = [
   }, [
     "For an open-ended seventh-grade studio inquiry on 'Shelter,' Maya feels overwhelmed staring at twenty shelves of supplies. Which personal constraint brief best gives her project purposeful focus without dictating one rigid copy-cat outcome? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For an open-ended seventh-grade studio inquiry on 'Shelter,' Maya feels overwhelmed staring at twenty shelves of supplies. Which personal constraint brief best gives her project purposeful focus without dictating one rigid copy-cat outcome? Answer with a single key word, number, tap, or card choice.",
-    "For an open-ended seventh-grade studio inquiry on 'Shelter,' Maya feels overwhelmed staring at twenty shelves of supplies. Which personal constraint brief best gives her project purposeful focus without dictating one rigid copy-cat outcome? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-contract project brief sheet, studio material swatch cards, dimension/format ruler, limited-palette card, and constraint reflection log on the desk, for an open-ended seventh-grade studio inquiry on 'Shelter,' Maya feels overwhelmed staring at twenty shelves of supplies. Which personal constraint brief best gives her project purposeful focus without dictating one rigid copy-cat outcome? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-set-own-constraints-independent", title: "Work within chosen boundaries: independent check",
     skillId: S_aivoArt7SetOwnConstraints, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-set-own-constraints"],
@@ -1609,10 +1382,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through completing a painting under his own self-chosen constraint of 'only geometric straight edges—zero curved lines,' Malik feels tempted to add freehand curly clouds because straight-edged clouds take extra problem-solving. Why is honoring his constraint—or formally revising it with justification—so instructive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through completing a painting under his own self-chosen constraint of 'only geometric straight edges—zero curved lines,' Malik feels tempted to add freehand curly clouds because straight-edged clouds take extra problem-solving. Why is honoring his constraint—or formally revising it with justification—so instructive? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through completing a painting under his own self-chosen constraint of 'only geometric straight edges—zero curved lines,' Malik feels tempted to add freehand curly clouds because straight-edged clouds take extra problem-solving. Why is honoring his constraint—or formally revising it with justification—so instructive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-contract project brief sheet, studio material swatch cards, dimension/format ruler, limited-palette card, and constraint reflection log on the desk, halfway through completing a painting under his own self-chosen constraint of 'only geometric straight edges—zero curved lines,' Malik feels tempted to add freehand curly clouds because straight-edged clouds take extra problem-solving. Why is honoring his constraint—or formally revising it with justification—so instructive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-set-own-constraints-match", title: "Work within chosen boundaries: sort and match",
     skillId: S_aivoArt7SetOwnConstraints, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-set-own-constraints"],
@@ -1627,10 +1398,8 @@ const activities: Activity[] = [
   }, [
     "Match each self-imposed studio constraint to the creative category it defines. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each self-imposed studio constraint to the creative category it defines. Tap, slide, or name each matching pair.",
-    "Match each self-imposed studio constraint to the creative category it defines. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful self-contract project brief sheet, studio material swatch cards, dimension/format ruler, limited-palette card, and constraint reflection log on the desk, match each self-imposed studio constraint to the creative category it defines. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-set-own-constraints-check", title: "Work within chosen boundaries: formative check",
     skillId: S_aivoArt7SetOwnConstraints, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-set-own-constraints","rubric-cards"],
@@ -1640,10 +1409,8 @@ const activities: Activity[] = [
   }, [
     "Which studio reflection best demonstrates authentic understanding of how personal constraints support artistic growth? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which studio reflection best demonstrates authentic understanding of how personal constraints support artistic growth? Answer with a single key word, number, tap, or card choice.",
-    "Which studio reflection best demonstrates authentic understanding of how personal constraints support artistic growth? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-contract project brief sheet, studio material swatch cards, dimension/format ruler, limited-palette card, and constraint reflection log on the desk, which studio reflection best demonstrates authentic understanding of how personal constraints support artistic growth? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-set-own-constraints-reteach", title: "Work within chosen boundaries: another way in",
     skillId: S_aivoArt7SetOwnConstraints, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-set-own-constraints","steps"],
@@ -1651,10 +1418,8 @@ const activities: Activity[] = [
   }, [
     "Think of creative constraints like the lines painted on a basketball court or the 14-line structure of a sonnet. The boundary lines do not ruin the game—they create the game, giving every move meaning and sparking inventive plays right up against the edge. Before starting an open studio project, write a crisp three-rule contract for yourself covering format, medium/palette, or viewpoint, then stick faithfully inside those guardrails and notice how sharply your problem-solving awakens. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of creative constraints like the lines painted on a basketball court or the 14-line structure of a sonnet. The boundary lines do not ruin the game—they create the game, giving every move meaning and sparking inventive plays right up against the edge. Before starting an open studio project, write a crisp three-rule contract for yourself covering format, medium/palette, or viewpoint, then stick faithfully inside those guardrails and notice how sharply your problem-solving awakens. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of creative constraints like the lines painted on a basketball court or the 14-line structure of a sonnet. The boundary lines do not ruin the game—they create the game, giving every move meaning and sparking inventive plays right up against the edge. Before starting an open studio project, write a crisp three-rule contract for yourself covering format, medium/palette, or viewpoint, then stick faithfully inside those guardrails and notice how sharply your problem-solving awakens. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful self-contract project brief sheet, studio material swatch cards, dimension/format ruler, limited-palette card, and constraint reflection log mirroring the lesson board while reading aloud; no response is required yet. Say: Think of creative constraints like the lines painted on a basketball court or the 14-line structure of a sonnet. The boundary lines do not ruin the game—they create the game, giving every move meaning and sparking inventive plays right up against the edge. Before starting an open studio project, write a crisp three-rule contract for yourself covering format, medium/palette, or viewpoint, then stick faithfully inside those guardrails and notice how sharply your problem-solving awakens.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-set-own-constraints-transfer", title: "Work within chosen boundaries: for a 30-day personal sketchbook series",
     skillId: S_aivoArt7SetOwnConstraints, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -1665,10 +1430,8 @@ const activities: Activity[] = [
   }, [
     "You decide to launch an independent autumn sketchbook series documenting neighborhood trees. Which self-set constraint makes the series cohesive and achievable while stretching your visual thinking? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You decide to launch an independent autumn sketchbook series documenting neighborhood trees. Which self-set constraint makes the series cohesive and achievable while stretching your visual thinking? Answer with a single key word, number, tap, or card choice.",
-    "You decide to launch an independent autumn sketchbook series documenting neighborhood trees. Which self-set constraint makes the series cohesive and achievable while stretching your visual thinking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-contract project brief sheet, studio material swatch cards, dimension/format ruler, limited-palette card, and constraint reflection log on the desk, you decide to launch an independent autumn sketchbook series documenting neighborhood trees. Which self-set constraint makes the series cohesive and achievable while stretching your visual thinking? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-set-own-constraints-show", title: "Work within chosen boundaries: show what you know",
     skillId: S_aivoArt7SetOwnConstraints, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-set-own-constraints","rubric-cards","help-cards"],
@@ -1679,10 +1442,8 @@ const activities: Activity[] = [
   }, [
     "Compare two students' open-studio project proposals and finished pieces. Student A wrote a self-contract: 'Format: 8x10 vertical; Materials: torn brown grocery bags, white chalk, black ink; Subject: school staircase light,' and resolved the entire piece powerfully within those exact rules. Student B wrote 'No limits—anything goes' and glued unrelated glitter, clay, marker doodles, and magazine cutouts onto a drooping poster board. Why does Student A better demonstrate working within chosen boundaries? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two students' open-studio project proposals and finished pieces. Student A wrote a self-contract: 'Format: 8x10 vertical; Materials: torn brown grocery bags, white chalk, black ink; Subject: school staircase light,' and resolved the entire piece powerfully within those exact rules. Student B wrote 'No limits—anything goes' and glued unrelated glitter, clay, marker doodles, and magazine cutouts onto a drooping poster board. Why does Student A better demonstrate working within chosen boundaries? Answer with a single key word, number, tap, or card choice.",
-    "Compare two students' open-studio project proposals and finished pieces. Student A wrote a self-contract: 'Format: 8x10 vertical; Materials: torn brown grocery bags, white chalk, black ink; Subject: school staircase light,' and resolved the entire piece powerfully within those exact rules. Student B wrote 'No limits—anything goes' and glued unrelated glitter, clay, marker doodles, and magazine cutouts onto a drooping poster board. Why does Student A better demonstrate working within chosen boundaries? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-contract project brief sheet, studio material swatch cards, dimension/format ruler, limited-palette card, and constraint reflection log on the desk, compare two students' open-studio project proposals and finished pieces. Student A wrote a self-contract: 'Format: 8x10 vertical; Materials: torn brown grocery bags, white chalk, black ink; Subject: school staircase light,' and resolved the entire piece powerfully within those exact rules. Student B wrote 'No limits—anything goes' and glued unrelated glitter, clay, marker doodles, and magazine cutouts onto a drooping poster board. Why does Student A better demonstrate working within chosen boundaries? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-trace-influence-chain-instruction", title: "Follow an artistic idea across works: worked example",
     skillId: S_aivoArt7TraceInfluenceChain, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-trace-influence-chain","steps"],
@@ -1691,10 +1452,8 @@ const activities: Activity[] = [
   }, [
     "Artistic ideas rarely appear out of thin air; they travel across centuries, trade routes, exhibitions, and studios in traceable influence chains. Mapping an influence chain step by step means moving beyond vague claims like 'both artworks show trees' to pinpointing exact visual mechanics—such as asymmetric edge cropping, stylized sculptural geometry, narrative mural rhythm, or color-plane flattening—and showing both what the newer artist borrowed and how they transformed it with new materials or cultural purpose. Follow the worked example step by step; replay or pause any part before continuing.",
     "Artistic ideas rarely appear out of thin air; they travel across centuries, trade routes, exhibitions, and studios in traceable influence chains. Mapping an influence chain step by step means moving beyond vague claims like 'both artworks show trees' to pinpointing exact visual mechanics—such as asymmetric edge cropping, stylized sculptural geometry, narrative mural rhythm, or color-plane flattening—and showing both what the newer artist borrowed and how they transformed it with new materials or cultural purpose. Listen or read along; use a key word, tap, or card when ready.",
-    "Artistic ideas rarely appear out of thin air; they travel across centuries, trade routes, exhibitions, and studios in traceable influence chains. Mapping an influence chain step by step means moving beyond vague claims like 'both artworks show trees' to pinpointing exact visual mechanics—such as asymmetric edge cropping, stylized sculptural geometry, narrative mural rhythm, or color-plane flattening—and showing both what the newer artist borrowed and how they transformed it with new materials or cultural purpose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-step visual lineage cards (older source tradition -> transitional bridge -> contemporary or later artwork), comparative detail callout strips, world art map, and arrow-connector notes mirroring the lesson board while reading aloud; no response is required yet. Say: Artistic ideas rarely appear out of thin air; they travel across centuries, trade routes, exhibitions, and studios in traceable influence chains. Mapping an influence chain step by step means moving beyond vague claims like 'both artworks show trees' to pinpointing exact visual mechanics—such as asymmetric edge cropping, stylized sculptural geometry, narrative mural rhythm, or color-plane flattening—and showing both what the newer artist borrowed and how they transformed it with new materials or cultural purpose.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-trace-influence-chain-guided", title: "Follow an artistic idea across works: guided practice",
     skillId: S_aivoArt7TraceInfluenceChain, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-trace-influence-chain","steps"],
@@ -1704,10 +1463,8 @@ const activities: Activity[] = [
   }, [
     "Using the Visual Lineage Case above, which step-by-step analysis most accurately traces how Hiroshige's woodblock design travels into Van Gogh's oil painting and modern graphic panels? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Visual Lineage Case above, which step-by-step analysis most accurately traces how Hiroshige's woodblock design travels into Van Gogh's oil painting and modern graphic panels? Answer with a single key word, number, tap, or card choice.",
-    "Using the Visual Lineage Case above, which step-by-step analysis most accurately traces how Hiroshige's woodblock design travels into Van Gogh's oil painting and modern graphic panels? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step visual lineage cards (older source tradition -> transitional bridge -> contemporary or later artwork), comparative detail callout strips, world art map, and arrow-connector notes on the desk, using the Visual Lineage Case above, which step-by-step analysis most accurately traces how Hiroshige's woodblock design travels into Van Gogh's oil painting and modern graphic panels? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-trace-influence-chain-independent", title: "Follow an artistic idea across works: independent check",
     skillId: S_aivoArt7TraceInfluenceChain, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-trace-influence-chain"],
@@ -1718,10 +1475,8 @@ const activities: Activity[] = [
   }, [
     "In the 1930s, Mexican muralists like Diego Rivera and José Clemente Orozco painted monumental narrative frescoes celebrating workers and civic history on public walls. Later, 1960s and 1970s Chicano neighborhood muralists in Chicago and Los Angeles painted bold outdoor community walls honoring local heritage. What evidence proves a genuine influence chain rather than mere coincidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the 1930s, Mexican muralists like Diego Rivera and José Clemente Orozco painted monumental narrative frescoes celebrating workers and civic history on public walls. Later, 1960s and 1970s Chicano neighborhood muralists in Chicago and Los Angeles painted bold outdoor community walls honoring local heritage. What evidence proves a genuine influence chain rather than mere coincidence? Answer with a single key word, number, tap, or card choice.",
-    "In the 1930s, Mexican muralists like Diego Rivera and José Clemente Orozco painted monumental narrative frescoes celebrating workers and civic history on public walls. Later, 1960s and 1970s Chicano neighborhood muralists in Chicago and Los Angeles painted bold outdoor community walls honoring local heritage. What evidence proves a genuine influence chain rather than mere coincidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step visual lineage cards (older source tradition -> transitional bridge -> contemporary or later artwork), comparative detail callout strips, world art map, and arrow-connector notes on the desk, in the 1930s, Mexican muralists like Diego Rivera and José Clemente Orozco painted monumental narrative frescoes celebrating workers and civic history on public walls. Later, 1960s and 1970s Chicano neighborhood muralists in Chicago and Los Angeles painted bold outdoor community walls honoring local heritage. What evidence proves a genuine influence chain rather than mere coincidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-trace-influence-chain-match", title: "Follow an artistic idea across works: sort and match",
     skillId: S_aivoArt7TraceInfluenceChain, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-trace-influence-chain"],
@@ -1737,10 +1492,8 @@ const activities: Activity[] = [
   }, [
     "Match each older artistic source to the specific visual feature traced into a documented later tradition. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each older artistic source to the specific visual feature traced into a documented later tradition. Tap, slide, or name each matching pair.",
-    "Match each older artistic source to the specific visual feature traced into a documented later tradition. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-step visual lineage cards (older source tradition -> transitional bridge -> contemporary or later artwork), comparative detail callout strips, world art map, and arrow-connector notes on the desk, match each older artistic source to the specific visual feature traced into a documented later tradition. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-trace-influence-chain-check", title: "Follow an artistic idea across works: formative check",
     skillId: S_aivoArt7TraceInfluenceChain, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-trace-influence-chain","rubric-cards"],
@@ -1751,10 +1504,8 @@ const activities: Activity[] = [
   }, [
     "A student traces an influence chain from classical Greek marble drapery to a contemporary ceramic vessel draped in folded porcelain ribbons. Alongside naming what carried forward (flowing rhythmic folds catching light and shadow), what second analytical half makes the chain truly complete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student traces an influence chain from classical Greek marble drapery to a contemporary ceramic vessel draped in folded porcelain ribbons. Alongside naming what carried forward (flowing rhythmic folds catching light and shadow), what second analytical half makes the chain truly complete? Answer with a single key word, number, tap, or card choice.",
-    "A student traces an influence chain from classical Greek marble drapery to a contemporary ceramic vessel draped in folded porcelain ribbons. Alongside naming what carried forward (flowing rhythmic folds catching light and shadow), what second analytical half makes the chain truly complete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step visual lineage cards (older source tradition -> transitional bridge -> contemporary or later artwork), comparative detail callout strips, world art map, and arrow-connector notes on the desk, a student traces an influence chain from classical Greek marble drapery to a contemporary ceramic vessel draped in folded porcelain ribbons. Alongside naming what carried forward (flowing rhythmic folds catching light and shadow), what second analytical half makes the chain truly complete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-trace-influence-chain-reteach", title: "Follow an artistic idea across works: another way in",
     skillId: S_aivoArt7TraceInfluenceChain, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-trace-influence-chain","steps"],
@@ -1763,10 +1514,8 @@ const activities: Activity[] = [
   }, [
     "Think of tracing an influence chain like tracking a melody sample across three eras of music: first you spot the recognizable hook (the specific visual device—like cropped branches, geometric mask planes, or bold poster grids), then you check the bridge showing how the later artist encountered it, and finally you note how the newer maker remixed it into fresh materials and new meaning. Listing 'old work -> shared visual DNA -> documented bridge -> fresh transformation' turns art history into a living conversation across time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of tracing an influence chain like tracking a melody sample across three eras of music: first you spot the recognizable hook (the specific visual device—like cropped branches, geometric mask planes, or bold poster grids), then you check the bridge showing how the later artist encountered it, and finally you note how the newer maker remixed it into fresh materials and new meaning. Listing 'old work -> shared visual DNA -> documented bridge -> fresh transformation' turns art history into a living conversation across time. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of tracing an influence chain like tracking a melody sample across three eras of music: first you spot the recognizable hook (the specific visual device—like cropped branches, geometric mask planes, or bold poster grids), then you check the bridge showing how the later artist encountered it, and finally you note how the newer maker remixed it into fresh materials and new meaning. Listing 'old work -> shared visual DNA -> documented bridge -> fresh transformation' turns art history into a living conversation across time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-step visual lineage cards (older source tradition -> transitional bridge -> contemporary or later artwork), comparative detail callout strips, world art map, and arrow-connector notes mirroring the lesson board while reading aloud; no response is required yet. Say: Think of tracing an influence chain like tracking a melody sample across three eras of music: first you spot the recognizable hook (the specific visual device—like cropped branches, geometric mask planes, or bold poster grids), then you check the bridge showing how the later artist encountered it, and finally you note how the newer maker remixed it into fresh materials and new meaning. Listing 'old work -> shared visual DNA -> documented bridge -> fresh transformation' turns art history into a living conversation across time.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-trace-influence-chain-transfer", title: "Follow an artistic idea across works: for a museum wall-label exhibition map",
     skillId: S_aivoArt7TraceInfluenceChain, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -1778,10 +1527,8 @@ const activities: Activity[] = [
   }, [
     "You curate a three-panel display connecting traditional Gee's Bend improvisational cotton quilts (mid-20th century) to a contemporary mixed-media painter building bold asymmetric color blocks from salvaged denim and canvas. Which connector card maps the lineage clearly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You curate a three-panel display connecting traditional Gee's Bend improvisational cotton quilts (mid-20th century) to a contemporary mixed-media painter building bold asymmetric color blocks from salvaged denim and canvas. Which connector card maps the lineage clearly? Answer with a single key word, number, tap, or card choice.",
-    "You curate a three-panel display connecting traditional Gee's Bend improvisational cotton quilts (mid-20th century) to a contemporary mixed-media painter building bold asymmetric color blocks from salvaged denim and canvas. Which connector card maps the lineage clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step visual lineage cards (older source tradition -> transitional bridge -> contemporary or later artwork), comparative detail callout strips, world art map, and arrow-connector notes on the desk, you curate a three-panel display connecting traditional Gee's Bend improvisational cotton quilts (mid-20th century) to a contemporary mixed-media painter building bold asymmetric color blocks from salvaged denim and canvas. Which connector card maps the lineage clearly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-trace-influence-chain-show", title: "Follow an artistic idea across works: show what you know",
     skillId: S_aivoArt7TraceInfluenceChain, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-trace-influence-chain","rubric-cards","help-cards"],
@@ -1793,10 +1540,8 @@ const activities: Activity[] = [
   }, [
     "Examine two students' lineage diagrams linking 19th-century Ukiyo-e prints to a modern animated film background. Diagram A draws two arrows showing: (1) crisp foreground foliage cropping + flat layered color planes in woodblock prints -> (2) European poster and Post-Impressionist adoption -> (3) digital animation staging moody depth through silhouetted foreground branches and flat color gradients. Diagram B connects the two images simply because 'both include dark tree leaves.' Why does Diagram A demonstrate tracing an influence chain? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine two students' lineage diagrams linking 19th-century Ukiyo-e prints to a modern animated film background. Diagram A draws two arrows showing: (1) crisp foreground foliage cropping + flat layered color planes in woodblock prints -> (2) European poster and Post-Impressionist adoption -> (3) digital animation staging moody depth through silhouetted foreground branches and flat color gradients. Diagram B connects the two images simply because 'both include dark tree leaves.' Why does Diagram A demonstrate tracing an influence chain? Answer with a single key word, number, tap, or card choice.",
-    "Examine two students' lineage diagrams linking 19th-century Ukiyo-e prints to a modern animated film background. Diagram A draws two arrows showing: (1) crisp foreground foliage cropping + flat layered color planes in woodblock prints -> (2) European poster and Post-Impressionist adoption -> (3) digital animation staging moody depth through silhouetted foreground branches and flat color gradients. Diagram B connects the two images simply because 'both include dark tree leaves.' Why does Diagram A demonstrate tracing an influence chain? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step visual lineage cards (older source tradition -> transitional bridge -> contemporary or later artwork), comparative detail callout strips, world art map, and arrow-connector notes on the desk, examine two students' lineage diagrams linking 19th-century Ukiyo-e prints to a modern animated film background. Diagram A draws two arrows showing: (1) crisp foreground foliage cropping + flat layered color planes in woodblock prints -> (2) European poster and Post-Impressionist adoption -> (3) digital animation staging moody depth through silhouetted foreground branches and flat color gradients. Diagram B connects the two images simply because 'both include dark tree leaves.' Why does Diagram A demonstrate tracing an influence chain? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-vary-rhythm-types-instruction", title: "Choose a visual rhythm: worked example",
     skillId: S_aivoArt7VaryRhythmTypes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-vary-rhythm-types","steps"],
@@ -1804,10 +1549,8 @@ const activities: Activity[] = [
   }, [
     "Visual rhythm creates a palpable sensation of movement across a still image by controlling how repeated shapes, lines, or colors return across space—much like tempo and beat in music. Artists intentionally choose among three distinct rhythm types to match their mood: regular rhythm repeats nearly identical elements at uniform intervals for steady, architectural order; alternating rhythm switches back and forth between two contrasting motifs (such as wide dark bars and narrow bright triangles) for lively pulse; progressive rhythm steadily transforms an element step by step—growing larger, turning steeper, shifting color, or tightening spacing—to build accelerating visual momentum. Follow the worked example step by step; replay or pause any part before continuing.",
     "Visual rhythm creates a palpable sensation of movement across a still image by controlling how repeated shapes, lines, or colors return across space—much like tempo and beat in music. Artists intentionally choose among three distinct rhythm types to match their mood: regular rhythm repeats nearly identical elements at uniform intervals for steady, architectural order; alternating rhythm switches back and forth between two contrasting motifs (such as wide dark bars and narrow bright triangles) for lively pulse; progressive rhythm steadily transforms an element step by step—growing larger, turning steeper, shifting color, or tightening spacing—to build accelerating visual momentum. Listen or read along; use a key word, tap, or card when ready.",
-    "Visual rhythm creates a palpable sensation of movement across a still image by controlling how repeated shapes, lines, or colors return across space—much like tempo and beat in music. Artists intentionally choose among three distinct rhythm types to match their mood: regular rhythm repeats nearly identical elements at uniform intervals for steady, architectural order; alternating rhythm switches back and forth between two contrasting motifs (such as wide dark bars and narrow bright triangles) for lively pulse; progressive rhythm steadily transforms an element step by step—growing larger, turning steeper, shifting color, or tightening spacing—to build accelerating visual momentum. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cut-paper geometric strips, relief stamps, ink pens, three-rhythm layout guide (Regular, Alternating, Progressive), and sketchbook thumbnails mirroring the lesson board while reading aloud; no response is required yet. Say: Visual rhythm creates a palpable sensation of movement across a still image by controlling how repeated shapes, lines, or colors return across space—much like tempo and beat in music. Artists intentionally choose among three distinct rhythm types to match their mood: regular rhythm repeats nearly identical elements at uniform intervals for steady, architectural order; alternating rhythm switches back and forth between two contrasting motifs (such as wide dark bars and narrow bright triangles) for lively pulse; progressive rhythm steadily transforms an element step by step—growing larger, turning steeper, shifting color, or tightening spacing—to build accelerating visual momentum.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-vary-rhythm-types-guided", title: "Choose a visual rhythm: guided practice",
     skillId: S_aivoArt7VaryRhythmTypes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-vary-rhythm-types","steps"],
@@ -1816,10 +1559,8 @@ const activities: Activity[] = [
   }, [
     "A printmaker designs an abstract composition of flying paper cranes where each successive crane across the diagonal grows slightly larger, tilts steeper upward, and brightens from cool slate blue to vivid orange. Which type of visual rhythm drives this accelerating sense of flight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A printmaker designs an abstract composition of flying paper cranes where each successive crane across the diagonal grows slightly larger, tilts steeper upward, and brightens from cool slate blue to vivid orange. Which type of visual rhythm drives this accelerating sense of flight? Answer with a single key word, number, tap, or card choice.",
-    "A printmaker designs an abstract composition of flying paper cranes where each successive crane across the diagonal grows slightly larger, tilts steeper upward, and brightens from cool slate blue to vivid orange. Which type of visual rhythm drives this accelerating sense of flight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cut-paper geometric strips, relief stamps, ink pens, three-rhythm layout guide (Regular, Alternating, Progressive), and sketchbook thumbnails on the desk, a printmaker designs an abstract composition of flying paper cranes where each successive crane across the diagonal grows slightly larger, tilts steeper upward, and brightens from cool slate blue to vivid orange. Which type of visual rhythm drives this accelerating sense of flight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-vary-rhythm-types-independent", title: "Choose a visual rhythm: independent check",
     skillId: S_aivoArt7VaryRhythmTypes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-vary-rhythm-types"],
@@ -1829,10 +1570,8 @@ const activities: Activity[] = [
   }, [
     "Looking along a classical stone aqueduct, identical semicircular arches repeat at exact, unwavering widths from left edge to right edge across the valley. What mood and rhythm category does this steady visual beat create? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking along a classical stone aqueduct, identical semicircular arches repeat at exact, unwavering widths from left edge to right edge across the valley. What mood and rhythm category does this steady visual beat create? Answer with a single key word, number, tap, or card choice.",
-    "Looking along a classical stone aqueduct, identical semicircular arches repeat at exact, unwavering widths from left edge to right edge across the valley. What mood and rhythm category does this steady visual beat create? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cut-paper geometric strips, relief stamps, ink pens, three-rhythm layout guide (Regular, Alternating, Progressive), and sketchbook thumbnails on the desk, looking along a classical stone aqueduct, identical semicircular arches repeat at exact, unwavering widths from left edge to right edge across the valley. What mood and rhythm category does this steady visual beat create? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-vary-rhythm-types-match", title: "Choose a visual rhythm: sort and match",
     skillId: S_aivoArt7VaryRhythmTypes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-7-vary-rhythm-types"],
@@ -1847,10 +1586,8 @@ const activities: Activity[] = [
   }, [
     "Match each repeating visual design to the rhythm type it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each repeating visual design to the rhythm type it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each repeating visual design to the rhythm type it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful cut-paper geometric strips, relief stamps, ink pens, three-rhythm layout guide (Regular, Alternating, Progressive), and sketchbook thumbnails on the desk, match each repeating visual design to the rhythm type it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-vary-rhythm-types-check", title: "Choose a visual rhythm: formative check",
     skillId: S_aivoArt7VaryRhythmTypes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-7-vary-rhythm-types","rubric-cards"],
@@ -1860,10 +1597,8 @@ const activities: Activity[] = [
   }, [
     "You want to design a cut-paper concert poster for a jazz percussion night that feels syncopated, lively, and back-and-forth without flying off one edge of the frame. Which rhythmic arrangement fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to design a cut-paper concert poster for a jazz percussion night that feels syncopated, lively, and back-and-forth without flying off one edge of the frame. Which rhythmic arrangement fits best? Answer with a single key word, number, tap, or card choice.",
-    "You want to design a cut-paper concert poster for a jazz percussion night that feels syncopated, lively, and back-and-forth without flying off one edge of the frame. Which rhythmic arrangement fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cut-paper geometric strips, relief stamps, ink pens, three-rhythm layout guide (Regular, Alternating, Progressive), and sketchbook thumbnails on the desk, you want to design a cut-paper concert poster for a jazz percussion night that feels syncopated, lively, and back-and-forth without flying off one edge of the frame. Which rhythmic arrangement fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-vary-rhythm-types-reteach", title: "Choose a visual rhythm: another way in",
     skillId: S_aivoArt7VaryRhythmTypes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-7-vary-rhythm-types","steps"],
@@ -1871,10 +1606,8 @@ const activities: Activity[] = [
   }, [
     "Hear visual rhythm with your eyes the way you clap along to music. Regular rhythm is a metronome: tick-tick-tick-tick—identical shapes marching at equal spacing. Alternating rhythm is a dance beat: clap-snap-clap-snap—two contrasting motifs trading places in steady dialogue. Progressive rhythm is a rising crescendo: soft-medium-louder-loudest—the same shape steadily growing, rotating, crowding closer, or shifting hue across the canvas. Choosing the right beat turns static repeated marks into directed visual energy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Hear visual rhythm with your eyes the way you clap along to music. Regular rhythm is a metronome: tick-tick-tick-tick—identical shapes marching at equal spacing. Alternating rhythm is a dance beat: clap-snap-clap-snap—two contrasting motifs trading places in steady dialogue. Progressive rhythm is a rising crescendo: soft-medium-louder-loudest—the same shape steadily growing, rotating, crowding closer, or shifting hue across the canvas. Choosing the right beat turns static repeated marks into directed visual energy. Listen or read along; use a key word, tap, or card when ready.",
-    "Hear visual rhythm with your eyes the way you clap along to music. Regular rhythm is a metronome: tick-tick-tick-tick—identical shapes marching at equal spacing. Alternating rhythm is a dance beat: clap-snap-clap-snap—two contrasting motifs trading places in steady dialogue. Progressive rhythm is a rising crescendo: soft-medium-louder-loudest—the same shape steadily growing, rotating, crowding closer, or shifting hue across the canvas. Choosing the right beat turns static repeated marks into directed visual energy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cut-paper geometric strips, relief stamps, ink pens, three-rhythm layout guide (Regular, Alternating, Progressive), and sketchbook thumbnails mirroring the lesson board while reading aloud; no response is required yet. Say: Hear visual rhythm with your eyes the way you clap along to music. Regular rhythm is a metronome: tick-tick-tick-tick—identical shapes marching at equal spacing. Alternating rhythm is a dance beat: clap-snap-clap-snap—two contrasting motifs trading places in steady dialogue. Progressive rhythm is a rising crescendo: soft-medium-louder-loudest—the same shape steadily growing, rotating, crowding closer, or shifting hue across the canvas. Choosing the right beat turns static repeated marks into directed visual energy.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-vary-rhythm-types-transfer", title: "Choose a visual rhythm: when designing a hallway textile banner",
     skillId: S_aivoArt7VaryRhythmTypes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g7-transfer","band:6-8"],
@@ -1885,10 +1618,8 @@ const activities: Activity[] = [
   }, [
     "The school's main stairwell climbs three flights upward, and your art team designs a vertical fabric banner hanging beside the steps to echo the upward climb. Which visual rhythm naturally pulls viewers' eyes upward along the stairwell? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The school's main stairwell climbs three flights upward, and your art team designs a vertical fabric banner hanging beside the steps to echo the upward climb. Which visual rhythm naturally pulls viewers' eyes upward along the stairwell? Answer with a single key word, number, tap, or card choice.",
-    "The school's main stairwell climbs three flights upward, and your art team designs a vertical fabric banner hanging beside the steps to echo the upward climb. Which visual rhythm naturally pulls viewers' eyes upward along the stairwell? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cut-paper geometric strips, relief stamps, ink pens, three-rhythm layout guide (Regular, Alternating, Progressive), and sketchbook thumbnails on the desk, the school's main stairwell climbs three flights upward, and your art team designs a vertical fabric banner hanging beside the steps to echo the upward climb. Which visual rhythm naturally pulls viewers' eyes upward along the stairwell? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
-  remActivity({
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g7-aivo-art-7-vary-rhythm-types-show", title: "Choose a visual rhythm: show what you know",
     skillId: S_aivoArt7VaryRhythmTypes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-7-vary-rhythm-types","rubric-cards","help-cards"],
@@ -1899,9 +1630,7 @@ const activities: Activity[] = [
   }, [
     "Compare three student relief-stamp strips created for the visual-rhythm unit: Strip 1 stamps the same square at exact one-inch gaps; Strip 2 cycles tall dark pillar -> low pale arch -> tall dark pillar -> low pale arch; Strip 3 steps a spinning fan from tight cramped dark wedges on the left to wide airy light wedges on the right. Which identification matches all three strips accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three student relief-stamp strips created for the visual-rhythm unit: Strip 1 stamps the same square at exact one-inch gaps; Strip 2 cycles tall dark pillar -> low pale arch -> tall dark pillar -> low pale arch; Strip 3 steps a spinning fan from tight cramped dark wedges on the left to wide airy light wedges on the right. Which identification matches all three strips accurately? Answer with a single key word, number, tap, or card choice.",
-    "Compare three student relief-stamp strips created for the visual-rhythm unit: Strip 1 stamps the same square at exact one-inch gaps; Strip 2 cycles tall dark pillar -> low pale arch -> tall dark pillar -> low pale arch; Strip 3 steps a spinning fan from tight cramped dark wedges on the left to wide airy light wedges on the right. Which identification matches all three strips accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cut-paper geometric strips, relief stamps, ink pens, three-rhythm layout guide (Regular, Alternating, Progressive), and sketchbook thumbnails on the desk, compare three student relief-stamp strips created for the visual-rhythm unit: Strip 1 stamps the same square at exact one-inch gaps; Strip 2 cycles tall dark pillar -> low pale arch -> tall dark pillar -> low pale arch; Strip 3 steps a spinning fan from tight cramped dark wedges on the left to wide airy light wedges on the right. Which identification matches all three strips accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g7"),
+  ], "6-8", "creative-arts-g7", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1921,7 +1650,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Creative Arts · Grade 7 · Skill Lessons · Fall 2026", "6-8", "earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent; landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade); digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet"),
+  levelAdaptations: remWaveLevelAdaptations("Creative Arts · Grade 7 · Skill Lessons · Fall 2026", "6-8", "earthenware clay, serrated scoring rib, slip cup, wooden modeling knife, canvas mat, damp cloth, and plastic slow-drying tent; landscape reference photographs, graphite pencils, ink pens, watercolor wash pan, and four-cue spatial checklist (overlap, scale, vertical placement, detail fade); digital layout canvas or graph paper mock-up, typography legibility scale chart, print-bleed and resolution guide (300 PPI print vs. 72–150 PPI screen), and viewing-distance test sheet", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

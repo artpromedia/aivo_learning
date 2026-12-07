@@ -20,7 +20,7 @@
  */
 import * as SecureStore from "@mobile/lib/secureSessionStorage";
 import { clearAvailabilityCache } from "@/lib/api/effective-availability";
-import { apiUrl, setAuthHeaderProvider, type AuthHeaders } from "@/lib/api/wire/base";
+import { apiUrl, setAuthHeaderProvider, setUnauthorizedHandler, type AuthHeaders } from "@/lib/api/wire/base";
 import type { Role } from "@mobile/shared";
 import { availableRolesFromToken, decodeJwtPayload } from "@mobile/jwt";
 import {
@@ -111,6 +111,17 @@ setAuthHeaderProvider((): AuthHeaders => {
     ? { Authorization: `Bearer ${accessToken}`, [ACTIVE_ROLE_HEADER]: activeRole }
     : { Authorization: `Bearer ${accessToken}` };
 });
+
+// RT-27: a 401 mid-session gets ONE single-flight refresh and one retry
+// (transport.ts). A terminal refresh clears the session as before.
+setUnauthorizedHandler(async () => (accessToken ? refreshAccessToken() : false));
+
+/** Epoch ms at which the current access token expires, or null. */
+export function accessTokenExpiresAt(): number | null {
+  if (!accessToken) return null;
+  const exp = decodeJwtPayload(accessToken)?.exp;
+  return typeof exp === "number" ? exp * 1000 : null;
+}
 
 /** The current bearer token if signed in (handy for 401 checks / debugging). */
 export function currentToken(): string | null {

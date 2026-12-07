@@ -1,5 +1,5 @@
 import * as React from "react";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
 const mockUseData = jest.fn();
 const mockSetScreen = jest.fn();
@@ -7,7 +7,10 @@ const mockSetDetail = jest.fn();
 const mockListHomework = jest.fn();
 const mockInviteParent = jest.fn();
 const mockNavigate = jest.fn();
-let mockRole: "parent" | "teacher" = "parent";
+const mockListLearners = jest.fn();
+const mockSetLearnerPin = jest.fn();
+const mockRememberFamily = jest.fn(async () => {});
+let mockRole: "parent" | "teacher" | "therapist" = "parent";
 let mockDetail = { kind: "learner", id: "learner-1", title: "Maya R." };
 jest.mock("@mobile/shared", () => ({
   ...jest.requireActual("@mobile/shared"),
@@ -15,8 +18,11 @@ jest.mock("@mobile/shared", () => ({
     ...jest.requireActual("@mobile/shared").api,
     listHomework: (...args: unknown[]) => mockListHomework(...args),
     inviteParent: (...args: unknown[]) => mockInviteParent(...args),
+    listLearnersForParent: (...args: unknown[]) => mockListLearners(...args),
+    setLearnerPin: (...args: unknown[]) => mockSetLearnerPin(...args),
   },
 }));
+jest.mock("@mobile/familyDevice", () => ({ rememberDeviceFamily: (...args: unknown[]) => mockRememberFamily(...(args as [])) }));
 
 jest.mock("@mobile/useData", () => ({ useData: (...args: unknown[]) => mockUseData(...args) }));
 jest.mock("@mobile/AppContext", () => ({
@@ -35,10 +41,16 @@ jest.mock("@mobile/AppContext", () => ({
 }));
 jest.mock("@mobile/i18n", () => ({
   useLocale: () => ({ locale: "en", layoutDirection: "ltr" }),
-  useTranslations: (namespace: string) => (key: string) =>
-    namespace === "mobileParent" && key === "common.unavailable"
-      ? "Unavailable"
-      : `${namespace}.${key}`,
+  // One translator per namespace, like the real hook: a fresh function per
+  // render would re-run effects that list `t` as a dependency forever.
+  useTranslations: (namespace: string) => {
+    const cache = (globalThis as { __ldT?: Map<string, (key: string) => string> }).__ldT ??= new Map();
+    if (!cache.has(namespace)) {
+      cache.set(namespace, (key: string) =>
+        namespace === "mobileParent" && key === "common.unavailable" ? "Unavailable" : `${namespace}.${key}`);
+    }
+    return cache.get(namespace)!;
+  },
 }));
 jest.mock("@mobile/components/OversightCard", () => ({ OversightCard: () => null }));
 jest.mock("@mobile/components/MeasurementParticipationCard", () => ({ MeasurementParticipationCard: () => null }));
@@ -169,4 +181,32 @@ test("E2E-02: a teacher's homework tab does not show the parent's Homework Helpe
   render(<LearnerDetail />);
   fireEvent.press(screen.getByTestId("learner-detail-tab-homework"));
   expect(screen.queryByTestId("learner-detail-helper-status")).toBeNull();
+});
+
+test.each([
+  ["parent", true],
+  ["therapist", true],
+  ["teacher", false],
+] as const)("RT-04: a %s sees (%s) the learner's recent Feelings check-ins on the overview", (role, shown) => {
+  mockRole = role;
+  mockUseData.mockImplementation((_load, _deps, initial) => ({
+    status: "success", reload,
+    data: initial === undefined ? { id: "learner-1", firstName: "Maya", lastName: "R.", status: "active" } : initial,
+  }));
+  render(<LearnerDetail />);
+  if (shown) expect(screen.getByTestId("learner-detail-feelings")).toBeTruthy();
+  else expect(screen.queryByTestId("learner-detail-feelings")).toBeNull();
+});
+
+test("RT-26: a parent can set or reset the learner's PIN from LearnerDetail with entry v2 off, and the picker memory refreshes", async () => {
+  mockListLearners.mockResolvedValue({ status: "success", data: [{ id: "learner-1", firstName: "Maya" }] });
+  mockSetLearnerPin.mockResolvedValue({ status: "success", data: { saved: true } });
+  render(<LearnerDetail />);
+  expect(screen.getByTestId("learner-detail-pin")).toBeTruthy();
+  fireEvent.press(screen.getByText("mobile.accountEntry.resetLearnerPin"));
+  await waitFor(() => expect(screen.getByTestId("auth-pin-key-1")).toBeTruthy());
+  for (const d of ["2", "4", "6", "8"]) fireEvent.press(screen.getByTestId(`auth-pin-key-${d}`));
+  fireEvent.press(screen.getByTestId("auth-pin-done"));
+  await waitFor(() => expect(mockSetLearnerPin).toHaveBeenCalledWith("learner-1", "2468"));
+  await waitFor(() => expect(mockRememberFamily).toHaveBeenCalledWith("parent-1"));
 });

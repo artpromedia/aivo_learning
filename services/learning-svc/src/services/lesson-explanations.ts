@@ -18,7 +18,8 @@
  * another tenant's session. No learner identity enters any key.
  */
 import { createHash } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
+import { and, eq, sql } from "drizzle-orm";
 import { lessonExplainerAssets, lessonSessionExplanationRequests } from "@aivo/db";
 import {
   canonicalCacheKeyInput,
@@ -30,16 +31,26 @@ import {
   explainerProfileClass,
   EXPANDED_EXPLAINER_SCHEMA_VERSION,
   type ExpandedExplainerDescriptor,
+  type ExpandedLessonSource,
   type ExplainerRenderInfo,
   type ExplainerRendition,
   type ExplanationPurpose,
 } from "@aivo/lesson-media";
-import { explanationExtensionFor, type Lesson, type RenderProfile } from "@aivo/lesson-shell";
+import { explanationExtensionFor, type RenderProfile } from "@aivo/lesson-shell";
 import { explanationExtensionPayload } from "./content-review/registry.js";
 import { effectiveReviewStatus } from "./content-review/status.js";
 import { stableDigest } from "../lib/learning-experience.js";
 import { lessonExplainerMode, safeExplainerProfile } from "./lesson-explainer.js";
-import { renderStateForAsset, requestExplainerRender, type RenderRequestOutcome } from "./explainer-render-jobs.js";
+import { readVerifiedOverviewExtension } from "./lesson-overview-extensions.js";
+import { isVideoRendition, videoModelKilled } from "./lesson-video-clip-policy.js";
+import {
+  renderAttemptLimit,
+  renderRetryDelayMs,
+  renderStateForAsset,
+  requestExplainerRender,
+  scaledRenderJobTimeoutMs,
+  type RenderRequestOutcome,
+} from "./explainer-render-jobs.js";
 
 type EnvSource = Record<string, string | undefined>;
 
@@ -81,13 +92,21 @@ export async function mediaForAsset(
   const state = await renderStateForAsset(db, args.assetId);
   if (!state.job) return { render: { status: "not_requested", pending: false, narration: null }, playbackMode: "storyboard_client_tts" };
   const env = args.env ?? process.env;
-  const timeoutMsRaw = Number(env.EXPLAINER_RENDER_JOB_TIMEOUT_MS);
-  const timeoutMs = Number.isFinite(timeoutMsRaw) && timeoutMsRaw > 0 ? timeoutMsRaw : 300_000;
+  const attemptTimeoutMs = scaledRenderJobTimeoutMs(
+    state.job.durationMs,
+    Number(env.EXPLAINER_RENDER_JOB_TIMEOUT_MS),
+    Number(env.EXPLAINER_RENDER_JOB_TIMEOUT_CAP_MS),
+  );
+  const maxAttempts = renderAttemptLimit(state.job.maxAttempts, Number(env.EXPLAINER_RENDER_MAX_ATTEMPTS));
+  const retries = maxAttempts - 1;
+  // Bound the total pending window while allowing the timed-out job to retry
+  // after backoff. The last possible retry gives an upper bound for each delay.
+  const pendingTimeoutMs = maxAttempts * attemptTimeoutMs + retries * renderRetryDelayMs(retries);
   const nowMs = (args.now ?? new Date()).getTime();
   const isInFlight = ["queued", "running", "quality_check"].includes(state.job.status);
-  const startedOrQueued = state.job.startedAt ?? state.job.queuedAt;
-  const elapsedMs = startedOrQueued ? nowMs - new Date(startedOrQueued).getTime() : 0;
-  const timedOut = isInFlight && elapsedMs > timeoutMs;
+  const queuedOrStarted = state.job.queuedAt ?? state.job.startedAt;
+  const elapsedMs = queuedOrStarted ? nowMs - new Date(queuedOrStarted).getTime() : 0;
+  const timedOut = isInFlight && elapsedMs >= pendingTimeoutMs;
 
   if (timedOut) {
     return {
@@ -122,6 +141,13 @@ export async function mediaForAsset(
         : {}),
     };
   }
+  const containsGeneratedClips = state.job.containsGeneratedClips;
+  if (containsGeneratedClips && videoModelKilled(env)) {
+    return {
+      render: { status: "not_requested", pending: false, reasonCode: "video_model_kill_switch", narration: null },
+      playbackMode: "storyboard_client_tts",
+    };
+  }
   const media: ExplainerRendition[] = state.renditions
     .filter((r) => !r.expiresAt || new Date(r.expiresAt).getTime() > nowMs)
     .map((r) => ({
@@ -135,6 +161,7 @@ export async function mediaForAsset(
       contentType: r.contentType,
       ...(r.durationMs ? { durationMs: r.durationMs } : {}),
       language: r.language,
+      containsGeneratedClips: isVideoRendition(r.kind) && containsGeneratedClips,
     }));
   return media.length > 0
     ? { render: { status: "ready", pending: false, narration: "synthetic_voice" }, media, playbackMode: "encoded_video" }
@@ -170,10 +197,12 @@ export interface EnsureExpandedArgs {
   tenantId: string;
   learnerId: string;
   lessonSessionId: string;
-  lesson: Lesson;
+  lesson: ExpandedLessonSource;
   lessonTemplateId: string;
   lessonVersion: number;
   lessonContentHash: string;
+  overviewLevel?: OverviewLevelInput | null;
+  locale?: string;
   renderProfile: RenderProfile;
   pacing: "slow" | "moderate" | "fast";
   tutor: { slug: string; name: string; emoji: string };
@@ -187,6 +216,8 @@ export interface EnsureExpandedArgs {
   env?: EnvSource;
   log: { warn: (o: unknown, m: string) => void };
 }
+
+type ExtensionReview = NonNullable<ExpandedExplainerDescriptor["extensionReview"]>;
 
 function descriptorBase(args: EnsureExpandedArgs, format: "expanded" | "targeted") {
   return {
@@ -206,6 +237,8 @@ async function upsertRequest(
   values: { format: string; status: string; reasonCode: string | null; assetId: string | null; narratedStepIds: string[] },
 ) {
   const focus = args.focusStepId ?? "";
+  const bindingChanged = sql`${lessonSessionExplanationRequests.assetId} IS DISTINCT FROM excluded.asset_id
+    OR ${lessonSessionExplanationRequests.lessonContentHash} IS DISTINCT FROM excluded.lesson_content_hash`;
   await db
     .insert(lessonSessionExplanationRequests)
     .values({
@@ -231,6 +264,11 @@ async function upsertRequest(
         assetId: values.assetId,
         lessonContentHash: args.lessonContentHash,
         narratedStepIds: values.narratedStepIds,
+        playbackState: sql`CASE WHEN ${bindingChanged} THEN 'not_started' ELSE ${lessonSessionExplanationRequests.playbackState} END`,
+        progressMs: sql`CASE WHEN ${bindingChanged} THEN NULL ELSE ${lessonSessionExplanationRequests.progressMs} END`,
+        completedAt: sql`CASE WHEN ${bindingChanged} THEN NULL ELSE ${lessonSessionExplanationRequests.completedAt} END`,
+        skippedAt: sql`CASE WHEN ${bindingChanged} THEN NULL ELSE ${lessonSessionExplanationRequests.skippedAt} END`,
+        exposureAppliedAt: sql`CASE WHEN ${bindingChanged} THEN NULL ELSE ${lessonSessionExplanationRequests.exposureAppliedAt} END`,
         updatedAt: new Date(),
       },
     });
@@ -240,6 +278,7 @@ async function upsertRequest(
     .where(
       and(
         eq(lessonSessionExplanationRequests.lessonSessionId, args.lessonSessionId),
+        eq(lessonSessionExplanationRequests.tenantId, args.tenantId),
         eq(lessonSessionExplanationRequests.purpose, args.purpose),
         eq(lessonSessionExplanationRequests.focusStepId, focus),
       ),
@@ -256,26 +295,47 @@ function playbackOf(row: any): ExpandedExplainerDescriptor["playback"] {
   };
 }
 
-/**
- * Compose-or-reuse the requested explanation and bind it to the session.
- * Returns the descriptor and the keyed lesson items it narrates (the caller
- * applies them to the session's durable exposure ledger before returning).
- */
-export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArgs): Promise<ExpandedExplainerDescriptor> {
+export type ExpandedExplanationAssetInput = Omit<EnsureExpandedArgs, "tenantId" | "learnerId" | "lessonSessionId">;
+
+type ExpandedExplanationAssetResult =
+  | {
+      status: "ready";
+      asset: typeof lessonExplainerAssets.$inferSelect;
+      script: ReturnType<typeof expandedExplainerScriptSchema.parse>;
+      extensionReview: ExtensionReview | null;
+    }
+  | {
+      status: "not_applicable" | "unavailable";
+      reasonCode: string;
+      extensionReview: ExtensionReview | null;
+    };
+
+/** Compose or reuse a lesson-cell asset without writing a learner session. */
+export async function ensureExpandedExplanationAsset(
+  db: any,
+  args: ExpandedExplanationAssetInput,
+): Promise<ExpandedExplanationAssetResult> {
   const env = args.env ?? process.env;
   const format: "expanded" | "targeted" = args.purpose === "reteach" ? "targeted" : "expanded";
-  const base = descriptorBase(args, format);
+  const locale = args.locale ?? "en";
+  if (!/^en(?:-|$)/i.test(locale)) {
+    return { status: "not_applicable", reasonCode: "language_unsupported", extensionReview: null };
+  }
   const profile = safeExplainerProfile({
     renderProfile: args.renderProfile,
     pacing: args.pacing,
-    locale: "en",
+    locale,
     tutorSlug: args.tutor.slug,
     accessibility: { audioDescriptionPreferred: args.audioDescriptionPreferred },
   });
 
   // Reviewed extension (draft only where policy allows).
   const authored = explanationExtensionFor(args.lessonTemplateId, args.lessonVersion);
-  let extension = null as null | { source: Parameters<typeof composeExpandedExplainerScript>[0]["extension"]; review: "reviewed" | "draft_pending_review"; digest: string };
+  let extension: {
+    source: NonNullable<Parameters<typeof composeExpandedExplainerScript>[0]["extension"]>;
+    review: ExtensionReview;
+    digest: string;
+  } | null = null;
   if (authored) {
     const digest = stableDigest(explanationExtensionPayload(authored));
     let review: "reviewed" | "draft_pending_review" = "draft_pending_review";
@@ -291,12 +351,34 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
         digest,
       };
     }
+  } else if (args.purpose === "preview" && args.overviewLevel) {
+    const generated = await readVerifiedOverviewExtension(db, {
+      lessonContentHash: args.lessonContentHash, overviewLevel: args.overviewLevel, locale,
+    }, env);
+    if (generated) {
+      const digest = stableDigest(generated);
+      extension = {
+        source: {
+          extensionId: generated.extension_id, digest, ideas: generated.ideas,
+          workedExamples: generated.worked_examples, misconceptions: generated.misconceptions,
+          connections: generated.connections,
+        },
+        review: "verified_generated",
+        digest,
+      };
+    }
   }
 
   const exposureKey = args.purpose === "recap" ? [...args.alreadyExposedStepIds].sort().join(",") : "";
-  const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile));
+  const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile, args.overviewLevel));
   const cacheKey = sha256Hex(
-    canonicalCacheKeyInput({ lessonContentHash: args.lessonContentHash, profileFingerprint: fingerprint, locale: profile.locale, tutorSlug: profile.tutorSlug }) +
+    canonicalCacheKeyInput({
+      lessonContentHash: args.lessonContentHash,
+      profileFingerprint: fingerprint,
+      locale: profile.locale,
+      tutorSlug: profile.tutorSlug,
+      overviewLevel: args.overviewLevel,
+    }) +
       `|${EXPANDED_EXPLAINER_SCHEMA_VERSION}|${format}|${args.purpose}|focus:${args.focusStepId ?? ""}|exposed:${exposureKey}|ext:${extension?.digest ?? "none"}|scope:${args.contentScope}`,
   );
 
@@ -308,6 +390,7 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
         purpose: args.purpose,
         lesson: args.lesson as never,
         profile,
+        overviewLevel: args.overviewLevel,
         tutor: args.tutor,
         lessonTemplateId: args.lessonTemplateId,
         lessonVersion: args.lessonVersion,
@@ -319,8 +402,7 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
     } catch (err) {
       const notApplicable = err instanceof ExpandedNotApplicable;
       const reason = notApplicable ? err.reason : err instanceof ExplainerComposeError ? err.reason : "compose_failed";
-      const row = await upsertRequest(db, args, { format, status: notApplicable ? "not_applicable" : "unavailable", reasonCode: reason, assetId: null, narratedStepIds: [] });
-      return { ...base, status: notApplicable ? "not_applicable" : "unavailable", reasonCode: reason, extensionReview: extension?.review ?? null, playback: playbackOf(row) };
+      return { status: notApplicable ? "not_applicable" : "unavailable", reasonCode: reason, extensionReview: extension?.review ?? null };
     }
     await db
       .insert(lessonExplainerAssets)
@@ -341,7 +423,13 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
         source: "deterministic",
         composerVersion: script.composerVersion,
         profileClass: explainerProfileClass(profile),
-        qualityGateResult: { schemaValid: true, learnerSafeCopy: true, durationMs: script.totalDurationMs, sections: script.sections.length, narratedStepIds: script.narratedStepIds },
+        qualityGateResult: {
+          schemaValid: true, learnerSafeCopy: true, durationMs: script.totalDurationMs,
+          sections: script.sections.length, narratedStepIds: script.narratedStepIds,
+          ...(extension?.review === "verified_generated" ? {
+            generatedOverviewCell: { lessonContentHash: args.lessonContentHash, overviewLevel: args.overviewLevel, locale },
+          } : {}),
+        },
         format,
         purpose: args.purpose,
         contentScope: args.contentScope,
@@ -352,15 +440,31 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
     [asset] = await db.select().from(lessonExplainerAssets).where(eq(lessonExplainerAssets.cacheKey, cacheKey));
   }
   if (!asset || asset.status !== "active") {
-    const row = await upsertRequest(db, args, { format, status: "unavailable", reasonCode: "asset_retired", assetId: null, narratedStepIds: [] });
-    return { ...base, status: "unavailable", reasonCode: "asset_retired", playback: playbackOf(row) };
+    return { status: "unavailable", reasonCode: "asset_retired", extensionReview: null };
   }
   const parsed = expandedExplainerScriptSchema.safeParse(asset.storyboard);
   if (!parsed.success) {
-    const row = await upsertRequest(db, args, { format, status: "unavailable", reasonCode: "schema_invalid", assetId: null, narratedStepIds: [] });
-    return { ...base, status: "unavailable", reasonCode: "schema_invalid", playback: playbackOf(row) };
+    return { status: "unavailable", reasonCode: "schema_invalid", extensionReview: null };
   }
-  const script = parsed.data;
+  return { status: "ready", asset, script: parsed.data, extensionReview: extension?.review ?? null };
+}
+
+/**
+ * Bind a prepared asset to a session with independent playback and exposure
+ * ledgers. Session preparation never calls an overview text model.
+ */
+export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArgs): Promise<ExpandedExplainerDescriptor> {
+  const { env = process.env } = args;
+  const format = args.purpose === "reteach" ? "targeted" : "expanded";
+  const base = descriptorBase(args, format);
+  const composed = await ensureExpandedExplanationAsset(db, args);
+  if (composed.status !== "ready") {
+    const row = await upsertRequest(db, args, {
+      format, status: composed.status, reasonCode: composed.reasonCode, assetId: null, narratedStepIds: [],
+    });
+    return { ...base, ...composed, playback: playbackOf(row) };
+  }
+  const { asset, script, extensionReview } = composed;
   const row = await upsertRequest(db, args, { format, status: "ready", reasonCode: null, assetId: asset.id, narratedStepIds: script.narratedStepIds });
   const media = await renderInfoFor(db, { lessonSessionId: args.lessonSessionId, assetId: asset.id, tenantId: args.tenantId, request: true, env });
   return {
@@ -373,7 +477,7 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
     transcript: script.transcript,
     keyIdeas: script.keyIdeas,
     language: script.locale,
-    extensionReview: asset.extensionId ? (extension?.review ?? "draft_pending_review") : null,
+    extensionReview,
     narratedStepIds: script.narratedStepIds,
     ...media,
     playback: playbackOf(row),
@@ -381,9 +485,21 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
 }
 
 /** Read the session's current request for a purpose (resume / poll for render). */
+export function expandedExplanationOffer(
+  descriptor: ExpandedExplainerDescriptor,
+): ExpandedExplainerDescriptor {
+  if (!descriptor.narratedStepIds?.length) return descriptor;
+  const { script: _script, transcript: _transcript, keyIdeas: _keyIdeas, media: _media,
+    narratedStepIds: _narratedStepIds, sections: _sections, ...offer } = descriptor;
+  return { ...offer, requiresRequest: true };
+}
+
 export async function getExpandedExplanation(
   db: any,
-  args: { lessonSessionId: string; tenantId: string; purpose: ExplanationPurpose; focusStepId: string | null; env?: EnvSource },
+  args: {
+    lessonSessionId: string; tenantId: string; purpose: ExplanationPurpose;
+    focusStepId: string | null; env?: EnvSource; offerOnly?: boolean;
+  },
 ): Promise<ExpandedExplainerDescriptor | null> {
   const [row] = await db
     .select()
@@ -391,6 +507,7 @@ export async function getExpandedExplanation(
     .where(
       and(
         eq(lessonSessionExplanationRequests.lessonSessionId, args.lessonSessionId),
+        eq(lessonSessionExplanationRequests.tenantId, args.tenantId),
         eq(lessonSessionExplanationRequests.purpose, args.purpose),
         eq(lessonSessionExplanationRequests.focusStepId, args.focusStepId ?? ""),
       ),
@@ -410,16 +527,35 @@ export async function getExpandedExplanation(
   }
   const [asset] = await db.select().from(lessonExplainerAssets).where(eq(lessonExplainerAssets.id, row.assetId));
   const parsed = asset && asset.status === "active" ? expandedExplainerScriptSchema.safeParse(asset.storyboard) : null;
-  if (!asset || !parsed?.success) {
+  if (!asset || !parsed?.success || asset.lessonContentHash !== row.lessonContentHash
+      || (asset.contentScope !== "global" && asset.contentScope !== `tenant:${args.tenantId}`)) {
     return { ...base, lessonTemplateId: asset?.lessonTemplateId ?? "", lessonVersion: asset?.lessonVersion ?? 0, status: "unavailable", reasonCode: "asset_retired" };
   }
   const script = parsed.data;
-  const media = await renderInfoFor(db, { lessonSessionId: args.lessonSessionId, assetId: asset.id, tenantId: args.tenantId, request: false, env: args.env });
-  let extensionReview: "reviewed" | "draft_pending_review" | null = null;
-  if (asset.extensionId) {
-    extensionReview = await effectiveReviewStatus(db, "explanation_extension", asset.extensionId).catch(() => "draft_pending_review" as const);
+  const needsExposure = script.narratedStepIds.length > 0 && !row.exposureAppliedAt;
+  if (needsExposure && !args.offerOnly) {
+    return { ...base, lessonTemplateId: asset.lessonTemplateId, lessonVersion: asset.lessonVersion, status: "unavailable", reasonCode: "exposure_pending" };
   }
-  return {
+  const media = await renderInfoFor(db, { lessonSessionId: args.lessonSessionId, assetId: asset.id, tenantId: args.tenantId, request: false, env: args.env });
+  let extensionReview: ExtensionReview | null = null;
+  if (asset.extensionId) {
+    const generatedCell = (asset.qualityGateResult as {
+      generatedOverviewCell?: Parameters<typeof readVerifiedOverviewExtension>[1];
+    } | null)?.generatedOverviewCell;
+    if (generatedCell) {
+      const extension = await readVerifiedOverviewExtension(db, generatedCell, args.env);
+      if (!extension || extension.extension_id !== asset.extensionId || stableDigest(extension) !== asset.extensionDigest) {
+        return { ...base, lessonTemplateId: asset.lessonTemplateId, lessonVersion: asset.lessonVersion, status: "unavailable", reasonCode: "extension_unverified" };
+      }
+      extensionReview = "verified_generated";
+    } else {
+      extensionReview = await effectiveReviewStatus(db, "explanation_extension", asset.extensionId).catch(() => "draft_pending_review" as const);
+      if (!draftExplanationDecision(extensionReview, args.env).serve) {
+        return { ...base, lessonTemplateId: asset.lessonTemplateId, lessonVersion: asset.lessonVersion, status: "unavailable", reasonCode: "extension_unreviewed" };
+      }
+    }
+  }
+  const descriptor: ExpandedExplainerDescriptor = {
     ...base,
     lessonTemplateId: asset.lessonTemplateId,
     lessonVersion: asset.lessonVersion,
@@ -435,6 +571,7 @@ export async function getExpandedExplanation(
     narratedStepIds: script.narratedStepIds,
     ...media,
   };
+  return needsExposure ? expandedExplanationOffer(descriptor) : descriptor;
 }
 
 const LEDGER_TYPES: Record<string, "played" | "progress" | "completed" | "skipped" | "replayed"> = {

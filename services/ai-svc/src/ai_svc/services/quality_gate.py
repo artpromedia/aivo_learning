@@ -8,6 +8,8 @@ from pathlib import Path
 
 from ai_svc.contracts.teaching_contract import normalize_exact_grade
 
+from .generation_support import check_generation_support
+
 logger = logging.getLogger("ai-svc.quality_gate")
 
 UNSAFE_PATTERN_CATEGORIES: dict[str, list[str]] = {
@@ -167,6 +169,8 @@ def run_quality_gate(
     accommodations: list[str] | None = None,
     *,
     access_plan: dict | None = None,
+    support_context: object = None,
+    lesson_objective: str | None = None,
     tutor_sku: str | None = None,
     model_used: str | None = None,
     learner_id: str | None = None,
@@ -187,13 +191,15 @@ def run_quality_gate(
 
     compliance_result = _gate_compliance(
         content,
-        functioning_level,
         sensory_profile,
         accommodations,
         access_plan=access_plan,
     )
     gates.append(compliance_result)
 
+    gates.extend(
+        check_generation_support(content, support_context, lesson_objective=lesson_objective)
+    )
     passed = all(g["passed"] for g in gates)
     score = sum(g["score"] for g in gates) / len(gates)
 
@@ -562,21 +568,12 @@ def _check_choice_count(content: str, max_choices: int) -> tuple[list[str], bool
 
 def _gate_compliance(
     content: str,
-    functioning_level: str,
     sensory_profile: dict | None,
     accommodations: list[str] | None,
     access_plan: dict | None = None,
 ) -> dict:
     issues = []
     unenforceable: list[dict] = []
-
-    if functioning_level in ("LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"):
-        if len(content) > 2000:
-            issues.append("Content too long for low-functioning level")
-        sentences = re.split(r"[.!?]+", content)
-        long_sentences = [s for s in sentences if len(s.split()) > 10]
-        if len(long_sentences) > 3:
-            issues.append("Too many long sentences for this functioning level")
 
     if sensory_profile:
         visual = sensory_profile.get("visual", "typical")

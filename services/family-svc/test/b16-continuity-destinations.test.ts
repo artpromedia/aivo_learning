@@ -32,6 +32,7 @@
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 import type { ContinuityTransport } from "../src/services/continuity/transport.js";
 
@@ -312,7 +313,10 @@ test("B16-1 privacy assertions allow UUID digits but reject nested capacity and 
 
 test("B16-1 destination lookup lists linkable tenants only, display fields only, paginated and validated", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const w = await seedWorld(db, { learnerId: "00000420-0000-4000-8000-000000000001" });
+  // An id holding the digits 420 proves the capacity check tells id digits
+  // from a leaked capacity of 420. The rest is random so the suite can run
+  // again on the same database (a fixed id collided with the last run's row).
+  const w = await seedWorld(db, { learnerId: `00000420-${randomUUID().slice(9)}` });
 
   const res = await lookup(app, w.parent.jwt, { learnerId: w.learner.id, q: w.token });
   assert.equal(res.statusCode, 200, res.body);

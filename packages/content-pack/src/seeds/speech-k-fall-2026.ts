@@ -16,7 +16,7 @@
  * out the story steps with real paper and paint).
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const S_MOUTH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 100'><path d='M15 50 q45 -32 90 0 q-45 32 -90 0 Z' fill='#d9534f' stroke='#8a2f2d' stroke-width='2'/><rect x='33' y='41' width='54' height='8' fill='#fff' stroke='#999'/><rect x='33' y='51' width='54' height='8' fill='#fff' stroke='#999'/><line x1='46' y1='41' x2='46' y2='59' stroke='#bbb'/><line x1='60' y1='41' x2='60' y2='59' stroke='#bbb'/><line x1='74' y1='41' x2='74' y2='59' stroke='#bbb'/><path d='M108 50 h14' stroke='#336699' stroke-width='3'/><polygon points='126,50 118,45 118,55' fill='#336699'/><text x='102' y='36' font-size='12' fill='#336699'>sss</text></svg>`;
 const F_MOUTH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 100'><path d='M15 46 q45 -28 90 0 q-45 40 -90 0 Z' fill='#d9534f' stroke='#8a2f2d' stroke-width='2'/><rect x='36' y='39' width='48' height='13' fill='#fff' stroke='#999'/><line x1='48' y1='39' x2='48' y2='52' stroke='#bbb'/><line x1='60' y1='39' x2='60' y2='52' stroke='#bbb'/><line x1='72' y1='39' x2='72' y2='52' stroke='#bbb'/><path d='M36 52 q24 16 48 0' fill='#e8836f' stroke='#8a2f2d' stroke-width='2'/><path d='M104 58 l16 10' stroke='#336699' stroke-width='3'/><polygon points='123,71 112,69 117,61' fill='#336699'/><text x='102' y='48' font-size='12' fill='#336699'>fff</text></svg>`;
@@ -771,7 +771,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const speechKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const speechKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

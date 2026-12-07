@@ -311,6 +311,44 @@ export const GOAL_PROGRESS_STATUSES = [
 ] as const;
 export type GoalProgressStatus = (typeof GOAL_PROGRESS_STATUSES)[number];
 
+/**
+ * Closed decision-rule vocabulary (TM1). These are the only rule kinds the
+ * iep-svc progress calculator evaluates; a new or changed plan must use one.
+ */
+export const DECISION_RULE_KINDS = [
+  "consecutive_vs_aimline",
+  "trend_vs_aimline",
+  "mastery_criterion",
+  "gas_scale",
+] as const;
+export type DecisionRuleKind = (typeof DECISION_RULE_KINDS)[number];
+
+/**
+ * Legacy names older web forms stored. Signed versions are never rewritten:
+ * an alias reads as its canonical rule; a name with no faithful canonical
+ * equivalent asks the case manager to choose one.
+ */
+export const LEGACY_DECISION_RULE_ALIASES = {
+  three_consecutive_below_aimline: { kind: "consecutive_vs_aimline", params: { consecutive: 3 } },
+  three_consecutive_above_aimline: { kind: "consecutive_vs_aimline", params: { consecutive: 3 } },
+} as const satisfies Record<string, { kind: DecisionRuleKind; params: Record<string, number> }>;
+
+export const LEGACY_DECISION_RULES_NEEDING_CHOICE = ["four_point_trend", "custom"] as const;
+export type LegacyDecisionRuleKind =
+  | keyof typeof LEGACY_DECISION_RULE_ALIASES
+  | (typeof LEGACY_DECISION_RULES_NEEDING_CHOICE)[number];
+
+export function isDecisionRuleKind(kind: string): kind is DecisionRuleKind {
+  return (DECISION_RULE_KINDS as readonly string[]).includes(kind);
+}
+
+export function isLegacyDecisionRuleKind(kind: string): kind is LegacyDecisionRuleKind {
+  return (
+    Object.prototype.hasOwnProperty.call(LEGACY_DECISION_RULE_ALIASES, kind) ||
+    (LEGACY_DECISION_RULES_NEEDING_CHOICE as readonly string[]).includes(kind)
+  );
+}
+
 /* ---------------------- Recommendations & decisions -------------------- */
 
 export const RECOMMENDATION_MATERIALITY = ["material", "minor"] as const;
@@ -436,8 +474,17 @@ export const TRANSLATION_STATES = [
   "pending",
   "machine_translated",
   "human_reviewed",
+  /** The team recorded why translation is clearly not feasible (34 CFR 300.503(c)); needs a reason, recorder and time (DB-15). */
+  "not_feasible",
 ] as const;
 export type TranslationState = (typeof TRANSLATION_STATES)[number];
+
+/**
+ * DV10: the kind of support plan a `sped_iep_plans` row is (DB-09, 0484).
+ * A stored plan never changes type; a 504 plan that becomes an IEP is a new plan.
+ */
+export const PLAN_TYPES = ["iep", "section_504", "mtss_tier2", "mtss_tier3"] as const;
+export type PlanType = (typeof PLAN_TYPES)[number];
 
 /* ------------------------- Service delivery ---------------------------- */
 
@@ -539,3 +586,34 @@ export const AGENT_REASON_CODES = [
   "RC-HUMAN-DECISION-REQUIRED",
 ] as const;
 export type AgentReasonCode = (typeof AGENT_REASON_CODES)[number];
+
+/**
+ * DV11 (TM7, DB-13): topics on the daily home-school sheet. Each entry is one
+ * topic and a short free-text note; the sheet is a two-way log between the
+ * classroom and home, never a diagnosis or a behavior-function record.
+ */
+export const DAILY_SHEET_TOPICS = [
+  "communication",
+  "mood",
+  "meals",
+  "sleep",
+  "toileting",
+  "health",
+  "activities",
+  "successes",
+  "for_tomorrow",
+  "note",
+] as const;
+export type DailySheetTopic = (typeof DAILY_SHEET_TOPICS)[number];
+
+export interface DailySheetEntry {
+  topic: DailySheetTopic;
+  text: string;
+}
+
+/**
+ * DV11 (TM5, DB-12): a provider assignment's discipline. Set only when an
+ * adult confirms it; never guessed from free-text specialty.
+ */
+export const PROVIDER_DISCIPLINES = ["slp", "ot", "pt", "bcba", "school_psychologist", "tvi", "tdhh", "counselor"] as const;
+export type ProviderDiscipline = (typeof PROVIDER_DISCIPLINES)[number];

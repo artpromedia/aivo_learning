@@ -13,6 +13,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { GradientButton } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 import { MIN_TARGET, useFlowColumnWidth } from "../accessibility/a11y";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 export interface ScaffoldProps {
   children: React.ReactNode;
@@ -70,7 +71,7 @@ export function ActivationScaffold(p: ScaffoldProps) {
                 pressed && { opacity: 0.8 },
               ]}
             >
-              <Text style={{ fontSize: 18, color: C.ink }}>‹</Text>
+              <Text style={{ fontSize: 18, color: C.ink }}><DirArrow dir="back" variant="chevron" /></Text>
             </Pressable>
           ) : null}
           {p.progress ? (

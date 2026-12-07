@@ -9,16 +9,16 @@
  * SLP scoring has no real ASR wired yet and this surface captures no audio to send one — recording
  * a trial honestly refuses instead of fabricating a score (see `scoringAvailable` and PORT-NOTES).
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gte } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { type Actor, isReadScopedRole } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
-import { publish } from "../../events/bus";
-import { EVENTS } from "../../events/types";
+import { readingItemFor, type ReadingLevel } from "./reading-sequence";
+import { getReadingMasteryRecheck } from "./recheck";
 import { PHONEMES, CUEING_LEVELS, targetForProgress, phonemeByTarget, MASTERY_CRITERION, MASTERY_TRIALS, type CueLevel, type ErrorType } from "./phonemes";
-import type { SpecialNeedsData, DyslexiaSession, SlpSession, EfPlan, SelCheckin, EfStep } from "@/lib/contracts/types";
+import type { SpecialNeedsData, DyslexiaSession, SlpSession, EfPlan, SelCheckin, EfStep, SelEmotionCode, SelCheckinEntry } from "@/lib/contracts/types";
 
 /** Learner participates in their OWN session; read-scoped roles use guardianIds; staff/admin tenant-scoped. */
 export async function canParticipate(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
@@ -36,35 +36,43 @@ const VAKT = [
   { icon: "🧱", label: "Build", mode: "tap to blend" },
 ];
 const DYS_ADAPTS = [
-  { level: "L1–L2", detail: "1 sound, large boxes, audio-first", current: false },
-  { level: "L3 (now)", detail: "3 sounds, blend prompt", current: true },
-  { level: "L4–L5", detail: "Multisyllable, timed fluency", current: false },
+  { level: "L1–L2", detail: "1 sound, large boxes, audio-first", levels: ["L1", "L2"] },
+  { level: "L3", detail: "3 sounds, blend prompt", levels: ["L3"] },
+  { level: "L4–L5", detail: "Multisyllable, timed fluency", levels: ["L4", "L5"] },
 ];
 const readingMastery = (levels: unknown): number => {
   const m = (levels ?? {}) as Record<string, number>;
   return Math.round((typeof m.reading === "number" ? m.reading : 0) * 100);
 };
 
+/** Correct practice taps the learner has made (audit rows; RT-04 never writes mastery for them). */
+async function readingPracticeCount(db: Db, actor: Actor, learnerId: string): Promise<number> {
+  const rows = await db.select({ details: s.auditEvents.details }).from(s.auditEvents)
+    .where(and(eq(s.auditEvents.tenantId, actor.tenantId), eq(s.auditEvents.action, "dyslexia_attempt"), eq(s.auditEvents.subjectId, learnerId)));
+  return rows.filter((r) => (r.details as { correct?: unknown } | null)?.correct === true).length;
+}
+
 async function dyslexiaSession(db: Db, actor: Actor, learnerId: string): Promise<DyslexiaSession> {
   const [state] = await db.select().from(s.brainStates).where(and(eq(s.brainStates.tenantId, actor.tenantId), eq(s.brainStates.learnerId, learnerId)));
   const pct = readingMastery(state?.masteryLevels);
+  const item = readingItemFor(await readingPracticeCount(db, actor, learnerId));
+  const level: ReadingLevel = item.level;
   return {
-    skillLabel: "Reading · Orton-Gillingham L3", sound: "/sh/", word: "ship", letters: ["sh", "i", "p"],
-    vakt: VAKT, masteryPct: pct, gate: DYS_GATE, gateReached: pct >= DYS_GATE, adapts: DYS_ADAPTS,
+    skillLabel: `Reading · Orton-Gillingham ${level}`, skillCode: "reading_og", level,
+    sound: item.sound, word: item.word, letters: [...item.letters],
+    vakt: VAKT, masteryPct: pct, gate: DYS_GATE, gateReached: pct >= DYS_GATE,
+    adapts: DYS_ADAPTS.map((a) => ({ level: a.level, detail: a.detail, current: a.levels.includes(level) })),
   };
 }
 
+/**
+ * RT-04: a learner's own "Got it" is practice, never mastery. An attempt an adult in scope runs
+ * for the learner is tagged "observed". Both are audit rows only: brain_states mastery and
+ * MASTERY_UPDATED stay with the scorer, which has no special-needs evidence input today.
+ */
 async function recordDyslexia(db: Db, actor: Actor, learnerId: string, correct: boolean): Promise<DyslexiaSession> {
-  const [state] = await db.select().from(s.brainStates).where(and(eq(s.brainStates.tenantId, actor.tenantId), eq(s.brainStates.learnerId, learnerId)));
-  if (state && correct) {
-    const m = { ...(state.masteryLevels as Record<string, number>) };
-    const before = typeof m.reading === "number" ? m.reading : 0;
-    const after = Math.min(1, Math.round((before + 0.04) * 100) / 100); // +4% per correct blend, capped
-    m.reading = after;
-    await db.update(s.brainStates).set({ masteryLevels: m, updatedAt: new Date() }).where(eq(s.brainStates.id, state.id));
-    await publish(db, { type: EVENTS.MASTERY_UPDATED, tenantId: actor.tenantId, subjectId: learnerId, source: "special-needs", payload: { learnerId, subject: "reading", skill: "og-blend-sh", before, after } });
-  }
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "dyslexia_attempt", resource: "learn/dyslexia", subjectId: learnerId, details: { correct } });
+  const evidence = actor.role === "learner" ? "practice" : "observed";
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "dyslexia_attempt", resource: "learn/dyslexia", subjectId: learnerId, details: { correct, evidence } });
   return dyslexiaSession(db, actor, learnerId);
 }
 
@@ -170,23 +178,31 @@ async function recordSlp(db: Db, actor: Actor, learnerId: string): Promise<SlpSe
 }
 
 // ---- Executive function (task chunking) ----
-const DEFAULT_EF_STEPS: EfStep[] = [
-  { n: 1, title: "Pick your favorite character", time: "5 min", energy: "🔋 Low energy", done: false },
-  { n: 2, title: "Write 3 things they did", time: "10 min", energy: "⚡ Medium", done: false },
-  { n: 3, title: "Draw your favorite scene", time: "10 min", energy: "🔋 Low energy", done: false },
-  { n: 4, title: "Read it out loud once", time: "5 min", energy: "⚡ Medium", done: false },
-];
-
-async function ensureEfPlan(db: Db, actor: Actor, learnerId: string): Promise<EfPlan> {
-  const [existing] = await db.select().from(s.efPlans).where(and(eq(s.efPlans.tenantId, actor.tenantId), eq(s.efPlans.learnerId, learnerId))).orderBy(desc(s.efPlans.updatedAt));
-  if (existing) return { title: existing.title, dueLabel: existing.dueLabel, steps: existing.steps as EfStep[] };
-  const [created] = await db.insert(s.efPlans).values({ tenantId: actor.tenantId, learnerId, title: "Book report", dueLabel: "due Friday", steps: DEFAULT_EF_STEPS }).returning();
-  return { title: created.title, dueLabel: created.dueLabel, steps: created.steps as EfStep[] };
+/**
+ * RT-04: reads never create a plan. Rows written by the old read-time seed (title "Book report",
+ * due "due Friday", exactly these four step titles in order, any done state) read as no plan;
+ * they are not deleted.
+ */
+const OLD_SEED_STEP_TITLES = ["Pick your favorite character", "Write 3 things they did", "Draw your favorite scene", "Read it out loud once"];
+export function isOldSeedPlan(row: { title: string; dueLabel: string; steps: unknown }): boolean {
+  const steps = Array.isArray(row.steps) ? (row.steps as Partial<EfStep>[]) : [];
+  return row.title === "Book report" && row.dueLabel === "due Friday"
+    && steps.length === OLD_SEED_STEP_TITLES.length && steps.every((st, i) => st?.title === OLD_SEED_STEP_TITLES[i]);
 }
 
-async function toggleEfStep(db: Db, actor: Actor, learnerId: string, n: number): Promise<EfPlan> {
-  const [plan] = await db.select().from(s.efPlans).where(and(eq(s.efPlans.tenantId, actor.tenantId), eq(s.efPlans.learnerId, learnerId))).orderBy(desc(s.efPlans.updatedAt));
-  if (!plan) return ensureEfPlan(db, actor, learnerId);
+async function currentEfPlanRow(db: Db, actor: Actor, learnerId: string): Promise<s.EfPlanRow | null> {
+  const [row] = await db.select().from(s.efPlans).where(and(eq(s.efPlans.tenantId, actor.tenantId), eq(s.efPlans.learnerId, learnerId))).orderBy(desc(s.efPlans.updatedAt));
+  return row && !isOldSeedPlan(row) ? row : null;
+}
+
+async function efPlan(db: Db, actor: Actor, learnerId: string): Promise<EfPlan | null> {
+  const row = await currentEfPlanRow(db, actor, learnerId);
+  return row ? { title: row.title, dueLabel: row.dueLabel, steps: row.steps as EfStep[] } : null;
+}
+
+async function toggleEfStep(db: Db, actor: Actor, learnerId: string, n: number): Promise<EfPlan | null> {
+  const plan = await currentEfPlanRow(db, actor, learnerId);
+  if (!plan) return null;
   const steps = (plan.steps as EfStep[]).map((st) => (st.n === n ? { ...st, done: !st.done } : st));
   await db.update(s.efPlans).set({ steps, updatedAt: new Date() }).where(eq(s.efPlans.id, plan.id));
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "ef_step_toggle", resource: "learn/ef", subjectId: learnerId, details: { step: n } });
@@ -194,26 +210,57 @@ async function toggleEfStep(db: Db, actor: Actor, learnerId: string, n: number):
 }
 
 // ---- SEL emotion check-in (self-reported; NO computer vision) ----
-const SEL_OPTIONS = [
-  { emoji: "😊", label: "Happy" }, { emoji: "😌", label: "Calm" }, { emoji: "😟", label: "Worried" },
-  { emoji: "😢", label: "Sad" }, { emoji: "😠", label: "Frustrated" }, { emoji: "😴", label: "Tired" },
+// RT-04: feelings are stable codes; `label`/`message` stay as the English fallback for older clients.
+const SEL_OPTIONS: { code: SelEmotionCode; emoji: string; label: string }[] = [
+  { code: "happy", emoji: "😊", label: "Happy" }, { code: "calm", emoji: "😌", label: "Calm" }, { code: "worried", emoji: "😟", label: "Worried" },
+  { code: "sad", emoji: "😢", label: "Sad" }, { code: "frustrated", emoji: "😠", label: "Frustrated" }, { code: "tired", emoji: "😴", label: "Tired" },
 ];
-const selMessage = (emotion: string): string => {
-  const calming = ["Worried", "Sad", "Frustrated", "Tired"];
-  return calming.includes(emotion)
-    ? "Thank you for sharing. It's okay to feel that way — want to try a calm breath together, or keep going?"
-    : "Love that! Thanks for checking in. Let's carry that feeling into our next activity. 🌟";
-};
+const CALMING: readonly SelEmotionCode[] = ["worried", "sad", "frustrated", "tired"];
+
+/** A code or a legacy English label (old rows, old clients) → its code; anything else is not a feeling. */
+export function selEmotionCode(value: string): SelEmotionCode | null {
+  const v = value.trim().toLowerCase();
+  return SEL_OPTIONS.find((o) => o.code === v)?.code ?? null;
+}
+
+function selState(code: SelEmotionCode | null): SelCheckin {
+  if (!code) return { options: SEL_OPTIONS };
+  const calming = CALMING.includes(code);
+  return {
+    options: SEL_OPTIONS, picked: code, messageCode: calming ? "calming" : "positive",
+    message: calming
+      ? "Thank you for sharing. It's okay to feel that way — want to try a calm breath together, or keep going?"
+      : "Love that! Thanks for checking in. Let's carry that feeling into our next activity. 🌟",
+  };
+}
 
 async function selCheckin(db: Db, actor: Actor, learnerId: string): Promise<SelCheckin> {
   const [last] = await db.select().from(s.selCheckins).where(and(eq(s.selCheckins.tenantId, actor.tenantId), eq(s.selCheckins.learnerId, learnerId))).orderBy(desc(s.selCheckins.createdAt));
-  return { options: SEL_OPTIONS, picked: last?.emotion, message: last ? selMessage(last.emotion) : undefined };
+  return selState(last ? selEmotionCode(last.emotion) : null);
 }
 
 async function recordSel(db: Db, actor: Actor, learnerId: string, emotion: string): Promise<SelCheckin> {
-  await db.insert(s.selCheckins).values({ tenantId: actor.tenantId, learnerId, emotion });
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "sel_checkin", resource: "learn/sel", subjectId: learnerId, details: { emotion } });
-  return { options: SEL_OPTIONS, picked: emotion, message: selMessage(emotion) };
+  const code = selEmotionCode(emotion);
+  if (!code) return selCheckin(db, actor, learnerId);
+  await db.insert(s.selCheckins).values({ tenantId: actor.tenantId, learnerId, emotion: code });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "sel_checkin", resource: "learn/sel", subjectId: learnerId, details: { emotion: code } });
+  return selState(code);
+}
+
+/**
+ * RT-04 (lead addendum): an adult the service admits sees the learner's recent check-ins
+ * (14 days, newest first, at most 30). These are the web store's rows; engagement-svc keeps a
+ * separate `sel_checkins` that this does not read.
+ */
+const CHECKIN_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+async function recentCheckins(db: Db, actor: Actor, learnerId: string, now = Date.now()): Promise<SelCheckinEntry[]> {
+  const rows = await db.select().from(s.selCheckins)
+    .where(and(eq(s.selCheckins.tenantId, actor.tenantId), eq(s.selCheckins.learnerId, learnerId), gte(s.selCheckins.createdAt, new Date(now - CHECKIN_WINDOW_MS))))
+    .orderBy(desc(s.selCheckins.createdAt)).limit(30);
+  return rows.flatMap((r) => {
+    const code = selEmotionCode(r.emotion);
+    return code ? [{ code, at: new Date(r.createdAt).toISOString() }] : [];
+  });
 }
 
 // ---- combined read + record dispatcher ----
@@ -223,8 +270,14 @@ export async function getSpecialNeeds(db: Db, actor: Actor, learnerId: string): 
   return {
     dyslexia: await dyslexiaSession(db, actor, learnerId),
     slp: await slpSession(db, actor, learnerId),
-    ef: await ensureEfPlan(db, actor, learnerId),
+    ef: await efPlan(db, actor, learnerId),
     sel: await selCheckin(db, actor, learnerId),
+    ...(actor.role === "learner"
+      ? {}
+      : {
+          recentCheckins: await recentCheckins(db, actor, learnerId),
+          readingMasteryRecheck: await getReadingMasteryRecheck(db, actor.tenantId, learnerId),
+        }),
   };
 }
 

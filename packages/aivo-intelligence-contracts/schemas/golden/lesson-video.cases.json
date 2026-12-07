@@ -1,0 +1,477 @@
+{
+  "cases": [
+    {
+      "contract": "OverviewLevelInputWire",
+      "label": "delivery and reading demand from a lesson cell",
+      "valid": true,
+      "payload": {
+        "delivery_level": "3",
+        "reading_demand": "2",
+        "source": "lesson_cell"
+      }
+    },
+    {
+      "contract": "OverviewLevelInputWire",
+      "label": "a lesson cell can have unknown reading demand",
+      "valid": true,
+      "payload": {
+        "delivery_level": "3",
+        "reading_demand": null,
+        "source": "lesson_cell"
+      }
+    },
+    {
+      "contract": "OverviewLevelInputWire",
+      "label": "learner identity cannot enter a level input",
+      "valid": false,
+      "payload": {
+        "delivery_level": "3",
+        "reading_demand": "2",
+        "source": "lesson_cell",
+        "learner_id": "test-only"
+      }
+    },
+    {
+      "contract": "GeneratedOverviewExtensionWire",
+      "label": "verified extension with attributable checks",
+      "valid": true,
+      "payload": {
+        "extension_id": "overview-extension-1",
+        "lesson_content_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "level": {
+          "delivery_level": "3",
+          "reading_demand": "2",
+          "source": "lesson_cell"
+        },
+        "locale": "en-US",
+        "ideas": [
+          {
+            "title": "Gravity",
+            "chunks": [
+              "Gravity pulls the ball down the ramp."
+            ]
+          }
+        ],
+        "worked_examples": [
+          {
+            "id": "example-1",
+            "prompt": "Compare a level surface with a sloping surface.",
+            "steps": [
+              "Set a ball on each surface. Then let go."
+            ],
+            "answer": "The ball on the slope rolls down.",
+            "check": "Which ball moved without a push?"
+          }
+        ],
+        "misconceptions": [
+          {
+            "mistake": "The ramp pushes the ball.",
+            "correction": "Gravity pulls the ball down."
+          }
+        ],
+        "connections": [
+          "Rainwater also flows downhill."
+        ],
+        "provenance": {
+          "writer_role": "aivo-tutor",
+          "writer_model_ref": "test-tutor@1",
+          "prompt_version": "overview-v1",
+          "verifier_role": "aivo-reasoner",
+          "verifier_model_ref": "test-reasoner@1"
+        },
+        "verification": {
+          "status": "verified",
+          "checks": {
+            "facts_match_lesson": true,
+            "level_fit": true,
+            "no_lesson_item_revealed": true,
+            "objective_aligned": true
+          },
+          "verdict_id": "verdict-1"
+        }
+      }
+    },
+    {
+      "contract": "GeneratedOverviewExtensionWire",
+      "label": "unverified extension before a verifier runs",
+      "valid": true,
+      "payload": {
+        "extension_id": "overview-extension-1",
+        "lesson_content_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "level": {
+          "delivery_level": "3",
+          "reading_demand": "2",
+          "source": "lesson_cell"
+        },
+        "locale": "en-US",
+        "ideas": [
+          {
+            "title": "Gravity",
+            "chunks": [
+              "Gravity pulls the ball down the ramp."
+            ]
+          }
+        ],
+        "worked_examples": [
+          {
+            "id": "example-1",
+            "prompt": "Compare a level surface with a sloping surface.",
+            "steps": [
+              "Set a ball on each surface. Then let go."
+            ],
+            "answer": "The ball on the slope rolls down.",
+            "check": "Which ball moved without a push?"
+          }
+        ],
+        "misconceptions": [
+          {
+            "mistake": "The ramp pushes the ball.",
+            "correction": "Gravity pulls the ball down."
+          }
+        ],
+        "connections": [
+          "Rainwater also flows downhill."
+        ],
+        "provenance": {
+          "writer_role": "aivo-tutor",
+          "writer_model_ref": "test-tutor@1",
+          "prompt_version": "overview-v1",
+          "verifier_role": "aivo-reasoner",
+          "verifier_model_ref": null
+        },
+        "verification": {
+          "status": "not_run",
+          "checks": {
+            "facts_match_lesson": false,
+            "level_fit": false,
+            "no_lesson_item_revealed": false,
+            "objective_aligned": false
+          },
+          "verdict_id": null
+        }
+      }
+    },
+    {
+      "contract": "GeneratedOverviewExtensionWire",
+      "label": "verified extension with a failed check",
+      "valid": false,
+      "payload": {
+        "extension_id": "overview-extension-1",
+        "lesson_content_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "level": {
+          "delivery_level": "3",
+          "reading_demand": "2",
+          "source": "lesson_cell"
+        },
+        "locale": "en-US",
+        "ideas": [
+          {
+            "title": "Gravity",
+            "chunks": [
+              "Gravity pulls the ball down the ramp."
+            ]
+          }
+        ],
+        "worked_examples": [
+          {
+            "id": "example-1",
+            "prompt": "Compare a level surface with a sloping surface.",
+            "steps": [
+              "Set a ball on each surface. Then let go."
+            ],
+            "answer": "The ball on the slope rolls down.",
+            "check": "Which ball moved without a push?"
+          }
+        ],
+        "misconceptions": [
+          {
+            "mistake": "The ramp pushes the ball.",
+            "correction": "Gravity pulls the ball down."
+          }
+        ],
+        "connections": [
+          "Rainwater also flows downhill."
+        ],
+        "provenance": {
+          "writer_role": "aivo-tutor",
+          "writer_model_ref": "test-tutor@1",
+          "prompt_version": "overview-v1",
+          "verifier_role": "aivo-reasoner",
+          "verifier_model_ref": "test-reasoner@1"
+        },
+        "verification": {
+          "status": "verified",
+          "checks": {
+            "facts_match_lesson": true,
+            "level_fit": true,
+            "no_lesson_item_revealed": false,
+            "objective_aligned": true
+          },
+          "verdict_id": "verdict-1"
+        }
+      }
+    },
+    {
+      "contract": "OverviewShotListWire",
+      "label": "deterministic keyframe and closed shot vocabulary",
+      "valid": true,
+      "payload": {
+        "overview_id": "overview-1",
+        "shots": [
+          {
+            "shot_id": "shot-1",
+            "scene_id": "scene-1",
+            "template": "object_motion",
+            "subjects": [
+              "ball",
+              "ramp"
+            ],
+            "motion": "roll_downhill",
+            "keyframe_ref": "keyframe-1",
+            "duration_s": 5,
+            "seed": 123
+          }
+        ]
+      }
+    },
+    {
+      "contract": "OverviewShotListWire",
+      "label": "free-form subject is refused",
+      "valid": false,
+      "payload": {
+        "overview_id": "overview-1",
+        "shots": [
+          {
+            "shot_id": "shot-1",
+            "scene_id": "scene-1",
+            "template": "object_motion",
+            "subjects": [
+              "child face"
+            ],
+            "motion": "roll_downhill",
+            "keyframe_ref": "keyframe-1",
+            "duration_s": 5,
+            "seed": 123
+          }
+        ]
+      }
+    },
+    {
+      "contract": "ShotReviewVerdictWire",
+      "label": "closed reason for rejected motion",
+      "valid": true,
+      "payload": {
+        "shot_id": "shot-1",
+        "approved": false,
+        "reasons": [
+          "scientific_inaccuracy"
+        ]
+      }
+    },
+    {
+      "contract": "VideoClipJobRequestWire",
+      "label": "image-to-video request with an integrity-pinned keyframe",
+      "valid": true,
+      "payload": {
+        "model": "aivo-video",
+        "variant": "i2v-a14b",
+        "steps": 4,
+        "resolution": "832x480",
+        "frames": 81,
+        "seed": 123,
+        "prompt": "A ball rolls down a ramp.",
+        "negative_prompt": "no text, no letters, no numbers, no logos",
+        "keyframe": {
+          "uri": "s3://test-bucket/scene-1.png",
+          "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      }
+    },
+    {
+      "contract": "VideoClipJobRequestWire",
+      "label": "text-to-video request without a keyframe",
+      "valid": true,
+      "payload": {
+        "model": "aivo-video",
+        "variant": "t2v-a14b",
+        "steps": 4,
+        "resolution": "832x480",
+        "frames": 81,
+        "seed": 123,
+        "prompt": "A ball rolls down a ramp.",
+        "negative_prompt": "no text, no letters, no numbers, no logos",
+        "keyframe": null
+      }
+    },
+    {
+      "contract": "VideoClipJobRequestWire",
+      "label": "image-to-video requires a keyframe",
+      "valid": false,
+      "payload": {
+        "model": "aivo-video",
+        "variant": "i2v-a14b",
+        "steps": 4,
+        "resolution": "832x480",
+        "frames": 81,
+        "seed": 123,
+        "prompt": "A ball rolls down a ramp.",
+        "negative_prompt": "no text, no letters, no numbers, no logos",
+        "keyframe": null
+      }
+    },
+    {
+      "contract": "VideoClipJobStatusWire",
+      "label": "completed shot with an integrity-pinned artifact",
+      "valid": true,
+      "payload": {
+        "job_id": "job-1",
+        "status": "succeeded",
+        "artifact": {
+          "uri": "s3://test-bucket/shot-1.mp4",
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "frames": 81,
+          "fps": 16
+        },
+        "timings_ms": {
+          "queue": 10,
+          "inference": 500,
+          "total": 510
+        },
+        "weights_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "lora_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "error": null
+      }
+    },
+    {
+      "contract": "VideoClipJobStatusWire",
+      "label": "queued job without an artifact",
+      "valid": true,
+      "payload": {
+        "job_id": "job-1",
+        "status": "queued",
+        "artifact": null,
+        "timings_ms": {},
+        "weights_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "lora_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "error": null
+      }
+    },
+    {
+      "contract": "VideoClipJobStatusWire",
+      "label": "success without an artifact is refused",
+      "valid": false,
+      "payload": {
+        "job_id": "job-1",
+        "status": "succeeded",
+        "artifact": null,
+        "timings_ms": {
+          "queue": 10,
+          "inference": 500,
+          "total": 510
+        },
+        "weights_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "lora_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "error": null
+      }
+    },
+    {
+      "contract": "ClipGateReceiptWire",
+      "label": "clip passes gates before final MP4 signing",
+      "valid": true,
+      "payload": {
+        "clip_id": "clip-1",
+        "frame_safety": {
+          "passed": true,
+          "checker": "fixture@1",
+          "model_ref": "test-classifier@1",
+          "model_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "reason_codes": []
+        },
+        "depiction": {
+          "passed": true,
+          "checker": "fixture@1",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        },
+        "on_screen_text": {
+          "passed": true,
+          "checker": "fixture@1",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        },
+        "photosensitivity": {
+          "passed": true,
+          "checker": "fixture@1",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        },
+        "vision_review": {
+          "passed": true,
+          "checker": "fixture@1",
+          "model_ref": "test-reasoner@1",
+          "model_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "reason_codes": []
+        },
+        "c2pa_manifest_digest": null,
+        "passed": true
+      }
+    },
+    {
+      "contract": "ClipGateReceiptWire",
+      "label": "a failed gate cannot be marked as passed",
+      "valid": false,
+      "payload": {
+        "clip_id": "clip-1",
+        "frame_safety": {
+          "passed": true,
+          "checker": "fixture@1",
+          "model_ref": "test-classifier@1",
+          "model_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "reason_codes": []
+        },
+        "depiction": {
+          "passed": true,
+          "checker": "fixture@1",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        },
+        "on_screen_text": {
+          "passed": true,
+          "checker": "fixture@1",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        },
+        "photosensitivity": {
+          "passed": false,
+          "checker": "fixture@1",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        },
+        "vision_review": {
+          "passed": true,
+          "checker": "fixture@1",
+          "model_ref": "test-reasoner@1",
+          "model_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "reason_codes": []
+        },
+        "c2pa_manifest_digest": null,
+        "passed": true
+      }
+    },
+    {
+      "contract": "ExplainerPresentationPreferenceWire",
+      "label": "presentation-only preference",
+      "valid": true,
+      "payload": {
+        "first_offer": "preview",
+        "pace": "slower"
+      }
+    }
+  ]
+}

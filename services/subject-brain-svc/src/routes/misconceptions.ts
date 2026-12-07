@@ -24,6 +24,7 @@
  *     Delayed-verification resolution (the only path to `resolved`).
  */
 import type { FastifyInstance } from "fastify";
+import { lessonMisconceptionEntry } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
 import {
   getHypothesisWithEvidenceChain,
@@ -139,6 +140,14 @@ export function registerMisconceptionRoutes(app: FastifyInstance, options: Misco
         observedAt: b.observedAt ? new Date(b.observedAt) : undefined,
       };
 
+      const lessonDetector = input.detectorVersion === "lesson-shell-answer/1" || input.detectorVersion === "subject-checker/1";
+      if (input.sourceService === "learning-svc" && lessonDetector) {
+        const entry = lessonMisconceptionEntry(input.reasonCode, input.subjectId);
+        if (!entry || entry.id !== input.misconceptionId) {
+          return reply.code(422).send({ error: "unregistered_lesson_misconception" });
+        }
+        if (!input.isAccessBarrier) await repository.ensureLessonMisconception?.(entry);
+      }
       const outcome = await ingestDetectorEvidence(repository, input);
       return reply.send({
         accepted: outcome.accepted,

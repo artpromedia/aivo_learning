@@ -33,6 +33,7 @@ import {
 } from "@aivo/aivo-intelligence-contracts";
 import type { Activity, ContentPack } from "@aivo/content-pack";
 import { activityContextFamily, activityRepresentation } from "./planner.js";
+import { servedScoring } from "@aivo/tutor-runtime";
 
 /** Where an observation's verdict came from — the honest origin label. */
 export type SegmentObservationOrigin = "deterministic_scorer" | "adult_observation";
@@ -160,6 +161,12 @@ function evidenceLinkage(
  * Compose (and validate) the session's `TutorOutcomeRecordV1`. Pure —
  * the caller persists the result and emits any events.
  */
+/** The scoring mode the learner was actually served under at this level. */
+function activityScoringAtLevel(activity: Activity, level: string, subject: string | undefined) {
+  const variant = (activity.adaptations?.variants as Record<string, { scoring?: string } | undefined> | undefined)?.[level];
+  return variant?.scoring ?? servedScoring(activity, String(subject ?? ""));
+}
+
 export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRecordV1 {
   const now = (input.now ?? (() => new Date()))();
   const newId = input.idFactory ?? randomUUID;
@@ -244,6 +251,27 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
       ? activitiesById.get(observation.linkage.activityRef)
       : undefined;
     const linkage = evidenceLinkage(segment, observation, activity);
+
+    // CC6/DV5: an activity scored by observation or prompt level produces no
+    // accuracy figure and no mastery from accuracy. What was seen is kept as
+    // a supported-context observation; it never enters the modality tally.
+    const scoring = activity ? activityScoringAtLevel(activity, plan.functioningLevel, input.contentPack?.subject) : undefined;
+    if (scoring === "observational" || scoring === "prompt_level") {
+      supportedContextObservations.push({
+        observationId: newId(),
+        skillId: segment.skillId,
+        planId: plan.planId,
+        planVersion: plan.planVersion,
+        segmentId: segment.segmentId,
+        phase: segment.phase,
+        evidenceChannel: "supported",
+        result,
+        signalSources: [`scoring:${scoring}`, observation.origin],
+        observedAt: observation.observedAt,
+        ...(segment.objectiveRole ? { objectiveRole: segment.objectiveRole } : {}),
+      });
+      continue;
+    }
     const representation: TutorRepresentationKind = activity
       ? activityRepresentation(activity)
       : segment.representation;

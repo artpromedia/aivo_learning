@@ -60,7 +60,7 @@ export function WebHandoff() {
 }
 
 function Handoff() {
-  const { intent, goBack, canGoBack, navigate } = useApp();
+  const { intent, role, goBack, canGoBack, navigate } = useApp();
   const t = useTranslations("mobile.pages.webHandoff");
   const { locale } = useLocale();
   const [launch, setLaunch] = React.useState<"idle" | "opening" | "failed" | "opened" | "shareFailed">("idle");
@@ -198,6 +198,22 @@ function Handoff() {
     catch { if (mounted.current) setLaunch("shareFailed"); }
     finally { busy.current = false; if (mounted.current) setSharing(false); }
   };
+
+  if (role === "learner") {
+    return (
+      <View style={styles.root} testID="web-handoff-learner">
+        <ScreenTitle title={t("learnerTitle")} subtitle={t("learnerBody")} />
+        <MobileCard>
+          <Text style={styles.body}>{t("learnerBody")}</Text>
+          <MobileButton
+            label={t("learnerBackToToday")}
+            onPress={() => navigate("home", { mode: "reset" })}
+            testID="web-handoff-learner-home"
+          />
+        </MobileCard>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.root} testID="web-handoff">

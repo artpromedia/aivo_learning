@@ -2112,9 +2112,9 @@ export const lessons = {
     transfer: {
       setting: "After-school robotics or drama rehearsal",
       prompt:
-        "During a theater rehearsal, Jordan watches a teammate speak with clear eye contact while speaking softly so the back row cannot hear. How does the PE strength-and-cue model transfer here?",
+        "During a theater rehearsal, Jordan watches a teammate deliver every line at a clear, steady pace while speaking softly so the back row cannot hear. How does the PE strength-and-cue model transfer here?",
       choices: [
-        "Your eye contact held the room well; next run, project your voice toward the back row",
+        "Your steady pace never rushed a line; next run, project your voice toward the back row",
         "Nobody in the auditorium could hear a single line you read, so start completely over",
         "Everything in that scene sounded awesome—just keep using that exact same quiet volume",
       ],
@@ -2325,7 +2325,7 @@ export const lessons = {
       prompt: "Match each player statement during a contested PE scrimmage to its step in Pause -> Listen -> Restate -> Agree.",
       pairs: [
         ["Hold up, let's freeze the ball for twenty seconds so we can sort this out", "Step 1: Pause"],
-        ["Keeping quiet and making eye contact while a teammate explains their view", "Step 2: Listen"],
+        ["Letting a teammate finish explaining their view without interrupting", "Step 2: Listen"],
         ["You're saying the ball clipped the cone before crossing the goal line, right?", "Step 3: Restate"],
         ["Since neither side had a clean angle, let's do-over the check ball at the top", "Step 4: Agree on restart"],
       ],

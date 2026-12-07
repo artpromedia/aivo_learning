@@ -30,6 +30,7 @@ from aivo_ml.acquisition.providers import (
 )
 from aivo_ml.acquisition.receipts import AcquisitionReceipt, write_receipt
 from aivo_ml.acquisition.service import AcquisitionRefused, acquire
+from aivo_ml.acquisition.video_layout import video_layout_for_record
 from aivo_ml.receipts import keyring_from_env
 
 REVISION = "a" * 40
@@ -585,8 +586,12 @@ def test_committed_candidate_records_pass_the_identity_gate(tmp_path):
         # The identity the acquisition service resolves, by its own rule.
         resolved = str(candidate.get("candidateId") or candidate.get("candidateSlug") or "")
         assert resolved.strip(), f"{spec.name}: acquire() would refuse this record"
-        # And the pinned revision is immutable, so acquisition is reproducible.
-        assert AcquisitionPolicy().check_revision(candidate["revision"]) == [], spec.name
+        if video_layout_for_record(candidate) is not None and candidate["revision"] is None:
+            # Video intents acquire only after a separate operator recheck
+            # resolves and records the immutable revision.
+            assert candidate.get("upstreamRecheck") is None, spec.name
+        else:
+            assert AcquisitionPolicy().check_revision(candidate["revision"]) == [], spec.name
 
 
 # ── License-by-declaration + redundant consolidated weights ───────────

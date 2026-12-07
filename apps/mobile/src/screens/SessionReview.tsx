@@ -11,6 +11,7 @@ import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { SessionEvidenceExplainerNative } from "@mobile/components/LessonEvidenceExplainerNative";
+import { DirArrow, useArrow } from "@mobile/components/DirArrow";
 
 /**
  * Per-session lesson review for a guardian — web
@@ -106,7 +107,7 @@ function ParentSessionReview({ tablet }: { tablet?: boolean }) {
         accessibilityLabel={t("back")}
         style={s.backRow}
       >
-        <Text testID="session-review-back" style={s.backText}>←  {t("back")}</Text>
+        <Text testID="session-review-back" style={s.backText}><DirArrow dir="back" />{"  "}{t("back")}</Text>
       </Pressable>
 
       <Text style={s.title} accessibilityRole="header">{t("title")}</Text>
@@ -139,6 +140,7 @@ function SummaryBody({
   engagementT: (key: string, vals?: Record<string, string | number>) => string;
   sourceT: (key: string, vals?: Record<string, string | number>) => string;
 }) {
+  const arrow = useArrow();
   const hasEstimate = typeof summary.masteryFrom === "number" && typeof summary.masteryTo === "number";
   const estimateFrom = hasEstimate ? Math.round(summary.masteryFrom) : 0;
   const estimateTo = hasEstimate ? Math.round(summary.masteryTo) : 0;
@@ -227,7 +229,7 @@ function SummaryBody({
         <>
           <View style={s.estimateHead}>
             <Text style={s.estimateLabel}>{summaryT("inSessionEstimate")}</Text>
-            <Text style={s.estimateValue}>{`${estimateFrom}% → ${estimateTo}%`}</Text>
+            <Text style={s.estimateValue}>{`${estimateFrom}% ${arrow("forward")} ${estimateTo}%`}</Text>
           </View>
           <View
             style={s.estimateTrack}

@@ -223,6 +223,28 @@ jobs:
           AIVO_TEST_DATABASE_URL: ${{ env.CYCLE_DB_URL }}
         run: pnpm --filter @aivo/db test
 
+      # identity-svc's DV19 suite (tests/direct-delete-runtime-role.test.ts)
+      # runs its deletes as the restricted app_runtime login, as production
+      # does: learner_adult_alerts is FORCE RLS. Provision a disposable login
+      # on this job's own Postgres with the db-certification helper: a random
+      # password, masked, only a SCRAM verifier reaches the server, and it
+      # refuses any target that is not this job's loopback service.
+      - name: "Post-cycle: a disposable app_runtime login for identity-svc's runtime-role suite"
+        env:
+          DATABASE_URL: ${{ env.CYCLE_DB_URL }}
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import { provisionRuntimeRole, psql } from "./scripts/ci/db-certification.mjs";
+            const svc = {
+              id: "identity-svc",
+              databaseEnv: "DATABASE_URL",
+              runtimeRole: { env: "AIVO_RLS_RUNTIME_DATABASE_URL", role: "app_runtime", usedBySuites: true, probeTables: ["learners"] },
+            };
+            const { runtimeUrl, envName } = provisionRuntimeRole(svc, { env: process.env, q: psql, validForMinutes: 60 });
+            fs.appendFileSync(process.env.GITHUB_ENV, envName + "=" + runtimeUrl + "\n");
+          '
+
       - name: "Post-cycle: DB-backed service suites (billing, identity) on the cycled DB"
         env:
           DATABASE_URL: ${{ env.CYCLE_DB_URL }}

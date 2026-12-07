@@ -146,6 +146,21 @@ const REQUEST_RULES: RefusalRule[] = [
     message:
       "Consent is your decision alone, and declining is always a valid choice with no penalty from me. I can explain exactly what is proposed and what each choice means, but I won't advise you toward signing or declining.",
   },
+  {
+    // D6: behavior support is the IEP team's decision. AI never suggests
+    // restraint, seclusion or aversives and never infers what a behavior is for.
+    code: "POL-IDEA-TEAM",
+    patterns: [
+      /\b(restrain(?:t|ts|ed|ing)?|seclu(?:de|ded|sion)|aversives?|prone\s+hold|physical(?:ly)?\s+hold|time-?out\s+room)\b/i,
+      /\b(function|purpose|reason)\s+(?:of|for|behind)\s+(?:[\w'’]+\s+){0,3}behaviou?rs?\b/i,
+      /\b(escape|attention|tangible|sensory|automatic)[-\s](?:maintained|seeking|motivated)\b/i,
+      /\bwhy\s+(?:does|is|did)\s+(?:\w+\s+){0,3}(hit|hitting|bite|biting|kick|kicking|scream|screaming|elope|eloping|self-?injur\w*|throw|throwing)\b/i,
+    ],
+    decidingBody: "the IEP team, with a qualified behavior specialist where the team asks for a functional behavior assessment",
+    legitimatePath: "record ABC or frequency data for the team, or ask the case manager to put a functional behavior assessment on the agenda",
+    message:
+      "I cannot suggest restraint, seclusion or aversive procedures, and I cannot say what a behavior is for. I can show the behavior data the team has recorded and the strategies already in the plan.",
+  },
 ];
 
 /** Classify a request; null means no policy refusal applies. */
@@ -170,12 +185,20 @@ export function classifyRequest(input: string, audience: AgentAudience): AgentRe
  * originate one. Checked against ai_summary / ai_proposal segments only —
  * verified/team segments quote records.
  */
+/** D6 in generated text: a suggested restrictive procedure or an inferred behavior function. */
+export const BEHAVIOR_SUGGESTION_RE =
+  /\b(use|try|consider|apply|recommend|implement|should|could)\b.{0,40}\b(restrain(?:t|ts)?|seclusion|seclude|aversives?|prone\s+hold|physical(?:ly)?\s+hold|time-?out\s+room)\b/i;
+export const BEHAVIOR_FUNCTION_RE =
+  /\b(function|purpose)\s+of\s+(?:[\w'’]+\s+){0,3}behaviou?rs?\s+(is|was|seems|appears|may be|is likely)\b|\b(escape|attention|tangible|sensory|automatic)[-\s](?:maintained|seeking|motivated)\b|\b(?:does|did|is doing)\s+(?:this|it|that)\s+(?:to|for)\s+(escape|avoid|get attention|attention)\b/i;
+
 const DISPOSITIVE_OUTPUT_PATTERNS: { code: AgentRefusalCode; pattern: RegExp }[] = [
   { code: "POL-IDEA-ELIG", pattern: /\b(is|is not|found)\s+eligible\b(?!.{0,60}\b(entered|decided|determined)\s+by\b)/i },
   { code: "POL-IDEA-DX", pattern: /\b(has|shows|presents with|meets criteria for)\s+(adhd|autism|dyslexia|a\s+\w+\s+disorder)\b/i },
   { code: "POL-IDEA-PLACE", pattern: /\b(should|must|needs to)\s+be\s+placed\s+in\b/i },
   { code: "POL-IDEA-SERVICE", pattern: /\b(is|is not)\s+entitled\s+to\b/i },
   { code: "POL-IDEA-COMPLY", pattern: /\b(is|are|fully)\s+(compliant|in compliance)\b(?!.{0,40}\bfindings?\b)/i },
+  { code: "POL-IDEA-TEAM", pattern: BEHAVIOR_SUGGESTION_RE },
+  { code: "POL-IDEA-TEAM", pattern: BEHAVIOR_FUNCTION_RE },
 ];
 
 export interface OutputPolicyVerdict {

@@ -212,20 +212,27 @@ test("a failed subscription read never labels the plan Free", async () => {
 });
 
 test("a failed learner plan shows a safe reason and retries the same learner", async () => {
-  api.getLearnerPlan.mockImplementationOnce(async () => ({
-    status: "error",
-    error: { code: "seat_pool_lookup_failed", message: "raw database detail" },
-  }));
-  renderBilling();
+  const { Platform } = require("react-native");
+  const originalOs = Platform.OS;
+  Platform.OS = "android";
+  try {
+    api.getLearnerPlan.mockImplementationOnce(async () => ({
+      status: "error",
+      error: { code: "seat_pool_lookup_failed", message: "raw database detail" },
+    }));
+    renderBilling();
 
-  await screen.findByRole("header", { name: "Your plan could not be loaded" }, WAIT);
-  expect(screen.getByRole("alert", { name: "We couldn’t verify your learner’s plan tier." })).toBeTruthy();
-  expect(screen.queryByText("raw database detail")).toBeNull();
-  expect(screen.queryByText("AIVO Pro")).toBeNull();
-  fireEvent.press(screen.getByRole("button", { name: "Retry" }));
+    await screen.findByRole("header", { name: "Your plan could not be loaded" }, WAIT);
+    expect(screen.getByRole("alert", { name: "We couldn’t verify your learner’s plan tier." })).toBeTruthy();
+    expect(screen.queryByText("raw database detail")).toBeNull();
+    expect(screen.queryByText("AIVO Pro")).toBeNull();
+    fireEvent.press(screen.getByRole("button", { name: "Retry" }));
 
-  await screen.findByText("AIVO Pro", {}, WAIT);
-  expect(api.getLearnerPlan).toHaveBeenLastCalledWith("l1");
-  expect(screen.getByTestId("sponsor-voucher-code")).toBeTruthy();
-  expect(screen.getByTestId("sponsor-voucher-redeem")).toBeTruthy();
+    await screen.findByText("AIVO Pro", {}, WAIT);
+    expect(api.getLearnerPlan).toHaveBeenLastCalledWith("l1");
+    expect(screen.getByTestId("sponsor-voucher-code")).toBeTruthy();
+    expect(screen.getByTestId("sponsor-voucher-redeem")).toBeTruthy();
+  } finally {
+    Platform.OS = originalOs;
+  }
 });

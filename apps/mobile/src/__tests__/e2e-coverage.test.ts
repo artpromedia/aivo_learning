@@ -146,6 +146,7 @@ const APP_SRC_DIRS = [
   fileURLToPath(new URL("../../src/", import.meta.url)),
   fileURLToPath(new URL("../../", import.meta.url)), // App.tsx lives at the app root
 ];
+const STUDIO_NATIVE_SRC = fileURLToPath(new URL("../../../../packages/studio-slices/src/native/", import.meta.url));
 const HELPERS = fileURLToPath(new URL("../../.maestro/helpers/", import.meta.url));
 
 function appSource(): string {
@@ -163,6 +164,9 @@ function appSource(): string {
   // App root: only App.tsx (walking the whole root would re-read src/).
   walk(APP_SRC_DIRS[0]);
   out += readFileSync(join(APP_SRC_DIRS[1], "App.tsx"), "utf8");
+  // The app renders studio-slices' native components through a relative
+  // import (lessonShellGeneratedActivity.tsx), so their testIDs ship in it.
+  walk(STUDIO_NATIVE_SRC);
   return out;
 }
 

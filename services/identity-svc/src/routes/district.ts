@@ -1138,7 +1138,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       // CAREGIVER was already in the list and we don't churn it now.
       const base: any[] = [
         eq(users.tenantId, tid),
-        sql`${users.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER','DISTRICT_ADMIN','SCHOOL_ADMIN','SPED_LEAD']::user_role[])`,
+        sql`${users.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER','DISTRICT_ADMIN','SCHOOL_ADMIN','SPED_LEAD','INTERVENER','SCHOOL_NURSE']::user_role[])`,
       ];
       if (search)
         base.push(or(ilike(users.name, `%${search}%`), ilike(users.email, `%${search}%`)));
@@ -1311,6 +1311,8 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         "COUNSELOR",
         "PARAPROFESSIONAL",
         "CASE_MANAGER",
+        "INTERVENER",
+        "SCHOOL_NURSE",
       ];
       if (!allowedRoles.includes(role))
         return reply
@@ -1425,6 +1427,8 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         COUNSELOR: "/api/comms/internal/staff-invite",
         PARAPROFESSIONAL: "/api/comms/internal/staff-invite",
         CASE_MANAGER: "/api/comms/internal/staff-invite",
+        INTERVENER: "/api/comms/internal/teacher-invite",
+        SCHOOL_NURSE: "/api/comms/internal/teacher-invite",
         CAREGIVER: "/api/comms/internal/staff-invite",
         TEACHER: "/api/comms/internal/teacher-invite",
       };
@@ -1504,7 +1508,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     },
   );
 
-  // List pending district-staff invites (TEACHER / THERAPIST / CAREGIVER)
+  // List pending district-staff invites
   // for the caller's tenant. Driven by the district staff page so the
   // admin can see invites mid-flight and revoke if needed. Mirrors the
   // school-side endpoint that also reads from districtAdminInvites.
@@ -1529,7 +1533,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .where(
           and(
             eq(districtAdminInvites.tenantId, tid),
-            sql`${districtAdminInvites.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER']::varchar[])`,
+            sql`${districtAdminInvites.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER','INTERVENER','SCHOOL_NURSE']::varchar[])`,
             isNull(districtAdminInvites.acceptedAt),
             isNull(districtAdminInvites.revokedAt),
           ),
@@ -1577,7 +1581,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           and(
             eq(districtAdminInvites.id, id),
             eq(districtAdminInvites.tenantId, tid),
-            sql`${districtAdminInvites.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER']::varchar[])`,
+            sql`${districtAdminInvites.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER','INTERVENER','SCHOOL_NURSE']::varchar[])`,
           ),
         )
         .limit(1);

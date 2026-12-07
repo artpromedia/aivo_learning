@@ -48,6 +48,9 @@ export function StageLayout({ children, adaptations }: StageLayoutProps) {
         color: "#f1f5f9",
         padding: "8px 16px",
         boxSizing: "border-box",
+        fontFamily: "var(--learner-font-family, inherit)",
+        letterSpacing: "var(--learner-letter-spacing, normal)",
+        lineHeight: "var(--learner-line-height, inherit)",
         // Honour `prefers-reduced-motion` for users who haven't set adaptations.
         // The reducedMotion flag still wins when explicitly opted-in.
         transition: reducedMotion ? "none" : "background-color 200ms ease",

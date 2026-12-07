@@ -1,5 +1,5 @@
 /** Compass Grades 3–5 life-skills candidate. Practice stores and purchases are fictional. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const CHANGE = "aivo.life.3.check-change-five";
@@ -384,7 +384,7 @@ const draft: Omit<ContentPack, "review"> = {
 };
 
 // The seal binds the candidate for validation. The curriculum owner reviews the PR.
-export const lifeSkills35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const lifeSkills35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

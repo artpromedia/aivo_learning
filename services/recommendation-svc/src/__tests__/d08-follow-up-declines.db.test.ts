@@ -194,7 +194,7 @@ describeDb("D-08 post-approval follow-up declines (Postgres, FORCE RLS)", () => 
     const first = await freshApp(tenantA);
     const accepted = await first.inject({ method: "POST", url: `/api/recommendations/${recA}/accept`, headers: asParent(parentA) });
     expect(accepted.statusCode).toBe(200);
-    expect(["APPROVED", "APPLIED"]).toContain(accepted.json().recommendation.status);
+    expect(accepted.json().recommendation.status).toBe("APPLYING");
 
     const declined = await first.inject({
       method: "POST",

@@ -162,6 +162,7 @@ export type { ThreadRead } from "./wire/comms";
 import {
   unreadableFeed as unreadableRoleTaskFeed,
   type RoleTaskFeed as RoleTaskFeedWire,
+  type RoleTaskRole as RoleTaskRoleWire,
 } from "@aivo/role-tasks";
 import { readHomeworkCompletionEvidence } from "@aivo/lesson-shell/client";
 import type { HomeworkCompletionEvidence, HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell/client";
@@ -3520,8 +3521,11 @@ export const listQuizzesForLearner = () =>
   viaService<{ quizzes: LearnerQuizListItem[] }, LearnerQuizListItem[]>("family", "/api/family/learner/quizzes", (w) => w?.quizzes ?? [], () => resolve<LearnerQuizListItem[]>([], []));
 export const getQuizForTaking = (id: ID) =>
   viaService<QuizForTaking, QuizForTaking>("family", `/api/family/quizzes/${encodeURIComponent(id)}`, (w) => w, () => ok<QuizForTaking>({ quiz: { id, title: "" }, questions: [] }));
-export const submitQuiz = (id: ID, input: { learnerId?: ID; answers: { questionId: ID; response: string | null }[] }) =>
-  viaServiceWrite<QuizSubmissionResult, QuizSubmissionResult>("family", `/api/family/quizzes/${encodeURIComponent(id)}/submit`, { method: "POST", body: input }, (w) => w,
+export const submitQuiz = (id: ID, input: { learnerId?: ID; answers: { questionId: ID; response: string | null }[] }, opts: { idempotencyKey?: string } = {}) =>
+  viaServiceWrite<QuizSubmissionResult, QuizSubmissionResult>("family", `/api/family/quizzes/${encodeURIComponent(id)}/submit`, {
+    method: "POST", body: input,
+    ...(opts.idempotencyKey ? { headers: { "Idempotency-Key": opts.idempotencyKey } } : {}),
+  }, (w) => w,
     // Learner-facing: never render a fabricated 0-score for a submission that never landed.
     () => unavailable<QuizSubmissionResult>("FAMILY_SERVICE_UNAVAILABLE", "Quiz submission is unavailable right now.", "AIVO-FAMILY-503"));
 
@@ -3718,7 +3722,7 @@ export interface RoleTaskQuery {
 }
 
 /** Native and web share the same current-authorization, per-kind continuation. */
-export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver", query: RoleTaskQuery = {}) => {
+export const getRoleTasks = (role: RoleTaskRoleWire, query: RoleTaskQuery = {}) => {
   const params = new URLSearchParams({ role });
   if (query.learnerId) params.set("learnerId", query.learnerId);
   if (query.kind) params.set("kind", query.kind);

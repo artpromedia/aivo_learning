@@ -22,6 +22,7 @@ import json
 from typing import Any
 
 import pytest
+from fastapi import HTTPException
 
 from ai_svc.routes import generate as generate_mod
 from ai_svc.routing import signals as routing_signals
@@ -142,6 +143,50 @@ def _wire(
     monkeypatch.setattr(generate_mod, "generate_completion_self_hosted", direct_self_hosted)
     monkeypatch.setattr(generate_mod, "attach_grounding_status", fake_attach)
     return attached, llm_kwargs
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("level", ["NON_VERBAL", "PRE_SYMBOLIC"])
+async def test_baseline_resolved_grade_plan_preserves_normal_stems(monkeypatch, level):
+    payload = json.loads(_baseline_content())
+    stem = ("Read both models and compare the evidence for the two explanations. " * 4).strip()
+    for question in payload["questions"]:
+        question["questionText"] = stem
+        question["options"] += [{"value": label, "label": label} for label in "cd"]
+    _, llm_kwargs = _wire(
+        monkeypatch, grounding=EMPTY_UNAVAILABLE, content=json.dumps(payload)
+    )
+    result = await generate_mod.generate_baseline(
+        generate_mod.BaselineRequest(
+            parent_assessment={"communicationMode": "AAC", "functioningLevel": level},
+            functioning_level=level,
+            access_plan=generate_mod.BaselineAccessPlan(readingLoad="grade", choiceLoad=4),
+        )
+    )
+    assert "Use grade-appropriate question stems" in llm_kwargs["system_prompt"]
+    assert len(result.questions) == 14
+    assert all(question["questionText"] == stem for question in result.questions)
+    assert all(len(question["options"]) == 4 for question in result.questions)
+
+
+@pytest.mark.asyncio
+async def test_baseline_does_not_return_out_of_plan_questions_when_all_are_rejected(monkeypatch):
+    payload = json.loads(_baseline_content())
+    for question in payload["questions"]:
+        question["questionText"] = "Compare the two explanations and identify the strongest evidence."
+    _, llm_kwargs = _wire(
+        monkeypatch, grounding=EMPTY_UNAVAILABLE, content=json.dumps(payload)
+    )
+    with pytest.raises(HTTPException) as rejected:
+        await generate_mod.generate_baseline(
+            generate_mod.BaselineRequest(
+                parent_assessment={},
+                access_plan=generate_mod.BaselineAccessPlan(readingLoad="symbols", choiceLoad=2),
+            )
+        )
+    assert rejected.value.status_code == 502
+    assert "exactly 2 answer options" in llm_kwargs["system_prompt"]
+    assert "60 characters" in llm_kwargs["system_prompt"]
 
 
 class TestBaselineStatus:

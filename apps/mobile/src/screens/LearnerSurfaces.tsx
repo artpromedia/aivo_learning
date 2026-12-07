@@ -81,7 +81,7 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
           <View style={tablet ? s.twoCol : undefined}>
             <Card style={tablet ? { flex: 1.3 } : undefined}>
               <Text style={s.cardTitle}>{t("captureTitle", { surface: t(SURFACES.find((m) => m.id === surface)?.label ?? "ink") })}</Text>
-              <Text style={s.cardSub}>{t("savedThrough", { learnerId })}</Text>
+              <Text style={s.cardSub}>{t("savedThrough")}</Text>
               {surface === "scratchpad" ? (
                 <MobileScratchPad learnerId={learnerId} onBanner={setBanner} />
               ) : surface === "math" && data!.state !== "ready" ? (

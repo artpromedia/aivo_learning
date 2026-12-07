@@ -14,7 +14,7 @@ import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
 test("supported profile morphs the render profile (same script, adapted rendering)", async ({ request }) => {
   const prep = await expectOk<{
     status: string;
-    renderProfile: { chunking: boolean; visualsFirst: boolean; breakReminders: boolean; reducedChoices?: boolean; supports: string[]; brainLine: string };
+    renderProfile: { chunking: boolean; visualsFirst: boolean; breakReminders: boolean; readAloudAuto: boolean; reducedChoices?: boolean; supports: string[]; brainLine: string };
     lesson: { steps: Array<{ kind: string; simplePrompt?: string; reduced?: number[]; chunks?: string[] }> };
   }>(
     await request.post("/api/lesson-shell/prepare", {
@@ -24,10 +24,13 @@ test("supported profile morphs the render profile (same script, adapted renderin
   );
   expect(prep.status).toBe("ready");
 
-  // liam's seeded SUPPORTED functioning level floors the core supports.
-  expect(prep.renderProfile.chunking).toBe(true);
+  // D1 (CC5): the functioning level sets no render flag. liam's supports come
+  // from the accommodations on his brain (visual schedule, sensory breaks,
+  // text to speech), so the SUPPORTED level alone does not turn chunking on.
   expect(prep.renderProfile.visualsFirst).toBe(true);
   expect(prep.renderProfile.breakReminders).toBe(true);
+  expect(prep.renderProfile.readAloudAuto).toBe(true);
+  expect(prep.renderProfile.chunking).toBe(false);
   expect(prep.renderProfile.supports.length).toBeGreaterThan(0);
   // The "Made for you" line is authored learner-safe copy.
   expect(prep.renderProfile.brainLine).not.toMatch(/diagnos|iep|functioning|deficit/i);
@@ -39,7 +42,7 @@ test("supported profile morphs the render profile (same script, adapted renderin
   expect(steps.some((s) => Boolean(s.simplePrompt))).toBe(true);
   // The reduced choice subset always contains the key, so it is an
   // elimination hint for any learner whose render profile does not reduce
-  // choices. Liam's SUPPORTED profile floors chunking / visuals / breaks but
+  // choices. Liam's accommodations turn on visuals, breaks and read aloud but
   // not `reducedChoices`, so the subset must NOT travel to this learner (C03):
   // the wire lesson carries it only for the accommodated learner.
   expect(prep.renderProfile.reducedChoices).toBeFalsy();

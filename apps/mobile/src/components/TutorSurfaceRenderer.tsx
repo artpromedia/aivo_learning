@@ -70,12 +70,13 @@ function ChoiceGrid({
   disabled?: boolean;
   onCapture: (response: StageSurfaceResponse) => void;
 }) {
+  const t = useTranslations("mobile.components.tutorSurface");
   const [picked, setPicked] = React.useState<string | null>(null);
   const choices = beat.surface.choices?.length
     ? beat.surface.choices
     : [
-        { id: "yes", label: "Yes" },
-        { id: "not_yet", label: "Not yet" },
+        { id: "yes", label: t("choiceYes") },
+        { id: "not_yet", label: t("choiceNotYet") },
       ];
   return (
     <SurfaceFrame beat={beat}>

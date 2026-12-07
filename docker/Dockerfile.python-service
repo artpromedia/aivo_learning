@@ -74,6 +74,15 @@ COPY services/${SERVICE_NAME}/src/ ./src/
 # python-service image so the generic Dockerfile stays service-agnostic.
 COPY packages/skill-graphs/data/catalogue.generated.json ./packages/skill-graphs/data/catalogue.generated.json
 
+# Special-needs fix CC12/CX9: the shared learner-safety lexicon, replies and
+# verified crisis resources. ai-svc's Speech Buddy screens every learner turn
+# with it (speech_buddy/learner_safety.py walks its ancestors for this exact
+# repo-relative path, landing on /app here) and answers 503
+# learner_safety_unavailable when it is missing or invalid, so an image
+# without it cannot serve Speech Buddy. Data only (~KB), shared by every
+# python-service image so the generic Dockerfile stays service-agnostic.
+COPY packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json ./packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json
+
 # C11 guardrails: the supported curriculum/grade/subject/language/modality
 # coverage matrix the model-serving gateway's grounding guardrail reads
 # (MODEL_SERVING_COVERAGE_MATRIX=/app/ml/evals/coverage/supported-matrix.json).

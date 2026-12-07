@@ -20,7 +20,7 @@
  * low-communication claim.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const DEVICE_CARDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120'><g fill='#fff' stroke='#888' stroke-width='2'><rect x='5' y='5' width='90' height='110' rx='6'/><rect x='105' y='5' width='90' height='110' rx='6'/><rect x='205' y='5' width='90' height='110' rx='6'/></g><rect x='25' y='20' width='50' height='72' rx='6' fill='#333'/><rect x='30' y='27' width='40' height='52' fill='#7ec8e3'/><circle cx='50' cy='86' r='3' fill='#bbb'/><circle cx='150' cy='45' r='16' fill='#b5854e'/><circle cx='139' cy='33' r='6' fill='#b5854e'/><circle cx='161' cy='33' r='6' fill='#b5854e'/><ellipse cx='150' cy='72' rx='19' ry='16' fill='#b5854e'/><circle cx='145' cy='43' r='2' fill='#222'/><circle cx='155' cy='43' r='2' fill='#222'/><ellipse cx='150' cy='50' rx='4' ry='3' fill='#5c3317'/><rect x='220' y='30' width='60' height='38' rx='3' fill='#333'/><rect x='224' y='34' width='52' height='30' fill='#7ec8e3'/><polygon points='214,80 286,80 292,90 208,90' fill='#999'/><g font-family='sans-serif' font-size='11' fill='#036' text-anchor='middle'><text x='50' y='110'>tablet</text><text x='150' y='110'>teddy bear</text><text x='250' y='110'>laptop</text></g></svg>`;
 const SANDWICH_STEPS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120'><g fill='#fff' stroke='#888' stroke-width='2'><rect x='5' y='5' width='90' height='110' rx='6'/><rect x='105' y='5' width='90' height='110' rx='6'/><rect x='205' y='5' width='90' height='110' rx='6'/></g><rect x='20' y='55' width='60' height='30' rx='8' fill='#e8c98a' stroke='#c8a05c' stroke-width='2'/><rect x='120' y='55' width='60' height='30' rx='8' fill='#e8c98a' stroke='#c8a05c' stroke-width='2'/><rect x='125' y='50' width='50' height='10' rx='4' fill='#8b5a2b'/><rect x='168' y='18' width='7' height='36' rx='3' fill='#aaa' transform='rotate(20 171 36)'/><rect x='220' y='62' width='60' height='24' rx='8' fill='#e8c98a' stroke='#c8a05c' stroke-width='2'/><rect x='225' y='56' width='50' height='9' rx='4' fill='#8b5a2b'/><rect x='220' y='38' width='60' height='24' rx='8' fill='#f2dba8' stroke='#c8a05c' stroke-width='2'/><g font-family='sans-serif' font-size='12' fill='#036' text-anchor='middle'><text x='50' y='105'>1 bread</text><text x='150' y='105'>2 spread</text><text x='250' y='105'>3 top on</text></g></svg>`;
@@ -833,7 +833,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const codingK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const codingK2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

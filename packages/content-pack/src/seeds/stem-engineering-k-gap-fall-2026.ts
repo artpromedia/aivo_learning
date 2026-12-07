@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 1 skill(s) in `k12w2-engineering-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -35,8 +34,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-k-2-ets1-2-shape-function", "Match the tool's shape to its job", "STEM and Engineering · Kindergarten · Gap Closure Lessons · Fall 2026 · Kindergarten", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Match the tool's shape to its job: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p1-instruction", title: "Match the tool's shape to its job (Notice How a Shape Does a Job): watch and learn",
     skillId: S_ngssK2Ets12ShapeFunction, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","steps"],
@@ -44,10 +45,8 @@ const activities: Activity[] = [
   }, [
     "Builders and helpers look closely at an object's shape because shape helps an object do its job. Look at this wooden spoon and this flat craft stick. The spoon curves inward like a tiny bowl, so when I scoop up colorful pom-poms, the curved sides hold them right inside. When I try to lift pom-poms with the flat stick, they slide off the smooth edge onto the table! A bowl has tall curved walls to hold snacks, and a round wheel rolls smoothly along the rug. Every helpful shape has a special part that makes the job work. One step at a time: we look at one example first, then review the key idea together.",
     "Builders and helpers look closely at an object's shape because shape helps an object do its job. Look at this wooden spoon and this flat craft stick. The spoon curves inward like a tiny bowl, so when I scoop up colorful pom-poms, the curved sides hold them right inside. When I try to lift pom-poms with the flat stick, they slide off the smooth edge onto the table! A bowl has tall curved walls to hold snacks, and a round wheel rolls smoothly along the rug. Every helpful shape has a special part that makes the job work. Watch and listen; tap, point, or say one word when ready.",
-    "Builders and helpers look closely at an object's shape because shape helps an object do its job. Look at this wooden spoon and this flat craft stick. The spoon curves inward like a tiny bowl, so when I scoop up colorful pom-poms, the curved sides hold them right inside. When I try to lift pom-poms with the flat stick, they slide off the smooth edge onto the table! A bowl has tall curved walls to hold snacks, and a round wheel rolls smoothly along the rug. Every helpful shape has a special part that makes the job work. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms mirroring the board while reading aloud one step at a time; no response required yet. Say: Builders and helpers look closely at an object's shape because shape helps an object do its job. Look at this wooden spoon and this flat craft stick. The spoon curves inward like a tiny bowl, so when I scoop up colorful pom-poms, the curved sides hold them right inside. When I try to lift pom-poms with the flat stick, they slide off the smooth edge onto the table! A bowl has tall curved walls to hold snacks, and a round wheel rolls smoothly along the rug. Every helpful shape has a special part that makes the job work.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p1-guided", title: "Match the tool's shape to its job (Notice How a Shape Does a Job): try it together",
     skillId: S_ngssK2Ets12ShapeFunction, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","steps"],
@@ -56,10 +55,8 @@ const activities: Activity[] = [
   }, [
     "We want to carry five fuzzy pom-poms from the red basket to the blue mat without dropping them. Which tool has a shape built to scoop and hold the pom-poms? One step at a time with one modeled example first.",
     "We want to carry five fuzzy pom-poms from the red basket to the blue mat without dropping them. Which tool has a shape built to scoop and hold the pom-poms? Point, tap, or say one word to answer.",
-    "We want to carry five fuzzy pom-poms from the red basket to the blue mat without dropping them. Which tool has a shape built to scoop and hold the pom-poms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms on the table, we want to carry five fuzzy pom-poms from the red basket to the blue mat without dropping them. Which tool has a shape built to scoop and hold the pom-poms? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p1-independent", title: "Match the tool's shape to its job (Notice How a Shape Does a Job): your turn",
     skillId: S_ngssK2Ets12ShapeFunction, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function"],
@@ -68,10 +65,8 @@ const activities: Activity[] = [
   }, [
     "Pretend gentle rain is falling on a little toy bear sitting in the yard, and we want water to slide off the top instead of soaking the bear. Which roof shape will shed the drops away? One step at a time with one modeled example first.",
     "Pretend gentle rain is falling on a little toy bear sitting in the yard, and we want water to slide off the top instead of soaking the bear. Which roof shape will shed the drops away? Point, tap, or say one word to answer.",
-    "Pretend gentle rain is falling on a little toy bear sitting in the yard, and we want water to slide off the top instead of soaking the bear. Which roof shape will shed the drops away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms on the table, pretend gentle rain is falling on a little toy bear sitting in the yard, and we want water to slide off the top instead of soaking the bear. Which roof shape will shed the drops away? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p1-match", title: "Match the tool's shape to its job (Notice How a Shape Does a Job): sort and match",
     skillId: S_ngssK2Ets12ShapeFunction, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function"],
@@ -85,10 +80,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday object's shape to the job that shape helps it do. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each everyday object's shape to the job that shape helps it do. Point, tap, or slide each card to its partner.",
-    "Match each everyday object's shape to the job that shape helps it do. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms on the table, match each everyday object's shape to the job that shape helps it do. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p1-check", title: "Match the tool's shape to its job (Notice How a Shape Does a Job): quick check",
     skillId: S_ngssK2Ets12ShapeFunction, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","rubric-cards"],
@@ -97,10 +90,8 @@ const activities: Activity[] = [
   }, [
     "Noah tries to scoop dry rice out of a tub using a flat plastic ruler, and the rice slides straight off every time. Why does the ruler's shape make scooping rice hard? One step at a time with one modeled example first.",
     "Noah tries to scoop dry rice out of a tub using a flat plastic ruler, and the rice slides straight off every time. Why does the ruler's shape make scooping rice hard? Point, tap, or say one word to answer.",
-    "Noah tries to scoop dry rice out of a tub using a flat plastic ruler, and the rice slides straight off every time. Why does the ruler's shape make scooping rice hard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms on the table, noah tries to scoop dry rice out of a tub using a flat plastic ruler, and the rice slides straight off every time. Why does the ruler's shape make scooping rice hard? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p1-reteach", title: "Match the tool's shape to its job (Notice How a Shape Does a Job): another way in",
     skillId: S_ngssK2Ets12ShapeFunction, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","steps"],
@@ -108,10 +99,8 @@ const activities: Activity[] = [
   }, [
     "Let's feel the shapes with our hands one at a time. Run one finger across the flat craft stick: it stays level from end to end, so a round pom-pom has nothing holding it in place. Now run your finger inside the wooden spoon: your finger dips down into a cozy pocket with raised edges all around. That curved pocket is the helper part that holds things in. When you look at any tool, ask yourself which part touches the job and how its shape helps. One step at a time: we look at one example first, then review the key idea together.",
     "Let's feel the shapes with our hands one at a time. Run one finger across the flat craft stick: it stays level from end to end, so a round pom-pom has nothing holding it in place. Now run your finger inside the wooden spoon: your finger dips down into a cozy pocket with raised edges all around. That curved pocket is the helper part that holds things in. When you look at any tool, ask yourself which part touches the job and how its shape helps. Watch and listen; tap, point, or say one word when ready.",
-    "Let's feel the shapes with our hands one at a time. Run one finger across the flat craft stick: it stays level from end to end, so a round pom-pom has nothing holding it in place. Now run your finger inside the wooden spoon: your finger dips down into a cozy pocket with raised edges all around. That curved pocket is the helper part that holds things in. When you look at any tool, ask yourself which part touches the job and how its shape helps. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's feel the shapes with our hands one at a time. Run one finger across the flat craft stick: it stays level from end to end, so a round pom-pom has nothing holding it in place. Now run your finger inside the wooden spoon: your finger dips down into a cozy pocket with raised edges all around. That curved pocket is the helper part that holds things in. When you look at any tool, ask yourself which part touches the job and how its shape helps.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p1-transfer", title: "Match the tool's shape to its job (Notice How a Shape Does a Job): in the play kitchen",
     skillId: S_ngssK2Ets12ShapeFunction, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-k-gap-transfer","band:K"],
@@ -121,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "In the play kitchen, you need to carry six pretend blueberries across the room to set the table without letting any roll onto the floor. Which kitchen item has the best shape for that job? One step at a time with one modeled example first.",
     "In the play kitchen, you need to carry six pretend blueberries across the room to set the table without letting any roll onto the floor. Which kitchen item has the best shape for that job? Point, tap, or say one word to answer.",
-    "In the play kitchen, you need to carry six pretend blueberries across the room to set the table without letting any roll onto the floor. Which kitchen item has the best shape for that job? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms on the table, in the play kitchen, you need to carry six pretend blueberries across the room to set the table without letting any roll onto the floor. Which kitchen item has the best shape for that job? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p1-show", title: "Match the tool's shape to its job (Notice How a Shape Does a Job): show what you know",
     skillId: S_ngssK2Ets12ShapeFunction, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","rubric-cards","help-cards"],
@@ -134,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Look at a model of a small garden watering can with a big handle, a flat bottom, and a long narrow spout. Which shaped part aims water gently into one tiny flower pot without soaking the whole shelf? One step at a time with one modeled example first.",
     "Look at a model of a small garden watering can with a big handle, a flat bottom, and a long narrow spout. Which shaped part aims water gently into one tiny flower pot without soaking the whole shelf? Point, tap, or say one word to answer.",
-    "Look at a model of a small garden watering can with a big handle, a flat bottom, and a long narrow spout. Which shaped part aims water gently into one tiny flower pot without soaking the whole shelf? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms on the table, look at a model of a small garden watering can with a big handle, a flat bottom, and a long narrow spout. Which shaped part aims water gently into one tiny flower pot without soaking the whole shelf? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p2-instruction", title: "Match the tool's shape to its job (Add a Raised Edge to a Flat Tray): watch and learn",
     skillId: S_ngssK2Ets12ShapeFunction, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","steps"],
@@ -145,10 +130,8 @@ const activities: Activity[] = [
   }, [
     "Sometimes an object does not do its job until we change its shape! Look at this flat cardboard tray with a wooden spool resting on top. When I tilt the tray just a tiny bit, the smooth spool rolls straight over the open side and drops onto the rug because nothing is there to stop it. Now watch as I press foam bumper blocks right along that open rim to create a raised wall. When I tilt the tray again, the spool rolls up to the new raised edge, bumps gently, and stays safely inside the tray! One step at a time: we look at one example first, then review the key idea together.",
     "Sometimes an object does not do its job until we change its shape! Look at this flat cardboard tray with a wooden spool resting on top. When I tilt the tray just a tiny bit, the smooth spool rolls straight over the open side and drops onto the rug because nothing is there to stop it. Now watch as I press foam bumper blocks right along that open rim to create a raised wall. When I tilt the tray again, the spool rolls up to the new raised edge, bumps gently, and stays safely inside the tray! Watch and listen; tap, point, or say one word when ready.",
-    "Sometimes an object does not do its job until we change its shape! Look at this flat cardboard tray with a wooden spool resting on top. When I tilt the tray just a tiny bit, the smooth spool rolls straight over the open side and drops onto the rug because nothing is there to stop it. Now watch as I press foam bumper blocks right along that open rim to create a raised wall. When I tilt the tray again, the spool rolls up to the new raised edge, bumps gently, and stays safely inside the tray! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real flat cardboard trays, foam bumper blocks, and wooden rolling spools mirroring the board while reading aloud one step at a time; no response required yet. Say: Sometimes an object does not do its job until we change its shape! Look at this flat cardboard tray with a wooden spool resting on top. When I tilt the tray just a tiny bit, the smooth spool rolls straight over the open side and drops onto the rug because nothing is there to stop it. Now watch as I press foam bumper blocks right along that open rim to create a raised wall. When I tilt the tray again, the spool rolls up to the new raised edge, bumps gently, and stays safely inside the tray!",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p2-guided", title: "Match the tool's shape to its job (Add a Raised Edge to a Flat Tray): try it together",
     skillId: S_ngssK2Ets12ShapeFunction, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","steps"],
@@ -157,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "A smooth glass marble keeps rolling off the right side of a flat cafeteria tray whenever someone carries it. Where should we build a clay bumper strip to stop the marble? One step at a time with one modeled example first.",
     "A smooth glass marble keeps rolling off the right side of a flat cafeteria tray whenever someone carries it. Where should we build a clay bumper strip to stop the marble? Point, tap, or say one word to answer.",
-    "A smooth glass marble keeps rolling off the right side of a flat cafeteria tray whenever someone carries it. Where should we build a clay bumper strip to stop the marble? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flat cardboard trays, foam bumper blocks, and wooden rolling spools on the table, a smooth glass marble keeps rolling off the right side of a flat cafeteria tray whenever someone carries it. Where should we build a clay bumper strip to stop the marble? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p2-independent", title: "Match the tool's shape to its job (Add a Raised Edge to a Flat Tray): your turn",
     skillId: S_ngssK2Ets12ShapeFunction, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function"],
@@ -169,10 +150,8 @@ const activities: Activity[] = [
   }, [
     "A toy dump truck slips off the front edge of a flat cardboard carrying tray every time a friend walks to the rug. Which shape change to the tray model solves that slipping problem? One step at a time with one modeled example first.",
     "A toy dump truck slips off the front edge of a flat cardboard carrying tray every time a friend walks to the rug. Which shape change to the tray model solves that slipping problem? Point, tap, or say one word to answer.",
-    "A toy dump truck slips off the front edge of a flat cardboard carrying tray every time a friend walks to the rug. Which shape change to the tray model solves that slipping problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flat cardboard trays, foam bumper blocks, and wooden rolling spools on the table, a toy dump truck slips off the front edge of a flat cardboard carrying tray every time a friend walks to the rug. Which shape change to the tray model solves that slipping problem? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p2-match", title: "Match the tool's shape to its job (Add a Raised Edge to a Flat Tray): sort and match",
     skillId: S_ngssK2Ets12ShapeFunction, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function"],
@@ -186,10 +165,8 @@ const activities: Activity[] = [
   }, [
     "Match each tray model feature to what happens when a rolling toy spool is tested on it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each tray model feature to what happens when a rolling toy spool is tested on it. Point, tap, or slide each card to its partner.",
-    "Match each tray model feature to what happens when a rolling toy spool is tested on it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real flat cardboard trays, foam bumper blocks, and wooden rolling spools on the table, match each tray model feature to what happens when a rolling toy spool is tested on it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p2-check", title: "Match the tool's shape to its job (Add a Raised Edge to a Flat Tray): quick check",
     skillId: S_ngssK2Ets12ShapeFunction, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","rubric-cards"],
@@ -198,10 +175,8 @@ const activities: Activity[] = [
   }, [
     "Maya taped a sturdy wooden craft stick standing on its side along the bottom lip of her flat tray, and her toy bead stopped right against it during testing. Which part of Maya's model kept the bead from falling? One step at a time with one modeled example first.",
     "Maya taped a sturdy wooden craft stick standing on its side along the bottom lip of her flat tray, and her toy bead stopped right against it during testing. Which part of Maya's model kept the bead from falling? Point, tap, or say one word to answer.",
-    "Maya taped a sturdy wooden craft stick standing on its side along the bottom lip of her flat tray, and her toy bead stopped right against it during testing. Which part of Maya's model kept the bead from falling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flat cardboard trays, foam bumper blocks, and wooden rolling spools on the table, maya taped a sturdy wooden craft stick standing on its side along the bottom lip of her flat tray, and her toy bead stopped right against it during testing. Which part of Maya's model kept the bead from falling? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p2-reteach", title: "Match the tool's shape to its job (Add a Raised Edge to a Flat Tray): another way in",
     skillId: S_ngssK2Ets12ShapeFunction, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","steps"],
@@ -209,10 +184,8 @@ const activities: Activity[] = [
   }, [
     "Let's test this slowly with our fingertips. Slide one finger across the flat cardboard tray toward the open rim — notice how smooth and level it feels, with no bump to stop a rolling spool? Now place a foam bumper block right along that edge and slide your finger again until it hits the wall — bump! That raised wall changes the tray's shape into a catcher. Point to the raised wall or tap your bumper symbol to show the exact part that keeps the toy inside. One step at a time: we look at one example first, then review the key idea together.",
     "Let's test this slowly with our fingertips. Slide one finger across the flat cardboard tray toward the open rim — notice how smooth and level it feels, with no bump to stop a rolling spool? Now place a foam bumper block right along that edge and slide your finger again until it hits the wall — bump! That raised wall changes the tray's shape into a catcher. Point to the raised wall or tap your bumper symbol to show the exact part that keeps the toy inside. Watch and listen; tap, point, or say one word when ready.",
-    "Let's test this slowly with our fingertips. Slide one finger across the flat cardboard tray toward the open rim — notice how smooth and level it feels, with no bump to stop a rolling spool? Now place a foam bumper block right along that edge and slide your finger again until it hits the wall — bump! That raised wall changes the tray's shape into a catcher. Point to the raised wall or tap your bumper symbol to show the exact part that keeps the toy inside. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real flat cardboard trays, foam bumper blocks, and wooden rolling spools mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's test this slowly with our fingertips. Slide one finger across the flat cardboard tray toward the open rim — notice how smooth and level it feels, with no bump to stop a rolling spool? Now place a foam bumper block right along that edge and slide your finger again until it hits the wall — bump! That raised wall changes the tray's shape into a catcher. Point to the raised wall or tap your bumper symbol to show the exact part that keeps the toy inside.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p2-transfer", title: "Match the tool's shape to its job (Add a Raised Edge to a Flat Tray): at the snack table",
     skillId: S_ngssK2Ets12ShapeFunction, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-k-gap-transfer","band:K"],
@@ -222,10 +195,8 @@ const activities: Activity[] = [
   }, [
     "Round green grapes keep rolling off a flat paper placemat onto the floor whenever someone bumps the snack table. Which simple shape addition around the placemat would keep the grapes on the table? One step at a time with one modeled example first.",
     "Round green grapes keep rolling off a flat paper placemat onto the floor whenever someone bumps the snack table. Which simple shape addition around the placemat would keep the grapes on the table? Point, tap, or say one word to answer.",
-    "Round green grapes keep rolling off a flat paper placemat onto the floor whenever someone bumps the snack table. Which simple shape addition around the placemat would keep the grapes on the table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flat cardboard trays, foam bumper blocks, and wooden rolling spools on the table, round green grapes keep rolling off a flat paper placemat onto the floor whenever someone bumps the snack table. Which simple shape addition around the placemat would keep the grapes on the table? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p2-show", title: "Match the tool's shape to its job (Add a Raised Edge to a Flat Tray): show what you know",
     skillId: S_ngssK2Ets12ShapeFunction, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","rubric-cards","help-cards"],
@@ -235,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "You added a tall clay border along the slippery side of a flat model tray so a toy wagon stays put, and now you point to that border for your partner. Which statement explains how that added shape works? One step at a time with one modeled example first.",
     "You added a tall clay border along the slippery side of a flat model tray so a toy wagon stays put, and now you point to that border for your partner. Which statement explains how that added shape works? Point, tap, or say one word to answer.",
-    "You added a tall clay border along the slippery side of a flat model tray so a toy wagon stays put, and now you point to that border for your partner. Which statement explains how that added shape works? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flat cardboard trays, foam bumper blocks, and wooden rolling spools on the table, you added a tall clay border along the slippery side of a flat model tray so a toy wagon stays put, and now you point to that border for your partner. Which statement explains how that added shape works? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p3-instruction", title: "Match the tool's shape to its job (Sketch and Test Your Own Shape Fix): watch and learn",
     skillId: S_ngssK2Ets12ShapeFunction, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","steps"],
@@ -246,10 +215,8 @@ const activities: Activity[] = [
   }, [
     "Engineers sketch a simple drawing before they build, then test their model to see if the shape truly works. Suppose round crayons keep rolling off a tilted art board. On my sketch card, I draw the slanted board, then draw a raised ledge right along the bottom, and point to that ledge with a little arrow to show it catches the crayons. Next I build the ledge with craft sticks and test a real crayon. If the crayon sneaks through a gap between sticks, I slide the sticks together so the shape has no open hole! One step at a time: we look at one example first, then review the key idea together.",
     "Engineers sketch a simple drawing before they build, then test their model to see if the shape truly works. Suppose round crayons keep rolling off a tilted art board. On my sketch card, I draw the slanted board, then draw a raised ledge right along the bottom, and point to that ledge with a little arrow to show it catches the crayons. Next I build the ledge with craft sticks and test a real crayon. If the crayon sneaks through a gap between sticks, I slide the sticks together so the shape has no open hole! Watch and listen; tap, point, or say one word when ready.",
-    "Engineers sketch a simple drawing before they build, then test their model to see if the shape truly works. Suppose round crayons keep rolling off a tilted art board. On my sketch card, I draw the slanted board, then draw a raised ledge right along the bottom, and point to that ledge with a little arrow to show it catches the crayons. Next I build the ledge with craft sticks and test a real crayon. If the crayon sneaks through a gap between sticks, I slide the sticks together so the shape has no open hole! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sketch cards, pipe cleaners, craft sticks, and small toy figurines mirroring the board while reading aloud one step at a time; no response required yet. Say: Engineers sketch a simple drawing before they build, then test their model to see if the shape truly works. Suppose round crayons keep rolling off a tilted art board. On my sketch card, I draw the slanted board, then draw a raised ledge right along the bottom, and point to that ledge with a little arrow to show it catches the crayons. Next I build the ledge with craft sticks and test a real crayon. If the crayon sneaks through a gap between sticks, I slide the sticks together so the shape has no open hole!",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p3-guided", title: "Match the tool's shape to its job (Sketch and Test Your Own Shape Fix): try it together",
     skillId: S_ngssK2Ets12ShapeFunction, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","steps"],
@@ -258,10 +225,8 @@ const activities: Activity[] = [
   }, [
     "Leo builds a crayon catcher on a tilted easel using two short sticks at the left and right corners, leaving a wide open gap in the middle. When Leo tests a crayon, it rolls straight out the middle. How should Leo fix his model's shape? One step at a time with one modeled example first.",
     "Leo builds a crayon catcher on a tilted easel using two short sticks at the left and right corners, leaving a wide open gap in the middle. When Leo tests a crayon, it rolls straight out the middle. How should Leo fix his model's shape? Point, tap, or say one word to answer.",
-    "Leo builds a crayon catcher on a tilted easel using two short sticks at the left and right corners, leaving a wide open gap in the middle. When Leo tests a crayon, it rolls straight out the middle. How should Leo fix his model's shape? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sketch cards, pipe cleaners, craft sticks, and small toy figurines on the table, leo builds a crayon catcher on a tilted easel using two short sticks at the left and right corners, leaving a wide open gap in the middle. When Leo tests a crayon, it rolls straight out the middle. How should Leo fix his model's shape? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p3-independent", title: "Match the tool's shape to its job (Sketch and Test Your Own Shape Fix): your turn",
     skillId: S_ngssK2Ets12ShapeFunction, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function"],
@@ -270,10 +235,8 @@ const activities: Activity[] = [
   }, [
     "A classroom puzzle tray has no top cover, so flat wooden pieces slide right out the open side when a child tilts it while walking. Which sketched model shows a shape change that keeps the pieces inside? One step at a time with one modeled example first.",
     "A classroom puzzle tray has no top cover, so flat wooden pieces slide right out the open side when a child tilts it while walking. Which sketched model shows a shape change that keeps the pieces inside? Point, tap, or say one word to answer.",
-    "A classroom puzzle tray has no top cover, so flat wooden pieces slide right out the open side when a child tilts it while walking. Which sketched model shows a shape change that keeps the pieces inside? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sketch cards, pipe cleaners, craft sticks, and small toy figurines on the table, a classroom puzzle tray has no top cover, so flat wooden pieces slide right out the open side when a child tilts it while walking. Which sketched model shows a shape change that keeps the pieces inside? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p3-match", title: "Match the tool's shape to its job (Sketch and Test Your Own Shape Fix): sort and match",
     skillId: S_ngssK2Ets12ShapeFunction, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function"],
@@ -287,10 +250,8 @@ const activities: Activity[] = [
   }, [
     "Match each classroom problem to the sketched shape model designed to solve it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each classroom problem to the sketched shape model designed to solve it. Point, tap, or slide each card to its partner.",
-    "Match each classroom problem to the sketched shape model designed to solve it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real sketch cards, pipe cleaners, craft sticks, and small toy figurines on the table, match each classroom problem to the sketched shape model designed to solve it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p3-check", title: "Match the tool's shape to its job (Sketch and Test Your Own Shape Fix): quick check",
     skillId: S_ngssK2Ets12ShapeFunction, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","rubric-cards"],
@@ -299,10 +260,8 @@ const activities: Activity[] = [
   }, [
     "Sam sketches a snack tray with a curved wall around all four sides to hold rolling acorns, and places a sticker arrow right on the curved wall. Why does Sam's sketch communicate the design so clearly? One step at a time with one modeled example first.",
     "Sam sketches a snack tray with a curved wall around all four sides to hold rolling acorns, and places a sticker arrow right on the curved wall. Why does Sam's sketch communicate the design so clearly? Point, tap, or say one word to answer.",
-    "Sam sketches a snack tray with a curved wall around all four sides to hold rolling acorns, and places a sticker arrow right on the curved wall. Why does Sam's sketch communicate the design so clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sketch cards, pipe cleaners, craft sticks, and small toy figurines on the table, sam sketches a snack tray with a curved wall around all four sides to hold rolling acorns, and places a sticker arrow right on the curved wall. Why does Sam's sketch communicate the design so clearly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p3-reteach", title: "Match the tool's shape to its job (Sketch and Test Your Own Shape Fix): another way in",
     skillId: S_ngssK2Ets12ShapeFunction, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","steps"],
@@ -310,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you sketch or build a fix, follow two steady steps: shape it, then point to the helper. First, watch where the toy or tool slips, tips, or escapes, and draw or build a raised rim, solid liner, or wide base right in that spot. Second, place your finger, a sticker arrow, or an AAC picture card right on that new part to tell your partner how the shape solves the problem. Testing with a real toy shows right away if any gap needs closing. One step at a time: we look at one example first, then review the key idea together.",
     "Whenever you sketch or build a fix, follow two steady steps: shape it, then point to the helper. First, watch where the toy or tool slips, tips, or escapes, and draw or build a raised rim, solid liner, or wide base right in that spot. Second, place your finger, a sticker arrow, or an AAC picture card right on that new part to tell your partner how the shape solves the problem. Testing with a real toy shows right away if any gap needs closing. Watch and listen; tap, point, or say one word when ready.",
-    "Whenever you sketch or build a fix, follow two steady steps: shape it, then point to the helper. First, watch where the toy or tool slips, tips, or escapes, and draw or build a raised rim, solid liner, or wide base right in that spot. Second, place your finger, a sticker arrow, or an AAC picture card right on that new part to tell your partner how the shape solves the problem. Testing with a real toy shows right away if any gap needs closing. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sketch cards, pipe cleaners, craft sticks, and small toy figurines mirroring the board while reading aloud one step at a time; no response required yet. Say: Whenever you sketch or build a fix, follow two steady steps: shape it, then point to the helper. First, watch where the toy or tool slips, tips, or escapes, and draw or build a raised rim, solid liner, or wide base right in that spot. Second, place your finger, a sticker arrow, or an AAC picture card right on that new part to tell your partner how the shape solves the problem. Testing with a real toy shows right away if any gap needs closing.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p3-transfer", title: "Match the tool's shape to its job (Sketch and Test Your Own Shape Fix): in the block center",
     skillId: S_ngssK2Ets12ShapeFunction, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-k-gap-transfer","band:K"],
@@ -323,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "Round cardboard mailing tubes keep rolling off an open wooden shelf onto the block-center rug. Which simple sketch shows a shape fix that will hold the tubes neatly on the shelf? One step at a time with one modeled example first.",
     "Round cardboard mailing tubes keep rolling off an open wooden shelf onto the block-center rug. Which simple sketch shows a shape fix that will hold the tubes neatly on the shelf? Point, tap, or say one word to answer.",
-    "Round cardboard mailing tubes keep rolling off an open wooden shelf onto the block-center rug. Which simple sketch shows a shape fix that will hold the tubes neatly on the shelf? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sketch cards, pipe cleaners, craft sticks, and small toy figurines on the table, round cardboard mailing tubes keep rolling off an open wooden shelf onto the block-center rug. Which simple sketch shows a shape fix that will hold the tubes neatly on the shelf? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
-  remActivity({
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-k-ngss-k-2-ets1-2-shape-function-p3-show", title: "Match the tool's shape to its job (Sketch and Test Your Own Shape Fix): show what you know",
     skillId: S_ngssK2Ets12ShapeFunction, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-k-2-ets1-2-shape-function","rubric-cards","help-cards"],
@@ -336,9 +291,7 @@ const activities: Activity[] = [
   }, [
     "Three children sketched models to stop a rolling toy train car from slipping off a slanted board during a class test. Which sketch shows a working shape fix with its helper part clearly connected to the job? One step at a time with one modeled example first.",
     "Three children sketched models to stop a rolling toy train car from slipping off a slanted board during a class test. Which sketch shows a working shape fix with its helper part clearly connected to the job? Point, tap, or say one word to answer.",
-    "Three children sketched models to stop a rolling toy train car from slipping off a slanted board during a class test. Which sketch shows a working shape fix with its helper part clearly connected to the job? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sketch cards, pipe cleaners, craft sticks, and small toy figurines on the table, three children sketched models to stop a rolling toy train car from slipping off a slanted board during a class test. Which sketch shows a working shape fix with its helper part clearly connected to the job? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "stem-engineering-k-gap"),
+  ], "K", "stem-engineering-k-gap", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -358,7 +311,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Kindergarten · Gap Closure Lessons · Fall 2026", "K", "wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms; flat cardboard trays, foam bumper blocks, and wooden rolling spools; sketch cards, pipe cleaners, craft sticks, and small toy figurines"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Kindergarten · Gap Closure Lessons · Fall 2026", "K", "wooden spoons, flat craft sticks, plastic bowls, and colorful pom-poms; flat cardboard trays, foam bumper blocks, and wooden rolling spools; sketch cards, pipe cleaners, craft sticks, and small toy figurines", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

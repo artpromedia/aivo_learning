@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 15 skill(s) in `k12w2-world-languages-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -63,8 +62,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-world-languages-3-write-symbol-set", "Assemble a learned set of script signs", "World Languages (Spanish) · Grade 3", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Assemble a learned set of script signs: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities require understanding or use of specific language. An object choice without an authored language cue would not show what the learner understood or communicated."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-cognates-text-gist-instruction", title: "Use familiar spellings to find a text topic: worked example",
     skillId: S_aivoWorldLanguages3CognatesTextGist, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-cognates-text-gist","steps"],
@@ -73,10 +74,8 @@ const activities: Activity[] = [
   }, [
     "When you open an illustrated Spanish page, you do not need to translate every word to figure out its topic. Start by scanning for cognates — Spanish words whose spelling and meaning closely match English words — and check them against the illustration. On our poster, música (music), parque (park), guitarra (guitar), piano, violín, and familia (family) all point straight to an outdoor family concert. Always double-check look-alike words against context: sopa looks a little like soap, yet 'sopa caliente' beside 'agua de limón' is hot soup, not soap! Combining two verified cognates with the artwork gives you a reliable topic. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you open an illustrated Spanish page, you do not need to translate every word to figure out its topic. Start by scanning for cognates — Spanish words whose spelling and meaning closely match English words — and check them against the illustration. On our poster, música (music), parque (park), guitarra (guitar), piano, violín, and familia (family) all point straight to an outdoor family concert. Always double-check look-alike words against context: sopa looks a little like soap, yet 'sopa caliente' beside 'agua de limón' is hot soup, not soap! Combining two verified cognates with the artwork gives you a reliable topic. Listen or read along; use a key word, tap, or card when ready.",
-    "When you open an illustrated Spanish page, you do not need to translate every word to figure out its topic. Start by scanning for cognates — Spanish words whose spelling and meaning closely match English words — and check them against the illustration. On our poster, música (music), parque (park), guitarra (guitar), piano, violín, and familia (family) all point straight to an outdoor family concert. Always double-check look-alike words against context: sopa looks a little like soap, yet 'sopa caliente' beside 'agua de limón' is hot soup, not soap! Combining two verified cognates with the artwork gives you a reliable topic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles mirroring the lesson board while reading aloud; no response is required yet. Say: When you open an illustrated Spanish page, you do not need to translate every word to figure out its topic. Start by scanning for cognates — Spanish words whose spelling and meaning closely match English words — and check them against the illustration. On our poster, música (music), parque (park), guitarra (guitar), piano, violín, and familia (family) all point straight to an outdoor family concert. Always double-check look-alike words against context: sopa looks a little like soap, yet 'sopa caliente' beside 'agua de limón' is hot soup, not soap! Combining two verified cognates with the artwork gives you a reliable topic.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-cognates-text-gist-guided", title: "Use familiar spellings to find a text topic: guided practice",
     skillId: S_aivoWorldLanguages3CognatesTextGist, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-cognates-text-gist","steps"],
@@ -86,10 +85,8 @@ const activities: Activity[] = [
   }, [
     "Look at the poster 'Concierto en el Parque Central' and its clues música, guitarra, and familia. What is this illustrated page mostly about? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the poster 'Concierto en el Parque Central' and its clues música, guitarra, and familia. What is this illustrated page mostly about? Answer with a single key word, number, tap, or card choice.",
-    "Look at the poster 'Concierto en el Parque Central' and its clues música, guitarra, and familia. What is this illustrated page mostly about? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles on the desk, look at the poster 'Concierto en el Parque Central' and its clues música, guitarra, and familia. What is this illustrated page mostly about? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-cognates-text-gist-independent", title: "Use familiar spellings to find a text topic: independent check",
     skillId: S_aivoWorldLanguages3CognatesTextGist, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-cognates-text-gist"],
@@ -100,10 +97,8 @@ const activities: Activity[] = [
   }, [
     "Another illustrated page shows a spacecraft beside the Spanish lines: 'Los planetas del sistema solar. Marte es rojo. El telescopio observa las estrellas.' Which two cognates confirm the topic is space science? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Another illustrated page shows a spacecraft beside the Spanish lines: 'Los planetas del sistema solar. Marte es rojo. El telescopio observa las estrellas.' Which two cognates confirm the topic is space science? Answer with a single key word, number, tap, or card choice.",
-    "Another illustrated page shows a spacecraft beside the Spanish lines: 'Los planetas del sistema solar. Marte es rojo. El telescopio observa las estrellas.' Which two cognates confirm the topic is space science? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles on the desk, another illustrated page shows a spacecraft beside the Spanish lines: 'Los planetas del sistema solar. Marte es rojo. El telescopio observa las estrellas.' Which two cognates confirm the topic is space science? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-cognates-text-gist-match", title: "Use familiar spellings to find a text topic: sort and match",
     skillId: S_aivoWorldLanguages3CognatesTextGist, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-cognates-text-gist"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Spanish word into whether it is a helpful true cognate with English or a tricky look-alike whose meaning differs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each Spanish word into whether it is a helpful true cognate with English or a tricky look-alike whose meaning differs. Tap, slide, or name each matching pair.",
-    "Sort each Spanish word into whether it is a helpful true cognate with English or a tricky look-alike whose meaning differs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles on the desk, sort each Spanish word into whether it is a helpful true cognate with English or a tricky look-alike whose meaning differs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-cognates-text-gist-check", title: "Use familiar spellings to find a text topic: formative check",
     skillId: S_aivoWorldLanguages3CognatesTextGist, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-cognates-text-gist","rubric-cards"],
@@ -133,10 +126,8 @@ const activities: Activity[] = [
   }, [
     "A classmate reads 'También hay sopa caliente' on the concert poster and guesses the park is handing out warm soap. Which clue corrects that guess? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate reads 'También hay sopa caliente' on the concert poster and guesses the park is handing out warm soap. Which clue corrects that guess? Answer with a single key word, number, tap, or card choice.",
-    "A classmate reads 'También hay sopa caliente' on the concert poster and guesses the park is handing out warm soap. Which clue corrects that guess? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles on the desk, a classmate reads 'También hay sopa caliente' on the concert poster and guesses the park is handing out warm soap. Which clue corrects that guess? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-cognates-text-gist-reteach", title: "Use familiar spellings to find a text topic: another way in",
     skillId: S_aivoWorldLanguages3CognatesTextGist, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-cognates-text-gist","steps"],
@@ -145,10 +136,8 @@ const activities: Activity[] = [
   }, [
     "Let's practice our two-check topic routine with a fresh mini-card. Suppose a flyer shows lions and giraffes and reads: 'Visita el zoológico. Observa los animales: el elefante, la jirafa y el tigre.' Step one: underline two spellings that look like English words — animales and elefante. Step two: look at the picture to confirm both words fit the scene. If a word looks familiar, like carpeta (folder, not carpet), ask whether a rug belongs in a school backpack picture. Context plus two confirmed cognates keeps your topic choice accurate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's practice our two-check topic routine with a fresh mini-card. Suppose a flyer shows lions and giraffes and reads: 'Visita el zoológico. Observa los animales: el elefante, la jirafa y el tigre.' Step one: underline two spellings that look like English words — animales and elefante. Step two: look at the picture to confirm both words fit the scene. If a word looks familiar, like carpeta (folder, not carpet), ask whether a rug belongs in a school backpack picture. Context plus two confirmed cognates keeps your topic choice accurate. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's practice our two-check topic routine with a fresh mini-card. Suppose a flyer shows lions and giraffes and reads: 'Visita el zoológico. Observa los animales: el elefante, la jirafa y el tigre.' Step one: underline two spellings that look like English words — animales and elefante. Step two: look at the picture to confirm both words fit the scene. If a word looks familiar, like carpeta (folder, not carpet), ask whether a rug belongs in a school backpack picture. Context plus two confirmed cognates keeps your topic choice accurate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Let's practice our two-check topic routine with a fresh mini-card. Suppose a flyer shows lions and giraffes and reads: 'Visita el zoológico. Observa los animales: el elefante, la jirafa y el tigre.' Step one: underline two spellings that look like English words — animales and elefante. Step two: look at the picture to confirm both words fit the scene. If a word looks familiar, like carpeta (folder, not carpet), ask whether a rug belongs in a school backpack picture. Context plus two confirmed cognates keeps your topic choice accurate.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-cognates-text-gist-transfer", title: "Use familiar spellings to find a text topic: at a bilingual museum exhibit",
     skillId: S_aivoWorldLanguages3CognatesTextGist, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -160,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "At a science museum, a Spanish exhibit plaque shows fossils under glass with the heading 'Dinosaurios gigantes: fósiles y esqueletos del museo.' What does this display explain? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a science museum, a Spanish exhibit plaque shows fossils under glass with the heading 'Dinosaurios gigantes: fósiles y esqueletos del museo.' What does this display explain? Answer with a single key word, number, tap, or card choice.",
-    "At a science museum, a Spanish exhibit plaque shows fossils under glass with the heading 'Dinosaurios gigantes: fósiles y esqueletos del museo.' What does this display explain? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles on the desk, at a science museum, a Spanish exhibit plaque shows fossils under glass with the heading 'Dinosaurios gigantes: fósiles y esqueletos del museo.' What does this display explain? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-cognates-text-gist-show", title: "Use familiar spellings to find a text topic: show what you know",
     skillId: S_aivoWorldLanguages3CognatesTextGist, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-cognates-text-gist","rubric-cards","help-cards"],
@@ -175,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "An illustrated Spanish flyer shows shelves of paperbacks with price tags and reads: 'Gran venta en la librería: novelas, cómics y mapas.' Which explanation uses cognates accurately without falling for a look-alike? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An illustrated Spanish flyer shows shelves of paperbacks with price tags and reads: 'Gran venta en la librería: novelas, cómics y mapas.' Which explanation uses cognates accurately without falling for a look-alike? Answer with a single key word, number, tap, or card choice.",
-    "An illustrated Spanish flyer shows shelves of paperbacks with price tags and reads: 'Gran venta en la librería: novelas, cómics y mapas.' Which explanation uses cognates accurately without falling for a look-alike? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles on the desk, an illustrated Spanish flyer shows shelves of paperbacks with price tags and reads: 'Gran venta en la librería: novelas, cómics y mapas.' Which explanation uses cognates accurately without falling for a look-alike? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-compare-plural-politeness-instruction", title: "Notice what changes between two examples: worked example",
     skillId: S_aivoWorldLanguages3ComparePluralPoliteness, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-compare-plural-politeness","steps"],
@@ -187,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Spanish and English side by side reveals neat patterns in how languages show more than one item or speak with respect. First, look at plurals: in English, 'the book' becomes 'the books' — only the noun adds -s while 'the' stays unchanged. In Spanish, BOTH the small article and the noun change: 'el libro' becomes 'los libros' (adding -s after a vowel) and 'la flor' becomes 'las flores' (adding -es after a consonant). Second, look at respectful address: English uses 'you' for everyone, whereas Spanish lets speakers choose 'tú' with classmates and 'usted' with a principal, elder, or adult neighbor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing Spanish and English side by side reveals neat patterns in how languages show more than one item or speak with respect. First, look at plurals: in English, 'the book' becomes 'the books' — only the noun adds -s while 'the' stays unchanged. In Spanish, BOTH the small article and the noun change: 'el libro' becomes 'los libros' (adding -s after a vowel) and 'la flor' becomes 'las flores' (adding -es after a consonant). Second, look at respectful address: English uses 'you' for everyone, whereas Spanish lets speakers choose 'tú' with classmates and 'usted' with a principal, elder, or adult neighbor. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing Spanish and English side by side reveals neat patterns in how languages show more than one item or speak with respect. First, look at plurals: in English, 'the book' becomes 'the books' — only the noun adds -s while 'the' stays unchanged. In Spanish, BOTH the small article and the noun change: 'el libro' becomes 'los libros' (adding -s after a vowel) and 'la flor' becomes 'las flores' (adding -es after a consonant). Second, look at respectful address: English uses 'you' for everyone, whereas Spanish lets speakers choose 'tú' with classmates and 'usted' with a principal, elder, or adult neighbor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing Spanish and English side by side reveals neat patterns in how languages show more than one item or speak with respect. First, look at plurals: in English, 'the book' becomes 'the books' — only the noun adds -s while 'the' stays unchanged. In Spanish, BOTH the small article and the noun change: 'el libro' becomes 'los libros' (adding -s after a vowel) and 'la flor' becomes 'las flores' (adding -es after a consonant). Second, look at respectful address: English uses 'you' for everyone, whereas Spanish lets speakers choose 'tú' with classmates and 'usted' with a principal, elder, or adult neighbor.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-compare-plural-politeness-guided", title: "Notice what changes between two examples: guided practice",
     skillId: S_aivoWorldLanguages3ComparePluralPoliteness, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-compare-plural-politeness","steps"],
@@ -200,10 +183,8 @@ const activities: Activity[] = [
   }, [
     "Compare 'the book → the books' with 'el libro → los libros' on our chart. What changes in Spanish that stays the same in English? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare 'the book → the books' with 'el libro → los libros' on our chart. What changes in Spanish that stays the same in English? Answer with a single key word, number, tap, or card choice.",
-    "Compare 'the book → the books' with 'el libro → los libros' on our chart. What changes in Spanish that stays the same in English? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards on the desk, compare 'the book → the books' with 'el libro → los libros' on our chart. What changes in Spanish that stays the same in English? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-compare-plural-politeness-independent", title: "Notice what changes between two examples: independent check",
     skillId: S_aivoWorldLanguages3ComparePluralPoliteness, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-compare-plural-politeness"],
@@ -214,10 +195,8 @@ const activities: Activity[] = [
   }, [
     "The Spanish noun 'el papel' (the paper) ends in a consonant, just like 'la flor'. Which plural form follows the Spanish pattern shown on the chart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The Spanish noun 'el papel' (the paper) ends in a consonant, just like 'la flor'. Which plural form follows the Spanish pattern shown on the chart? Answer with a single key word, number, tap, or card choice.",
-    "The Spanish noun 'el papel' (the paper) ends in a consonant, just like 'la flor'. Which plural form follows the Spanish pattern shown on the chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards on the desk, the Spanish noun 'el papel' (the paper) ends in a consonant, just like 'la flor'. Which plural form follows the Spanish pattern shown on the chart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-compare-plural-politeness-match", title: "Notice what changes between two examples: sort and match",
     skillId: S_aivoWorldLanguages3ComparePluralPoliteness, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-compare-plural-politeness"],
@@ -233,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish expression or plural pair to the language rule it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish expression or plural pair to the language rule it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each Spanish expression or plural pair to the language rule it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards on the desk, match each Spanish expression or plural pair to the language rule it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-compare-plural-politeness-check", title: "Notice what changes between two examples: formative check",
     skillId: S_aivoWorldLanguages3ComparePluralPoliteness, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-compare-plural-politeness","rubric-cards"],
@@ -247,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "You meet Señora Morales, your school's new librarian, in the hallway. Which Spanish greeting applies the respectful address comparison from our chart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You meet Señora Morales, your school's new librarian, in the hallway. Which Spanish greeting applies the respectful address comparison from our chart? Answer with a single key word, number, tap, or card choice.",
-    "You meet Señora Morales, your school's new librarian, in the hallway. Which Spanish greeting applies the respectful address comparison from our chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards on the desk, you meet Señora Morales, your school's new librarian, in the hallway. Which Spanish greeting applies the respectful address comparison from our chart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-compare-plural-politeness-reteach", title: "Notice what changes between two examples: another way in",
     skillId: S_aivoWorldLanguages3ComparePluralPoliteness, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-compare-plural-politeness","steps"],
@@ -259,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "Let's zoom in on one piece at a time with color tiles. Put a yellow tile under 'el' and a blue tile under 'libro'. When we have two books, BOTH tiles flip: yellow flips from 'el' to 'los', and blue adds '-s' to make 'libros'. If a Spanish word ends in a consonant like 'flor' or 'reloj', add '-es' so it is easy to pronounce: 'las flores', 'los relojes'. For politeness, picture two doorway signs: 'tú' for friends your age, and 'usted' plus 'por favor' or 'con permiso' when showing extra respect to an adult. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's zoom in on one piece at a time with color tiles. Put a yellow tile under 'el' and a blue tile under 'libro'. When we have two books, BOTH tiles flip: yellow flips from 'el' to 'los', and blue adds '-s' to make 'libros'. If a Spanish word ends in a consonant like 'flor' or 'reloj', add '-es' so it is easy to pronounce: 'las flores', 'los relojes'. For politeness, picture two doorway signs: 'tú' for friends your age, and 'usted' plus 'por favor' or 'con permiso' when showing extra respect to an adult. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's zoom in on one piece at a time with color tiles. Put a yellow tile under 'el' and a blue tile under 'libro'. When we have two books, BOTH tiles flip: yellow flips from 'el' to 'los', and blue adds '-s' to make 'libros'. If a Spanish word ends in a consonant like 'flor' or 'reloj', add '-es' so it is easy to pronounce: 'las flores', 'los relojes'. For politeness, picture two doorway signs: 'tú' for friends your age, and 'usted' plus 'por favor' or 'con permiso' when showing extra respect to an adult. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's zoom in on one piece at a time with color tiles. Put a yellow tile under 'el' and a blue tile under 'libro'. When we have two books, BOTH tiles flip: yellow flips from 'el' to 'los', and blue adds '-s' to make 'libros'. If a Spanish word ends in a consonant like 'flor' or 'reloj', add '-es' so it is easy to pronounce: 'las flores', 'los relojes'. For politeness, picture two doorway signs: 'tú' for friends your age, and 'usted' plus 'por favor' or 'con permiso' when showing extra respect to an adult.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-compare-plural-politeness-transfer", title: "Notice what changes between two examples: at a neighborhood community center",
     skillId: S_aivoWorldLanguages3ComparePluralPoliteness, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -274,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "At a community garden, an older neighbor named Señor Díaz asks if you need extra flower pots. Which Spanish reply shows respectful address and a correct plural phrase? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a community garden, an older neighbor named Señor Díaz asks if you need extra flower pots. Which Spanish reply shows respectful address and a correct plural phrase? Answer with a single key word, number, tap, or card choice.",
-    "At a community garden, an older neighbor named Señor Díaz asks if you need extra flower pots. Which Spanish reply shows respectful address and a correct plural phrase? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards on the desk, at a community garden, an older neighbor named Señor Díaz asks if you need extra flower pots. Which Spanish reply shows respectful address and a correct plural phrase? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-compare-plural-politeness-show", title: "Notice what changes between two examples: show what you know",
     skillId: S_aivoWorldLanguages3ComparePluralPoliteness, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-compare-plural-politeness","rubric-cards","help-cards"],
@@ -289,10 +260,8 @@ const activities: Activity[] = [
   }, [
     "A partner writes 'el lápiz → el lápizs' and asks why English 'the pencil → the pencils' works differently. Which explanation accurately compares the two languages? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A partner writes 'el lápiz → el lápizs' and asks why English 'the pencil → the pencils' works differently. Which explanation accurately compares the two languages? Answer with a single key word, number, tap, or card choice.",
-    "A partner writes 'el lápiz → el lápizs' and asks why English 'the pencil → the pencils' works differently. Which explanation accurately compares the two languages? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards on the desk, a partner writes 'el lápiz → el lápizs' and asks why English 'the pencil → the pencils' works differently. Which explanation accurately compares the two languages? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-decode-sound-symbol-instruction", title: "Work out a new word from written clues: worked example",
     skillId: S_aivoWorldLanguages3DecodeSoundSymbol, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-decode-sound-symbol","steps"],
@@ -301,10 +270,8 @@ const activities: Activity[] = [
   }, [
     "Spanish spelling is wonderfully consistent once you learn a handful of key letter clues. Every Spanish vowel keeps one clear sound: a (/ah/), e (/eh/), i (/ee/), o (/oh/), u (/oo/). Several consonant symbols work differently from English: double 'll' makes a /y/ sound as in 'calle' (KAH-yeh), 'ñ' with its tilde makes /ny/ as in 'montaña' (mohn-TAH-nyah), 'j' sounds like a soft breathy /h/ as in 'jardín' (har-DEEN), initial 'h' is silent as in 'helado' (eh-LAH-doh), and 'qu' before e or i sounds like /k/ as in 'queso' (KEH-soh). Spotting those clues lets you decode brand-new Spanish words reliably. Follow the worked example step by step; replay or pause any part before continuing.",
     "Spanish spelling is wonderfully consistent once you learn a handful of key letter clues. Every Spanish vowel keeps one clear sound: a (/ah/), e (/eh/), i (/ee/), o (/oh/), u (/oo/). Several consonant symbols work differently from English: double 'll' makes a /y/ sound as in 'calle' (KAH-yeh), 'ñ' with its tilde makes /ny/ as in 'montaña' (mohn-TAH-nyah), 'j' sounds like a soft breathy /h/ as in 'jardín' (har-DEEN), initial 'h' is silent as in 'helado' (eh-LAH-doh), and 'qu' before e or i sounds like /k/ as in 'queso' (KEH-soh). Spotting those clues lets you decode brand-new Spanish words reliably. Listen or read along; use a key word, tap, or card when ready.",
-    "Spanish spelling is wonderfully consistent once you learn a handful of key letter clues. Every Spanish vowel keeps one clear sound: a (/ah/), e (/eh/), i (/ee/), o (/oh/), u (/oo/). Several consonant symbols work differently from English: double 'll' makes a /y/ sound as in 'calle' (KAH-yeh), 'ñ' with its tilde makes /ny/ as in 'montaña' (mohn-TAH-nyah), 'j' sounds like a soft breathy /h/ as in 'jardín' (har-DEEN), initial 'h' is silent as in 'helado' (eh-LAH-doh), and 'qu' before e or i sounds like /k/ as in 'queso' (KEH-soh). Spotting those clues lets you decode brand-new Spanish words reliably. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Spanish spelling is wonderfully consistent once you learn a handful of key letter clues. Every Spanish vowel keeps one clear sound: a (/ah/), e (/eh/), i (/ee/), o (/oh/), u (/oo/). Several consonant symbols work differently from English: double 'll' makes a /y/ sound as in 'calle' (KAH-yeh), 'ñ' with its tilde makes /ny/ as in 'montaña' (mohn-TAH-nyah), 'j' sounds like a soft breathy /h/ as in 'jardín' (har-DEEN), initial 'h' is silent as in 'helado' (eh-LAH-doh), and 'qu' before e or i sounds like /k/ as in 'queso' (KEH-soh). Spotting those clues lets you decode brand-new Spanish words reliably.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-decode-sound-symbol-guided", title: "Work out a new word from written clues: guided practice",
     skillId: S_aivoWorldLanguages3DecodeSoundSymbol, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-decode-sound-symbol","steps"],
@@ -314,10 +281,8 @@ const activities: Activity[] = [
   }, [
     "Look at the unfamiliar Spanish word 'lluvia' (rain) and check the Sound-Symbol Guide. How does the opening symbol 'll' sound? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the unfamiliar Spanish word 'lluvia' (rain) and check the Sound-Symbol Guide. How does the opening symbol 'll' sound? Answer with a single key word, number, tap, or card choice.",
-    "Look at the unfamiliar Spanish word 'lluvia' (rain) and check the Sound-Symbol Guide. How does the opening symbol 'll' sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles on the desk, look at the unfamiliar Spanish word 'lluvia' (rain) and check the Sound-Symbol Guide. How does the opening symbol 'll' sound? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-decode-sound-symbol-independent", title: "Work out a new word from written clues: independent check",
     skillId: S_aivoWorldLanguages3DecodeSoundSymbol, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-decode-sound-symbol"],
@@ -328,10 +293,8 @@ const activities: Activity[] = [
   }, [
     "You see the new Spanish word 'jirafa' on a zoo sign. Using Spanish sound-symbol rules for 'j' and pure vowels, which pronunciation guide matches 'jirafa'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You see the new Spanish word 'jirafa' on a zoo sign. Using Spanish sound-symbol rules for 'j' and pure vowels, which pronunciation guide matches 'jirafa'? Answer with a single key word, number, tap, or card choice.",
-    "You see the new Spanish word 'jirafa' on a zoo sign. Using Spanish sound-symbol rules for 'j' and pure vowels, which pronunciation guide matches 'jirafa'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles on the desk, you see the new Spanish word 'jirafa' on a zoo sign. Using Spanish sound-symbol rules for 'j' and pure vowels, which pronunciation guide matches 'jirafa'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-decode-sound-symbol-match", title: "Work out a new word from written clues: sort and match",
     skillId: S_aivoWorldLanguages3DecodeSoundSymbol, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-decode-sound-symbol"],
@@ -347,10 +310,8 @@ const activities: Activity[] = [
   }, [
     "Match each unfamiliar Spanish word to the key sound-symbol clue that helps you decode it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each unfamiliar Spanish word to the key sound-symbol clue that helps you decode it. Tap, slide, or name each matching pair.",
-    "Match each unfamiliar Spanish word to the key sound-symbol clue that helps you decode it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles on the desk, match each unfamiliar Spanish word to the key sound-symbol clue that helps you decode it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-decode-sound-symbol-check", title: "Work out a new word from written clues: formative check",
     skillId: S_aivoWorldLanguages3DecodeSoundSymbol, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-decode-sound-symbol","rubric-cards"],
@@ -361,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "A student decodes the Spanish word 'hormiga' (ant) by pronouncing a strong /h/ at the front. Which rule from the guide fixes that reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student decodes the Spanish word 'hormiga' (ant) by pronouncing a strong /h/ at the front. Which rule from the guide fixes that reading? Answer with a single key word, number, tap, or card choice.",
-    "A student decodes the Spanish word 'hormiga' (ant) by pronouncing a strong /h/ at the front. Which rule from the guide fixes that reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles on the desk, a student decodes the Spanish word 'hormiga' (ant) by pronouncing a strong /h/ at the front. Which rule from the guide fixes that reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-decode-sound-symbol-reteach", title: "Work out a new word from written clues: another way in",
     skillId: S_aivoWorldLanguages3DecodeSoundSymbol, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-decode-sound-symbol","steps"],
@@ -373,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "Let's decode slowly by splitting a new word into open syllables and circling one special symbol first. Take the word 'pequeño' (small): split it into pe - que - ño. Circle 'qu' — before e, 'qu' says /k/, never /kw/, so 'que' is KEH. Circle 'ñ' — the wave on top tells us /ny/, so 'ño' is NYOH. Blend all three parts smoothly: peh-KEH-nyoh. Marking the special symbol before you blend turns tricky spellings into predictable pieces. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's decode slowly by splitting a new word into open syllables and circling one special symbol first. Take the word 'pequeño' (small): split it into pe - que - ño. Circle 'qu' — before e, 'qu' says /k/, never /kw/, so 'que' is KEH. Circle 'ñ' — the wave on top tells us /ny/, so 'ño' is NYOH. Blend all three parts smoothly: peh-KEH-nyoh. Marking the special symbol before you blend turns tricky spellings into predictable pieces. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's decode slowly by splitting a new word into open syllables and circling one special symbol first. Take the word 'pequeño' (small): split it into pe - que - ño. Circle 'qu' — before e, 'qu' says /k/, never /kw/, so 'que' is KEH. Circle 'ñ' — the wave on top tells us /ny/, so 'ño' is NYOH. Blend all three parts smoothly: peh-KEH-nyoh. Marking the special symbol before you blend turns tricky spellings into predictable pieces. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Let's decode slowly by splitting a new word into open syllables and circling one special symbol first. Take the word 'pequeño' (small): split it into pe - que - ño. Circle 'qu' — before e, 'qu' says /k/, never /kw/, so 'que' is KEH. Circle 'ñ' — the wave on top tells us /ny/, so 'ño' is NYOH. Blend all three parts smoothly: peh-KEH-nyoh. Marking the special symbol before you blend turns tricky spellings into predictable pieces.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-decode-sound-symbol-transfer", title: "Work out a new word from written clues: reading street signs on a class map",
     skillId: S_aivoWorldLanguages3DecodeSoundSymbol, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -388,10 +345,8 @@ const activities: Activity[] = [
   }, [
     "On a map of a Spanish-speaking town, you spot 'Calle Hidalgo' and 'Parque Quetzal'. Which decoding choice applies both the silent-h and qu rules accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a map of a Spanish-speaking town, you spot 'Calle Hidalgo' and 'Parque Quetzal'. Which decoding choice applies both the silent-h and qu rules accurately? Answer with a single key word, number, tap, or card choice.",
-    "On a map of a Spanish-speaking town, you spot 'Calle Hidalgo' and 'Parque Quetzal'. Which decoding choice applies both the silent-h and qu rules accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles on the desk, on a map of a Spanish-speaking town, you spot 'Calle Hidalgo' and 'Parque Quetzal'. Which decoding choice applies both the silent-h and qu rules accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-decode-sound-symbol-show", title: "Work out a new word from written clues: show what you know",
     skillId: S_aivoWorldLanguages3DecodeSoundSymbol, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-decode-sound-symbol","rubric-cards","help-cards"],
@@ -403,10 +358,8 @@ const activities: Activity[] = [
   }, [
     "Two new Spanish words appear on nature cards: 'ardilla' (squirrel) and 'abeja' (bee). Which reading applies the sound-bearing symbols ll and j accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two new Spanish words appear on nature cards: 'ardilla' (squirrel) and 'abeja' (bee). Which reading applies the sound-bearing symbols ll and j accurately? Answer with a single key word, number, tap, or card choice.",
-    "Two new Spanish words appear on nature cards: 'ardilla' (squirrel) and 'abeja' (bee). Which reading applies the sound-bearing symbols ll and j accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles on the desk, two new Spanish words appear on nature cards: 'ardilla' (squirrel) and 'abeja' (bee). Which reading applies the sound-bearing symbols ll and j accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-celebration-sentences-instruction", title: "Make a picture guide to a celebration: worked example",
     skillId: S_aivoWorldLanguages3DescribeCelebrationSentences, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-describe-celebration-sentences","steps"],
@@ -415,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Communities across the Spanish-speaking world hold many different celebrations, and each tradition belongs to the families and regions who celebrate it. To build an accurate picture guide, use a simple Spanish sentence frame for three details: food ('Comemos...'), music ('Escuchamos...'), and activity ('Vemos...' or 'Decoramos...'). Look at Card A from Oaxaca, Mexico: 'Comemos pan de muerto.' 'Escuchamos música de marimba.' 'Decoramos la ofrenda con flores.' Naming the specific place and matching each Spanish caption to its photo keeps your guide clear and respectful. Follow the worked example step by step; replay or pause any part before continuing.",
     "Communities across the Spanish-speaking world hold many different celebrations, and each tradition belongs to the families and regions who celebrate it. To build an accurate picture guide, use a simple Spanish sentence frame for three details: food ('Comemos...'), music ('Escuchamos...'), and activity ('Vemos...' or 'Decoramos...'). Look at Card A from Oaxaca, Mexico: 'Comemos pan de muerto.' 'Escuchamos música de marimba.' 'Decoramos la ofrenda con flores.' Naming the specific place and matching each Spanish caption to its photo keeps your guide clear and respectful. Listen or read along; use a key word, tap, or card when ready.",
-    "Communities across the Spanish-speaking world hold many different celebrations, and each tradition belongs to the families and regions who celebrate it. To build an accurate picture guide, use a simple Spanish sentence frame for three details: food ('Comemos...'), music ('Escuchamos...'), and activity ('Vemos...' or 'Decoramos...'). Look at Card A from Oaxaca, Mexico: 'Comemos pan de muerto.' 'Escuchamos música de marimba.' 'Decoramos la ofrenda con flores.' Naming the specific place and matching each Spanish caption to its photo keeps your guide clear and respectful. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful attributed celebration photo cards (Oaxaca Día de los Muertos, Medellín Feria de las Flores), Spanish caption frames, and AAC boards mirroring the lesson board while reading aloud; no response is required yet. Say: Communities across the Spanish-speaking world hold many different celebrations, and each tradition belongs to the families and regions who celebrate it. To build an accurate picture guide, use a simple Spanish sentence frame for three details: food ('Comemos...'), music ('Escuchamos...'), and activity ('Vemos...' or 'Decoramos...'). Look at Card A from Oaxaca, Mexico: 'Comemos pan de muerto.' 'Escuchamos música de marimba.' 'Decoramos la ofrenda con flores.' Naming the specific place and matching each Spanish caption to its photo keeps your guide clear and respectful.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-celebration-sentences-guided", title: "Make a picture guide to a celebration: guided practice",
     skillId: S_aivoWorldLanguages3DescribeCelebrationSentences, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-describe-celebration-sentences","steps"],
@@ -428,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Using Card A (Día de los Muertos in Oaxaca, Mexico), which Spanish caption accurately describes the food photo? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using Card A (Día de los Muertos in Oaxaca, Mexico), which Spanish caption accurately describes the food photo? Answer with a single key word, number, tap, or card choice.",
-    "Using Card A (Día de los Muertos in Oaxaca, Mexico), which Spanish caption accurately describes the food photo? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed celebration photo cards (Oaxaca Día de los Muertos, Medellín Feria de las Flores), Spanish caption frames, and AAC boards on the desk, using Card A (Día de los Muertos in Oaxaca, Mexico), which Spanish caption accurately describes the food photo? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-celebration-sentences-independent", title: "Make a picture guide to a celebration: independent check",
     skillId: S_aivoWorldLanguages3DescribeCelebrationSentences, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-describe-celebration-sentences"],
@@ -442,10 +391,8 @@ const activities: Activity[] = [
   }, [
     "You are adding a music caption for Card B (Feria de las Flores in Medellín, Colombia). Which Spanish sentence matches the sound clue on Card B? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are adding a music caption for Card B (Feria de las Flores in Medellín, Colombia). Which Spanish sentence matches the sound clue on Card B? Answer with a single key word, number, tap, or card choice.",
-    "You are adding a music caption for Card B (Feria de las Flores in Medellín, Colombia). Which Spanish sentence matches the sound clue on Card B? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed celebration photo cards (Oaxaca Día de los Muertos, Medellín Feria de las Flores), Spanish caption frames, and AAC boards on the desk, you are adding a music caption for Card B (Feria de las Flores in Medellín, Colombia). Which Spanish sentence matches the sound clue on Card B? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-celebration-sentences-match", title: "Make a picture guide to a celebration: sort and match",
     skillId: S_aivoWorldLanguages3DescribeCelebrationSentences, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-describe-celebration-sentences"],
@@ -461,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Pair each Spanish celebration caption with the picture-guide category it belongs to. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each Spanish celebration caption with the picture-guide category it belongs to. Tap, slide, or name each matching pair.",
-    "Pair each Spanish celebration caption with the picture-guide category it belongs to. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful attributed celebration photo cards (Oaxaca Día de los Muertos, Medellín Feria de las Flores), Spanish caption frames, and AAC boards on the desk, pair each Spanish celebration caption with the picture-guide category it belongs to. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-celebration-sentences-check", title: "Make a picture guide to a celebration: formative check",
     skillId: S_aivoWorldLanguages3DescribeCelebrationSentences, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-describe-celebration-sentences","rubric-cards"],
@@ -475,10 +420,8 @@ const activities: Activity[] = [
   }, [
     "A partner writes: 'Every Spanish speaker celebrates the Feria de las Flores in the exact same way.' How should your group revise that line to match the source card respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A partner writes: 'Every Spanish speaker celebrates the Feria de las Flores in the exact same way.' How should your group revise that line to match the source card respectfully? Answer with a single key word, number, tap, or card choice.",
-    "A partner writes: 'Every Spanish speaker celebrates the Feria de las Flores in the exact same way.' How should your group revise that line to match the source card respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed celebration photo cards (Oaxaca Día de los Muertos, Medellín Feria de las Flores), Spanish caption frames, and AAC boards on the desk, a partner writes: 'Every Spanish speaker celebrates the Feria de las Flores in the exact same way.' How should your group revise that line to match the source card respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-celebration-sentences-reteach", title: "Make a picture guide to a celebration: another way in",
     skillId: S_aivoWorldLanguages3DescribeCelebrationSentences, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-describe-celebration-sentences","steps"],
@@ -487,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "Let's build a three-line celebration guide using three colored strips: orange for food, purple for music, and green for activity. Pick one source card — say Card B from Medellín, Colombia. On the orange strip, link 'Comemos' (we eat) with 'arepas con queso'. On the purple strip, link 'Escuchamos' (we listen to) with 'música de tiple'. On the green strip, link 'Vemos' (we see) with 'el desfile de silleteros'. Tap, read, or trigger each line on your AAC board beside its matching photo. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's build a three-line celebration guide using three colored strips: orange for food, purple for music, and green for activity. Pick one source card — say Card B from Medellín, Colombia. On the orange strip, link 'Comemos' (we eat) with 'arepas con queso'. On the purple strip, link 'Escuchamos' (we listen to) with 'música de tiple'. On the green strip, link 'Vemos' (we see) with 'el desfile de silleteros'. Tap, read, or trigger each line on your AAC board beside its matching photo. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's build a three-line celebration guide using three colored strips: orange for food, purple for music, and green for activity. Pick one source card — say Card B from Medellín, Colombia. On the orange strip, link 'Comemos' (we eat) with 'arepas con queso'. On the purple strip, link 'Escuchamos' (we listen to) with 'música de tiple'. On the green strip, link 'Vemos' (we see) with 'el desfile de silleteros'. Tap, read, or trigger each line on your AAC board beside its matching photo. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful attributed celebration photo cards (Oaxaca Día de los Muertos, Medellín Feria de las Flores), Spanish caption frames, and AAC boards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's build a three-line celebration guide using three colored strips: orange for food, purple for music, and green for activity. Pick one source card — say Card B from Medellín, Colombia. On the orange strip, link 'Comemos' (we eat) with 'arepas con queso'. On the purple strip, link 'Escuchamos' (we listen to) with 'música de tiple'. On the green strip, link 'Vemos' (we see) with 'el desfile de silleteros'. Tap, read, or trigger each line on your AAC board beside its matching photo.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-celebration-sentences-transfer", title: "Make a picture guide to a celebration: at a school cultural showcase",
     skillId: S_aivoWorldLanguages3DescribeCelebrationSentences, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -502,10 +443,8 @@ const activities: Activity[] = [
   }, [
     "A new attributed source card shows Las Posadas in a Mexico City neighborhood: 'ponche de frutas' (warm fruit drink), 'canciones tradicionales' (traditional songs), and 'romper la piñata' (breaking the piñata). Which three-detail set matches food, music, and activity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A new attributed source card shows Las Posadas in a Mexico City neighborhood: 'ponche de frutas' (warm fruit drink), 'canciones tradicionales' (traditional songs), and 'romper la piñata' (breaking the piñata). Which three-detail set matches food, music, and activity? Answer with a single key word, number, tap, or card choice.",
-    "A new attributed source card shows Las Posadas in a Mexico City neighborhood: 'ponche de frutas' (warm fruit drink), 'canciones tradicionales' (traditional songs), and 'romper la piñata' (breaking the piñata). Which three-detail set matches food, music, and activity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed celebration photo cards (Oaxaca Día de los Muertos, Medellín Feria de las Flores), Spanish caption frames, and AAC boards on the desk, a new attributed source card shows Las Posadas in a Mexico City neighborhood: 'ponche de frutas' (warm fruit drink), 'canciones tradicionales' (traditional songs), and 'romper la piñata' (breaking the piñata). Which three-detail set matches food, music, and activity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-celebration-sentences-show", title: "Make a picture guide to a celebration: show what you know",
     skillId: S_aivoWorldLanguages3DescribeCelebrationSentences, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-describe-celebration-sentences","rubric-cards","help-cards"],
@@ -517,10 +456,8 @@ const activities: Activity[] = [
   }, [
     "To complete your picture guide for Card A (Oaxaca, Mexico), you already have food ('Comemos pan de muerto') and music ('Escuchamos guitarra'). Which third Spanish caption completes the activity slot accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To complete your picture guide for Card A (Oaxaca, Mexico), you already have food ('Comemos pan de muerto') and music ('Escuchamos guitarra'). Which third Spanish caption completes the activity slot accurately? Answer with a single key word, number, tap, or card choice.",
-    "To complete your picture guide for Card A (Oaxaca, Mexico), you already have food ('Comemos pan de muerto') and music ('Escuchamos guitarra'). Which third Spanish caption completes the activity slot accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed celebration photo cards (Oaxaca Día de los Muertos, Medellín Feria de las Flores), Spanish caption frames, and AAC boards on the desk, to complete your picture guide for Card A (Oaxaca, Mexico), you already have food ('Comemos pan de muerto') and music ('Escuchamos guitarra'). Which third Spanish caption completes the activity slot accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-picture-aloud-instruction", title: "Make a picture recognizable through words: worked example",
     skillId: S_aivoWorldLanguages3DescribePictureAloud, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-describe-picture-aloud","steps"],
@@ -529,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "In a barrier game, your partner cannot see your card, so your Spanish description needs three clear details: number, size, and color. Notice Spanish word order: the number comes BEFORE the noun, while size and color usually come AFTER the noun, and they match plural endings! For Card 1, say, sign, or press on AAC: 'Hay dos perros grandes y marrones.' If you only say 'Hay perros marrones', your partner cannot choose between Card 1 and Card 2. Giving count, size, and color makes your picture unmistakable. Follow the worked example step by step; replay or pause any part before continuing.",
     "In a barrier game, your partner cannot see your card, so your Spanish description needs three clear details: number, size, and color. Notice Spanish word order: the number comes BEFORE the noun, while size and color usually come AFTER the noun, and they match plural endings! For Card 1, say, sign, or press on AAC: 'Hay dos perros grandes y marrones.' If you only say 'Hay perros marrones', your partner cannot choose between Card 1 and Card 2. Giving count, size, and color makes your picture unmistakable. Listen or read along; use a key word, tap, or card when ready.",
-    "In a barrier game, your partner cannot see your card, so your Spanish description needs three clear details: number, size, and color. Notice Spanish word order: the number comes BEFORE the noun, while size and color usually come AFTER the noun, and they match plural endings! For Card 1, say, sign, or press on AAC: 'Hay dos perros grandes y marrones.' If you only say 'Hay perros marrones', your partner cannot choose between Card 1 and Card 2. Giving count, size, and color makes your picture unmistakable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful barrier-game picture sets (varying color, size, and count), Spanish adjective order reference strips, and AAC descriptor tiles mirroring the lesson board while reading aloud; no response is required yet. Say: In a barrier game, your partner cannot see your card, so your Spanish description needs three clear details: number, size, and color. Notice Spanish word order: the number comes BEFORE the noun, while size and color usually come AFTER the noun, and they match plural endings! For Card 1, say, sign, or press on AAC: 'Hay dos perros grandes y marrones.' If you only say 'Hay perros marrones', your partner cannot choose between Card 1 and Card 2. Giving count, size, and color makes your picture unmistakable.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-picture-aloud-guided", title: "Make a picture recognizable through words: guided practice",
     skillId: S_aivoWorldLanguages3DescribePictureAloud, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-describe-picture-aloud","steps"],
@@ -542,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "You want your partner to pick Card 3 (three small black dogs) instead of Card 2 or Card 4. Which Spanish description includes all three distinguishing details? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want your partner to pick Card 3 (three small black dogs) instead of Card 2 or Card 4. Which Spanish description includes all three distinguishing details? Answer with a single key word, number, tap, or card choice.",
-    "You want your partner to pick Card 3 (three small black dogs) instead of Card 2 or Card 4. Which Spanish description includes all three distinguishing details? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful barrier-game picture sets (varying color, size, and count), Spanish adjective order reference strips, and AAC descriptor tiles on the desk, you want your partner to pick Card 3 (three small black dogs) instead of Card 2 or Card 4. Which Spanish description includes all three distinguishing details? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-picture-aloud-independent", title: "Make a picture recognizable through words: independent check",
     skillId: S_aivoWorldLanguages3DescribePictureAloud, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-describe-picture-aloud"],
@@ -556,10 +489,8 @@ const activities: Activity[] = [
   }, [
     "Your partner describes a hidden poster via AAC: 'Veo cuatro globos grandes y azules.' Which picture card matches every detail your partner shared? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your partner describes a hidden poster via AAC: 'Veo cuatro globos grandes y azules.' Which picture card matches every detail your partner shared? Answer with a single key word, number, tap, or card choice.",
-    "Your partner describes a hidden poster via AAC: 'Veo cuatro globos grandes y azules.' Which picture card matches every detail your partner shared? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful barrier-game picture sets (varying color, size, and count), Spanish adjective order reference strips, and AAC descriptor tiles on the desk, your partner describes a hidden poster via AAC: 'Veo cuatro globos grandes y azules.' Which picture card matches every detail your partner shared? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-picture-aloud-match", title: "Make a picture recognizable through words: sort and match",
     skillId: S_aivoWorldLanguages3DescribePictureAloud, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-describe-picture-aloud"],
@@ -575,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish descriptive phrase to the picture clue it names. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish descriptive phrase to the picture clue it names. Tap, slide, or name each matching pair.",
-    "Match each Spanish descriptive phrase to the picture clue it names. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful barrier-game picture sets (varying color, size, and count), Spanish adjective order reference strips, and AAC descriptor tiles on the desk, match each Spanish descriptive phrase to the picture clue it names. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-picture-aloud-check", title: "Make a picture recognizable through words: formative check",
     skillId: S_aivoWorldLanguages3DescribePictureAloud, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-describe-picture-aloud","rubric-cards"],
@@ -589,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "During the barrier game, you hold Card 2 (two small brown dogs) and say 'Hay dos perros marrones.' Why does your partner still hesitate between Card 1 and Card 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During the barrier game, you hold Card 2 (two small brown dogs) and say 'Hay dos perros marrones.' Why does your partner still hesitate between Card 1 and Card 2? Answer with a single key word, number, tap, or card choice.",
-    "During the barrier game, you hold Card 2 (two small brown dogs) and say 'Hay dos perros marrones.' Why does your partner still hesitate between Card 1 and Card 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful barrier-game picture sets (varying color, size, and count), Spanish adjective order reference strips, and AAC descriptor tiles on the desk, during the barrier game, you hold Card 2 (two small brown dogs) and say 'Hay dos perros marrones.' Why does your partner still hesitate between Card 1 and Card 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-picture-aloud-reteach", title: "Make a picture recognizable through words: another way in",
     skillId: S_aivoWorldLanguages3DescribePictureAloud, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-describe-picture-aloud","steps"],
@@ -601,10 +528,8 @@ const activities: Activity[] = [
   }, [
     "Let's use a three-box checklist before presenting your picture: Box 1 = Número (how many?), Box 2 = Qué es (what item?), Box 3 = Tamaño y color (big/small + color). Look at a card with three big red apples. Box 1: 'tres'. Box 2: 'manzanas'. Box 3: 'grandes y rojas'. Put them in order: 'Hay tres manzanas grandes y rojas.' Whether you speak aloud, sign, or select tiles on your AAC board, checking all three boxes helps your partner pick the exact image. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's use a three-box checklist before presenting your picture: Box 1 = Número (how many?), Box 2 = Qué es (what item?), Box 3 = Tamaño y color (big/small + color). Look at a card with three big red apples. Box 1: 'tres'. Box 2: 'manzanas'. Box 3: 'grandes y rojas'. Put them in order: 'Hay tres manzanas grandes y rojas.' Whether you speak aloud, sign, or select tiles on your AAC board, checking all three boxes helps your partner pick the exact image. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's use a three-box checklist before presenting your picture: Box 1 = Número (how many?), Box 2 = Qué es (what item?), Box 3 = Tamaño y color (big/small + color). Look at a card with three big red apples. Box 1: 'tres'. Box 2: 'manzanas'. Box 3: 'grandes y rojas'. Put them in order: 'Hay tres manzanas grandes y rojas.' Whether you speak aloud, sign, or select tiles on your AAC board, checking all three boxes helps your partner pick the exact image. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful barrier-game picture sets (varying color, size, and count), Spanish adjective order reference strips, and AAC descriptor tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Let's use a three-box checklist before presenting your picture: Box 1 = Número (how many?), Box 2 = Qué es (what item?), Box 3 = Tamaño y color (big/small + color). Look at a card with three big red apples. Box 1: 'tres'. Box 2: 'manzanas'. Box 3: 'grandes y rojas'. Put them in order: 'Hay tres manzanas grandes y rojas.' Whether you speak aloud, sign, or select tiles on your AAC board, checking all three boxes helps your partner pick the exact image.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-picture-aloud-transfer", title: "Make a picture recognizable through words: describing a missing backpack at school",
     skillId: S_aivoWorldLanguages3DescribePictureAloud, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -616,10 +541,8 @@ const activities: Activity[] = [
   }, [
     "You help a classmate spot a school poster on a crowded hallway board. The target poster shows five small green frogs. Which Spanish sentence directs your classmate to the exact poster? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You help a classmate spot a school poster on a crowded hallway board. The target poster shows five small green frogs. Which Spanish sentence directs your classmate to the exact poster? Answer with a single key word, number, tap, or card choice.",
-    "You help a classmate spot a school poster on a crowded hallway board. The target poster shows five small green frogs. Which Spanish sentence directs your classmate to the exact poster? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful barrier-game picture sets (varying color, size, and count), Spanish adjective order reference strips, and AAC descriptor tiles on the desk, you help a classmate spot a school poster on a crowded hallway board. The target poster shows five small green frogs. Which Spanish sentence directs your classmate to the exact poster? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-describe-picture-aloud-show", title: "Make a picture recognizable through words: show what you know",
     skillId: S_aivoWorldLanguages3DescribePictureAloud, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-describe-picture-aloud","rubric-cards","help-cards"],
@@ -631,10 +554,8 @@ const activities: Activity[] = [
   }, [
     "On your table sit four bird cards: (A) two big blue birds, (B) two small blue birds, (C) four small yellow birds, and (D) four big yellow birds. Which Spanish sentence singles out Card D? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On your table sit four bird cards: (A) two big blue birds, (B) two small blue birds, (C) four small yellow birds, and (D) four big yellow birds. Which Spanish sentence singles out Card D? Answer with a single key word, number, tap, or card choice.",
-    "On your table sit four bird cards: (A) two big blue birds, (B) two small blue birds, (C) four small yellow birds, and (D) four big yellow birds. Which Spanish sentence singles out Card D? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful barrier-game picture sets (varying color, size, and count), Spanish adjective order reference strips, and AAC descriptor tiles on the desk, on your table sit four bird cards: (A) two big blue birds, (B) two small blue birds, (C) four small yellow birds, and (D) four big yellow birds. Which Spanish sentence singles out Card D? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-family-pet-questions-instruction", title: "Ask a partner about a pictured household: worked example",
     skillId: S_aivoWorldLanguages3FamilyPetQuestions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-family-pet-questions","steps"],
@@ -643,10 +564,8 @@ const activities: Activity[] = [
   }, [
     "Using fictional household cards lets everyone practice asking and answering Spanish family questions comfortably without sharing personal information unless they want to. Notice how each question starter asks for a different detail: '¿Tienes una mascota?' asks yes/no about a pet ('Sí, la familia tiene un perro y dos tortugas'); '¿Cómo se llama el perro?' asks for a name ('El perro se llama Toby'); '¿Cuántas tortugas hay?' asks for a count ('Hay dos tortugas'). Listen carefully to your partner's question starter so your answer matches the exact card detail. Follow the worked example step by step; replay or pause any part before continuing.",
     "Using fictional household cards lets everyone practice asking and answering Spanish family questions comfortably without sharing personal information unless they want to. Notice how each question starter asks for a different detail: '¿Tienes una mascota?' asks yes/no about a pet ('Sí, la familia tiene un perro y dos tortugas'); '¿Cómo se llama el perro?' asks for a name ('El perro se llama Toby'); '¿Cuántas tortugas hay?' asks for a count ('Hay dos tortugas'). Listen carefully to your partner's question starter so your answer matches the exact card detail. Listen or read along; use a key word, tap, or card when ready.",
-    "Using fictional household cards lets everyone practice asking and answering Spanish family questions comfortably without sharing personal information unless they want to. Notice how each question starter asks for a different detail: '¿Tienes una mascota?' asks yes/no about a pet ('Sí, la familia tiene un perro y dos tortugas'); '¿Cómo se llama el perro?' asks for a name ('El perro se llama Toby'); '¿Cuántas tortugas hay?' asks for a count ('Hay dos tortugas'). Listen carefully to your partner's question starter so your answer matches the exact card detail. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional household profile cards, Spanish question-starter fans (¿Quién?, ¿Tienes?, ¿Cuántos?, ¿Cómo se llama?), and AAC conversation strips mirroring the lesson board while reading aloud; no response is required yet. Say: Using fictional household cards lets everyone practice asking and answering Spanish family questions comfortably without sharing personal information unless they want to. Notice how each question starter asks for a different detail: '¿Tienes una mascota?' asks yes/no about a pet ('Sí, la familia tiene un perro y dos tortugas'); '¿Cómo se llama el perro?' asks for a name ('El perro se llama Toby'); '¿Cuántas tortugas hay?' asks for a count ('Hay dos tortugas'). Listen carefully to your partner's question starter so your answer matches the exact card detail.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-family-pet-questions-guided", title: "Ask a partner about a pictured household: guided practice",
     skillId: S_aivoWorldLanguages3FamilyPetQuestions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-family-pet-questions","steps"],
@@ -656,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "Your partner looks at the Familia Ríos card and asks: '¿Cómo se llama la abuela?' Using the card, which Spanish answer fits that exact question? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your partner looks at the Familia Ríos card and asks: '¿Cómo se llama la abuela?' Using the card, which Spanish answer fits that exact question? Answer with a single key word, number, tap, or card choice.",
-    "Your partner looks at the Familia Ríos card and asks: '¿Cómo se llama la abuela?' Using the card, which Spanish answer fits that exact question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household profile cards, Spanish question-starter fans (¿Quién?, ¿Tienes?, ¿Cuántos?, ¿Cómo se llama?), and AAC conversation strips on the desk, your partner looks at the Familia Ríos card and asks: '¿Cómo se llama la abuela?' Using the card, which Spanish answer fits that exact question? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-family-pet-questions-independent", title: "Ask a partner about a pictured household: independent check",
     skillId: S_aivoWorldLanguages3FamilyPetQuestions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-family-pet-questions"],
@@ -670,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "You already asked your partner about the grandmother on the Familia Ríos card. Now you want to ask a NEW question about how many turtles live in that household. Which Spanish question should you ask? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You already asked your partner about the grandmother on the Familia Ríos card. Now you want to ask a NEW question about how many turtles live in that household. Which Spanish question should you ask? Answer with a single key word, number, tap, or card choice.",
-    "You already asked your partner about the grandmother on the Familia Ríos card. Now you want to ask a NEW question about how many turtles live in that household. Which Spanish question should you ask? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household profile cards, Spanish question-starter fans (¿Quién?, ¿Tienes?, ¿Cuántos?, ¿Cómo se llama?), and AAC conversation strips on the desk, you already asked your partner about the grandmother on the Familia Ríos card. Now you want to ask a NEW question about how many turtles live in that household. Which Spanish question should you ask? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-family-pet-questions-match", title: "Ask a partner about a pictured household: sort and match",
     skillId: S_aivoWorldLanguages3FamilyPetQuestions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-family-pet-questions"],
@@ -689,10 +604,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish family or pet question to the answer from the Familia Ríos card. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish family or pet question to the answer from the Familia Ríos card. Tap, slide, or name each matching pair.",
-    "Match each Spanish family or pet question to the answer from the Familia Ríos card. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fictional household profile cards, Spanish question-starter fans (¿Quién?, ¿Tienes?, ¿Cuántos?, ¿Cómo se llama?), and AAC conversation strips on the desk, match each Spanish family or pet question to the answer from the Familia Ríos card. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-family-pet-questions-check", title: "Ask a partner about a pictured household: formative check",
     skillId: S_aivoWorldLanguages3FamilyPetQuestions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-family-pet-questions","rubric-cards"],
@@ -703,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "On a second fictional card, Familia Vega has a cat named Mishi and no dogs. Your partner asks: '¿Tiene un perro la familia Vega?' Which Spanish reply matches the card? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a second fictional card, Familia Vega has a cat named Mishi and no dogs. Your partner asks: '¿Tiene un perro la familia Vega?' Which Spanish reply matches the card? Answer with a single key word, number, tap, or card choice.",
-    "On a second fictional card, Familia Vega has a cat named Mishi and no dogs. Your partner asks: '¿Tiene un perro la familia Vega?' Which Spanish reply matches the card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household profile cards, Spanish question-starter fans (¿Quién?, ¿Tienes?, ¿Cuántos?, ¿Cómo se llama?), and AAC conversation strips on the desk, on a second fictional card, Familia Vega has a cat named Mishi and no dogs. Your partner asks: '¿Tiene un perro la familia Vega?' Which Spanish reply matches the card? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-family-pet-questions-reteach", title: "Ask a partner about a pictured household: another way in",
     skillId: S_aivoWorldLanguages3FamilyPetQuestions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-family-pet-questions","steps"],
@@ -715,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "Let's match the question word like a lock and key! Key 1: '¿Quién?' means who — look for a family member such as abuela, tío, or hermana. Key 2: '¿Cómo se llama?' means what is their name — find the capital-letter name like Toby or Carmen. Key 3: '¿Cuántos / Cuántas?' means how many — count the pets or people on the card. On your turn, pick a key your partner has not used yet, and answer by voice, sign, or AAC button. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's match the question word like a lock and key! Key 1: '¿Quién?' means who — look for a family member such as abuela, tío, or hermana. Key 2: '¿Cómo se llama?' means what is their name — find the capital-letter name like Toby or Carmen. Key 3: '¿Cuántos / Cuántas?' means how many — count the pets or people on the card. On your turn, pick a key your partner has not used yet, and answer by voice, sign, or AAC button. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's match the question word like a lock and key! Key 1: '¿Quién?' means who — look for a family member such as abuela, tío, or hermana. Key 2: '¿Cómo se llama?' means what is their name — find the capital-letter name like Toby or Carmen. Key 3: '¿Cuántos / Cuántas?' means how many — count the pets or people on the card. On your turn, pick a key your partner has not used yet, and answer by voice, sign, or AAC button. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional household profile cards, Spanish question-starter fans (¿Quién?, ¿Tienes?, ¿Cuántos?, ¿Cómo se llama?), and AAC conversation strips mirroring the lesson board while reading aloud; no response is required yet. Say: Let's match the question word like a lock and key! Key 1: '¿Quién?' means who — look for a family member such as abuela, tío, or hermana. Key 2: '¿Cómo se llama?' means what is their name — find the capital-letter name like Toby or Carmen. Key 3: '¿Cuántos / Cuántas?' means how many — count the pets or people on the card. On your turn, pick a key your partner has not used yet, and answer by voice, sign, or AAC button.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-family-pet-questions-transfer", title: "Ask a partner about a pictured household: at a bilingual storybook club",
     skillId: S_aivoWorldLanguages3FamilyPetQuestions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -730,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "In a picture book, a fictional boy named Nico lives with his aunt Rosa and a green parrot named Kiko. A club partner asks: '¿Qué mascota tiene Nico?' Which response answers directly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a picture book, a fictional boy named Nico lives with his aunt Rosa and a green parrot named Kiko. A club partner asks: '¿Qué mascota tiene Nico?' Which response answers directly? Answer with a single key word, number, tap, or card choice.",
-    "In a picture book, a fictional boy named Nico lives with his aunt Rosa and a green parrot named Kiko. A club partner asks: '¿Qué mascota tiene Nico?' Which response answers directly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household profile cards, Spanish question-starter fans (¿Quién?, ¿Tienes?, ¿Cuántos?, ¿Cómo se llama?), and AAC conversation strips on the desk, in a picture book, a fictional boy named Nico lives with his aunt Rosa and a green parrot named Kiko. A club partner asks: '¿Qué mascota tiene Nico?' Which response answers directly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-family-pet-questions-show", title: "Ask a partner about a pictured household: show what you know",
     skillId: S_aivoWorldLanguages3FamilyPetQuestions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-family-pet-questions","rubric-cards","help-cards"],
@@ -745,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "You and a partner use a fictional card showing Tío Pablo, Prima Sara, and three goldfish (tres peces). Your partner asks '¿Quién es el tío?' and you answer 'El tío es Pablo.' Which follow-up question from you asks about a DIFFERENT card detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You and a partner use a fictional card showing Tío Pablo, Prima Sara, and three goldfish (tres peces). Your partner asks '¿Quién es el tío?' and you answer 'El tío es Pablo.' Which follow-up question from you asks about a DIFFERENT card detail? Answer with a single key word, number, tap, or card choice.",
-    "You and a partner use a fictional card showing Tío Pablo, Prima Sara, and three goldfish (tres peces). Your partner asks '¿Quién es el tío?' and you answer 'El tío es Pablo.' Which follow-up question from you asks about a DIFFERENT card detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household profile cards, Spanish question-starter fans (¿Quién?, ¿Tienes?, ¿Cuántos?, ¿Cómo se llama?), and AAC conversation strips on the desk, you and a partner use a fictional card showing Tío Pablo, Prima Sara, and three goldfish (tres peces). Your partner asks '¿Quién es el tío?' and you answer 'El tío es Pablo.' Which follow-up question from you asks about a DIFFERENT card detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-labeled-poster-menu-instruction", title: "Make a poster someone can use to choose: worked example",
     skillId: S_aivoWorldLanguages3LabeledPosterMenu, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-labeled-poster-menu","steps"],
@@ -757,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "A useful poster or menu helps a reader choose between similar items without guessing. Imagine a pet-shop poster that just says 'gato' and 'gato' — how would a shopper know which cat is which? Adding Spanish numbers and colors makes every choice clear! Look at 'Menú del Café Sol': 'dos tacos verdes' is clearly different from 'tres tacos amarillos', and 'una manzana roja' stands apart from 'dos manzanas verdes'. Remember to match singular/plural forms too: 'una manzana roja' (singular) vs. 'dos manzanas verdes' (plural). Follow the worked example step by step; replay or pause any part before continuing.",
     "A useful poster or menu helps a reader choose between similar items without guessing. Imagine a pet-shop poster that just says 'gato' and 'gato' — how would a shopper know which cat is which? Adding Spanish numbers and colors makes every choice clear! Look at 'Menú del Café Sol': 'dos tacos verdes' is clearly different from 'tres tacos amarillos', and 'una manzana roja' stands apart from 'dos manzanas verdes'. Remember to match singular/plural forms too: 'una manzana roja' (singular) vs. 'dos manzanas verdes' (plural). Listen or read along; use a key word, tap, or card when ready.",
-    "A useful poster or menu helps a reader choose between similar items without guessing. Imagine a pet-shop poster that just says 'gato' and 'gato' — how would a shopper know which cat is which? Adding Spanish numbers and colors makes every choice clear! Look at 'Menú del Café Sol': 'dos tacos verdes' is clearly different from 'tres tacos amarillos', and 'una manzana roja' stands apart from 'dos manzanas verdes'. Remember to match singular/plural forms too: 'una manzana roja' (singular) vs. 'dos manzanas verdes' (plural). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful poster board templates, Spanish menu and pet-shop word banks, number and color label stickers, and AAC word-builder grids mirroring the lesson board while reading aloud; no response is required yet. Say: A useful poster or menu helps a reader choose between similar items without guessing. Imagine a pet-shop poster that just says 'gato' and 'gato' — how would a shopper know which cat is which? Adding Spanish numbers and colors makes every choice clear! Look at 'Menú del Café Sol': 'dos tacos verdes' is clearly different from 'tres tacos amarillos', and 'una manzana roja' stands apart from 'dos manzanas verdes'. Remember to match singular/plural forms too: 'una manzana roja' (singular) vs. 'dos manzanas verdes' (plural).",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-labeled-poster-menu-guided", title: "Make a poster someone can use to choose: guided practice",
     skillId: S_aivoWorldLanguages3LabeledPosterMenu, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-labeled-poster-menu","steps"],
@@ -770,10 +673,8 @@ const activities: Activity[] = [
   }, [
     "A classmate wants the item with three yellow tacos from 'Menú del Café Sol'. Which poster label helps them find that exact option? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate wants the item with three yellow tacos from 'Menú del Café Sol'. Which poster label helps them find that exact option? Answer with a single key word, number, tap, or card choice.",
-    "A classmate wants the item with three yellow tacos from 'Menú del Café Sol'. Which poster label helps them find that exact option? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful poster board templates, Spanish menu and pet-shop word banks, number and color label stickers, and AAC word-builder grids on the desk, a classmate wants the item with three yellow tacos from 'Menú del Café Sol'. Which poster label helps them find that exact option? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-labeled-poster-menu-independent", title: "Make a poster someone can use to choose: independent check",
     skillId: S_aivoWorldLanguages3LabeledPosterMenu, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-labeled-poster-menu"],
@@ -784,10 +685,8 @@ const activities: Activity[] = [
   }, [
     "You are designing a Spanish pet-shop poster with two different rabbit drawings: one shows two white rabbits and the other shows four brown rabbits. Which pair of labels lets a reader tell them apart accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are designing a Spanish pet-shop poster with two different rabbit drawings: one shows two white rabbits and the other shows four brown rabbits. Which pair of labels lets a reader tell them apart accurately? Answer with a single key word, number, tap, or card choice.",
-    "You are designing a Spanish pet-shop poster with two different rabbit drawings: one shows two white rabbits and the other shows four brown rabbits. Which pair of labels lets a reader tell them apart accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful poster board templates, Spanish menu and pet-shop word banks, number and color label stickers, and AAC word-builder grids on the desk, you are designing a Spanish pet-shop poster with two different rabbit drawings: one shows two white rabbits and the other shows four brown rabbits. Which pair of labels lets a reader tell them apart accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-labeled-poster-menu-match", title: "Make a poster someone can use to choose: sort and match",
     skillId: S_aivoWorldLanguages3LabeledPosterMenu, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-labeled-poster-menu"],
@@ -803,10 +702,8 @@ const activities: Activity[] = [
   }, [
     "Match each pictured choice on a class poster to its accurate Spanish label with number and color. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pictured choice on a class poster to its accurate Spanish label with number and color. Tap, slide, or name each matching pair.",
-    "Match each pictured choice on a class poster to its accurate Spanish label with number and color. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful poster board templates, Spanish menu and pet-shop word banks, number and color label stickers, and AAC word-builder grids on the desk, match each pictured choice on a class poster to its accurate Spanish label with number and color. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-labeled-poster-menu-check", title: "Make a poster someone can use to choose: formative check",
     skillId: S_aivoWorldLanguages3LabeledPosterMenu, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-labeled-poster-menu","rubric-cards"],
@@ -817,10 +714,8 @@ const activities: Activity[] = [
   }, [
     "Review this draft pet-shop poster label for three gray hamsters: 'tres hámster gris'. What revision makes the Spanish plural label consistent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review this draft pet-shop poster label for three gray hamsters: 'tres hámster gris'. What revision makes the Spanish plural label consistent? Answer with a single key word, number, tap, or card choice.",
-    "Review this draft pet-shop poster label for three gray hamsters: 'tres hámster gris'. What revision makes the Spanish plural label consistent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful poster board templates, Spanish menu and pet-shop word banks, number and color label stickers, and AAC word-builder grids on the desk, review this draft pet-shop poster label for three gray hamsters: 'tres hámster gris'. What revision makes the Spanish plural label consistent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-labeled-poster-menu-reteach", title: "Make a poster someone can use to choose: another way in",
     skillId: S_aivoWorldLanguages3LabeledPosterMenu, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-labeled-poster-menu","steps"],
@@ -829,10 +724,8 @@ const activities: Activity[] = [
   }, [
     "Let's build a clear poster label with a three-slot strip: [Number] + [Item] + [Color]. Suppose your snack menu has two juices: one green juice and two red juices. Slot 1 (Number): 'un' or 'dos'. Slot 2 (Item): 'jugo' or 'jugos'. Slot 3 (Color): 'verde' or 'rojos'. Read the finished labels together: 'un jugo verde' and 'dos jugos rojos'. Now any classmate reading your display knows both how many and which color! Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's build a clear poster label with a three-slot strip: [Number] + [Item] + [Color]. Suppose your snack menu has two juices: one green juice and two red juices. Slot 1 (Number): 'un' or 'dos'. Slot 2 (Item): 'jugo' or 'jugos'. Slot 3 (Color): 'verde' or 'rojos'. Read the finished labels together: 'un jugo verde' and 'dos jugos rojos'. Now any classmate reading your display knows both how many and which color! Listen or read along; use a key word, tap, or card when ready.",
-    "Let's build a clear poster label with a three-slot strip: [Number] + [Item] + [Color]. Suppose your snack menu has two juices: one green juice and two red juices. Slot 1 (Number): 'un' or 'dos'. Slot 2 (Item): 'jugo' or 'jugos'. Slot 3 (Color): 'verde' or 'rojos'. Read the finished labels together: 'un jugo verde' and 'dos jugos rojos'. Now any classmate reading your display knows both how many and which color! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful poster board templates, Spanish menu and pet-shop word banks, number and color label stickers, and AAC word-builder grids mirroring the lesson board while reading aloud; no response is required yet. Say: Let's build a clear poster label with a three-slot strip: [Number] + [Item] + [Color]. Suppose your snack menu has two juices: one green juice and two red juices. Slot 1 (Number): 'un' or 'dos'. Slot 2 (Item): 'jugo' or 'jugos'. Slot 3 (Color): 'verde' or 'rojos'. Read the finished labels together: 'un jugo verde' and 'dos jugos rojos'. Now any classmate reading your display knows both how many and which color!",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-labeled-poster-menu-transfer", title: "Make a poster someone can use to choose: setting up a school art-supply stand",
     skillId: S_aivoWorldLanguages3LabeledPosterMenu, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -844,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "For a bilingual school supply swap, you label a bin holding five blue notebooks and another bin holding two yellow notebooks. Which Spanish labels distinguish the two bins clearly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For a bilingual school supply swap, you label a bin holding five blue notebooks and another bin holding two yellow notebooks. Which Spanish labels distinguish the two bins clearly? Answer with a single key word, number, tap, or card choice.",
-    "For a bilingual school supply swap, you label a bin holding five blue notebooks and another bin holding two yellow notebooks. Which Spanish labels distinguish the two bins clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful poster board templates, Spanish menu and pet-shop word banks, number and color label stickers, and AAC word-builder grids on the desk, for a bilingual school supply swap, you label a bin holding five blue notebooks and another bin holding two yellow notebooks. Which Spanish labels distinguish the two bins clearly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-labeled-poster-menu-show", title: "Make a poster someone can use to choose: show what you know",
     skillId: S_aivoWorldLanguages3LabeledPosterMenu, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-labeled-poster-menu","rubric-cards","help-cards"],
@@ -859,10 +750,8 @@ const activities: Activity[] = [
   }, [
     "You need three clear Spanish choices on a fruit-stand poster, distinguishing at least two by number and color. Which poster set meets every requirement accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You need three clear Spanish choices on a fruit-stand poster, distinguishing at least two by number and color. Which poster set meets every requirement accurately? Answer with a single key word, number, tap, or card choice.",
-    "You need three clear Spanish choices on a fruit-stand poster, distinguishing at least two by number and color. Which poster set meets every requirement accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful poster board templates, Spanish menu and pet-shop word banks, number and color label stickers, and AAC word-builder grids on the desk, you need three clear Spanish choices on a fruit-stand poster, distinguishing at least two by number and color. Which poster set meets every requirement accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-model-craft-recipe-instruction", title: "Build a model and label its materials: worked example",
     skillId: S_aivoWorldLanguages3ModelCraftRecipe, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-model-craft-recipe","steps"],
@@ -871,10 +760,8 @@ const activities: Activity[] = [
   }, [
     "Making a safe paper model of a traditional craft or dish is a hands-on way to learn Spanish material words while honoring where the tradition comes from. Our attributed source card shows papel picado, a decorative cut-paper banner tradition celebrated in many Mexican communities. To build a safe classroom model, we fold 'el papel' (paper), snip small geometric shapes with 'las tijeras' (scissors), dab 'el pegamento' (glue) along the top fold, and hang each banner on 'la cuerda' (string). Attaching Spanish labels directly to each material shows your reader what every part is made of. Follow the worked example step by step; replay or pause any part before continuing.",
     "Making a safe paper model of a traditional craft or dish is a hands-on way to learn Spanish material words while honoring where the tradition comes from. Our attributed source card shows papel picado, a decorative cut-paper banner tradition celebrated in many Mexican communities. To build a safe classroom model, we fold 'el papel' (paper), snip small geometric shapes with 'las tijeras' (scissors), dab 'el pegamento' (glue) along the top fold, and hang each banner on 'la cuerda' (string). Attaching Spanish labels directly to each material shows your reader what every part is made of. Listen or read along; use a key word, tap, or card when ready.",
-    "Making a safe paper model of a traditional craft or dish is a hands-on way to learn Spanish material words while honoring where the tradition comes from. Our attributed source card shows papel picado, a decorative cut-paper banner tradition celebrated in many Mexican communities. To build a safe classroom model, we fold 'el papel' (paper), snip small geometric shapes with 'las tijeras' (scissors), dab 'el pegamento' (glue) along the top fold, and hang each banner on 'la cuerda' (string). Attaching Spanish labels directly to each material shows your reader what every part is made of. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful colored tissue or construction paper, safety scissors, cotton yarn, glue stick, and Spanish craft-material label tags mirroring the lesson board while reading aloud; no response is required yet. Say: Making a safe paper model of a traditional craft or dish is a hands-on way to learn Spanish material words while honoring where the tradition comes from. Our attributed source card shows papel picado, a decorative cut-paper banner tradition celebrated in many Mexican communities. To build a safe classroom model, we fold 'el papel' (paper), snip small geometric shapes with 'las tijeras' (scissors), dab 'el pegamento' (glue) along the top fold, and hang each banner on 'la cuerda' (string). Attaching Spanish labels directly to each material shows your reader what every part is made of.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-model-craft-recipe-guided", title: "Build a model and label its materials: guided practice",
     skillId: S_aivoWorldLanguages3ModelCraftRecipe, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-model-craft-recipe","steps"],
@@ -884,10 +771,8 @@ const activities: Activity[] = [
   }, [
     "You finish folding and cutting your papel picado paper model and want to label the piece of yarn holding the flags together. Which Spanish label tag belongs on the yarn? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You finish folding and cutting your papel picado paper model and want to label the piece of yarn holding the flags together. Which Spanish label tag belongs on the yarn? Answer with a single key word, number, tap, or card choice.",
-    "You finish folding and cutting your papel picado paper model and want to label the piece of yarn holding the flags together. Which Spanish label tag belongs on the yarn? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored tissue or construction paper, safety scissors, cotton yarn, glue stick, and Spanish craft-material label tags on the desk, you finish folding and cutting your papel picado paper model and want to label the piece of yarn holding the flags together. Which Spanish label tag belongs on the yarn? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-model-craft-recipe-independent", title: "Build a model and label its materials: independent check",
     skillId: S_aivoWorldLanguages3ModelCraftRecipe, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-model-craft-recipe"],
@@ -898,10 +783,8 @@ const activities: Activity[] = [
   }, [
     "Another class builds a safe paper model of 'ensalada de frutas' (fruit salad) from a Colombian recipe card showing sliced mango, pineapple, and banana cut from construction paper. Which Spanish labels accurately name pineapple and banana on the model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Another class builds a safe paper model of 'ensalada de frutas' (fruit salad) from a Colombian recipe card showing sliced mango, pineapple, and banana cut from construction paper. Which Spanish labels accurately name pineapple and banana on the model? Answer with a single key word, number, tap, or card choice.",
-    "Another class builds a safe paper model of 'ensalada de frutas' (fruit salad) from a Colombian recipe card showing sliced mango, pineapple, and banana cut from construction paper. Which Spanish labels accurately name pineapple and banana on the model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored tissue or construction paper, safety scissors, cotton yarn, glue stick, and Spanish craft-material label tags on the desk, another class builds a safe paper model of 'ensalada de frutas' (fruit salad) from a Colombian recipe card showing sliced mango, pineapple, and banana cut from construction paper. Which Spanish labels accurately name pineapple and banana on the model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-model-craft-recipe-match", title: "Build a model and label its materials: sort and match",
     skillId: S_aivoWorldLanguages3ModelCraftRecipe, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-model-craft-recipe"],
@@ -917,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "Match each craft or model-recipe material to its accurate Spanish label tag. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each craft or model-recipe material to its accurate Spanish label tag. Tap, slide, or name each matching pair.",
-    "Match each craft or model-recipe material to its accurate Spanish label tag. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful colored tissue or construction paper, safety scissors, cotton yarn, glue stick, and Spanish craft-material label tags on the desk, match each craft or model-recipe material to its accurate Spanish label tag. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-model-craft-recipe-check", title: "Build a model and label its materials: formative check",
     skillId: S_aivoWorldLanguages3ModelCraftRecipe, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-model-craft-recipe","rubric-cards"],
@@ -931,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "A student attaches the label 'las tijeras' directly onto the colored paper banner instead of the cutting tool. How should they fix the material labels? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student attaches the label 'las tijeras' directly onto the colored paper banner instead of the cutting tool. How should they fix the material labels? Answer with a single key word, number, tap, or card choice.",
-    "A student attaches the label 'las tijeras' directly onto the colored paper banner instead of the cutting tool. How should they fix the material labels? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored tissue or construction paper, safety scissors, cotton yarn, glue stick, and Spanish craft-material label tags on the desk, a student attaches the label 'las tijeras' directly onto the colored paper banner instead of the cutting tool. How should they fix the material labels? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-model-craft-recipe-reteach", title: "Build a model and label its materials: another way in",
     skillId: S_aivoWorldLanguages3ModelCraftRecipe, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-model-craft-recipe","steps"],
@@ -943,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "Let's check each material one object at a time before gluing any label down. Hold up the paper sheet: say or tap 'el papel' — notice how papel looks almost like paper! Hold up the glue stick: 'el pegamento' — think of sticking or 'pegar'. Hold up the string: 'la cuerda' — it looks like 'cord'! Linking each real material in your hands to its Spanish tag helps you place accurate labels on any craft or model recipe. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's check each material one object at a time before gluing any label down. Hold up the paper sheet: say or tap 'el papel' — notice how papel looks almost like paper! Hold up the glue stick: 'el pegamento' — think of sticking or 'pegar'. Hold up the string: 'la cuerda' — it looks like 'cord'! Linking each real material in your hands to its Spanish tag helps you place accurate labels on any craft or model recipe. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's check each material one object at a time before gluing any label down. Hold up the paper sheet: say or tap 'el papel' — notice how papel looks almost like paper! Hold up the glue stick: 'el pegamento' — think of sticking or 'pegar'. Hold up the string: 'la cuerda' — it looks like 'cord'! Linking each real material in your hands to its Spanish tag helps you place accurate labels on any craft or model recipe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful colored tissue or construction paper, safety scissors, cotton yarn, glue stick, and Spanish craft-material label tags mirroring the lesson board while reading aloud; no response is required yet. Say: Let's check each material one object at a time before gluing any label down. Hold up the paper sheet: say or tap 'el papel' — notice how papel looks almost like paper! Hold up the glue stick: 'el pegamento' — think of sticking or 'pegar'. Hold up the string: 'la cuerda' — it looks like 'cord'! Linking each real material in your hands to its Spanish tag helps you place accurate labels on any craft or model recipe.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-model-craft-recipe-transfer", title: "Build a model and label its materials: making a paper weaving loom in art class",
     skillId: S_aivoWorldLanguages3ModelCraftRecipe, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -958,10 +835,8 @@ const activities: Activity[] = [
   }, [
     "Inspired by a sourced photo of Oaxacan woven textiles, your class makes a small paper-strip weaving mat using cardboard, paper strips, and yarn. Which two Spanish material labels fit the paper strips and yarn? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspired by a sourced photo of Oaxacan woven textiles, your class makes a small paper-strip weaving mat using cardboard, paper strips, and yarn. Which two Spanish material labels fit the paper strips and yarn? Answer with a single key word, number, tap, or card choice.",
-    "Inspired by a sourced photo of Oaxacan woven textiles, your class makes a small paper-strip weaving mat using cardboard, paper strips, and yarn. Which two Spanish material labels fit the paper strips and yarn? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored tissue or construction paper, safety scissors, cotton yarn, glue stick, and Spanish craft-material label tags on the desk, inspired by a sourced photo of Oaxacan woven textiles, your class makes a small paper-strip weaving mat using cardboard, paper strips, and yarn. Which two Spanish material labels fit the paper strips and yarn? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-model-craft-recipe-show", title: "Build a model and label its materials: show what you know",
     skillId: S_aivoWorldLanguages3ModelCraftRecipe, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-model-craft-recipe","rubric-cards","help-cards"],
@@ -973,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "You display your finished papel picado model beside two labeled materials so classmates can see how it was built. Which label pair accurately names the paper banner and the glue that holds its top edge onto the string? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You display your finished papel picado model beside two labeled materials so classmates can see how it was built. Which label pair accurately names the paper banner and the glue that holds its top edge onto the string? Answer with a single key word, number, tap, or card choice.",
-    "You display your finished papel picado model beside two labeled materials so classmates can see how it was built. Which label pair accurately names the paper banner and the glue that holds its top edge onto the string? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored tissue or construction paper, safety scissors, cotton yarn, glue stick, and Spanish craft-material label tags on the desk, you display your finished papel picado model beside two labeled materials so classmates can see how it was built. Which label pair accurately names the paper banner and the glue that holds its top edge onto the string? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-picture-dictionary-facts-instruction", title: "Find a useful fact in a target-language reference: worked example",
     skillId: S_aivoWorldLanguages3PictureDictionaryFacts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-picture-dictionary-facts","steps"],
@@ -985,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "A Spanish picture glossary or labeled map can help you answer real science and geography questions from your other classes! Start by noticing what the question asks — is it about a plant part or a geographic landform? Next, find the matching picture section in the Spanish reference and read the label pointing to that exact part. For example, if science asks which plant part takes in water underground, look at the bottom of the plant diagram: the arrow points to 'la raíz' (the root). You can answer by pointing, marking the label, speaking, or tapping your AAC board. Follow the worked example step by step; replay or pause any part before continuing.",
     "A Spanish picture glossary or labeled map can help you answer real science and geography questions from your other classes! Start by noticing what the question asks — is it about a plant part or a geographic landform? Next, find the matching picture section in the Spanish reference and read the label pointing to that exact part. For example, if science asks which plant part takes in water underground, look at the bottom of the plant diagram: the arrow points to 'la raíz' (the root). You can answer by pointing, marking the label, speaking, or tapping your AAC board. Listen or read along; use a key word, tap, or card when ready.",
-    "A Spanish picture glossary or labeled map can help you answer real science and geography questions from your other classes! Start by noticing what the question asks — is it about a plant part or a geographic landform? Next, find the matching picture section in the Spanish reference and read the label pointing to that exact part. For example, if science asks which plant part takes in water underground, look at the bottom of the plant diagram: the arrow points to 'la raíz' (the root). You can answer by pointing, marking the label, speaking, or tapping your AAC board. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish illustrated science glossary (plant parts and weather), labeled South America map in Spanish, and subject question cards mirroring the lesson board while reading aloud; no response is required yet. Say: A Spanish picture glossary or labeled map can help you answer real science and geography questions from your other classes! Start by noticing what the question asks — is it about a plant part or a geographic landform? Next, find the matching picture section in the Spanish reference and read the label pointing to that exact part. For example, if science asks which plant part takes in water underground, look at the bottom of the plant diagram: the arrow points to 'la raíz' (the root). You can answer by pointing, marking the label, speaking, or tapping your AAC board.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-picture-dictionary-facts-guided", title: "Find a useful fact in a target-language reference: guided practice",
     skillId: S_aivoWorldLanguages3PictureDictionaryFacts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-picture-dictionary-facts","steps"],
@@ -998,10 +869,8 @@ const activities: Activity[] = [
   }, [
     "In science class, you need to know which part of a plant catches sunlight. Look at the Spanish picture glossary 'Partes de la planta' and select the label that answers the question. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In science class, you need to know which part of a plant catches sunlight. Look at the Spanish picture glossary 'Partes de la planta' and select the label that answers the question. Answer with a single key word, number, tap, or card choice.",
-    "In science class, you need to know which part of a plant catches sunlight. Look at the Spanish picture glossary 'Partes de la planta' and select the label that answers the question. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish illustrated science glossary (plant parts and weather), labeled South America map in Spanish, and subject question cards on the desk, in science class, you need to know which part of a plant catches sunlight. Look at the Spanish picture glossary 'Partes de la planta' and select the label that answers the question. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-picture-dictionary-facts-independent", title: "Find a useful fact in a target-language reference: independent check",
     skillId: S_aivoWorldLanguages3PictureDictionaryFacts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-picture-dictionary-facts"],
@@ -1012,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "In geography class, you need the name of the long mountain range along the western edge of South America. Using the Spanish Map Box, which label answers that geography question? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In geography class, you need the name of the long mountain range along the western edge of South America. Using the Spanish Map Box, which label answers that geography question? Answer with a single key word, number, tap, or card choice.",
-    "In geography class, you need the name of the long mountain range along the western edge of South America. Using the Spanish Map Box, which label answers that geography question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish illustrated science glossary (plant parts and weather), labeled South America map in Spanish, and subject question cards on the desk, in geography class, you need the name of the long mountain range along the western edge of South America. Using the Spanish Map Box, which label answers that geography question? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-picture-dictionary-facts-match", title: "Find a useful fact in a target-language reference: sort and match",
     skillId: S_aivoWorldLanguages3PictureDictionaryFacts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-picture-dictionary-facts"],
@@ -1031,10 +898,8 @@ const activities: Activity[] = [
   }, [
     "Match each science or geography question to the Spanish picture-reference label that answers it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each science or geography question to the Spanish picture-reference label that answers it. Tap, slide, or name each matching pair.",
-    "Match each science or geography question to the Spanish picture-reference label that answers it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Spanish illustrated science glossary (plant parts and weather), labeled South America map in Spanish, and subject question cards on the desk, match each science or geography question to the Spanish picture-reference label that answers it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-picture-dictionary-facts-check", title: "Find a useful fact in a target-language reference: formative check",
     skillId: S_aivoWorldLanguages3PictureDictionaryFacts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-picture-dictionary-facts","rubric-cards"],
@@ -1045,10 +910,8 @@ const activities: Activity[] = [
   }, [
     "A student is asked which plant part produces seeds, and they open the South America map instead of the plant glossary. What step gets them to the right fact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student is asked which plant part produces seeds, and they open the South America map instead of the plant glossary. What step gets them to the right fact? Answer with a single key word, number, tap, or card choice.",
-    "A student is asked which plant part produces seeds, and they open the South America map instead of the plant glossary. What step gets them to the right fact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish illustrated science glossary (plant parts and weather), labeled South America map in Spanish, and subject question cards on the desk, a student is asked which plant part produces seeds, and they open the South America map instead of the plant glossary. What step gets them to the right fact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-picture-dictionary-facts-reteach", title: "Find a useful fact in a target-language reference: another way in",
     skillId: S_aivoWorldLanguages3PictureDictionaryFacts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-picture-dictionary-facts","steps"],
@@ -1057,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Let's use a two-step reference finder whenever another class gives you a fact question. Step one: pick the right reference page — plant questions go to the plant picture glossary, and river or mountain questions go to the Spanish map. Step two: trace the diagram arrow or map symbol to its exact Spanish label. For example, trace from the underground roots to 'la raíz', or trace from the wavy blue river line across South America to 'Río Amazonas'. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's use a two-step reference finder whenever another class gives you a fact question. Step one: pick the right reference page — plant questions go to the plant picture glossary, and river or mountain questions go to the Spanish map. Step two: trace the diagram arrow or map symbol to its exact Spanish label. For example, trace from the underground roots to 'la raíz', or trace from the wavy blue river line across South America to 'Río Amazonas'. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's use a two-step reference finder whenever another class gives you a fact question. Step one: pick the right reference page — plant questions go to the plant picture glossary, and river or mountain questions go to the Spanish map. Step two: trace the diagram arrow or map symbol to its exact Spanish label. For example, trace from the underground roots to 'la raíz', or trace from the wavy blue river line across South America to 'Río Amazonas'. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish illustrated science glossary (plant parts and weather), labeled South America map in Spanish, and subject question cards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's use a two-step reference finder whenever another class gives you a fact question. Step one: pick the right reference page — plant questions go to the plant picture glossary, and river or mountain questions go to the Spanish map. Step two: trace the diagram arrow or map symbol to its exact Spanish label. For example, trace from the underground roots to 'la raíz', or trace from the wavy blue river line across South America to 'Río Amazonas'.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-picture-dictionary-facts-transfer", title: "Find a useful fact in a target-language reference: checking a bilingual weather chart in science",
     skillId: S_aivoWorldLanguages3PictureDictionaryFacts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -1072,10 +933,8 @@ const activities: Activity[] = [
   }, [
     "Your science table has a Spanish water-cycle diagram labeled 'el sol' (sun), 'la nube' (cloud), 'la lluvia' (rain), and 'el río' (river). When asked which label names water falling from clouds, which Spanish label do you mark? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your science table has a Spanish water-cycle diagram labeled 'el sol' (sun), 'la nube' (cloud), 'la lluvia' (rain), and 'el río' (river). When asked which label names water falling from clouds, which Spanish label do you mark? Answer with a single key word, number, tap, or card choice.",
-    "Your science table has a Spanish water-cycle diagram labeled 'el sol' (sun), 'la nube' (cloud), 'la lluvia' (rain), and 'el río' (river). When asked which label names water falling from clouds, which Spanish label do you mark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish illustrated science glossary (plant parts and weather), labeled South America map in Spanish, and subject question cards on the desk, your science table has a Spanish water-cycle diagram labeled 'el sol' (sun), 'la nube' (cloud), 'la lluvia' (rain), and 'el río' (river). When asked which label names water falling from clouds, which Spanish label do you mark? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-picture-dictionary-facts-show", title: "Find a useful fact in a target-language reference: show what you know",
     skillId: S_aivoWorldLanguages3PictureDictionaryFacts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-picture-dictionary-facts","rubric-cards","help-cards"],
@@ -1087,10 +946,8 @@ const activities: Activity[] = [
   }, [
     "For a geography poster about South America, you must label the ocean on the western coast using the Spanish Map Box. Which entry and label verify the answer accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For a geography poster about South America, you must label the ocean on the western coast using the Spanish Map Box. Which entry and label verify the answer accurately? Answer with a single key word, number, tap, or card choice.",
-    "For a geography poster about South America, you must label the ocean on the western coast using the Spanish Map Box. Which entry and label verify the answer accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish illustrated science glossary (plant parts and weather), labeled South America map in Spanish, and subject question cards on the desk, for a geography poster about South America, you must label the ocean on the western coast using the Spanish Map Box. Which entry and label verify the answer accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-self-introduction-talk-instruction", title: "Build an introduction with a personal detail: worked example",
     skillId: S_aivoWorldLanguages3SelfIntroductionTalk, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-self-introduction-talk","steps"],
@@ -1099,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Introducing yourself in Spanish takes just three to five practiced sentences, and you may always present your own real details or use a fictional character card. Look at the four building blocks on Sofía's card: a greeting ('¡Hola!'), a name ('Me llamo Sofía.'), an age ('Tengo nueve años.' — notice Spanish says 'I have nine years' with tengo!), and one or two likes ('Me gusta dibujar.'). Putting those clear sentences together through voice, sign, or AAC gives a new classmate enough information to get to know you. Follow the worked example step by step; replay or pause any part before continuing.",
     "Introducing yourself in Spanish takes just three to five practiced sentences, and you may always present your own real details or use a fictional character card. Look at the four building blocks on Sofía's card: a greeting ('¡Hola!'), a name ('Me llamo Sofía.'), an age ('Tengo nueve años.' — notice Spanish says 'I have nine years' with tengo!), and one or two likes ('Me gusta dibujar.'). Putting those clear sentences together through voice, sign, or AAC gives a new classmate enough information to get to know you. Listen or read along; use a key word, tap, or card when ready.",
-    "Introducing yourself in Spanish takes just three to five practiced sentences, and you may always present your own real details or use a fictional character card. Look at the four building blocks on Sofía's card: a greeting ('¡Hola!'), a name ('Me llamo Sofía.'), an age ('Tengo nueve años.' — notice Spanish says 'I have nine years' with tengo!), and one or two likes ('Me gusta dibujar.'). Putting those clear sentences together through voice, sign, or AAC gives a new classmate enough information to get to know you. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful real or fictional profile planner cards (name, age, likes), Spanish introduction sentence frames, and AAC presentation boards mirroring the lesson board while reading aloud; no response is required yet. Say: Introducing yourself in Spanish takes just three to five practiced sentences, and you may always present your own real details or use a fictional character card. Look at the four building blocks on Sofía's card: a greeting ('¡Hola!'), a name ('Me llamo Sofía.'), an age ('Tengo nueve años.' — notice Spanish says 'I have nine years' with tengo!), and one or two likes ('Me gusta dibujar.'). Putting those clear sentences together through voice, sign, or AAC gives a new classmate enough information to get to know you.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-self-introduction-talk-guided", title: "Build an introduction with a personal detail: guided practice",
     skillId: S_aivoWorldLanguages3SelfIntroductionTalk, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-self-introduction-talk","steps"],
@@ -1112,10 +967,8 @@ const activities: Activity[] = [
   }, [
     "You choose a fictional profile card for Mateo, who is 8 years old and likes reading. Which sentence shares Mateo's age accurately in Spanish? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You choose a fictional profile card for Mateo, who is 8 years old and likes reading. Which sentence shares Mateo's age accurately in Spanish? Answer with a single key word, number, tap, or card choice.",
-    "You choose a fictional profile card for Mateo, who is 8 years old and likes reading. Which sentence shares Mateo's age accurately in Spanish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful real or fictional profile planner cards (name, age, likes), Spanish introduction sentence frames, and AAC presentation boards on the desk, you choose a fictional profile card for Mateo, who is 8 years old and likes reading. Which sentence shares Mateo's age accurately in Spanish? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-self-introduction-talk-independent", title: "Build an introduction with a personal detail: independent check",
     skillId: S_aivoWorldLanguages3SelfIntroductionTalk, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-self-introduction-talk"],
@@ -1126,10 +979,8 @@ const activities: Activity[] = [
   }, [
     "A classmate presents a short talk using a character card: '¡Hola! Me llamo Diego. Tengo diez años.' Which third sentence adds a personal preference to finish the introduction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate presents a short talk using a character card: '¡Hola! Me llamo Diego. Tengo diez años.' Which third sentence adds a personal preference to finish the introduction? Answer with a single key word, number, tap, or card choice.",
-    "A classmate presents a short talk using a character card: '¡Hola! Me llamo Diego. Tengo diez años.' Which third sentence adds a personal preference to finish the introduction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful real or fictional profile planner cards (name, age, likes), Spanish introduction sentence frames, and AAC presentation boards on the desk, a classmate presents a short talk using a character card: '¡Hola! Me llamo Diego. Tengo diez años.' Which third sentence adds a personal preference to finish the introduction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-self-introduction-talk-match", title: "Build an introduction with a personal detail: sort and match",
     skillId: S_aivoWorldLanguages3SelfIntroductionTalk, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-self-introduction-talk"],
@@ -1145,10 +996,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish introduction sentence to the piece of personal information it gives a listener. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish introduction sentence to the piece of personal information it gives a listener. Tap, slide, or name each matching pair.",
-    "Match each Spanish introduction sentence to the piece of personal information it gives a listener. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful real or fictional profile planner cards (name, age, likes), Spanish introduction sentence frames, and AAC presentation boards on the desk, match each Spanish introduction sentence to the piece of personal information it gives a listener. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-self-introduction-talk-check", title: "Build an introduction with a personal detail: formative check",
     skillId: S_aivoWorldLanguages3SelfIntroductionTalk, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-self-introduction-talk","rubric-cards"],
@@ -1159,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Look at this draft introduction: '¡Hola! Me llamo Carlos. Me gusta el ajedrez. Me gusta leer.' Which required part of a complete name-age-likes introduction is missing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at this draft introduction: '¡Hola! Me llamo Carlos. Me gusta el ajedrez. Me gusta leer.' Which required part of a complete name-age-likes introduction is missing? Answer with a single key word, number, tap, or card choice.",
-    "Look at this draft introduction: '¡Hola! Me llamo Carlos. Me gusta el ajedrez. Me gusta leer.' Which required part of a complete name-age-likes introduction is missing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful real or fictional profile planner cards (name, age, likes), Spanish introduction sentence frames, and AAC presentation boards on the desk, look at this draft introduction: '¡Hola! Me llamo Carlos. Me gusta el ajedrez. Me gusta leer.' Which required part of a complete name-age-likes introduction is missing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-self-introduction-talk-reteach", title: "Build an introduction with a personal detail: another way in",
     skillId: S_aivoWorldLanguages3SelfIntroductionTalk, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-self-introduction-talk","steps"],
@@ -1171,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Let's tap four anchor spots on your planner card from left to right. Spot 1 (Wave): '¡Hola!' Spot 2 (Name tag): 'Me llamo...' Spot 3 (Birthday candle): 'Tengo ocho/nueve/diez años.' Spot 4 (Heart): 'Me gusta...' Pick either your own details or a fun character card like 'Leo, 9, nadar'. Touch each spot as you speak, sign, or trigger the matching AAC button so all parts stay in a smooth, listener-friendly order. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's tap four anchor spots on your planner card from left to right. Spot 1 (Wave): '¡Hola!' Spot 2 (Name tag): 'Me llamo...' Spot 3 (Birthday candle): 'Tengo ocho/nueve/diez años.' Spot 4 (Heart): 'Me gusta...' Pick either your own details or a fun character card like 'Leo, 9, nadar'. Touch each spot as you speak, sign, or trigger the matching AAC button so all parts stay in a smooth, listener-friendly order. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's tap four anchor spots on your planner card from left to right. Spot 1 (Wave): '¡Hola!' Spot 2 (Name tag): 'Me llamo...' Spot 3 (Birthday candle): 'Tengo ocho/nueve/diez años.' Spot 4 (Heart): 'Me gusta...' Pick either your own details or a fun character card like 'Leo, 9, nadar'. Touch each spot as you speak, sign, or trigger the matching AAC button so all parts stay in a smooth, listener-friendly order. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful real or fictional profile planner cards (name, age, likes), Spanish introduction sentence frames, and AAC presentation boards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's tap four anchor spots on your planner card from left to right. Spot 1 (Wave): '¡Hola!' Spot 2 (Name tag): 'Me llamo...' Spot 3 (Birthday candle): 'Tengo ocho/nueve/diez años.' Spot 4 (Heart): 'Me gusta...' Pick either your own details or a fun character card like 'Leo, 9, nadar'. Touch each spot as you speak, sign, or trigger the matching AAC button so all parts stay in a smooth, listener-friendly order.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-self-introduction-talk-transfer", title: "Build an introduction with a personal detail: welcoming a new student to robotics club",
     skillId: S_aivoWorldLanguages3SelfIntroductionTalk, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -1186,10 +1031,8 @@ const activities: Activity[] = [
   }, [
     "At a bilingual after-school club, you introduce a fictional robot buddy named Luna (age 9, likes science). Which three-sentence Spanish talk includes name, age, and a preference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a bilingual after-school club, you introduce a fictional robot buddy named Luna (age 9, likes science). Which three-sentence Spanish talk includes name, age, and a preference? Answer with a single key word, number, tap, or card choice.",
-    "At a bilingual after-school club, you introduce a fictional robot buddy named Luna (age 9, likes science). Which three-sentence Spanish talk includes name, age, and a preference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful real or fictional profile planner cards (name, age, likes), Spanish introduction sentence frames, and AAC presentation boards on the desk, at a bilingual after-school club, you introduce a fictional robot buddy named Luna (age 9, likes science). Which three-sentence Spanish talk includes name, age, and a preference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-self-introduction-talk-show", title: "Build an introduction with a personal detail: show what you know",
     skillId: S_aivoWorldLanguages3SelfIntroductionTalk, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-self-introduction-talk","rubric-cards","help-cards"],
@@ -1201,10 +1044,8 @@ const activities: Activity[] = [
   }, [
     "Which complete Spanish self-introduction uses practiced sentence frames accurately to share a name, an age, and a like? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which complete Spanish self-introduction uses practiced sentence frames accurately to share a name, an age, and a like? Answer with a single key word, number, tap, or card choice.",
-    "Which complete Spanish self-introduction uses practiced sentence frames accurately to share a name, an age, and a like? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful real or fictional profile planner cards (name, age, likes), Spanish introduction sentence frames, and AAC presentation boards on the desk, which complete Spanish self-introduction uses practiced sentence frames accurately to share a name, an age, and a like? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-simple-family-sentences-instruction", title: "Write sentences that tell a reader who is who: worked example",
     skillId: S_aivoWorldLanguages3SimpleFamilySentences, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-simple-family-sentences","steps"],
@@ -1213,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "Writing a short Spanish paragraph about a real or fictional household works smoothly when you combine familiar sentence frames. Instead of repeating the exact same pattern four times, mix two or three details so your reader learns who is who! Look at Casa de Leo: 'Esta es la familia de Leo. Su mamá se llama Isabel. Tienen un gato naranja que se llama Nube. A su hermana Maya le gusta cantar.' Each sentence starts with a capital letter, ends with a period, and adds a fresh fact about the household. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing a short Spanish paragraph about a real or fictional household works smoothly when you combine familiar sentence frames. Instead of repeating the exact same pattern four times, mix two or three details so your reader learns who is who! Look at Casa de Leo: 'Esta es la familia de Leo. Su mamá se llama Isabel. Tienen un gato naranja que se llama Nube. A su hermana Maya le gusta cantar.' Each sentence starts with a capital letter, ends with a period, and adds a fresh fact about the household. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing a short Spanish paragraph about a real or fictional household works smoothly when you combine familiar sentence frames. Instead of repeating the exact same pattern four times, mix two or three details so your reader learns who is who! Look at Casa de Leo: 'Esta es la familia de Leo. Su mamá se llama Isabel. Tienen un gato naranja que se llama Nube. A su hermana Maya le gusta cantar.' Each sentence starts with a capital letter, ends with a period, and adds a fresh fact about the household. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional household picture cards, Spanish sentence-frame strips, word-bank magnets, and digital typing or AAC writing boards mirroring the lesson board while reading aloud; no response is required yet. Say: Writing a short Spanish paragraph about a real or fictional household works smoothly when you combine familiar sentence frames. Instead of repeating the exact same pattern four times, mix two or three details so your reader learns who is who! Look at Casa de Leo: 'Esta es la familia de Leo. Su mamá se llama Isabel. Tienen un gato naranja que se llama Nube. A su hermana Maya le gusta cantar.' Each sentence starts with a capital letter, ends with a period, and adds a fresh fact about the household.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-simple-family-sentences-guided", title: "Write sentences that tell a reader who is who: guided practice",
     skillId: S_aivoWorldLanguages3SimpleFamilySentences, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-simple-family-sentences","steps"],
@@ -1226,10 +1065,8 @@ const activities: Activity[] = [
   }, [
     "You are writing about Casa de Leo and want to tell a reader the pet's name and color. Which Spanish sentence fits the household card accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are writing about Casa de Leo and want to tell a reader the pet's name and color. Which Spanish sentence fits the household card accurately? Answer with a single key word, number, tap, or card choice.",
-    "You are writing about Casa de Leo and want to tell a reader the pet's name and color. Which Spanish sentence fits the household card accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household picture cards, Spanish sentence-frame strips, word-bank magnets, and digital typing or AAC writing boards on the desk, you are writing about Casa de Leo and want to tell a reader the pet's name and color. Which Spanish sentence fits the household card accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-simple-family-sentences-independent", title: "Write sentences that tell a reader who is who: independent check",
     skillId: S_aivoWorldLanguages3SimpleFamilySentences, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-simple-family-sentences"],
@@ -1240,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "You already wrote 'Esta es la familia de Leo. Su mamá se llama Isabel.' Which next sentence adds a DIFFERENT household detail using a fitting frame? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You already wrote 'Esta es la familia de Leo. Su mamá se llama Isabel.' Which next sentence adds a DIFFERENT household detail using a fitting frame? Answer with a single key word, number, tap, or card choice.",
-    "You already wrote 'Esta es la familia de Leo. Su mamá se llama Isabel.' Which next sentence adds a DIFFERENT household detail using a fitting frame? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household picture cards, Spanish sentence-frame strips, word-bank magnets, and digital typing or AAC writing boards on the desk, you already wrote 'Esta es la familia de Leo. Su mamá se llama Isabel.' Which next sentence adds a DIFFERENT household detail using a fitting frame? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-simple-family-sentences-match", title: "Write sentences that tell a reader who is who: sort and match",
     skillId: S_aivoWorldLanguages3SimpleFamilySentences, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-simple-family-sentences"],
@@ -1259,10 +1094,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish sentence frame starter with the ending that completes an accurate sentence about a fictional household. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish sentence frame starter with the ending that completes an accurate sentence about a fictional household. Tap, slide, or name each matching pair.",
-    "Match each Spanish sentence frame starter with the ending that completes an accurate sentence about a fictional household. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fictional household picture cards, Spanish sentence-frame strips, word-bank magnets, and digital typing or AAC writing boards on the desk, match each Spanish sentence frame starter with the ending that completes an accurate sentence about a fictional household. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-simple-family-sentences-check", title: "Write sentences that tell a reader who is who: formative check",
     skillId: S_aivoWorldLanguages3SimpleFamilySentences, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-simple-family-sentences","rubric-cards"],
@@ -1273,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "Read this student draft: 'Esta es la familia de Nora. Nora es Nora. Nora tiene Nora.' Why does this draft need revision before sharing with a reader? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this student draft: 'Esta es la familia de Nora. Nora es Nora. Nora tiene Nora.' Why does this draft need revision before sharing with a reader? Answer with a single key word, number, tap, or card choice.",
-    "Read this student draft: 'Esta es la familia de Nora. Nora es Nora. Nora tiene Nora.' Why does this draft need revision before sharing with a reader? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household picture cards, Spanish sentence-frame strips, word-bank magnets, and digital typing or AAC writing boards on the desk, read this student draft: 'Esta es la familia de Nora. Nora es Nora. Nora tiene Nora.' Why does this draft need revision before sharing with a reader? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-simple-family-sentences-reteach", title: "Write sentences that tell a reader who is who: another way in",
     skillId: S_aivoWorldLanguages3SimpleFamilySentences, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-simple-family-sentences","steps"],
@@ -1285,10 +1116,8 @@ const activities: Activity[] = [
   }, [
     "Let's build three clear written lines by choosing three different puzzle cards: Who, Name, and Extra Detail. Card 1 (Topic): 'Esta es la familia de Sara.' Card 2 (Person + Name): 'Su tío se llama Marcos.' Card 3 (Pet or Like): 'Tienen una tortuga verde.' Type, write, or arrange word tiles for each card one by one, checking that every line begins with a capital letter and ends with a period. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's build three clear written lines by choosing three different puzzle cards: Who, Name, and Extra Detail. Card 1 (Topic): 'Esta es la familia de Sara.' Card 2 (Person + Name): 'Su tío se llama Marcos.' Card 3 (Pet or Like): 'Tienen una tortuga verde.' Type, write, or arrange word tiles for each card one by one, checking that every line begins with a capital letter and ends with a period. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's build three clear written lines by choosing three different puzzle cards: Who, Name, and Extra Detail. Card 1 (Topic): 'Esta es la familia de Sara.' Card 2 (Person + Name): 'Su tío se llama Marcos.' Card 3 (Pet or Like): 'Tienen una tortuga verde.' Type, write, or arrange word tiles for each card one by one, checking that every line begins with a capital letter and ends with a period. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional household picture cards, Spanish sentence-frame strips, word-bank magnets, and digital typing or AAC writing boards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's build three clear written lines by choosing three different puzzle cards: Who, Name, and Extra Detail. Card 1 (Topic): 'Esta es la familia de Sara.' Card 2 (Person + Name): 'Su tío se llama Marcos.' Card 3 (Pet or Like): 'Tienen una tortuga verde.' Type, write, or arrange word tiles for each card one by one, checking that every line begins with a capital letter and ends with a period.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-simple-family-sentences-transfer", title: "Write sentences that tell a reader who is who: writing a caption card for a story character",
     skillId: S_aivoWorldLanguages3SimpleFamilySentences, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -1300,10 +1129,8 @@ const activities: Activity[] = [
   }, [
     "For a bilingual storybook display about a fictional girl named Clara who lives with her grandfather Luis and two birds, which three-sentence Spanish description informs the reader clearly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For a bilingual storybook display about a fictional girl named Clara who lives with her grandfather Luis and two birds, which three-sentence Spanish description informs the reader clearly? Answer with a single key word, number, tap, or card choice.",
-    "For a bilingual storybook display about a fictional girl named Clara who lives with her grandfather Luis and two birds, which three-sentence Spanish description informs the reader clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household picture cards, Spanish sentence-frame strips, word-bank magnets, and digital typing or AAC writing boards on the desk, for a bilingual storybook display about a fictional girl named Clara who lives with her grandfather Luis and two birds, which three-sentence Spanish description informs the reader clearly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-simple-family-sentences-show", title: "Write sentences that tell a reader who is who: show what you know",
     skillId: S_aivoWorldLanguages3SimpleFamilySentences, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-simple-family-sentences","rubric-cards","help-cards"],
@@ -1315,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "You write a short Spanish description of a fictional household card showing Tomás, his dad Javier, and a black dog named Coco who loves the park. Which draft uses fitting sentence frames with at least two distinct details? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You write a short Spanish description of a fictional household card showing Tomás, his dad Javier, and a black dog named Coco who loves the park. Which draft uses fitting sentence frames with at least two distinct details? Answer with a single key word, number, tap, or card choice.",
-    "You write a short Spanish description of a fictional household card showing Tomás, his dad Javier, and a black dog named Coco who loves the park. Which draft uses fitting sentence frames with at least two distinct details? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional household picture cards, Spanish sentence-frame strips, word-bank magnets, and digital typing or AAC writing boards on the desk, you write a short Spanish description of a fictional household card showing Tomás, his dad Javier, and a black dog named Coco who loves the park. Which draft uses fitting sentence frames with at least two distinct details? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-snack-roleplay-order-instruction", title: "Make a pretend order with a quantity: worked example",
     skillId: S_aivoWorldLanguages3SnackRoleplayOrder, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-snack-roleplay-order","steps"],
@@ -1327,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "Ordering a pretend snack in Spanish is a polite back-and-forth exchange between customer and server. To make a clear order, combine a polite opener, a quantity word, and the exact menu item: 'Quisiera dos empanadas de queso, por favor.' Next, listen closely when the server repeats your order to confirm! If the server asks '¿Dos empanadas de queso?', confirm with 'Sí, gracias.' If the server accidentally says '¿Tres empanadas?', politely clarify: 'No, dos empanadas, por favor.' You can take every turn using speech, sign, or AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ordering a pretend snack in Spanish is a polite back-and-forth exchange between customer and server. To make a clear order, combine a polite opener, a quantity word, and the exact menu item: 'Quisiera dos empanadas de queso, por favor.' Next, listen closely when the server repeats your order to confirm! If the server asks '¿Dos empanadas de queso?', confirm with 'Sí, gracias.' If the server accidentally says '¿Tres empanadas?', politely clarify: 'No, dos empanadas, por favor.' You can take every turn using speech, sign, or AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "Ordering a pretend snack in Spanish is a polite back-and-forth exchange between customer and server. To make a clear order, combine a polite opener, a quantity word, and the exact menu item: 'Quisiera dos empanadas de queso, por favor.' Next, listen closely when the server repeats your order to confirm! If the server asks '¿Dos empanadas de queso?', confirm with 'Sí, gracias.' If the server accidentally says '¿Tres empanadas?', politely clarify: 'No, dos empanadas, por favor.' You can take every turn using speech, sign, or AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pretend bilingual cafe menu ('La Merienda'), play food tokens, quantity cards (uno–cinco), and AAC ordering boards mirroring the lesson board while reading aloud; no response is required yet. Say: Ordering a pretend snack in Spanish is a polite back-and-forth exchange between customer and server. To make a clear order, combine a polite opener, a quantity word, and the exact menu item: 'Quisiera dos empanadas de queso, por favor.' Next, listen closely when the server repeats your order to confirm! If the server asks '¿Dos empanadas de queso?', confirm with 'Sí, gracias.' If the server accidentally says '¿Tres empanadas?', politely clarify: 'No, dos empanadas, por favor.' You can take every turn using speech, sign, or AAC.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-snack-roleplay-order-guided", title: "Make a pretend order with a quantity: guided practice",
     skillId: S_aivoWorldLanguages3SnackRoleplayOrder, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-snack-roleplay-order","steps"],
@@ -1340,10 +1163,8 @@ const activities: Activity[] = [
   }, [
     "You look at 'La Merienda' and decide to order three bean tacos. Which Spanish request gives the server both the item and the right quantity politely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You look at 'La Merienda' and decide to order three bean tacos. Which Spanish request gives the server both the item and the right quantity politely? Answer with a single key word, number, tap, or card choice.",
-    "You look at 'La Merienda' and decide to order three bean tacos. Which Spanish request gives the server both the item and the right quantity politely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend bilingual cafe menu ('La Merienda'), play food tokens, quantity cards (uno–cinco), and AAC ordering boards on the desk, you look at 'La Merienda' and decide to order three bean tacos. Which Spanish request gives the server both the item and the right quantity politely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-snack-roleplay-order-independent", title: "Make a pretend order with a quantity: independent check",
     skillId: S_aivoWorldLanguages3SnackRoleplayOrder, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-snack-roleplay-order"],
@@ -1354,10 +1175,8 @@ const activities: Activity[] = [
   }, [
     "You ordered one mango juice, and the pretend server checks: '¿Dos jugos de mango?' How should you clarify your order politely in Spanish? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You ordered one mango juice, and the pretend server checks: '¿Dos jugos de mango?' How should you clarify your order politely in Spanish? Answer with a single key word, number, tap, or card choice.",
-    "You ordered one mango juice, and the pretend server checks: '¿Dos jugos de mango?' How should you clarify your order politely in Spanish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend bilingual cafe menu ('La Merienda'), play food tokens, quantity cards (uno–cinco), and AAC ordering boards on the desk, you ordered one mango juice, and the pretend server checks: '¿Dos jugos de mango?' How should you clarify your order politely in Spanish? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-snack-roleplay-order-match", title: "Make a pretend order with a quantity: sort and match",
     skillId: S_aivoWorldLanguages3SnackRoleplayOrder, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-snack-roleplay-order"],
@@ -1373,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "Match each moment in the snack-stand role-play to the fitting Spanish phrase. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each moment in the snack-stand role-play to the fitting Spanish phrase. Tap, slide, or name each matching pair.",
-    "Match each moment in the snack-stand role-play to the fitting Spanish phrase. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pretend bilingual cafe menu ('La Merienda'), play food tokens, quantity cards (uno–cinco), and AAC ordering boards on the desk, match each moment in the snack-stand role-play to the fitting Spanish phrase. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-snack-roleplay-order-check", title: "Make a pretend order with a quantity: formative check",
     skillId: S_aivoWorldLanguages3SnackRoleplayOrder, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-snack-roleplay-order","rubric-cards"],
@@ -1387,10 +1204,8 @@ const activities: Activity[] = [
   }, [
     "A customer taps only the word 'empanada' without saying a number. What helpful Spanish question can the server ask to get the missing quantity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A customer taps only the word 'empanada' without saying a number. What helpful Spanish question can the server ask to get the missing quantity? Answer with a single key word, number, tap, or card choice.",
-    "A customer taps only the word 'empanada' without saying a number. What helpful Spanish question can the server ask to get the missing quantity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend bilingual cafe menu ('La Merienda'), play food tokens, quantity cards (uno–cinco), and AAC ordering boards on the desk, a customer taps only the word 'empanada' without saying a number. What helpful Spanish question can the server ask to get the missing quantity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-snack-roleplay-order-reteach", title: "Make a pretend order with a quantity: another way in",
     skillId: S_aivoWorldLanguages3SnackRoleplayOrder, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-snack-roleplay-order","steps"],
@@ -1399,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "Let's rehearse the three-step snack counter rhythm with menu cards. Step 1 (Order): tap 'Quisiera' + number card + snack card + 'por favor'. For instance: 'Quisiera dos plátanos, por favor.' Step 2 (Check): listen as the server repeats the count. Match the server's number against your finger count or card. Step 3 (Confirm): say or press 'Sí, gracias' if it matches, or 'No, [right number], por favor' if it needs a fix. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's rehearse the three-step snack counter rhythm with menu cards. Step 1 (Order): tap 'Quisiera' + number card + snack card + 'por favor'. For instance: 'Quisiera dos plátanos, por favor.' Step 2 (Check): listen as the server repeats the count. Match the server's number against your finger count or card. Step 3 (Confirm): say or press 'Sí, gracias' if it matches, or 'No, [right number], por favor' if it needs a fix. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's rehearse the three-step snack counter rhythm with menu cards. Step 1 (Order): tap 'Quisiera' + number card + snack card + 'por favor'. For instance: 'Quisiera dos plátanos, por favor.' Step 2 (Check): listen as the server repeats the count. Match the server's number against your finger count or card. Step 3 (Confirm): say or press 'Sí, gracias' if it matches, or 'No, [right number], por favor' if it needs a fix. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pretend bilingual cafe menu ('La Merienda'), play food tokens, quantity cards (uno–cinco), and AAC ordering boards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's rehearse the three-step snack counter rhythm with menu cards. Step 1 (Order): tap 'Quisiera' + number card + snack card + 'por favor'. For instance: 'Quisiera dos plátanos, por favor.' Step 2 (Check): listen as the server repeats the count. Match the server's number against your finger count or card. Step 3 (Confirm): say or press 'Sí, gracias' if it matches, or 'No, [right number], por favor' if it needs a fix.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-snack-roleplay-order-transfer", title: "Make a pretend order with a quantity: at a school multicultural food tasting table",
     skillId: S_aivoWorldLanguages3SnackRoleplayOrder, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -1414,10 +1227,8 @@ const activities: Activity[] = [
   }, [
     "At a pretend market stall with fruit cups ('vaso de fruta') and sweet rolls ('pan dulce'), you want two sweet rolls for yourself and a friend. Which Spanish order communicates your exact request? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a pretend market stall with fruit cups ('vaso de fruta') and sweet rolls ('pan dulce'), you want two sweet rolls for yourself and a friend. Which Spanish order communicates your exact request? Answer with a single key word, number, tap, or card choice.",
-    "At a pretend market stall with fruit cups ('vaso de fruta') and sweet rolls ('pan dulce'), you want two sweet rolls for yourself and a friend. Which Spanish order communicates your exact request? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend bilingual cafe menu ('La Merienda'), play food tokens, quantity cards (uno–cinco), and AAC ordering boards on the desk, at a pretend market stall with fruit cups ('vaso de fruta') and sweet rolls ('pan dulce'), you want two sweet rolls for yourself and a friend. Which Spanish order communicates your exact request? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-snack-roleplay-order-show", title: "Make a pretend order with a quantity: show what you know",
     skillId: S_aivoWorldLanguages3SnackRoleplayOrder, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-snack-roleplay-order","rubric-cards","help-cards"],
@@ -1429,10 +1240,8 @@ const activities: Activity[] = [
   }, [
     "You point to 'empanada de queso' on the menu and hold up four fingers. The server asks '¿Cuatro empanadas de queso?' Which Spanish turn completes both the polite request check and confirmation accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You point to 'empanada de queso' on the menu and hold up four fingers. The server asks '¿Cuatro empanadas de queso?' Which Spanish turn completes both the polite request check and confirmation accurately? Answer with a single key word, number, tap, or card choice.",
-    "You point to 'empanada de queso' on the menu and hold up four fingers. The server asks '¿Cuatro empanadas de queso?' Which Spanish turn completes both the polite request check and confirmation accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend bilingual cafe menu ('La Merienda'), play food tokens, quantity cards (uno–cinco), and AAC ordering boards on the desk, you point to 'empanada de queso' on the menu and hold up four fingers. The server asks '¿Cuatro empanadas de queso?' Which Spanish turn completes both the polite request check and confirmation accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-sort-words-categories-instruction", title: "Hear a sentence and sort the named item: worked example",
     skillId: S_aivoWorldLanguages3SortWordsCategories, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-sort-words-categories","steps"],
@@ -1441,10 +1250,8 @@ const activities: Activity[] = [
   }, [
     "When someone speaks a full Spanish sentence, you do not need to recognize every single word to sort the item they named. Train your ears to catch the familiar noun tucked inside the sentence and link it to its category! Listen to Clip 1: 'En mi mochila llevo un cuaderno nuevo.' Even if 'llevo' is new, you hear 'cuaderno' (notebook) and 'mochila' (backpack), which belong in Escuela (school). Replay each clip as many times as you like before placing the matching picture card on its category mat. Follow the worked example step by step; replay or pause any part before continuing.",
     "When someone speaks a full Spanish sentence, you do not need to recognize every single word to sort the item they named. Train your ears to catch the familiar noun tucked inside the sentence and link it to its category! Listen to Clip 1: 'En mi mochila llevo un cuaderno nuevo.' Even if 'llevo' is new, you hear 'cuaderno' (notebook) and 'mochila' (backpack), which belong in Escuela (school). Replay each clip as many times as you like before placing the matching picture card on its category mat. Listen or read along; use a key word, tap, or card when ready.",
-    "When someone speaks a full Spanish sentence, you do not need to recognize every single word to sort the item they named. Train your ears to catch the familiar noun tucked inside the sentence and link it to its category! Listen to Clip 1: 'En mi mochila llevo un cuaderno nuevo.' Even if 'llevo' is new, you hear 'cuaderno' (notebook) and 'mochila' (backpack), which belong in Escuela (school). Replay each clip as many times as you like before placing the matching picture card on its category mat. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful illustrated sorting mats (Comida, Animales, Escuela, Ropa), picture cards, and read-aloud Spanish sentence audio clips mirroring the lesson board while reading aloud; no response is required yet. Say: When someone speaks a full Spanish sentence, you do not need to recognize every single word to sort the item they named. Train your ears to catch the familiar noun tucked inside the sentence and link it to its category! Listen to Clip 1: 'En mi mochila llevo un cuaderno nuevo.' Even if 'llevo' is new, you hear 'cuaderno' (notebook) and 'mochila' (backpack), which belong in Escuela (school). Replay each clip as many times as you like before placing the matching picture card on its category mat.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-sort-words-categories-guided", title: "Hear a sentence and sort the named item: guided practice",
     skillId: S_aivoWorldLanguages3SortWordsCategories, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-sort-words-categories","steps"],
@@ -1454,10 +1261,8 @@ const activities: Activity[] = [
   }, [
     "Replay Clip 2: 'El conejo blanco salta en el jardín.' Which familiar item is named inside the sentence, and which sorting mat does its picture belong on? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Replay Clip 2: 'El conejo blanco salta en el jardín.' Which familiar item is named inside the sentence, and which sorting mat does its picture belong on? Answer with a single key word, number, tap, or card choice.",
-    "Replay Clip 2: 'El conejo blanco salta en el jardín.' Which familiar item is named inside the sentence, and which sorting mat does its picture belong on? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated sorting mats (Comida, Animales, Escuela, Ropa), picture cards, and read-aloud Spanish sentence audio clips on the desk, replay Clip 2: 'El conejo blanco salta en el jardín.' Which familiar item is named inside the sentence, and which sorting mat does its picture belong on? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-sort-words-categories-independent", title: "Hear a sentence and sort the named item: independent check",
     skillId: S_aivoWorldLanguages3SortWordsCategories, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-sort-words-categories"],
@@ -1468,10 +1273,8 @@ const activities: Activity[] = [
   }, [
     "Replay Clip 3: 'Para el almuerzo comemos una manzana dulce.' Which picture card and category mat match the spoken sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Replay Clip 3: 'Para el almuerzo comemos una manzana dulce.' Which picture card and category mat match the spoken sentence? Answer with a single key word, number, tap, or card choice.",
-    "Replay Clip 3: 'Para el almuerzo comemos una manzana dulce.' Which picture card and category mat match the spoken sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated sorting mats (Comida, Animales, Escuela, Ropa), picture cards, and read-aloud Spanish sentence audio clips on the desk, replay Clip 3: 'Para el almuerzo comemos una manzana dulce.' Which picture card and category mat match the spoken sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-sort-words-categories-match", title: "Hear a sentence and sort the named item: sort and match",
     skillId: S_aivoWorldLanguages3SortWordsCategories, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-sort-words-categories"],
@@ -1487,10 +1290,8 @@ const activities: Activity[] = [
   }, [
     "Sort the key familiar word heard in each spoken Spanish sentence into its matching category mat. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort the key familiar word heard in each spoken Spanish sentence into its matching category mat. Tap, slide, or name each matching pair.",
-    "Sort the key familiar word heard in each spoken Spanish sentence into its matching category mat. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful illustrated sorting mats (Comida, Animales, Escuela, Ropa), picture cards, and read-aloud Spanish sentence audio clips on the desk, sort the key familiar word heard in each spoken Spanish sentence into its matching category mat. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-sort-words-categories-check", title: "Hear a sentence and sort the named item: formative check",
     skillId: S_aivoWorldLanguages3SortWordsCategories, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-sort-words-categories","rubric-cards"],
@@ -1501,10 +1302,8 @@ const activities: Activity[] = [
   }, [
     "You hear the sentence 'Mi gato duerme cerca de la silla' and need to sort the living creature named first. Which category fits 'gato'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You hear the sentence 'Mi gato duerme cerca de la silla' and need to sort the living creature named first. Which category fits 'gato'? Answer with a single key word, number, tap, or card choice.",
-    "You hear the sentence 'Mi gato duerme cerca de la silla' and need to sort the living creature named first. Which category fits 'gato'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated sorting mats (Comida, Animales, Escuela, Ropa), picture cards, and read-aloud Spanish sentence audio clips on the desk, you hear the sentence 'Mi gato duerme cerca de la silla' and need to sort the living creature named first. Which category fits 'gato'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-sort-words-categories-reteach", title: "Hear a sentence and sort the named item: another way in",
     skillId: S_aivoWorldLanguages3SortWordsCategories, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-sort-words-categories","steps"],
@@ -1513,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "Let's use a listening spotlight on one sentence at a time. First, look at the four category headers on your desk: Comida (food), Animales (animals), Escuela (school), Ropa (clothing). Next, replay the sentence slowly: 'Hoy hace frío y llevo una chaqueta roja.' Raise a finger or tap the board when you hear a word you know — 'chaqueta' (jacket)! Picture a jacket in your mind, pick up the jacket card, and place it on the Ropa mat. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's use a listening spotlight on one sentence at a time. First, look at the four category headers on your desk: Comida (food), Animales (animals), Escuela (school), Ropa (clothing). Next, replay the sentence slowly: 'Hoy hace frío y llevo una chaqueta roja.' Raise a finger or tap the board when you hear a word you know — 'chaqueta' (jacket)! Picture a jacket in your mind, pick up the jacket card, and place it on the Ropa mat. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's use a listening spotlight on one sentence at a time. First, look at the four category headers on your desk: Comida (food), Animales (animals), Escuela (school), Ropa (clothing). Next, replay the sentence slowly: 'Hoy hace frío y llevo una chaqueta roja.' Raise a finger or tap the board when you hear a word you know — 'chaqueta' (jacket)! Picture a jacket in your mind, pick up the jacket card, and place it on the Ropa mat. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful illustrated sorting mats (Comida, Animales, Escuela, Ropa), picture cards, and read-aloud Spanish sentence audio clips mirroring the lesson board while reading aloud; no response is required yet. Say: Let's use a listening spotlight on one sentence at a time. First, look at the four category headers on your desk: Comida (food), Animales (animals), Escuela (school), Ropa (clothing). Next, replay the sentence slowly: 'Hoy hace frío y llevo una chaqueta roja.' Raise a finger or tap the board when you hear a word you know — 'chaqueta' (jacket)! Picture a jacket in your mind, pick up the jacket card, and place it on the Ropa mat.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-sort-words-categories-transfer", title: "Hear a sentence and sort the named item: unpacking a bilingual audio grocery and backpack list",
     skillId: S_aivoWorldLanguages3SortWordsCategories, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -1528,10 +1325,8 @@ const activities: Activity[] = [
   }, [
     "During a classroom game, Lingua reads aloud: 'Pon las tijeras amarillas en la caja.' Which category bin should receive the picture card named in that sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a classroom game, Lingua reads aloud: 'Pon las tijeras amarillas en la caja.' Which category bin should receive the picture card named in that sentence? Answer with a single key word, number, tap, or card choice.",
-    "During a classroom game, Lingua reads aloud: 'Pon las tijeras amarillas en la caja.' Which category bin should receive the picture card named in that sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated sorting mats (Comida, Animales, Escuela, Ropa), picture cards, and read-aloud Spanish sentence audio clips on the desk, during a classroom game, Lingua reads aloud: 'Pon las tijeras amarillas en la caja.' Which category bin should receive the picture card named in that sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-sort-words-categories-show", title: "Hear a sentence and sort the named item: show what you know",
     skillId: S_aivoWorldLanguages3SortWordsCategories, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-sort-words-categories","rubric-cards","help-cards"],
@@ -1543,10 +1338,8 @@ const activities: Activity[] = [
   }, [
     "You hear three full Spanish sentences with replay: (1) 'El elefante bebe agua.' (2) 'Corto una naranja.' (3) 'Abro mi libro.' Which ordered list of categories matches sentences 1, 2, and 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You hear three full Spanish sentences with replay: (1) 'El elefante bebe agua.' (2) 'Corto una naranja.' (3) 'Abro mi libro.' Which ordered list of categories matches sentences 1, 2, and 3? Answer with a single key word, number, tap, or card choice.",
-    "You hear three full Spanish sentences with replay: (1) 'El elefante bebe agua.' (2) 'Corto una naranja.' (3) 'Abro mi libro.' Which ordered list of categories matches sentences 1, 2, and 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated sorting mats (Comida, Animales, Escuela, Ropa), picture cards, and read-aloud Spanish sentence audio clips on the desk, you hear three full Spanish sentences with replay: (1) 'El elefante bebe agua.' (2) 'Corto una naranja.' (3) 'Abro mi libro.' Which ordered list of categories matches sentences 1, 2, and 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-story-who-what-where-instruction", title: "Build a scene from story details: worked example",
     skillId: S_aivoWorldLanguages3StoryWhoWhatWhere, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-story-who-what-where","steps"],
@@ -1555,10 +1348,8 @@ const activities: Activity[] = [
   }, [
     "Every short Spanish story becomes easier to follow when you build a three-part scene board: Quién (who is in the story), Qué hace (what action happens), and Dónde (where the scene takes place). As you listen to 'La pelota de Paco' with replay, catch the character names first — Tomás y su perro Paco. Next, listen for action words and familiar objects — caminan (walk), lanza la pelota (throws the ball), salta (jumps). Finally, catch the place words — en el parque (in the park), cerca del lago (near the lake), debajo de un árbol (under a tree). Follow the worked example step by step; replay or pause any part before continuing.",
     "Every short Spanish story becomes easier to follow when you build a three-part scene board: Quién (who is in the story), Qué hace (what action happens), and Dónde (where the scene takes place). As you listen to 'La pelota de Paco' with replay, catch the character names first — Tomás y su perro Paco. Next, listen for action words and familiar objects — caminan (walk), lanza la pelota (throws the ball), salta (jumps). Finally, catch the place words — en el parque (in the park), cerca del lago (near the lake), debajo de un árbol (under a tree). Listen or read along; use a key word, tap, or card when ready.",
-    "Every short Spanish story becomes easier to follow when you build a three-part scene board: Quién (who is in the story), Qué hace (what action happens), and Dónde (where the scene takes place). As you listen to 'La pelota de Paco' with replay, catch the character names first — Tomás y su perro Paco. Next, listen for action words and familiar objects — caminan (walk), lanza la pelota (throws the ball), salta (jumps). Finally, catch the place words — en el parque (in the park), cerca del lago (near the lake), debajo de un árbol (under a tree). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful illustrated Spanish read-aloud story slides, three scene-builder trays (Quién / Qué hace / Dónde), and picture story cards mirroring the lesson board while reading aloud; no response is required yet. Say: Every short Spanish story becomes easier to follow when you build a three-part scene board: Quién (who is in the story), Qué hace (what action happens), and Dónde (where the scene takes place). As you listen to 'La pelota de Paco' with replay, catch the character names first — Tomás y su perro Paco. Next, listen for action words and familiar objects — caminan (walk), lanza la pelota (throws the ball), salta (jumps). Finally, catch the place words — en el parque (in the park), cerca del lago (near the lake), debajo de un árbol (under a tree).",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-story-who-what-where-guided", title: "Build a scene from story details: guided practice",
     skillId: S_aivoWorldLanguages3StoryWhoWhatWhere, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-story-who-what-where","steps"],
@@ -1568,10 +1359,8 @@ const activities: Activity[] = [
   }, [
     "After listening to 'La pelota de Paco', which card belongs in the Dónde (where) tray for the opening scene? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After listening to 'La pelota de Paco', which card belongs in the Dónde (where) tray for the opening scene? Answer with a single key word, number, tap, or card choice.",
-    "After listening to 'La pelota de Paco', which card belongs in the Dónde (where) tray for the opening scene? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish read-aloud story slides, three scene-builder trays (Quién / Qué hace / Dónde), and picture story cards on the desk, after listening to 'La pelota de Paco', which card belongs in the Dónde (where) tray for the opening scene? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-story-who-what-where-independent", title: "Build a scene from story details: independent check",
     skillId: S_aivoWorldLanguages3StoryWhoWhatWhere, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-story-who-what-where"],
@@ -1582,10 +1371,8 @@ const activities: Activity[] = [
   }, [
     "Which character-and-action pair matches what actually happens in the middle of 'La pelota de Paco'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which character-and-action pair matches what actually happens in the middle of 'La pelota de Paco'? Answer with a single key word, number, tap, or card choice.",
-    "Which character-and-action pair matches what actually happens in the middle of 'La pelota de Paco'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish read-aloud story slides, three scene-builder trays (Quién / Qué hace / Dónde), and picture story cards on the desk, which character-and-action pair matches what actually happens in the middle of 'La pelota de Paco'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-story-who-what-where-match", title: "Build a scene from story details: sort and match",
     skillId: S_aivoWorldLanguages3StoryWhoWhatWhere, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-story-who-what-where"],
@@ -1601,10 +1388,8 @@ const activities: Activity[] = [
   }, [
     "Sort each detail from 'La pelota de Paco' into the Quién (who), Qué hace (what), or Dónde (where) story tray. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each detail from 'La pelota de Paco' into the Quién (who), Qué hace (what), or Dónde (where) story tray. Tap, slide, or name each matching pair.",
-    "Sort each detail from 'La pelota de Paco' into the Quién (who), Qué hace (what), or Dónde (where) story tray. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful illustrated Spanish read-aloud story slides, three scene-builder trays (Quién / Qué hace / Dónde), and picture story cards on the desk, sort each detail from 'La pelota de Paco' into the Quién (who), Qué hace (what), or Dónde (where) story tray. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-story-who-what-where-check", title: "Build a scene from story details: formative check",
     skillId: S_aivoWorldLanguages3StoryWhoWhatWhere, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-story-who-what-where","rubric-cards"],
@@ -1615,10 +1400,8 @@ const activities: Activity[] = [
   }, [
     "A classmate places a library card ('en la biblioteca') into the Dónde tray for 'La pelota de Paco'. Which spoken story clue shows the scene belongs outdoors instead? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate places a library card ('en la biblioteca') into the Dónde tray for 'La pelota de Paco'. Which spoken story clue shows the scene belongs outdoors instead? Answer with a single key word, number, tap, or card choice.",
-    "A classmate places a library card ('en la biblioteca') into the Dónde tray for 'La pelota de Paco'. Which spoken story clue shows the scene belongs outdoors instead? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish read-aloud story slides, three scene-builder trays (Quién / Qué hace / Dónde), and picture story cards on the desk, a classmate places a library card ('en la biblioteca') into the Dónde tray for 'La pelota de Paco'. Which spoken story clue shows the scene belongs outdoors instead? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-story-who-what-where-reteach", title: "Build a scene from story details: another way in",
     skillId: S_aivoWorldLanguages3StoryWhoWhatWhere, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-story-who-what-where","steps"],
@@ -1627,10 +1410,8 @@ const activities: Activity[] = [
   }, [
     "Let's replay the story one question at a time using three color cards: blue for Quién (who), yellow for Qué hace (what), green for Dónde (where). Replay sentence one and pause: 'Tomás y su perro Paco caminan en el parque.' Put Tomás and Paco on the blue card, walking on the yellow card, and the park on the green card. Listening for one question per replay keeps every story detail clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's replay the story one question at a time using three color cards: blue for Quién (who), yellow for Qué hace (what), green for Dónde (where). Replay sentence one and pause: 'Tomás y su perro Paco caminan en el parque.' Put Tomás and Paco on the blue card, walking on the yellow card, and the park on the green card. Listening for one question per replay keeps every story detail clear. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's replay the story one question at a time using three color cards: blue for Quién (who), yellow for Qué hace (what), green for Dónde (where). Replay sentence one and pause: 'Tomás y su perro Paco caminan en el parque.' Put Tomás and Paco on the blue card, walking on the yellow card, and the park on the green card. Listening for one question per replay keeps every story detail clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful illustrated Spanish read-aloud story slides, three scene-builder trays (Quién / Qué hace / Dónde), and picture story cards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's replay the story one question at a time using three color cards: blue for Quién (who), yellow for Qué hace (what), green for Dónde (where). Replay sentence one and pause: 'Tomás y su perro Paco caminan en el parque.' Put Tomás and Paco on the blue card, walking on the yellow card, and the park on the green card. Listening for one question per replay keeps every story detail clear.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-story-who-what-where-transfer", title: "Build a scene from story details: listening to a bilingual audio book in library",
     skillId: S_aivoWorldLanguages3StoryWhoWhatWhere, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -1642,10 +1423,8 @@ const activities: Activity[] = [
   }, [
     "You hear a new illustrated Spanish mini-story: 'Elena pinta un pájaro azul en el salón de arte. Su amigo Luis busca pinceles en la mesa.' Which scene combination agrees with the story? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You hear a new illustrated Spanish mini-story: 'Elena pinta un pájaro azul en el salón de arte. Su amigo Luis busca pinceles en la mesa.' Which scene combination agrees with the story? Answer with a single key word, number, tap, or card choice.",
-    "You hear a new illustrated Spanish mini-story: 'Elena pinta un pájaro azul en el salón de arte. Su amigo Luis busca pinceles en la mesa.' Which scene combination agrees with the story? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish read-aloud story slides, three scene-builder trays (Quién / Qué hace / Dónde), and picture story cards on the desk, you hear a new illustrated Spanish mini-story: 'Elena pinta un pájaro azul en el salón de arte. Su amigo Luis busca pinceles en la mesa.' Which scene combination agrees with the story? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-story-who-what-where-show", title: "Build a scene from story details: show what you know",
     skillId: S_aivoWorldLanguages3StoryWhoWhatWhere, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-story-who-what-where","rubric-cards","help-cards"],
@@ -1657,10 +1436,8 @@ const activities: Activity[] = [
   }, [
     "After replaying this short Spanish read-aloud — 'La abuela Rosa planta flores amarillas en el jardín. Su gato Tito observa una mariposa.' — which complete Who / What / Where board agrees with every detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After replaying this short Spanish read-aloud — 'La abuela Rosa planta flores amarillas en el jardín. Su gato Tito observa una mariposa.' — which complete Who / What / Where board agrees with every detail? Answer with a single key word, number, tap, or card choice.",
-    "After replaying this short Spanish read-aloud — 'La abuela Rosa planta flores amarillas en el jardín. Su gato Tito observa una mariposa.' — which complete Who / What / Where board agrees with every detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful illustrated Spanish read-aloud story slides, three scene-builder trays (Quién / Qué hace / Dónde), and picture story cards on the desk, after replaying this short Spanish read-aloud — 'La abuela Rosa planta flores amarillas en el jardín. Su gato Tito observa una mariposa.' — which complete Who / What / Where board agrees with every detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-write-symbol-set-instruction", title: "Assemble a learned set of script signs: worked example",
     skillId: S_aivoWorldLanguages3WriteSymbolSet, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-write-symbol-set","steps"],
@@ -1669,10 +1446,8 @@ const activities: Activity[] = [
   }, [
     "The standard Spanish alphabet — el abecedario español — has 27 letters in dictionary order. Twenty-six of those letters look just like the English alphabet, and Spanish adds one distinct letter of its own: ñ (eñe), which sits right between n and o! In modern Spanish dictionaries, two-letter sound teams like ch and ll are no longer separate alphabet letters — you look up 'chocolate' inside c and 'llave' inside l. Knowing the exact order of all 27 letters helps you write, type, and look up Spanish words smoothly. Follow the worked example step by step; replay or pause any part before continuing.",
     "The standard Spanish alphabet — el abecedario español — has 27 letters in dictionary order. Twenty-six of those letters look just like the English alphabet, and Spanish adds one distinct letter of its own: ñ (eñe), which sits right between n and o! In modern Spanish dictionaries, two-letter sound teams like ch and ll are no longer separate alphabet letters — you look up 'chocolate' inside c and 'llave' inside l. Knowing the exact order of all 27 letters helps you write, type, and look up Spanish words smoothly. Listen or read along; use a key word, tap, or card when ready.",
-    "The standard Spanish alphabet — el abecedario español — has 27 letters in dictionary order. Twenty-six of those letters look just like the English alphabet, and Spanish adds one distinct letter of its own: ñ (eñe), which sits right between n and o! In modern Spanish dictionaries, two-letter sound teams like ch and ll are no longer separate alphabet letters — you look up 'chocolate' inside c and 'llave' inside l. Knowing the exact order of all 27 letters helps you write, type, and look up Spanish words smoothly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish alphabet tiles (27 letters including ñ), alphabetical pocket chart, dry-erase board, and accessible keyboard mirroring the lesson board while reading aloud; no response is required yet. Say: The standard Spanish alphabet — el abecedario español — has 27 letters in dictionary order. Twenty-six of those letters look just like the English alphabet, and Spanish adds one distinct letter of its own: ñ (eñe), which sits right between n and o! In modern Spanish dictionaries, two-letter sound teams like ch and ll are no longer separate alphabet letters — you look up 'chocolate' inside c and 'llave' inside l. Knowing the exact order of all 27 letters helps you write, type, and look up Spanish words smoothly.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-write-symbol-set-guided", title: "Assemble a learned set of script signs: guided practice",
     skillId: S_aivoWorldLanguages3WriteSymbolSet, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-write-symbol-set","steps"],
@@ -1682,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "You are assembling the middle section of el abecedario español from memory: l, m, n, ___, o, p. Which Spanish letter completes that sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are assembling the middle section of el abecedario español from memory: l, m, n, ___, o, p. Which Spanish letter completes that sequence? Answer with a single key word, number, tap, or card choice.",
-    "You are assembling the middle section of el abecedario español from memory: l, m, n, ___, o, p. Which Spanish letter completes that sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish alphabet tiles (27 letters including ñ), alphabetical pocket chart, dry-erase board, and accessible keyboard on the desk, you are assembling the middle section of el abecedario español from memory: l, m, n, ___, o, p. Which Spanish letter completes that sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-write-symbol-set-independent", title: "Assemble a learned set of script signs: independent check",
     skillId: S_aivoWorldLanguages3WriteSymbolSet, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-write-symbol-set"],
@@ -1696,10 +1469,8 @@ const activities: Activity[] = [
   }, [
     "You want to place three Spanish words — 'niño', 'nube', and 'ñandú' — into standard Spanish dictionary order. Which order follows the Spanish alphabet accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to place three Spanish words — 'niño', 'nube', and 'ñandú' — into standard Spanish dictionary order. Which order follows the Spanish alphabet accurately? Answer with a single key word, number, tap, or card choice.",
-    "You want to place three Spanish words — 'niño', 'nube', and 'ñandú' — into standard Spanish dictionary order. Which order follows the Spanish alphabet accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish alphabet tiles (27 letters including ñ), alphabetical pocket chart, dry-erase board, and accessible keyboard on the desk, you want to place three Spanish words — 'niño', 'nube', and 'ñandú' — into standard Spanish dictionary order. Which order follows the Spanish alphabet accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-write-symbol-set-match", title: "Assemble a learned set of script signs: sort and match",
     skillId: S_aivoWorldLanguages3WriteSymbolSet, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-write-symbol-set"],
@@ -1715,10 +1486,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish alphabet sequence or dictionary-order question to its exact answer. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish alphabet sequence or dictionary-order question to its exact answer. Tap, slide, or name each matching pair.",
-    "Match each Spanish alphabet sequence or dictionary-order question to its exact answer. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Spanish alphabet tiles (27 letters including ñ), alphabetical pocket chart, dry-erase board, and accessible keyboard on the desk, match each Spanish alphabet sequence or dictionary-order question to its exact answer. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-write-symbol-set-check", title: "Assemble a learned set of script signs: formative check",
     skillId: S_aivoWorldLanguages3WriteSymbolSet, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-write-symbol-set","rubric-cards"],
@@ -1729,10 +1498,8 @@ const activities: Activity[] = [
   }, [
     "A student writes the Spanish alphabet segment 'm, n, o, ñ, p' from memory. Which adjustment puts the tiles into standard Spanish order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes the Spanish alphabet segment 'm, n, o, ñ, p' from memory. Which adjustment puts the tiles into standard Spanish order? Answer with a single key word, number, tap, or card choice.",
-    "A student writes the Spanish alphabet segment 'm, n, o, ñ, p' from memory. Which adjustment puts the tiles into standard Spanish order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish alphabet tiles (27 letters including ñ), alphabetical pocket chart, dry-erase board, and accessible keyboard on the desk, a student writes the Spanish alphabet segment 'm, n, o, ñ, p' from memory. Which adjustment puts the tiles into standard Spanish order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-write-symbol-set-reteach", title: "Assemble a learned set of script signs: another way in",
     skillId: S_aivoWorldLanguages3WriteSymbolSet, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-3-write-symbol-set","steps"],
@@ -1741,10 +1508,8 @@ const activities: Activity[] = [
   }, [
     "Let's chunk the 27 Spanish letters into four manageable rhythms so they are easy to recall without a chart: Group 1 (a–g): a, b, c, d, e, f, g. Group 2 (h–ñ): h, i, j, k, l, m, n, ñ — pause and give ñ its own proud spot right at the end of Group 2! Group 3 (o–u): o, p, q, r, s, t, u. Group 4 (v–z): v, w, x, y, z. Say, write, type, or arrange one chunk at a time until all 27 tiles sit in order. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's chunk the 27 Spanish letters into four manageable rhythms so they are easy to recall without a chart: Group 1 (a–g): a, b, c, d, e, f, g. Group 2 (h–ñ): h, i, j, k, l, m, n, ñ — pause and give ñ its own proud spot right at the end of Group 2! Group 3 (o–u): o, p, q, r, s, t, u. Group 4 (v–z): v, w, x, y, z. Say, write, type, or arrange one chunk at a time until all 27 tiles sit in order. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's chunk the 27 Spanish letters into four manageable rhythms so they are easy to recall without a chart: Group 1 (a–g): a, b, c, d, e, f, g. Group 2 (h–ñ): h, i, j, k, l, m, n, ñ — pause and give ñ its own proud spot right at the end of Group 2! Group 3 (o–u): o, p, q, r, s, t, u. Group 4 (v–z): v, w, x, y, z. Say, write, type, or arrange one chunk at a time until all 27 tiles sit in order. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish alphabet tiles (27 letters including ñ), alphabetical pocket chart, dry-erase board, and accessible keyboard mirroring the lesson board while reading aloud; no response is required yet. Say: Let's chunk the 27 Spanish letters into four manageable rhythms so they are easy to recall without a chart: Group 1 (a–g): a, b, c, d, e, f, g. Group 2 (h–ñ): h, i, j, k, l, m, n, ñ — pause and give ñ its own proud spot right at the end of Group 2! Group 3 (o–u): o, p, q, r, s, t, u. Group 4 (v–z): v, w, x, y, z. Say, write, type, or arrange one chunk at a time until all 27 tiles sit in order.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-write-symbol-set-transfer", title: "Assemble a learned set of script signs: organizing a classroom Spanish picture glossary",
     skillId: S_aivoWorldLanguages3WriteSymbolSet, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g3-transfer","band:3-5"],
@@ -1756,10 +1521,8 @@ const activities: Activity[] = [
   }, [
     "Your class alphabetizes four new glossary tabs: 'mango', 'naranja', 'ñame' (yam), and 'oso'. Which tab sequence follows standard Spanish dictionary order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class alphabetizes four new glossary tabs: 'mango', 'naranja', 'ñame' (yam), and 'oso'. Which tab sequence follows standard Spanish dictionary order? Answer with a single key word, number, tap, or card choice.",
-    "Your class alphabetizes four new glossary tabs: 'mango', 'naranja', 'ñame' (yam), and 'oso'. Which tab sequence follows standard Spanish dictionary order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish alphabet tiles (27 letters including ñ), alphabetical pocket chart, dry-erase board, and accessible keyboard on the desk, your class alphabetizes four new glossary tabs: 'mango', 'naranja', 'ñame' (yam), and 'oso'. Which tab sequence follows standard Spanish dictionary order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
-  remActivity({
+  ], "3-5", "world-languages-g3", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g3-aivo-world-languages-3-write-symbol-set-show", title: "Assemble a learned set of script signs: show what you know",
     skillId: S_aivoWorldLanguages3WriteSymbolSet, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-3-write-symbol-set","rubric-cards","help-cards"],
@@ -1771,9 +1534,7 @@ const activities: Activity[] = [
   }, [
     "Without a displayed chart, which letter strip shows the middle and ending sequence of el abecedario español in standard order with no missing letter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Without a displayed chart, which letter strip shows the middle and ending sequence of el abecedario español in standard order with no missing letter? Answer with a single key word, number, tap, or card choice.",
-    "Without a displayed chart, which letter strip shows the middle and ending sequence of el abecedario español in standard order with no missing letter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish alphabet tiles (27 letters including ñ), alphabetical pocket chart, dry-erase board, and accessible keyboard on the desk, without a displayed chart, which letter strip shows the middle and ending sequence of el abecedario español in standard order with no missing letter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g3"),
+  ], "3-5", "world-languages-g3", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1793,7 +1554,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("World Languages (Spanish) · Grade 3 · Skill Lessons · Fall 2026", "3-5", "illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles; two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards; Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles"),
+  levelAdaptations: remWaveLevelAdaptations("World Languages (Spanish) · Grade 3 · Skill Lessons · Fall 2026", "3-5", "illustrated Spanish mini-posters, two-color highlighters, cognate detective reference strips, and AAC topic tiles; two-column English/Spanish comparison strips, color-coded suffix tiles (-s, -es), and formal/informal greeting cards; Spanish sound-symbol anchor cards (ll, ñ, j, h, qu, ch), syllable magnets, and read-aloud audio tiles", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

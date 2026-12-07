@@ -23,7 +23,7 @@ import { tutorForSubject, type FunctioningLevel, type AgentTool } from "./tutors
 import { planNextStep, type Observation, type SessionGoal } from "./planner";
 import { generate, hasModelAccess, type GenerationAttribution } from "./llm";
 import { applyContentQualityGate } from "./contentQualityGate";
-import { screen } from "./guardrails";
+import { detectCrisis, screen } from "./guardrails";
 import { effectiveLocale, buildLanguageDirective, isLanguageMismatch, LANGUAGE_NAMES, type LanguageProfile } from "./language";
 import { cannedUtterance } from "./canned";
 import { crisisMessage } from "./crisisResources";
@@ -177,6 +177,7 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   // end of the turn. The language directive rides on the persona so the model answers in the
   // learner's chosen language.
   const learnerMessage = input.learnerMessage?.trim().slice(0, 600) || null;
+  const inputSafetyHit = learnerMessage ? detectCrisis(learnerMessage, { locale }) : null;
   const personaSystem = learnerMessage
     ? `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. Answer the child's question simply and warmly in one or two short sentences. Never punitive.${buildLanguageDirective(locale)}`
     : `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. One short, encouraging sentence. Never punitive.${buildLanguageDirective(locale)}`;
@@ -194,15 +195,17 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   // Overwritten below whenever the reason gets more specific, and unused when
   // a model actually serves the utterance (→ "hosted_fallback" on the trace).
   let servingReason =
-    input.degraded ? "degraded"
+    inputSafetyHit ? "safety_route"
+    : input.degraded ? "degraded"
     : step.action === "say" || learnerMessage ? "no_model_access"
     : "planner_action";
   let governanceNote: { mode: string; reason?: string; profileVersion?: string } | null = null;
   // Central routing receipt of THIS turn's generation (null until a model is asked).
   let attribution: GenerationAttribution | null = null;
   // A real learner question always warrants a model attempt (guardrails +
-  // canned fallback still apply); otherwise only free-text `say` steps do.
-  if (!input.degraded && (step.action === "say" || learnerMessage)) {
+  // canned fallback still apply) — EXCEPT when learner input matched the
+  // shared safety screen, in which case the child's words never reach a model.
+  if (!inputSafetyHit && !input.degraded && (step.action === "say" || learnerMessage)) {
     // ── TAP-15 compatibility posture ────────────────────────────────────────
     // The embedded loop remains the DEFAULT chat engine, but before any model
     // call it now honors the platform's per-tutor operator control: tutor-svc's
@@ -290,11 +293,21 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     }
   }
 
-  // SCREEN before delivery — nothing reaches the learner unscreened.
-  const screened = await screen(db, { tenantId: input.tenantId, learnerId: input.learnerId, text: utterance });
+  // SCREEN before delivery — nothing reaches the learner unscreened (both learner input and output).
+  const screened = await screen(db, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    text: utterance,
+    learnerInput: learnerMessage,
+    locale,
+  });
   const blocked = !screened.allowed;
-  // On a crisis block, deliver a supportive lifeline (988 / Crisis Text Line); otherwise the localized remediation line.
-  utterance = blocked ? (screened.crisisResources ? crisisMessage() : cannedUtterance(locale, "remediate", input.learnerName)) : screened.text;
+  // On a crisis block, deliver the verified category-aware safety reply (with verified resources when any exist); otherwise the localized remediation line.
+  utterance = blocked
+    ? screened.crisisResources
+      ? crisisMessage(screened.crisisResources.locale, { category: screened.safetyCategory })
+      : cannedUtterance(locale, "remediate", input.learnerName)
+    : screened.text;
 
   // Update mastery from the observation outcome and persist — only when the
   // outcome is the server's. A client-signalled observation (A06) leaves

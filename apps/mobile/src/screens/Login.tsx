@@ -28,6 +28,7 @@ import { clerkEnabled, consumeSignInLinkHint, onSignInLinkHint, shouldOpenLegacy
 import { AccountInvitation } from "./AccountInvitation";
 import { AccountEntry } from "./AccountEntry";
 import { accountEntryEnabled } from "@mobile/accountEntry";
+import { learnerPinErrorCopy } from "@mobile/lib/learnerPinErrorCopy";
 import { ClerkAdultAuth } from "@mobile/screens/ClerkAuth";
 import { PreAuthLanguageOverlay } from "@mobile/components/LanguageSheet";
 
@@ -179,9 +180,11 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
     setPinError(null);
     const r = await signInLearner(family.parentId, selectedLearner.id, pin);
     if (!r.ok) {
-      if (accountEntryEnabled() && r.status === 429 && !r.mfaPending && r.retryAfterSeconds) setPinError(te("pinLockedUntil", { minutes: Math.ceil(r.retryAfterSeconds / 60) }));
-      else setPinError(accountEntryEnabled() ? te(r.status === 429 ? "pinLocked" : r.status === 401 ? "pinWrong" : r.status === 404 ? "pinMissing" : !r.status ? "pinOffline" : "pinRetry") : r.message);
+      const copy = learnerPinErrorCopy(r);
+      setPinError(te(copy.key, copy.values));
+      return false;
     }
+    return true;
   }, [selectedLearner, family, signInLearner, te]);
 
   // Pending MFA challenge from a correct-password sign-in: identity-svc holds

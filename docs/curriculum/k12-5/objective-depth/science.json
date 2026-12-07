@@ -70,9 +70,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -179,9 +177,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -286,9 +282,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -395,9 +389,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -504,9 +496,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -613,9 +603,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -722,9 +710,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -829,9 +815,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -938,9 +922,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -1047,9 +1029,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -1154,9 +1134,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -1261,9 +1239,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -1370,9 +1346,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "PRE_K",
@@ -1477,9 +1451,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -1586,9 +1558,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -1695,9 +1665,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -1804,9 +1772,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -1913,9 +1879,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -2020,9 +1984,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -2129,9 +2091,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -2238,9 +2198,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -2345,9 +2303,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -2807,9 +2763,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -2998,9 +2952,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -3142,9 +3094,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -3249,9 +3199,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -3358,9 +3306,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -3465,9 +3411,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "K",
@@ -3574,9 +3518,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -3588,7 +3530,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -3684,9 +3625,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -3698,7 +3637,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -3795,9 +3733,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -3809,7 +3745,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -3905,9 +3840,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -3919,7 +3852,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4015,9 +3947,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4029,7 +3959,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4125,9 +4054,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4139,7 +4066,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4310,9 +4236,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4324,7 +4248,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4459,9 +4382,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4473,7 +4394,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4609,9 +4529,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4623,7 +4541,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4755,9 +4672,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4769,7 +4684,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4865,9 +4779,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4879,7 +4791,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4975,9 +4886,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4989,7 +4898,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5085,9 +4993,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -5099,7 +5005,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5195,9 +5100,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -5209,7 +5112,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5306,9 +5208,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -5320,7 +5220,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5416,9 +5315,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -5430,7 +5327,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5526,9 +5422,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -5540,7 +5434,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5636,9 +5529,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -5650,7 +5541,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5747,9 +5637,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -5761,7 +5649,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5857,9 +5744,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -5871,7 +5756,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5969,9 +5853,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -5983,7 +5865,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6155,9 +6036,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -6169,7 +6048,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6301,9 +6179,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -6315,7 +6191,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6449,9 +6324,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -6463,7 +6336,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6595,9 +6467,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -6609,7 +6479,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6705,9 +6574,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -6719,7 +6586,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6815,9 +6681,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -6829,7 +6693,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6925,9 +6788,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -6939,7 +6800,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7032,9 +6892,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7134,9 +6992,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7148,7 +7004,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7241,9 +7096,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7255,7 +7108,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7347,9 +7199,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7361,7 +7211,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7453,9 +7302,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7467,7 +7314,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7560,9 +7406,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7574,7 +7418,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7666,9 +7509,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7767,9 +7608,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7781,7 +7620,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7873,9 +7711,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7887,7 +7723,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7979,9 +7814,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -7993,7 +7826,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8085,9 +7917,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -8099,7 +7929,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8191,9 +8020,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -8205,7 +8032,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8297,9 +8123,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -8311,7 +8135,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8404,9 +8227,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -8418,7 +8239,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8508,9 +8328,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -8522,7 +8340,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8614,9 +8431,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -8628,7 +8443,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8720,9 +8534,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -8734,7 +8546,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8827,9 +8638,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -8841,7 +8650,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8933,9 +8741,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -8947,7 +8753,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9039,9 +8844,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -9053,7 +8856,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9145,9 +8947,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -9159,7 +8959,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9251,9 +9050,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -9265,7 +9062,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9357,9 +9153,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -9371,7 +9165,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9472,9 +9265,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -9573,9 +9364,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -9587,7 +9376,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9679,9 +9467,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -9693,7 +9479,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9786,9 +9571,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -9800,7 +9583,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9892,9 +9674,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -9906,7 +9686,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9998,9 +9777,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10012,7 +9789,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10104,9 +9880,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10118,7 +9892,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10208,9 +9981,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10222,7 +9993,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10314,9 +10084,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10328,7 +10096,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10421,9 +10188,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10435,7 +10200,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10527,9 +10291,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10541,7 +10303,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10633,9 +10394,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10647,7 +10406,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10740,9 +10498,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10754,7 +10510,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10846,9 +10601,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10860,7 +10613,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10952,9 +10704,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -10966,7 +10716,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11058,9 +10807,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -11072,7 +10819,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11164,9 +10910,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "4",
@@ -11178,7 +10922,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11268,9 +11011,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -11369,9 +11110,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -11383,7 +11122,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11476,9 +11214,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -11490,7 +11226,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11582,9 +11317,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -11596,7 +11329,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11688,9 +11420,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -11702,7 +11432,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11794,9 +11523,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -11808,7 +11535,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11901,9 +11627,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -11915,7 +11639,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12005,9 +11728,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "3",
@@ -12107,9 +11828,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -12121,7 +11840,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12213,9 +11931,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -12227,7 +11943,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12320,9 +12035,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -12334,7 +12047,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12426,9 +12138,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -12440,7 +12150,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12532,9 +12241,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -12546,7 +12253,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12638,9 +12344,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -12652,7 +12356,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12744,9 +12447,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -12758,7 +12459,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12850,9 +12550,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -12864,7 +12562,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12956,9 +12653,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "5",
@@ -12970,7 +12665,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13063,9 +12757,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "8",
@@ -13077,7 +12769,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13170,9 +12861,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -13184,7 +12873,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13278,9 +12966,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -13292,7 +12978,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13385,9 +13070,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -13399,7 +13082,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13493,9 +13175,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -13507,7 +13187,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13601,9 +13280,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -13615,7 +13292,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13708,9 +13384,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -13722,7 +13396,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13815,9 +13488,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -13829,7 +13500,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13922,9 +13592,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -13936,7 +13604,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14030,9 +13697,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -14044,7 +13709,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14138,9 +13802,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -14152,7 +13814,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14245,9 +13906,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -14259,7 +13918,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14353,9 +14011,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -14367,7 +14023,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14461,9 +14116,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -14475,7 +14128,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14569,9 +14221,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -14583,7 +14233,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14676,9 +14325,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -14690,7 +14337,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14783,9 +14429,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -14797,7 +14441,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14890,9 +14533,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -14904,7 +14545,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14997,9 +14637,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15011,7 +14649,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -15104,9 +14741,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15118,7 +14753,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -15211,9 +14845,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15225,7 +14857,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -15318,9 +14949,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15332,7 +14961,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -15425,9 +15053,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15439,7 +15065,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -15532,9 +15157,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15546,7 +15169,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -15640,9 +15262,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15654,7 +15274,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -15748,9 +15367,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15762,7 +15379,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -15855,9 +15471,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15869,7 +15483,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -15962,9 +15575,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -15976,7 +15587,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -16069,9 +15679,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -16083,7 +15691,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -16177,9 +15784,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -16191,7 +15796,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -16282,9 +15886,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "7",
@@ -16296,7 +15898,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -16390,9 +15991,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -16404,7 +16003,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -16497,9 +16095,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -16511,7 +16107,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -16604,9 +16199,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -16618,7 +16211,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -16711,9 +16303,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -16725,7 +16315,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -16818,9 +16407,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -16832,7 +16419,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -16925,9 +16511,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -16939,7 +16523,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -17032,9 +16615,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -17046,7 +16627,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -17139,9 +16719,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -17153,7 +16731,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -17247,9 +16824,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -17261,7 +16836,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -17365,9 +16939,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -17379,7 +16951,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -17472,9 +17043,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -17486,7 +17055,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -17579,9 +17147,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -17593,7 +17159,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -17686,9 +17251,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -17700,7 +17263,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -17793,9 +17355,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -17807,7 +17367,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -17901,9 +17460,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -17915,7 +17472,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -18009,9 +17565,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -18023,7 +17577,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -18116,9 +17669,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "7",
@@ -18130,7 +17681,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -18223,9 +17773,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -18237,7 +17785,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -18330,9 +17877,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -18344,7 +17889,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -18437,9 +17981,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -18451,7 +17993,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -18544,9 +18085,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "8",
@@ -18558,7 +18097,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -18651,9 +18189,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -18665,7 +18201,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -18798,9 +18333,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -18812,7 +18345,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -18950,9 +18482,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -18964,7 +18494,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -19057,9 +18586,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -19071,7 +18598,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -19164,9 +18690,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -19178,7 +18702,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -19271,9 +18794,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -19285,7 +18806,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -19379,9 +18899,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -19393,7 +18911,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -19523,9 +19040,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -19537,7 +19052,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -19630,9 +19144,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -19644,7 +19156,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -19777,9 +19288,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -19791,7 +19300,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -19884,9 +19392,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -19992,9 +19498,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "7",
@@ -20006,7 +19510,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -20176,9 +19679,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -20284,9 +19785,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "7",
@@ -20298,7 +19797,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -20430,9 +19928,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "7",
@@ -20444,7 +19940,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -20574,9 +20069,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "6",
@@ -20681,9 +20174,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "8",
@@ -20695,7 +20186,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -20788,9 +20278,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "8",
@@ -20802,7 +20290,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -20896,9 +20383,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "8",
@@ -20910,7 +20395,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21040,9 +20524,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -21054,7 +20536,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21144,9 +20625,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -21158,7 +20637,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21250,9 +20728,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -21264,7 +20740,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21356,9 +20831,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -21370,7 +20843,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21462,9 +20934,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -21476,7 +20946,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21568,9 +21037,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -21582,7 +21049,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21675,9 +21141,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -21689,7 +21153,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21779,9 +21242,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -21793,7 +21254,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21885,9 +21345,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -21899,7 +21357,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -21991,9 +21448,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22005,7 +21460,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -22097,9 +21551,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22111,7 +21563,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -22204,9 +21655,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22218,7 +21667,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -22310,9 +21758,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22324,7 +21770,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -22416,9 +21861,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22430,7 +21873,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -22522,9 +21964,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22536,7 +21976,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -22626,9 +22065,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22640,7 +22077,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -22732,9 +22168,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22746,7 +22180,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -22838,9 +22271,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22852,7 +22283,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -22945,9 +22375,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -22959,7 +22387,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -23051,9 +22478,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -23065,7 +22490,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -23157,9 +22581,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -23171,7 +22593,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -23263,9 +22684,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -23277,7 +22696,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -23370,9 +22788,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -23384,7 +22800,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -23477,9 +22892,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -23491,7 +22904,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -23590,9 +23002,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -23604,7 +23014,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -23696,9 +23105,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -23710,7 +23117,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -23802,9 +23208,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -23816,7 +23220,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -23908,9 +23311,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -23922,7 +23323,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24015,9 +23415,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24029,7 +23427,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24121,9 +23518,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24135,7 +23530,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24227,9 +23621,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24241,7 +23633,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24333,9 +23724,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24347,7 +23736,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24446,9 +23834,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24460,7 +23846,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24552,9 +23937,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24566,7 +23949,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24658,9 +24040,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24672,7 +24052,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24762,9 +24141,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24776,7 +24153,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24866,9 +24242,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24880,7 +24254,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -24973,9 +24346,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -24987,7 +24358,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -25079,9 +24449,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -25093,7 +24461,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -25185,9 +24552,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -25199,7 +24564,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -25292,9 +24656,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -25306,7 +24668,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -25398,9 +24759,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -25412,7 +24771,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -25504,9 +24862,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -25518,7 +24874,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -25611,9 +24966,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -25625,7 +24978,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -25718,9 +25070,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -25732,7 +25082,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -25824,9 +25173,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -25838,7 +25185,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -25928,9 +25274,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -25942,7 +25286,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -26034,9 +25377,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -26137,9 +25478,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -26151,7 +25490,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -26243,9 +25581,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -26257,7 +25593,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -26349,9 +25684,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -26363,7 +25696,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -26456,9 +25788,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -26470,7 +25800,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -26563,9 +25892,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -26577,7 +25904,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -26681,9 +26007,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -26695,7 +26019,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -26788,9 +26111,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -26889,9 +26210,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -26989,9 +26308,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27003,7 +26320,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -27095,9 +26411,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27109,7 +26423,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -27199,9 +26512,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27213,7 +26524,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -27305,9 +26615,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27319,7 +26627,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -27411,9 +26718,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27425,7 +26730,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -27528,9 +26832,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27629,9 +26931,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27643,7 +26943,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -27736,9 +27035,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27750,7 +27047,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -27842,9 +27138,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27856,7 +27150,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -27949,9 +27242,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -27963,7 +27254,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -28055,9 +27345,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -28155,9 +27443,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -28169,7 +27455,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -28259,9 +27544,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -28273,7 +27556,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -28365,9 +27647,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -28379,7 +27659,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -28472,9 +27751,7 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL",
-       "PRE_SYMBOLIC"
+       "LOW_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "9",
@@ -28486,7 +27763,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",

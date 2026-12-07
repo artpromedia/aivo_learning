@@ -416,12 +416,13 @@ async function seedTrust(db: Db): Promise<void> {
     { tenantId: T, tier: "L4", name: "Bridging", description: "Text-forward, light support", color: "#0EA5E9", learnersActive: 142 },
     { tenantId: T, tier: "L5", name: "Independent", description: "Full autonomy, stretch goals", color: "#10B981", learnersActive: 96 },
   ]);
+  // HC1 / AG3: seed only assistive-technology capabilities backed by current
+  // implementation — no Tobii / built-in dwell claim and no unverified
+  // VoiceOver / TalkBack / NVDA pass claims.
   await db.insert(s.accessMethods).values([
-    { tenantId: T, key: "switch", name: "Switch access (1–2 switch)", detail: "Auto-scan + step-scan", icon: "switch", status: "on" },
-    { tenantId: T, key: "gaze", name: "Eye-gaze / dwell select", detail: "Tobii + built-in dwell", icon: "gaze", status: "on" },
-    { tenantId: T, key: "partner", name: "Partner-assisted scanning", detail: "Adult-supported selection", icon: "partner", status: "on" },
-    { tenantId: T, key: "sr", name: "Screen reader (ARIA)", detail: "VoiceOver · TalkBack · NVDA", icon: "sr", status: "on" },
-    { tenantId: T, key: "tts", name: "Text-to-speech / read-aloud", detail: "Word + sentence highlight", icon: "tts", status: "on" },
+    { tenantId: T, key: "switch", name: "Switch access (1–2 switch)", detail: "Auto-scan + step-scan in lessons (hardware verification not yet recorded)", icon: "switch", status: "on" },
+    { tenantId: T, key: "sr", name: "Semantic ARIA landmarks", detail: "ARIA roles and labels (manual screen-reader audit not yet recorded)", icon: "sr", status: "on" },
+    { tenantId: T, key: "tts", name: "Text-to-speech / read-aloud", detail: "Browser/OS speech synthesis", icon: "tts", status: "on" },
   ]);
   await db.insert(s.complianceCerts).values([
     { tenantId: T, name: "SOC 2 Type II", detail: "Annual audit · report on file", status: "Certified", statusKind: "certified", icon: "soc2", iconBg: "#ECFDF5", iconColor: "#059669" },

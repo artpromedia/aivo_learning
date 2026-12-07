@@ -5,7 +5,7 @@
  * - sel_checkins — self-reported emotion check-ins (SEL; no computer vision, learner-reported only).
  * Dyslexia attempts update brain_states mastery directly (no table). All tenant-scoped + audited.
  */
-import { pgTable, text, integer, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, doublePrecision, timestamp, jsonb, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
 
 export const efPlans = pgTable(
@@ -71,7 +71,38 @@ export const surfaceSubmissions = pgTable(
   (t) => [index("surface_submission_idx").on(t.tenantId, t.learnerId)],
 );
 
+/**
+ * WEB-DB-02 (CS2 / AG1): Learners whose reading mastery in brain_states was previously
+ * incremented by the legacy Special Needs self-report path (`brain.mastery.updated` events
+ * with `source = 'special-needs'`). Nothing is subtracted from brain_states; parents and
+ * teachers see that reading needs a re-check, and the next measured reading evidence clears it.
+ */
+export const specialNeedsMasteryRechecks = pgTable(
+  "special_needs_mastery_rechecks",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    subject: text("subject").notNull().default("reading"),
+    eventCount: integer("event_count").notNull().default(0),
+    summedDelta: doublePrecision("summed_delta").notNull().default(0),
+    firstEventAt: timestamp("first_event_at", { withTimezone: true }),
+    lastEventAt: timestamp("last_event_at", { withTimezone: true }),
+    status: text("status").notNull().default("pending"), // pending | cleared
+    clearedAt: timestamp("cleared_at", { withTimezone: true }),
+    clearedByEventId: text("cleared_by_event_id"),
+    clearedBySource: text("cleared_by_source"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("special_needs_mastery_rechecks_learner_subject_uq").on(t.tenantId, t.learnerId, t.subject),
+    index("special_needs_mastery_rechecks_status_idx").on(t.tenantId, t.status),
+  ],
+);
+
 export type EfPlanRow = typeof efPlans.$inferSelect;
 export type SlpTrialRow = typeof slpTrials.$inferSelect;
 export type SelCheckinRow = typeof selCheckins.$inferSelect;
 export type SurfaceSubmissionRow = typeof surfaceSubmissions.$inferSelect;
+export type SpecialNeedsMasteryRecheckRow = typeof specialNeedsMasteryRechecks.$inferSelect;

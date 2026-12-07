@@ -17,7 +17,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const TURN_BOARD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 120'><rect x='6' y='10' width='98' height='84' rx='10' fill='#7aa8d6' stroke='#345f8a' stroke-width='3'/><text x='34' y='44' font-size='16' fill='#fff'>MY</text><text x='22' y='70' font-size='16' fill='#fff'>TURN</text><rect x='116' y='10' width='98' height='84' rx='10' fill='#e8e8e8' stroke='#888' stroke-width='3'/><text x='134' y='44' font-size='16' fill='#666'>YOUR</text><text x='134' y='70' font-size='16' fill='#666'>TURN</text><path d='M92 106 q18 14 36 0' stroke='#3f9c47' stroke-width='4' fill='none'/><polygon points='128,106 134,97 137,109' fill='#3f9c47'/></svg>`;
 const TRAFFIC_LIGHT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 210'><rect x='20' y='10' width='70' height='190' rx='14' fill='#333'/><circle cx='55' cy='48' r='24' fill='#d43a2f'/><circle cx='55' cy='105' r='24' fill='#f4c430'/><circle cx='55' cy='162' r='24' fill='#3f9c47'/><text x='96' y='53' font-size='13' fill='#d43a2f'>STOP</text><text x='96' y='110' font-size='13' fill='#a8821c'>THINK</text><text x='96' y='167' font-size='13' fill='#2c6e32'>CHOOSE</text></svg>`;
@@ -795,7 +795,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const selK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const selK2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

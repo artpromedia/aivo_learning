@@ -2737,7 +2737,8 @@
         "bufferTitle": "よゆうを組み込み済み",
         "energyBody": "つかれているときは、かるいステップから始めよう — だんだんちょうしが出てくるよ。",
         "energyTitle": "エネルギーチェック",
-        "sub": "大きなしごとも、こまかく分ければ小さく感じるよ。じゅんびができたら、ひとつずつチェックしてね — タイマーはなし。"
+        "sub": "大きなしごとも、こまかく分ければ小さく感じるよ。じゅんびができたら、ひとつずつチェックしてね — タイマーはなし。",
+        "empty": "まだ けいかくは ありません。せんせいか おとなの ひとが つくれます。"
       },
       "sel": {
         "sub": "まちがった答えはないよ。じぶんにあうものをえらんでね。",
@@ -2775,7 +2776,8 @@
         "lowStimOff": "低刺激モード オフ",
         "returnLesson": "レッスンにもどる",
         "returnHome": "ホームにもどる",
-        "offline": "オフラインだよ。ここのツールはぜんぶ使えるよ。"
+        "offline": "オフラインだよ。ここのツールはぜんぶ使えるよ。",
+        "backToLesson": "レッスンに もどる"
       },
       "tools": {
         "breathe": {
@@ -2882,10 +2884,10 @@
       },
       "lowStim": {
         "title": "低刺激モード",
-        "body": "おちつきスペースを暗めにして、動きを止めるよ。",
+        "body": "オフにするまで、アプリ全体を暗くして動きを止めます。",
         "on": "低刺激モード オン",
         "off": "低刺激モード オフ",
-        "scope": "変わるのはおちつきスペースだけだよ。ぜんぶの画面を変えたいときは「わたしの学習設定」へ。"
+        "scope": "ここまたは「わたしの学習設定」でオフにするまで、今日・レッスン・スタジオ全体でオンのままになります。"
       },
       "aac": {
         "title": "〜がほしい…",
@@ -2900,8 +2902,14 @@
           "quiet": "静かにしたい",
           "feelBad": "気分がよくない",
           "getMyAdult": "おとなの人をよぶ",
-          "imOkay": "もう大丈夫"
-        }
+          "imOkay": "もう大丈夫",
+          "feelSick": "気分が悪い"
+        },
+        "alertSending": "おとなに知らせています。",
+        "alertSent": "おとなに知らせました。",
+        "alertSentTo": "{recipients}に知らせました。",
+        "alertQueued": "まだ送られていません。今すぐ助けが必要なら近くのおとなに伝えてください。",
+        "alertFailed": "送れませんでした。近くのおとなに伝えてください。"
       },
       "adult": {
         "title": "おとなの人をよぶ",
@@ -2919,7 +2927,20 @@
         "failed": "これは送れなかったよ。",
         "failedSub": "「もういちどやってみる」を押すか、近くのおとなの人に伝えてね。",
         "pending": "{count, plural, other {#件のメッセージが送信を待っているよ。}}",
-        "alwaysWorks": "このボタンは、オンラインでもオフラインでもいつでも使えるよ。"
+        "alwaysWorks": "このボタンは、オンラインでもオフラインでもいつでも使えるよ。",
+        "sentTo": "{recipients}に知らせました。",
+        "roles": {
+          "parent": "ほごしゃ",
+          "teacher": "せんせい",
+          "supervising_teacher": "せんせい",
+          "case_manager": "たんとうのせんせい",
+          "co_learning_adult": "さぽーとのおとな",
+          "school_contact": "がっこう",
+          "school_nurse": "ほけんしつのせんせい",
+          "designated_reporter": "がっこうのあんぜんたんとう",
+          "safety_moderator": "あんぜんちーむ",
+          "counselor": "スクールカウンセラー"
+        }
       }
     },
     "rewards": {
@@ -3064,7 +3085,13 @@
         "falseLabel": "× ちがう",
         "savedNote": "進むたびに保存しているよ。",
         "notSavedNote": "まだ保存できていないよ。答えはこの画面だけにあるよ。"
-      }
+      },
+      "leaveTitle": "このクイズを やめますか？こたえは この そうちに ほぞんされます。",
+      "keepGoing": "つづける",
+      "leaveQuiz": "クイズを やめる",
+      "reviewUnanswered": "もんだい {list} に まだ こたえて いません。",
+      "answerThem": "もどって こたえる",
+      "submitAnyway": "このまま だす"
     },
     "lesson": {
       "servingPaused": {
@@ -3978,6 +4005,24 @@
           "notReady": "このレッスンはまだ準備ができていません。学習内容は保存されています。今はほかのものを選んでください。",
           "readyTitle": "今すぐ始められるもの",
           "start": "{subject}を始める"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "このかつどうは今リストにありません",
+            "body": "学習プランが新しくなりました。ホームにもどって次のかつどうをえらんでね。"
+          },
+          "iepGoalRemoved": {
+            "title": "学習のみちが新しくなりました",
+            "body": "このかつどうは新しいステップにかわりました。ホームにもどってつづけてね。"
+          },
+          "noIepInForce": {
+            "title": "次のかつどうをじゅんびしています",
+            "body": "少したってからもう一度見るか、ホームで別のかつどうをえらんでね。"
+          },
+          "profileUnavailable": {
+            "title": "ちょっとひとやすみ",
+            "body": "どこまでやったかは保存されています。少ししてからもう一度ためしてね。"
+          }
         }
       },
       "bridge": {
@@ -4018,7 +4063,14 @@
         "anotherWayUnavailable": "このステップには、まだべつのやり方がありません。ヒントをためすか、{tutor}に聞いてみましょう。",
         "hintUnavailable": "このステップのヒントはこれで全部です。{tutor}に聞くか、ひと休みしましょう。",
         "failed": "うまくいきませんでした。もう一度やってみてください。",
-        "offline": "このサポートにはインターネット接続が必要です。学習内容は保存されています。"
+        "offline": "このサポートにはインターネット接続が必要です。学習内容は保存されています。",
+        "tooHard": "これは難しすぎます",
+        "tooLoud": "音が大きすぎます",
+        "alertSending": "おとなに知らせています。",
+        "alertSent": "おとなに知らせました。",
+        "alertSentTo": "{recipients}に知らせました。",
+        "alertQueued": "まだ送られていません。今すぐ助けが必要なら近くのおとなに伝えてください。",
+        "alertFailed": "送れませんでした。近くのおとなに伝えてください。"
       },
       "presym": {
         "hearIt": "聞いてみる",
@@ -5233,6 +5285,36 @@
           "participation": "きみの参加を記録したよ。",
           "plan_recorded": "きみの計画を記録したよ。"
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "選択中：{choice}。この答えを送信しますか？",
+        "changeChoice": "選び直す",
+        "confirmAction": "答えを確定する",
+        "dwelling": "確定しています..."
+      },
+      "idleCheckIn": {
+        "title": "大丈夫ですか？",
+        "body": "しばらく操作がありませんでした。今必要なことを教えてください。",
+        "yes": "はい",
+        "needBreak": "休憩したい",
+        "needHelp": "助けてほしい",
+        "notifyingAdult": "大人に知らせています...",
+        "adultNotified": "様子を見に来てもらうよう、大人に知らせました。",
+        "adultNotifiedNames": "様子を見に来てもらうよう、{names} に知らせました。"
+      },
+      "wordPrediction": {
+        "label": "ことばの候補"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "メモの入力方法",
+        "drawTab": "描く",
+        "keyboardTab": "入力する",
+        "aacTab": "AAC ボード",
+        "keyboardLabel": "取り組んだ内容を書く",
+        "keyboardPlaceholder": "提出する内容を入力してください...",
+        "submit": "提出する",
+        "turnedIn": "提出が送信されました。",
+        "drawingFallback": "メモの図"
       }
     },
     "scratchPad": {
@@ -5520,7 +5602,8 @@
         "queuedNotSeen": "まだ送れていないよ。だれも見ていないよ。",
         "noAdult": "きみのアカウントには、まだおとなの人が設定されていないよ。",
         "failed": "これは送れなかったよ。もういちどやってみてね。",
-        "tryAgain": "もういちどやってみる"
+        "tryAgain": "もういちどやってみる",
+        "sentTo": "{recipients}に知らせました。"
       }
     },
     "classwork": {
@@ -5925,7 +6008,8 @@
         "adultSetBody": "おとなの人が設定したよ · 変えたいときはおとなの人に聞いてね",
         "askFailed": "お願いが届かなかったよ。もういちどやってみてね。",
         "cancelFailed": "そのお願いをいま取り消せませんでした。"
-      }
+      },
+      "signOut": "サインアウト"
     },
     "recognition": {
       "ceremony": {
@@ -6885,7 +6969,9 @@
         "wellEmpty": "{name}に最適な方法をまだ学んでいます。数回のセッション後にハイライトがここに表示されます。",
         "tutorMemoriesLink": "チューターが覚えていることを見る",
         "title": "{name}の学習概要",
-        "purpose": "記録された進捗、目標、学習の好みを確認できます。"
+        "purpose": "記録された進捗、目標、学習の好みを確認できます。",
+        "readingRecheckTitle": "読解の習得状況の再確認が必要です",
+        "readingRecheckBody": "以前の自己申告による読解練習が習得度に加算されていました。データは削除されていません。次の測定された読解アクティビティで自動的に更新されます。"
       },
       "progress": {
         "empty": "進捗データはまだありません",
@@ -7253,6 +7339,20 @@
         "cancelled": "リクエストは取り下げられました。",
         "appStore": "App Store",
         "googlePlay": "Google Play"
+      },
+      "schoolRecordsRequest": {
+        "title": "学校管理記録の請求",
+        "body": "お子さまが学校を通じてAIVOを利用している場合、教育・安全記録の管理責任は学校にあります。学校管理記録の閲覧または廃棄を学校の記録管理担当者へ請求できます。",
+        "chooseLearner": "学習者を選択",
+        "requestView": "学校記録の閲覧を請求",
+        "requestDestroy": "学校記録の廃棄を請求",
+        "sending": "請求を送信中…",
+        "queuedViewTitle": "閲覧請求を学校の記録管理担当者へ送信しました",
+        "queuedDestroyTitle": "廃棄請求を学校の記録管理担当者へ送信しました",
+        "queuedNeutralNote": "学校の記録管理担当者が管理者として確認します。請求の送信によって記録の有無が確認されることはありません。",
+        "custodianUnavailable": "この学習者についてAIVO上に指定された学校の記録管理担当者がありません。学校窓口へ直接お問い合わせください。",
+        "error": "学校への請求を送信できませんでした。もう一度お試しいただくか、学校へ直接ご連絡ください。",
+        "rateLimited": "学校記録の請求が短時間に集中しています。しばらく待ってから再度お試しください。"
       }
     },
     "recommendations": {
@@ -11336,7 +11436,10 @@
         "missingWeek": "目標は届いています — 週だけが不明です。このプランはどの週のものですか？",
         "missingWeekLabel": "このプランの対象週",
         "saveWeek": "週を保存",
-        "failed": "保存できませんでした。何も変わっていません — もう一度お試しください。"
+        "failed": "保存できませんでした。何も変わっていません — もう一度お試しください。",
+        "confirmWithdraw": "この週間プランを取り下げますか？",
+        "confirmWithdrawBtn": "取り下げを確定",
+        "cancel": "キャンセル"
       },
       "conflict": {
         "title": "2つのプランが同じ週をカバーしています",
@@ -19586,7 +19689,8 @@
       "continuity": "継続リクエスト",
       "complianceHub": "コンプライアンス",
       "wholeLearnerContent": "健康・SEL コンテンツ",
-      "facilitators": "ファシリテーター"
+      "facilitators": "ファシリテーター",
+      "safeguardingAccess": "保護記録アクセス一覧"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -21728,6 +21832,40 @@
         "dpia_required": "お住まいの地域では、データ保護影響評価の保管が必要です。",
         "version_conflict": "その間に誰かがポリシーを変更しました。再読み込みしてもう一度お試しください。"
       }
+    },
+    "safeguardingAccess": {
+      "title": "保護記録アクセス一覧",
+      "lede": "個人を特定できる保護記録へのアクセス権限を持つ現役校内職員の氏名と役職の一覧です。",
+      "downloadCsv": "CSVをダウンロード",
+      "printList": "一覧を印刷",
+      "citationHeading": "公開閲覧用アクセス一覧",
+      "citationBody": "個人を特定できる教育・保護記録にアクセスできる職員の公開閲覧用一覧として次の規定に基づき管理されています：",
+      "tableLabel": "権限を持つ保護担当職員",
+      "colName": "氏名",
+      "colPosition": "役職",
+      "emptyTitle": "有効な保護担当者が登録されていません",
+      "emptyBody": "この学校には現在、保護担当者として指名されている現役職員がいません。",
+      "positions": {
+        "designated_reporter": "指定報告担当者",
+        "counselor": "スクールカウンセラー",
+        "school_nurse": "養護教諭・学校看護師",
+        "records_officer": "記録管理担当者"
+      }
+    },
+    "custodianDestroy": {
+      "title": "記録管理担当者による廃棄指示",
+      "body": "安全記録を作成した学校の有効かつ解任されていない記録管理担当者のみが廃棄を指示できます。この操作では保護者への通知送信や子どもの発言表示は行われません。",
+      "alertIdLabel": "安全記録アラートID",
+      "alertIdPlaceholder": "アラートのUUIDを入力",
+      "noticeCheckbox": "34 CFR 300.624 に基づき必要な保護者通知が行われたことを確認します",
+      "submit": "廃棄を指示する",
+      "submitting": "廃棄指示を送信中…",
+      "destroyedTitle": "管理責任者の指示により安全記録を廃棄しました",
+      "receiptId": "廃棄受領ID：{id}",
+      "noticeRequired": "廃棄できません：この記録を廃棄する前に保護者への通知を確認する必要があります（34 CFR 300.624）。",
+      "retained": "廃棄できません：この記録は法的保管期間内、規定未設定、または起算事由の発生待ちです。",
+      "notFoundOrDenied": "お使いの学校記録管理担当者の権限でアクセス可能な安全記録が見つかりませんでした。",
+      "error": "廃棄指示を実行できませんでした。もう一度お試しください。"
     }
   },
   "mobile": {
@@ -21771,7 +21909,8 @@
       "badgeLabel": "{label}、新着 {count} 件",
       "classroomSync": "クラス",
       "classwork": "課題",
-      "work": "わたしの学習"
+      "work": "わたしの学習",
+      "reviewQueue": "レビュー待ち"
     },
     "actions": {
       "close": "閉じる",
@@ -21781,13 +21920,6 @@
       "discardBody": "この画面には保存していない変更があります。今戻ると破棄されます。",
       "discardConfirm": "破棄",
       "discardCancel": "編集を続ける"
-    },
-    "avatarName": {
-      "caregiver": "リー おばあちゃん",
-      "learner": "Jordan",
-      "parent": "Sarah Hill",
-      "teacher": "アルバレス先生",
-      "therapist": "David Reyes"
     },
     "badge": {
       "caregiver": "閲覧アクセス",
@@ -21801,44 +21933,33 @@
       "acceptError": "現在この招待を承認できませんでした。もう一度お試しください。",
       "bannerSub": "タップして確認・返信",
       "decline": "辞退する",
-      "doneBody": "あなたは Liam をサポートする一員になりました。Sarah に通知されました。",
       "doneTitle": "チームに加わりました！🎉",
       "goDashboard": "自分のダッシュボードへ",
       "invitedAs": "{role} として招待されました",
       "review": "確認する",
       "roles": {
         "caregiver": {
-          "bannerTitle": "Sarah があなたを Liam のサポートに招待しました",
-          "blurb": "Liam の進捗を見守り、励ましを送りましょう。請求とプライバシーは Sarah が管理します。",
           "perms": [
-            "Liam の進捗（閲覧のみ）",
             "励ましを送る",
             "家族メッセージ"
           ],
-          "roleLabel": "ケアギバー",
-          "title": "Sarah があなたを Liam のサポートに招待しました"
+          "roleLabel": "ケアギバー"
         },
         "teacher": {
-          "bannerTitle": "Sarah があなたを Liam のチームに招待しました",
-          "blurb": "授業内容を Liam の Aivo 学習に合わせ、IEP の目標を一緒に追跡しましょう。",
           "perms": [
             "進捗と習熟度",
             "IEP の目標とレビュー",
             "家族メッセージ"
           ],
-          "roleLabel": "教師",
-          "title": "Sarah があなたを Liam のサポートに招待しました"
+          "roleLabel": "教師"
         },
         "therapist": {
-          "bannerTitle": "Sarah があなたを Liam のチームに招待しました",
-          "blurb": "Liam の発話の目標をサポートしましょう。あなたのセラピー目標は彼の IEP に反映されます。",
           "perms": [
             "セラピーの目標",
             "セッションメモとスケジュール",
             "家族メッセージ"
           ],
-          "roleLabel": "セラピスト",
-          "title": "Sarah があなたを Liam のサポートに招待しました"
+          "roleLabel": "セラピスト"
         }
       },
       "willSee": "閲覧できる内容"
@@ -21876,25 +21997,29 @@
       },
       "complete": {
         "calmBreak": "ひと息つこう",
-        "recap": [
-          "お金の文章題を解いた",
-          "数直線を使った",
-          "必要なときにヒントを求めた"
-        ],
         "recapTitle": "今日取り組んだこと",
         "seeRewards": "ごほうびを見る",
         "sub": "今日は集中して、最後までやり抜いたね。",
-        "title": "宿題が完了\nよくがんばったね、Jordan！",
         "growth": "せいちょう",
         "starsEarned": "スター +{stars} こ ⭐",
         "levelSuffix": "  ·  レベル {level}",
         "newBadge": "🏅 あたらしいバッジ：{names}",
-        "newBadges": "🏅 あたらしいバッジ：{names}"
+        "newBadges": "🏅 あたらしいバッジ：{names}",
+        "titleLesson": "レッスン完了",
+        "titleLessonNamed": "レッスン完了\nよくがんばったね、{name}！",
+        "titleHomework": "宿題が完了",
+        "titleHomeworkNamed": "宿題が完了\nよくがんばったね、{name}！",
+        "backToToday": "今日にもどる",
+        "recapGoal": "取り組んだこと：{goal}",
+        "recapIndependent": "{total}問中{solo}問を自分でできた",
+        "recapMinutes": "{count, plural, other {#分間 学習した}}",
+        "recapHints": "{count, plural, other {ヒントを#回使った}}",
+        "recapNoHints": "ヒントなしでできた",
+        "recapBreaks": "{count, plural, other {休けいを#回とった}}"
       },
       "home": {
         "calm": "おだやか",
         "coachBubble": "会えてとてもうれしいよ。一緒に学び続けようね。",
-        "greeting": "こんにちは、Jordan！💜",
         "myStages": "わたしのステージ",
         "progressNote": "その調子だよ — とてもよくできているね！",
         "progressTitle": "順調に進んでいるよ",
@@ -21961,7 +22086,6 @@
               "title": "今週"
             }
           ],
-          "sub": "Liam のスケジュール",
           "title": "カレンダー"
         },
         "home": {
@@ -22006,14 +22130,12 @@
                   "sub": "今日",
                   "title": "5日連続の学習"
                 }
-              ],
-              "title": "Liam の最近の様子"
+              ]
             },
             {
               "items": [
                 {
                   "icon": "💌",
-                  "sub": "Liam のお気に入り",
                   "title": "応援を送る"
                 },
                 {
@@ -22024,9 +22146,7 @@
               ],
               "title": "サポートの方法"
             }
-          ],
-          "sub": "養育者 · Liam",
-          "title": "こんにちは、Lee おばあちゃん"
+          ]
         },
         "messages": {
           "sections": [
@@ -22034,12 +22154,10 @@
               "items": [
                 {
                   "av": "SH",
-                  "sub": "サポートありがとうございます！",
-                  "title": "Sarah（保護者）"
+                  "sub": "サポートありがとうございます！"
                 },
                 {
                   "av": "AT",
-                  "sub": "Liam は順調です",
                   "title": "Aivo チューターチーム"
                 }
               ],
@@ -22115,7 +22233,6 @@
               "title": "おすすめ"
             }
           ],
-          "sub": "Liam をサポートするヒント",
           "title": "リソース"
         },
         "settings": {
@@ -22124,7 +22241,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Lee おばあちゃん",
                   "title": "プロフィール"
                 },
                 {
@@ -22241,7 +22357,6 @@
           "title": "カレンダー"
         },
         "home": {
-          "action": "Liam の学習を開く",
           "kpis": [
             {
               "label": "連続日数",
@@ -22303,9 +22418,7 @@
               "link": "スケジュール",
               "title": "次の予定"
             }
-          ],
-          "sub": "保護者 · Liam",
-          "title": "こんにちは、Sarah"
+          ]
         },
         "learners": {
           "action": "学習者を追加",
@@ -22327,8 +22440,7 @@
                   "sub": "教師、SLP、養育者",
                   "title": "3名のケアチーム"
                 }
-              ],
-              "title": "Liam Hill"
+              ]
             },
             {
               "items": [
@@ -22358,20 +22470,17 @@
                 },
                 {
                   "av": "MJ",
-                  "sub": "Liam は素晴らしかったです",
                   "tag": "1",
                   "title": "Johnson 先生"
                 },
                 {
                   "av": "DR",
-                  "sub": "言語療法の最新情報とヒント",
-                  "title": "David Reyes、SLP"
+                  "sub": "言語療法の最新情報とヒント"
                 }
               ],
               "title": "会話"
             }
           ],
-          "sub": "Liam のケアチーム",
           "title": "メッセージ"
         },
         "progress": {
@@ -22424,7 +22533,6 @@
               "title": "科目別の習熟度"
             }
           ],
-          "sub": "Liam の成長",
           "title": "進捗"
         },
         "reports": {
@@ -22517,7 +22625,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sarah Hamilton",
                   "title": "プロフィール"
                 },
                 {
@@ -22616,14 +22723,12 @@
                 {
                   "av": "LH",
                   "sub": "3日後に IEP レビュー",
-                  "tag": "レビュー",
-                  "title": "Liam Hill"
+                  "tag": "レビュー"
                 },
                 {
                   "av": "MC",
                   "sub": "読書が8%低下",
-                  "tag": "要注意",
-                  "title": "Maya Chen"
+                  "tag": "要注意"
                 },
                 {
                   "av": "NP",
@@ -22651,7 +22756,6 @@
               "title": "今日"
             }
           ],
-          "sub": "Alvarez 先生 · 2年生",
           "title": "おはようございます"
         },
         "iep": {
@@ -22662,14 +22766,12 @@
                 {
                   "av": "LH",
                   "sub": "目標6件 · 平均71%",
-                  "tag": "順調",
-                  "title": "Liam Hill"
+                  "tag": "順調"
                 },
                 {
                   "av": "MC",
                   "sub": "目標5件 · レビュー期限",
-                  "tag": "レビュー",
-                  "title": "Maya Chen"
+                  "tag": "レビュー"
                 },
                 {
                   "av": "JK",
@@ -22702,7 +22804,6 @@
                 },
                 {
                   "av": "DR",
-                  "sub": "Liam について連携中",
                   "title": "D. Reyes、SLP"
                 }
               ],
@@ -22747,7 +22848,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Alvarez 先生",
                   "title": "プロフィール"
                 },
                 {
@@ -22791,14 +22891,12 @@
                 {
                   "av": "LH",
                   "sub": "習熟度71% · IEP",
-                  "tag": "IEP",
-                  "title": "Liam Hill"
+                  "tag": "IEP"
                 },
                 {
                   "av": "MC",
                   "sub": "習熟度64% · IEP",
-                  "tag": "IEP",
-                  "title": "Maya Chen"
+                  "tag": "IEP"
                 },
                 {
                   "av": "NP",
@@ -22855,8 +22953,7 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "月曜 9:00",
-                  "title": "Liam · 構音"
+                  "sub": "月曜 9:00"
                 },
                 {
                   "icon": "💬",
@@ -22905,14 +23002,12 @@
                 {
                   "av": "LH",
                   "sub": "構音",
-                  "tag": "学区",
-                  "title": "Liam Hill · 9:00"
+                  "tag": "学区"
                 },
                 {
                   "av": "MC",
                   "sub": "言語",
-                  "tag": "保護者",
-                  "title": "Maya Chen · 10:30"
+                  "tag": "保護者"
                 },
                 {
                   "av": "NP",
@@ -22927,8 +23022,7 @@
               "items": [
                 {
                   "icon": "📝",
-                  "sub": "今日が締切",
-                  "title": "Liam のノート"
+                  "sub": "今日が締切"
                 },
                 {
                   "icon": "🎯",
@@ -22949,7 +23043,6 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Liam · 72%",
                   "tag": "順調",
                   "title": "構音 /r/ /s/"
                 },
@@ -22982,9 +23075,7 @@
                   "title": "Hill 家"
                 },
                 {
-                  "av": "MA",
-                  "sub": "Liam について連携中",
-                  "title": "Alvarez 先生"
+                  "av": "MA"
                 },
                 {
                   "av": "CC",
@@ -23006,14 +23097,12 @@
                 {
                   "icon": "📝",
                   "sub": "5月12日 · 署名済み",
-                  "tag": "署名済み",
-                  "title": "Liam Hill · 構音"
+                  "tag": "署名済み"
                 },
                 {
                   "icon": "📝",
                   "sub": "5月11日 · 下書き",
-                  "tag": "下書き",
-                  "title": "Maya Chen · 言語"
+                  "tag": "下書き"
                 }
               ],
               "title": "最近"
@@ -23028,13 +23117,11 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "今日 · 午前9:00",
-                  "title": "Liam Hill"
+                  "sub": "今日 · 午前9:00"
                 },
                 {
                   "icon": "💬",
-                  "sub": "今日 · 午前10:30",
-                  "title": "Maya Chen"
+                  "sub": "今日 · 午前10:30"
                 },
                 {
                   "icon": "🔁",
@@ -23054,7 +23141,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes、SLP",
                   "title": "プロフィール"
                 },
                 {
@@ -23094,14 +23180,12 @@
                 {
                   "av": "LH",
                   "sub": "構音 · 毎週",
-                  "tag": "学区",
-                  "title": "Liam Hill"
+                  "tag": "学区"
                 },
                 {
                   "av": "MC",
                   "sub": "言語 · 隔週",
-                  "tag": "保護者",
-                  "title": "Maya Chen"
+                  "tag": "保護者"
                 },
                 {
                   "av": "NP",
@@ -23241,7 +23325,19 @@
         "appleOriginElsewhere": "このサブスクリプションは App Store で購入されたものです。iPhone または iPad で管理してください。",
         "googleOriginElsewhere": "このサブスクリプションは Google Play で購入されたものです。Android 端末の Google Play で管理してください。",
         "playSwitchNoSub": "この Google アカウントに現在のサブスクリプションが見つかりませんでした。購入した Google アカウントでログインして、もう一度お試しください。",
-        "playOffersUnavailable": "Google Play のプラン情報がまだ読み込まれていません。しばらくしてからもう一度お試しください。"
+        "playOffersUnavailable": "Google Play のプラン情報がまだ読み込まれていません。しばらくしてからもう一度お試しください。",
+        "disclosurePeriodMonth": "か月",
+        "disclosurePeriodYear": "年",
+        "disclosurePlanWithPrice": "{plan} — {period}あたり {price}。",
+        "disclosurePlanLoading": "{plan} — {period}ごとに請求されます。",
+        "disclosureTrialWithPrice": "{days}日間の無料トライアルが含まれます。トライアル終了前にキャンセルしない限り、終了後は{period}あたり {price} で自動更新されます。",
+        "disclosureTrialNoPrice": "{days}日間の無料トライアルが含まれます。トライアル終了前にキャンセルしない限り、終了後は{period}ごとにストア価格で自動更新されます。",
+        "disclosureAutoRenewApple": "現在の期間が終了する少なくとも24時間前までにキャンセルしない限り、サブスクリプションは自動更新されます。App Storeのアカウント設定からいつでも管理・キャンセルできます。",
+        "disclosureAutoRenewGoogle": "現在の期間が終了する少なくとも24時間前までにキャンセルしない限り、サブスクリプションは自動更新されます。Google Playのアカウント設定からいつでも管理・キャンセルできます。",
+        "consentStoreWithPrice": "利用規約とプライバシーポリシーに同意し、キャンセルするまで自動更新される月額 {price} のサブスクリプションに登録します。",
+        "consentStoreTrialWithPrice": "利用規約とプライバシーポリシーに同意します — {days}日間の無料トライアル終了後、キャンセルしない限り月額 {price} で自動更新されます。",
+        "consentStoreDefault": "利用規約、プライバシーポリシー、および上記の自動更新サブスクリプション条件に同意します。",
+        "manageExistingExternalIos": "このサブスクリプションはApp Store以外で管理されています。変更を行うには、最初に契約したサービスをご利用ください。"
       },
       "parentCalendar": {
         "title": "カレンダー",
@@ -23388,7 +23484,10 @@
         "respondError": "この招待を {kind} できませんでした——もう一度お試しください。",
         "statusAccepted": "承認済み",
         "statusPending": "保留中",
-        "nameUnavailable": "名前を取得できません"
+        "nameUnavailable": "名前を取得できません",
+        "confirmDecline": "この招待を辞退しますか？アクセス権を付与するには家族から新しい招待を送る必要があります。",
+        "confirmDeclineBtn": "辞退を確定",
+        "cancel": "キャンセル"
       },
       "learnerDetail": {
         "tabOverview": "概要",
@@ -23469,7 +23568,11 @@
         "progressStale": "最終測定から {days} 日以上経過 — 見直しが必要です",
         "sessionsNoReview": "{total} セッション中 {done} · レビュー日は未記録",
         "sessionsNoTotal": "{done} セッション実施 · 次回レビュー {review}",
-        "sessionsNoTotalNoReview": "{done} セッション実施 · レビュー日は未記録"
+        "sessionsNoTotalNoReview": "{done} セッション実施 · レビュー日は未記録",
+        "feelingsTitle": "さいきんの きもち",
+        "feelingsEmpty": "この14日間、きもちの記録はありません。",
+        "readingRecheckTitle": "読解の習得状況の再確認が必要です",
+        "readingRecheckBody": "以前の自己申告による読解練習が習得度に加算されていました。データは削除されていません。次の測定された読解アクティビティで自動的に更新されます。"
       },
       "brainCloneWatch": {
         "confHigh": "高い信頼度",
@@ -23551,28 +23654,29 @@
         "locationHint": "学習者を作成する際に、この所在地に基づいてカリキュラムを照合します。",
         "provisioning": "プロビジョニング中…",
         "provisionLearner": "学習者をプロビジョニング",
-        "students": "生徒"
+        "students": "生徒",
+        "unsavedDraft": "新しい学習者の登録フォームが送信されていません。"
       },
       "learnerSurfaces": {
         "correct": " 正解。",
         "tryAgain": " もう一度やってみよう。",
         "saveFailed": "作業を保存できませんでした。",
         "title": "作業スペース",
-        "sub": "タッチ、キーボード、スイッチ、視線入力、音声キャプチャの入力パリティ。",
+        "sub": "ここで絵をかいたり、文字を書いたり、算数をといたりできます。",
         "ink": "インク",
         "geometry": "図形",
         "math": "算数",
         "scratchpad": "スクラッチパッド",
         "captureTitle": "{surface}のキャプチャ",
-        "savedThrough": "`/api/learn/surfaces/{learnerId}` を通じて保存されました。",
+        "savedThrough": "とりくみはノートに保存されます。",
         "numberLine": "数直線",
         "expression": "式",
         "describeWork": "作業内容を説明する",
         "describePlaceholder": "作ったことや試したことを入力してください。",
         "saveWork": "作業を保存",
         "inputMethods": "入力方法",
-        "methodsEnabled": "この学習者に有効な方法。",
-        "note": "バックエンドが評価できる場合、保存のたびにアクセシビリティの説明とスコアリングのシグナルが返されます。",
+        "methodsEnabled": "こたえ方：",
+        "note": "タッチ、キーボード、スイッチでとりくみを送れます。",
         "scratchOpenFailed": "スクラッチパッドを開けませんでした。",
         "scratchSaved": "スクラッチ作業を保存しました。",
         "openScratchPad": "スクラッチパッドを開く",
@@ -23674,7 +23778,7 @@
       "specialNeeds": {
         "saveError": "そのサポートの試行を保存できませんでした。",
         "title": "学習サポート",
-        "sub": "ディスレクシア、発話、集中、SEL のサポートは学習バックエンドと同期します。",
+        "sub": "読む・話す・集中・気持ちの練習をしよう。",
         "dyslexia": "読み",
         "slp": "発話",
         "ef": "集中",
@@ -23684,7 +23788,6 @@
         "speechTrialSaved": "発話のトライアルを保存しました。",
         "focusStepUpdated": "集中ステップを更新しました。",
         "emotionCheckInSaved": "「{emotion}」のチェックインを保存しました。",
-        "masteryToGate": "ゲート{gate}まで {pct}%",
         "blend": "{sound} をブレンドしよう",
         "gotIt": "できた",
         "practiceAgain": "もう一度練習",
@@ -23692,7 +23795,25 @@
         "trialsRecorded": "{trials} 回のトライアルを記録",
         "recordTrial": "トライアルを記録",
         "ok": "完了",
-        "howAreYouFeeling": "今の気持ちはどう？"
+        "howAreYouFeeling": "今の気持ちはどう？",
+        "speechUnavailable": "話す練習はまだ記録をのこせません。声に出して練習をつづけよう！",
+        "skillLevel": "よみ · レベル {level}",
+        "hearIt": "きく",
+        "focusEmpty": "まだ けいかくは ありません。せんせいか おとなの ひとが つくれます。",
+        "calmBreak": "おちつく きゅうけいを する",
+        "tellGrownUp": "おとなに はなす",
+        "tellGrownUpBody": "しんらい できる おとなを みつけて、きもちを はなそう。",
+        "messageCalming": "おしえてくれて ありがとう。そう かんじても いいんだよ。",
+        "messagePositive": "おしえてくれて ありがとう！",
+        "speechPractice": "きいてから、こえに だして いってみよう。",
+        "feeling": {
+          "happy": "うれしい",
+          "calm": "おだやか",
+          "worried": "しんぱい",
+          "sad": "かなしい",
+          "frustrated": "イライラ",
+          "tired": "つかれた"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "学区",
@@ -23825,7 +23946,8 @@
           "cancelled": "削除リクエストをキャンセルしました。アカウントは有効のままです。",
           "requestFailed": "削除リクエストを送信できませんでした。",
           "cancelFailed": "削除リクエストをキャンセルできませんでした。",
-          "openSettings": "設定でアカウント削除をリクエスト"
+          "openSettings": "設定でアカウント削除をリクエスト",
+          "storeSubscriptionNote": "アカウントを削除しても、App StoreまたはGoogle Playで購入したサブスクリプションは解約されません。今後の更新を止めるには、お使いのデバイスのサブスクリプション設定から解約してください。"
         },
         "focusDeviceSetupTitle": "このデバイスを設定",
         "focusDeviceSetupSub": "このデバイスを学習者とペアリングし、フォーカス保護をテストします"
@@ -23852,7 +23974,23 @@
         "yourStars": "あなたのスター",
         "questsCompleted": "クリアしたクエスト",
         "dayStreak": "連続日数",
-        "lbNoteGrow": "勝つことが目的じゃないよ — 自分のペースで成長し続けよう！"
+        "lbNoteGrow": "勝つことが目的じゃないよ — 自分のペースで成長し続けよう！",
+        "challengeTypes": {
+          "daily": "デイリー",
+          "weekly": "ウィークリー",
+          "subject": "教科",
+          "practice": "れんしゅう",
+          "quest": "クエスト",
+          "default": "チャレンジ"
+        },
+        "challengeStatuses": {
+          "active": "進行中",
+          "in_progress": "とりくみ中",
+          "completed": "かんりょう",
+          "available": "じゅんびOK",
+          "expired": "しゅうりょう",
+          "default": "オープン"
+        }
       },
       "parentNotifications": {
         "title": "通知",
@@ -23968,7 +24106,12 @@
           "continue": "続ける",
           "skip": "持っていない／今はスキップ"
         },
-        "continueToPlan": "プラン選択に進む"
+        "continueToPlan": "プラン選択に進む",
+        "pinConfirm": "{who}のPINを確認するため、同じPINをもう一度入力してください。",
+        "pinMismatch": "2つのPINが一致しません。新しいPINを入力してから、もう一度確認してください。",
+        "pinSaved": "{who}のPINの準備ができました。",
+        "handOff": "端末を{who}にわたす",
+        "backHome": "ホームにもどる"
       },
       "homework": {
         "genericError": "うーん、うまくいきませんでした。もう一度試してみましょう。",
@@ -24064,7 +24207,9 @@
         "saving": "保存中…",
         "unsavedScores": "点数の変更はまだ保存されていません。",
         "student": "生徒",
-        "grade": "成績"
+        "grade": "成績",
+        "gradebookRecordBadge": "成績簿の記録（学習者には送信されません）",
+        "notesFamilyVisibility": "保護者に表示されます"
       },
       "acceptInvite": {
         "roleTeacher": "教師",
@@ -24126,7 +24271,8 @@
         "saveNote": "メモを保存",
         "draftLabel": "下書き",
         "versionLabel": "v{version}",
-        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。"
+        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。",
+        "unsavedDraft": "セッション記録の下書きが保存されていません。"
       },
       "roleReports": {
         "title": "レポート",
@@ -24324,7 +24470,12 @@
         "amendWarning": "すでにノートが記録されています（v{version}）。もう一度記録すると追記となり、元の記録は残ります。",
         "versionConflict": "作成中に別の人がノートを記録しました。まず再読み込みして確認してください。",
         "versionLabel": "バージョン {version}",
-        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。"
+        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。",
+        "unsavedDraft": "セッション記録の下書きが保存されていません。",
+        "confirmFileNoteWarning": "提出すると、この記録はセッション履歴に確定されます。後の変更には修正追記が必要です。",
+        "confirmFileNote": "記録の提出を確定",
+        "confirmFileAmendment": "修正追記を確定",
+        "cancel": "キャンセル"
       },
       "rewards": {
         "earnedHeading": "こんなにたくさん獲得したよ！",
@@ -24457,7 +24608,10 @@
         "unsavedQuestion": "問題はまだ追加されていません。",
         "deleteBlockedPublished": "このクイズは公開中です。先に非公開またはアーカイブにしてから削除してください。",
         "deleteConflict": "このクイズは開いた後にサーバー上で変更されたため、最新の状態に更新しました。削除する前にもう一度確認してください。",
-        "checkingImpact": "確認中…"
+        "checkingImpact": "確認中…",
+        "unpublishConfirm": "非公開を確定",
+        "unpublishWarning": "非公開にすると、再公開するまで学習者からこのクイズは表示されなくなります。",
+        "deleteQuestionConfirm": "削除を確定"
       },
       "therapistCalendar": {
         "title": "カレンダー",
@@ -24628,7 +24782,12 @@
           "notifications": "通知",
           "sessions": "セッション",
           "reports": "レポート"
-        }
+        },
+        "loadingTitle": "アクセス権を確認中…",
+        "loadingBody": "共有されている内容を読み込んでいます。",
+        "unavailableTitle": "アクセス権を確認できませんでした",
+        "unavailableBody": "現在、共有設定を読み込めませんでした。しばらくしてからもう一度お試しください。",
+        "retry": "再試行"
       },
       "learnerHome": {
         "greeting": "こんにちは、{name} さん！☁️",
@@ -24729,7 +24888,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "この宿題を読み取れませんでした",
         "ingestFailedBody": "アップロードを処理できませんでした。先生にもう一度送ってもらってね。",
-        "hintRequest": "この問題をいっしょに考えてくれる？"
+        "hintRequest": "この問題をいっしょに考えてくれる？",
+        "tellGrownUp": "おとなの人に伝える",
+        "hideGrownUpDetails": "おとな向けの情報をかくす"
       },
       "parentFocus": {
         "storePrice": "学習者 1 人あたり月額 {price}——お使いのアプリストアから請求されます",
@@ -24853,7 +25014,8 @@
         "requestNotAvailableTitle": "その依頼は利用できません",
         "requestNotAvailableBody": "取り下げられたか、別の場所で完了したか、アクセスが終了した可能性があります。下にあるものは引き続きあなたのタスクです。",
         "activeLearner": "アクティブな学習者",
-        "allLearners": "すべての学習者"
+        "allLearners": "すべての学習者",
+        "unsavedObservation": "観察記録の下書きが送信されていません。"
       },
       "webHandoff": {
         "sharing": "共有オプションを開いています…",
@@ -24875,7 +25037,10 @@
         "confirmed": "{time}にウェブで確認されました。",
         "expired": "この確認は期限切れです。新しい記録を取得するにはページをもう一度開いてください。",
         "confirmationUnavailable": "確認情報を取得できません",
-        "confirmationRetry": "確認を再試行"
+        "confirmationRetry": "確認を再試行",
+        "learnerTitle": "パソコンでひらくページです",
+        "learnerBody": "これはパソコンで使います。おとなの人にきいてね。",
+        "learnerBackToToday": "今日にもどる"
       },
       "parentSuggestions": {
         "title": "提案",
@@ -25057,11 +25222,23 @@
       },
       "errorBoundary": {
         "title": "問題が発生しました",
-        "body": "ご安心ください。作業は随時保存されています。もう一度試しましょう。",
-        "tryAgain": "再試行"
+        "body": "予期しないエラーが発生しました。もう一度お試しください。",
+        "tryAgain": "再試行",
+        "checkUpdate": "アップデートを確認",
+        "checkingUpdate": "アップデートを確認中…",
+        "updateUpToDate": "すでに最新バージョンです。",
+        "updateUnavailable": "このビルドではアップデートを利用できません。もう一度試すか、アプリを開き直してください。",
+        "updateError": "現在アップデートを確認できませんでした。もう一度お試しください。",
+        "learnerTitle": "おっと！うまくいきませんでした。",
+        "learnerBody": "「今日」にもどるか、おとなの人にきいてみよう。",
+        "learnerBackToToday": "今日にもどる",
+        "learnerAskGrownUp": "おとなの人にきく",
+        "learnerAskGrownUpHint": "この画面を保護者や先生など、おとなの人に見せてください。",
+        "learnerReadAloud": "読み上げる"
       },
       "pinPad": {
-        "delete": "削除"
+        "delete": "削除",
+        "refused": "そのPINはちがいました。もう一度ためしてね。"
       },
       "switchScan": {
         "scanning": "スキャン中 · {index}/{total}",
@@ -25074,7 +25251,9 @@
       "tutorSurface": {
         "sayOrType": "答えを話すか入力してください",
         "typeAnswer": "答えを入力してください",
-        "submit": "送信"
+        "submit": "送信",
+        "choiceYes": "はい",
+        "choiceNotYet": "まだ"
       },
       "learnerHeader": {
         "safeSpace": "セーフスペース",
@@ -25376,6 +25555,22 @@
       "practiceChallenge": "練習チャレンジ",
       "movesTried": "試した回数: {count}",
       "movesTriedWithTarget": "試した回数: {count} · 目標: {target}"
+    },
+    "legal": {
+      "title": "法的情報とポリシー",
+      "sub": "利用規約とプライバシーポリシーをご確認ください。",
+      "termsOfUse": "利用規約",
+      "privacyPolicy": "プライバシーポリシー"
+    },
+    "parentalGate": {
+      "title": "おとなの人にきいてね",
+      "subtitle": "ウェブリンクを開く前に、おとなの人がこの質問に答える必要があります。",
+      "question": "{a} × {b} はいくつ？",
+      "inputLabel": "答え",
+      "inputPlaceholder": "数字を入力",
+      "wrongAnswer": "ちがいます。別の問題に挑戦してください。",
+      "continue": "続ける",
+      "cancel": "キャンセル"
     }
   },
   "homeworkHelper": {
@@ -26957,7 +27152,10 @@
         "continue": "IEPを開く",
         "importedBody": "{count, plural, one {# 件の項目} other {# 件の項目}}を学習者のIEP下書きに追加しました。",
         "importNeedsEntry": "{count, plural, one {# 件のサービス項目} other {# 件のサービス項目}}は、IEPワークスペースで手入力する必要があります。"
-      }
+      },
+      "confirmDiscardDraft": "保存された下書きを破棄しますか？未保存の入力は削除されます。",
+      "confirmDiscardBtn": "破棄を確定",
+      "cancel": "キャンセル"
     },
     "lifecycle": {
       "evidence_collecting": "◔ 評価を待機中",
@@ -27268,7 +27466,9 @@
         "success": "ケースマネージャーを割り当てました。",
         "successCreatedPlan": "ケースマネージャーを割り当てました — この学習者の計画ヘッドを作成しました。",
         "receiptLabel": "記録済み",
-        "done": "完了"
+        "done": "完了",
+        "planTypeLabel": "計画の種類",
+        "noSchoolForPlan": "この学習者には学校が割り当てられていません。IEP・504・MTSS計画には学校が必要です。保護者は代わりにサポートプロフィールに配慮を記録します。"
       }
     },
     "livingCanonical": {
@@ -27512,7 +27712,28 @@
           "save": "目標を保存",
           "add": "目標を追加",
           "create": "目標を作成",
-          "cancel": "キャンセル"
+          "cancel": "キャンセル",
+          "standardsLabel": "関連する学習基準",
+          "addStandard": "+ 基準を関連付ける",
+          "noStandards": "まだ基準が関連付けられていません。",
+          "standardFrameworkLabel": "枠組み",
+          "standardCodeLabel": "基準コード",
+          "standardDescLabel": "説明（任意）",
+          "skillsLabel": "関連するスキル",
+          "addSkill": "+ スキルを関連付ける",
+          "noSkills": "まだスキルが関連付けられていません。",
+          "skillGraphLabel": "スキルグラフ",
+          "skillIdLabel": "スキルID",
+          "removeLink": "削除",
+          "objectivesRequiredLabel": "この目標には短期目標が必要です",
+          "objectivesHeading": "短期目標",
+          "addObjective": "+ 短期目標を追加",
+          "noObjectives": "短期目標はまだ記録されていません。",
+          "objectiveStatementLabel": "短期目標の内容",
+          "objectiveCriterionLabel": "達成基準",
+          "objectiveTargetDateLabel": "目標日（任意）",
+          "createObjective": "短期目標を作成",
+          "section504Notice": "セクション504計画ではIEP目標ではなく合理的配慮と教室支援を記録します。"
         },
         "review": {
           "title": "確認して提出",
@@ -27530,7 +27751,86 @@
           "noPlanHead": "この学習者にはまだIEPプランがありません。先に学校管理者または特別支援教育リードがケースマネージャーを割り当てる必要があります。",
           "planInForce": "この学習者のIEPは発効中です。変更は新しい下書きではなく、推奨または修正を通じて行ってください。",
           "underReview": "この下書きはチームのレビュー中です。編集する前に再オープンしてください。",
-          "notAuthorized": "このIEPを編集する権限がありません。作成できるのは学習者の現在のケースマネージャーのみです。学校の特別支援教育リードに相談してください。"
+          "notAuthorized": "このIEPを編集する権限がありません。作成できるのは学習者の現在のケースマネージャーのみです。学校の特別支援教育リードに相談してください。",
+          "noGoalsOn504": "セクション504計画にIEP目標は追加できません。代わりに合理的配慮と支援を記録してください。"
+        },
+        "accommodations": {
+          "empty": "合理的配慮はまだ記録されていません",
+          "emptyBody": "下から最初の合理的配慮を追加してください。",
+          "emptyReadOnly": "このバージョンには合理的配慮が記録されていません。",
+          "unmappedBannerTitle": "未割り当ての配慮が {count} 件あります",
+          "unmappedBannerBody": "自動レッスン設定には対応していませんが、教室での手動支援として公式記録に保持されます：",
+          "unmappedBadge": "未割り当て — 教室での手動支援",
+          "nameLabel": "配慮の名称",
+          "frequencyLabel": "頻度（任意）",
+          "descriptionLabel": "詳細",
+          "contextsLabel": "場面（カンマ区切り、任意）",
+          "settingsLabel": "場所（カンマ区切り、任意）",
+          "save": "配慮を保存",
+          "add": "配慮を追加",
+          "create": "配慮を作成",
+          "remove": "削除",
+          "cancel": "キャンセル",
+          "appliedBadge": "レッスンに適用済み：{support}",
+          "suggestedBadge": "提案：適用するには確認してください — {support}",
+          "suggestedBannerBody": "提案された設定は、ケースマネージャーが確認するまで学習者のレッスンには適用されません。",
+          "declinedBadge": "却下 — 教室での手動支援",
+          "agentCheckedBadge": "エージェント確認済み",
+          "confirmAction": "確定する",
+          "declineAction": "却下する",
+          "confirmSaving": "保存中…",
+          "confirmError": "判断を保存できませんでした。IEP または 504 の授業設定を確定・却下できるのは担当ケースマネージャーのみです。"
+        },
+        "services": {
+          "empty": "支援サービスは記録されていません",
+          "emptyBody": "下から最初の支援サービスを追加してください。",
+          "emptyReadOnly": "このバージョンには支援サービスがありません。",
+          "editExistingNote": "既存のサービスの変更や終了はチームの提案・改定手続きで行います。",
+          "serviceTypeLabel": "サービス種別",
+          "categoryLabel": "区分",
+          "providerRoleLabel": "担当職種",
+          "locationLabel": "実施場所",
+          "frequencyCountLabel": "期間あたりの回数",
+          "frequencyPeriodLabel": "頻度単位",
+          "minutesLabel": "1回あたりの分数",
+          "groupSizeLabel": "グループ形態",
+          "startDateLabel": "開始日",
+          "endDateLabel": "終了日",
+          "add": "サービスを追加",
+          "create": "サービスを作成",
+          "cancel": "キャンセル"
+        },
+        "placement": {
+          "empty": "配置はまだ記録されていません",
+          "emptyBody": "下に最も制限の少ない学習環境（LRE）を記録してください。",
+          "emptyReadOnly": "このバージョンには配置が記録されていません。",
+          "descriptionLabel": "配置の説明",
+          "genEdPercentLabel": "通常学級での割合 %",
+          "lreLabel": "最も制限の少ない環境（LRE）の説明",
+          "nonparticipationLabel": "通常学級に参加しない時間の理由",
+          "save": "配置を保存",
+          "add": "配置を追加",
+          "create": "配置を作成",
+          "cancel": "キャンセル"
+        },
+        "transition": {
+          "title": "移行支援計画",
+          "learnerVoiceLabel": "学習者本人の言葉（原文のまま・読み取り専用）",
+          "postsecondaryLabel": "卒業後の目標",
+          "addGoal": "+ 卒業後の目標を追加",
+          "areaLabel": "分野（進学・就労など）",
+          "goalLabel": "目標",
+          "servicesLabel": "移行支援サービス",
+          "addService": "+ 移行支援サービスを追加",
+          "serviceLabel": "サービス",
+          "providerLabel": "担当機関（任意）",
+          "timelineLabel": "時期（任意）",
+          "coursesLabel": "履修科目（1行に1件）",
+          "ageOfMajorityLabel": "成年通知の期限（任意）",
+          "noneRecorded": "まだ記録されていません。",
+          "remove": "削除",
+          "save": "移行支援計画を保存",
+          "create": "移行支援計画を作成"
         }
       },
       "consent": {
@@ -28355,6 +28655,58 @@
       "kind_other": "更新",
       "adoptReviewed": "レビュー済みの項目を学校のドラフトに追加する",
       "adoptionResult": "{imported} に新しいアイテムが追加されました。 {services} サービスには、ドラフトでプロバイダー、セッション期間、および頻度が必要です。"
+    },
+    "provenance": {
+      "agentChecked": "エージェント確認済み",
+      "agentCheckedTitle": "自動エージェント実行で確認済み。専門家の署名はありません",
+      "personSigned": "人による署名済み",
+      "specialistSigned": "専門家による署名済み",
+      "unchecked": "未確認",
+      "authorship": {
+        "agent_checked": "エージェントが作成・確認しました。専門家の確認は受けていません",
+        "human": "この支援レベル向けに人が作成しました",
+        "generated_reviewed": "生成後に人が確認しました",
+        "template": "支援ヒント付きの標準テンプレート"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "時間延長",
+      "read_aloud": "読み上げ",
+      "speech_to_text": "音声入力",
+      "captions": "字幕",
+      "audio_description": "音声ガイド",
+      "large_text": "大きい文字",
+      "high_contrast": "ハイコントラスト",
+      "reduced_motion": "動きを抑える",
+      "chunking": "小分けステップ",
+      "simplified_language": "やさしい表現",
+      "visual_supports": "視覚支援",
+      "visual_schedule": "視覚スケジュール",
+      "visual_timer": "視覚タイマー",
+      "first_then": "まず・つぎボード",
+      "transition_warnings": "切り替え予告",
+      "reduced_choices": "選択肢を減らす",
+      "breaks": "定期休憩",
+      "movement_breaks": "体を動かす休憩",
+      "switch_access": "スイッチ操作",
+      "aac": "AACコミュニケーション",
+      "keyboard_input": "キーボード入力",
+      "scribe": "代筆支援",
+      "alternative_response": "代替回答方法",
+      "calculator": "電卓",
+      "manipulatives": "操作教材",
+      "graphic_organizer": "思考整理図",
+      "dyslexia_font": "読みやすいフォント",
+      "low_stimulation": "低刺激モード",
+      "confirm_before_submit": "送信前の確認",
+      "screen_reader": "スクリーンリーダー",
+      "haptic_cues": "触覚フィードバック",
+      "cvi_presentation": "CVI向け表示",
+      "speech_optional": "発話は任意",
+      "fluency_support": "吃音・流暢性支援",
+      "speech_intelligibility_support": "発音の聞き取り支援",
+      "declarative_language": "叙述的な声かけ",
+      "literal_language": "文字通りの表現"
     }
   },
   "integrations": {
@@ -28801,7 +29153,45 @@
     "ftcVal": "準拠",
     "guardrailsSub": "すべてのレイヤーは、1つのトークンが学習者に届く前に適用されます。タップして設定します。",
     "guardrailsTitle": "子ども向けAIガードレール",
-    "retention": "改ざん不可能、改ざん検知可能で、7年間保持されます。子どもの記録へのすべてのアクセスはFERPAのために記録されます。",
+    "retention": {
+      "unruledTitle": "保管中：この地域の規定はまだありません",
+      "unruledBody": "指定された保護担当者のみ閲覧できます。自動で削除されることはありません。",
+      "ruledTitle": "保管ルール",
+      "retainUntil": "{date}まで保管",
+      "deleteDue": "{date}までに廃棄予定",
+      "custodianDecides": "管理責任者が廃棄を判断します（自動削除なし）",
+      "pendingEventDate": "対象となる事由が発生した時点で保管期間の起算が始まります",
+      "custodianLabel": "管理責任者：{custodian}",
+      "custodians": {
+        "records_officer": "学校の記録管理担当者",
+        "safety_moderator": "AIVO安全モデレーター"
+      },
+      "decisionDue": "判断期限: {date}",
+      "decisionOverdue": "期限超過",
+      "lastReviewDate": "前回の見直し日: {date}",
+      "decisionsHeading": "虐待開示の管理者判断",
+      "decisionsBody": "虐待の開示記録は自動削除されません。各記録をIDのみで確認し、1年以内の見直し日を指定して保管判断を記録するか、モデレーター権限をお持ちの場合は期限到達後に破棄してください。",
+      "decisionsLoading": "管理者判断を読み込んでいます...",
+      "decisionsEmpty": "現在、期限が到来している虐待開示の判断はありません。",
+      "decisionsForbidden": "これらの記録を閲覧または判断する管理者権限がありません。",
+      "decisionsError": "現在この管理者判断を完了できません。",
+      "decisionRecordId": "記録 {id}",
+      "keepButton": "保管",
+      "keepReasonLabel": "保管する理由（1〜500文字）",
+      "keepReviewDateLabel": "次回の見直し日（1年以内）",
+      "keepSubmitButton": "保管判断を保存",
+      "keepSaved": "保管判断を記録しました。",
+      "keepInvalid": "理由（1〜500文字）と1年以内の有効な見直し日を入力してください。",
+      "decisionDestroyButton": "破棄",
+      "decisionDestroyed": "記録を破棄しました（受領番号 {id}）。",
+      "decisionDestroyRefused": "この記録はまだ破棄できません（保管期間中、法的保全中、または判断期限前です）。",
+      "keepConflict": "現在の状態ではこの記録に保管判断を記録できません。",
+      "decisionNotFound": "記録が見つからないか、管理者権限の範囲外です。",
+      "decisionDestroyInvalid": "この家庭記録を処理するには有効なテナントIDが必要です。",
+      "destroyConfirmPrompt": "虐待開示記録 {id} を完全に破棄しますか？この操作は取り消せません。",
+      "destroyConfirmButton": "破棄を確定",
+      "destroyCancelButton": "キャンセル"
+    },
     "review": {
       "clear": "クリア",
       "crisis": "危機",
@@ -29512,6 +29902,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "home": {
@@ -29610,6 +30004,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "routines": {
@@ -29674,6 +30072,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "classroom": {
@@ -29728,6 +30130,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "service": {
@@ -29895,7 +30301,12 @@
         "social_studies": "社会",
         "arts": "芸術",
         "world_languages": "外国語",
-        "physical_education": "体育"
+        "physical_education": "体育",
+        "loud_sounds": "大きな音",
+        "waiting": "待つこと",
+        "changes_in_routine": "ルーチンの変化",
+        "too_many_choices": "選択肢が多すぎること",
+        "being_rushed": "急かされること"
       },
       "settings": {
         "home": "家庭",
@@ -33777,7 +34188,12 @@
         },
         "notCounted": "{count, plural, other {# 件の確認はまだ数えられていません}}",
         "note": "各目標は、その目標について確認された作品だけを示します。プロジェクトを終えても、すべての目標を達成したことにはなりません。"
-      }
+      },
+      "draftChoiceTitle": "まだ ほぞんして いない へんこうが あります。",
+      "keepDraft": "あたらしい へんこうを のこす",
+      "useSaved": "ほぞんした さくひんを つかう",
+      "nothingToSave": "まだ ほぞんする あたらしい ものは ありません。",
+      "emptyNotSaved": "まず なにか かいてね。ほぞんした さくひんは ここに あります。"
     },
     "voice": {
       "goalSaveFailed": "目標をまだ保存できませんでした。",
@@ -34101,7 +34517,10 @@
         "evidence_backed_misconception": "証拠は共通の誤解を示しています。",
         "no_check_in_evidence": "チェックで懸念は見つかりませんでした。",
         "unknown": "このセッションの証拠に基づきます。"
-      }
+      },
+      "confirmEndSession": "すべての学習者に対してこのライブ授業セッションを終了しますか？",
+      "confirmEndSessionBtn": "終了を確定",
+      "cancel": "キャンセル"
     },
     "offline": {
       "title": "ダウンロードできるレッスン",
@@ -34129,7 +34548,11 @@
       "reasonNoBackgroundDownload": "バックグラウンドでダウンロードを続けることはできません。",
       "reasonRestartNotGuaranteed": "オフラインで再起動できるとは限りません。",
       "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。",
-      "purpose": "選んだ学習教材をオフラインでも使えるようにしましょう。"
+      "purpose": "選んだ学習教材をオフラインでも使えるようにしましょう。",
+      "savedForLater": "あとで使えるように保存済み",
+      "clockCheck": "端末の日付と時刻の設定を確認してから再接続してください。",
+      "verifyUnavailable": "現在この端末ではダウンロードを検証できません。",
+      "storageInsufficient": "このダウンロードに必要な空き容量が不足しています。容量を空けてもう一度お試しください。"
     }
   },
   "oversight": {
@@ -37211,7 +37634,8 @@
     "retry": "もう一度やってみる",
     "unavailable": "今は解答を取ってこられなかったよ。少ししてからもう一度やってみてね。",
     "verificationRequired": "確認ずみの解答はまだ準備できていないよ。あとでもう一度やってみてね。",
-    "readAloud": "読み上げる"
+    "readAloud": "読み上げる",
+    "tellGrownUp": "おとなの人に伝える"
   },
   "generatedLessonWorkspace": {
     "unsupported": "この活動は別の方法でやる必要があるよ。きみの取り組みは保存されているよ。",

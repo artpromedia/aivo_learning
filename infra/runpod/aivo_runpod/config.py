@@ -62,6 +62,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
+from pathlib import PurePosixPath
 from typing import Any
 
 from aivo_runpod.storage_bindings import (
@@ -109,6 +110,11 @@ GPU_PROFILES: dict[str, dict[str, Any]] = {
         "vramBytes": 80 * 1024**3,
         "approved": True,
     },
+    "h100-pcie-80gb": {
+        "runpodId": "NVIDIA H100 PCIe",
+        "vramBytes": 80 * 1024**3,
+        "approved": True,
+    },
 }
 
 #: Recorded hypotheses — explicitly NOT proven decisions.
@@ -147,6 +153,7 @@ KNOWN_SECRET_NAMES: tuple[str, ...] = (
     "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY",
     "AIVO_MODEL_OBJECT_STORE_SECRET_KEY",
     "AIVO_RUNTIME_PROXY_TOKEN",
+    "AIVO_VIDEO_RUNTIME_TOKEN",
     "AIVO_SERVICE_ASSERTION_KEY_V1",
     "AIVO_CACHE_SALT_SECRET",
     "AIVO_TRAINING_RECEIPT_KEY_V1",
@@ -177,6 +184,7 @@ SECRET_CLASSES: dict[str, str] = {
     "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY": "object-store",
     "AIVO_MODEL_OBJECT_STORE_SECRET_KEY": "object-store",
     "AIVO_RUNTIME_PROXY_TOKEN": "serving-runtime",
+    "AIVO_VIDEO_RUNTIME_TOKEN": "serving-runtime",
     "AIVO_SERVICE_ASSERTION_KEY_V*": "signing",
     "AIVO_CACHE_SALT_SECRET": "serving-runtime",
     "AIVO_TRAINING_RECEIPT_KEY_V*": "signing",
@@ -295,6 +303,7 @@ PRINCIPALS: dict[str, Principal] = {
             "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY",
             "AIVO_MODEL_OBJECT_STORE_SECRET_KEY",
             "AIVO_RUNTIME_PROXY_TOKEN",
+            "AIVO_VIDEO_RUNTIME_TOKEN",
             "AIVO_SERVICE_ASSERTION_KEY_V*",
             "AIVO_CACHE_SALT_SECRET",
             "AIVO_SERVING_RECEIPT_KEY_V*",
@@ -595,6 +604,8 @@ APPROVED_IMAGE_REPOSITORIES: dict[str, str] = {
     "training": "ghcr.io/artpromedia/aivo-ali-training",
     "inference": "ghcr.io/artpromedia/aivo-ali-inference",
 }
+VIDEO_IMAGE_REPOSITORY = "ghcr.io/artpromedia/aivo-video-worker"
+VIDEO_STARTUP_ARGV: tuple[str, ...] = ("python3", "/opt/aivo/ml/runtime/video_startup.py")
 
 #: A digest an operator has not yet replaced. Execute mode refuses it.
 PLACEHOLDER_DIGEST = "sha256:" + "0" * 64
@@ -783,11 +794,17 @@ class DeploymentConfig:
     #: Explicit storage identity: the Pod's network volume (weights cache /
     #: checkpoint staging) and the SEPARATE authoritative object store.
     storage_bindings: tuple[StorageBinding, ...] = ()
+    runtime_kind: str = "text"
 
     # ── derived ──────────────────────────────────────────────────────
 
     def resolved_image_repository(self) -> str:
-        return self.image_repository or APPROVED_IMAGE_REPOSITORIES.get(self.workload, "")
+        return self.image_repository or self.expected_image_repository()
+
+    def expected_image_repository(self) -> str:
+        if self.runtime_kind == "video":
+            return VIDEO_IMAGE_REPOSITORY
+        return APPROVED_IMAGE_REPOSITORIES.get(self.workload, "")
 
     def image_reference(self) -> str:
         return f"{self.resolved_image_repository()}@{self.image_digest}"
@@ -802,6 +819,10 @@ class DeploymentConfig:
             issues.append(f"invalid-name:{self.name!r}")
         if self.workload not in WORKLOAD_KINDS:
             issues.append(f"unknown-workload:{self.workload!r}")
+        if self.runtime_kind not in ("text", "video"):
+            issues.append(f"unknown-runtime-kind:{self.runtime_kind!r}")
+        if self.runtime_kind == "video":
+            issues.extend(self._validate_video())
 
         # Product decision, enforced.
         if self.cloud_type not in CLOUD_TYPES:
@@ -860,7 +881,12 @@ class DeploymentConfig:
 
         issues.extend(self._validate_identity())
         issues.extend(self._validate_ports())
-        issues.extend(self.spend_controls.validate(self.workload, self.cost_ceiling_usd_per_hour))
+        issues.extend(
+            self.spend_controls.validate(
+                "training" if self.runtime_kind == "video" else self.workload,
+                self.cost_ceiling_usd_per_hour,
+            )
+        )
         if self.interruptible:
             issues.append(
                 "interruptible-capacity-refused: spot/interruptible Pods need tested "
@@ -871,9 +897,9 @@ class DeploymentConfig:
                 f"nonportable-checkpoint-storage:{self.volume_kind}: a training Pod needs a "
                 "persistent network volume (or object-store replication) for checkpoints"
             )
-        if (
-            self.image_repository
-            and self.image_repository not in APPROVED_IMAGE_REPOSITORIES.values()
+        if self.image_repository and self.image_repository not in (
+            *APPROVED_IMAGE_REPOSITORIES.values(),
+            VIDEO_IMAGE_REPOSITORY,
         ):
             issues.append(f"image-repository-not-approved:{self.image_repository}")
         if self.snapshot_object_key:
@@ -902,6 +928,57 @@ class DeploymentConfig:
                 value
             ).strip():
                 issues.append(f"secret-value-inlined:{key}: use a SecretRef, never an inline value")
+        return issues
+
+    def _validate_video(self) -> list[str]:
+        issues: list[str] = []
+        if self.workload != "inference":
+            issues.append("video-runtime-requires-inference-workload")
+        profile = GPU_PROFILES.get(self.gpu_profile, {})
+        if profile.get("vramBytes", 0) < 80 * 1024**3:
+            issues.append("video-runtime-requires-80gb-profile")
+        if "US-TX-4" in self.data_center_ids:
+            issues.append("video-data-center-excluded:US-TX-4")
+        if self.env.get("AIVO_VIDEO_VARIANT") not in ("i2v-a14b", "t2v-a14b"):
+            issues.append("video-variant-not-qualified")
+        if not self.env.get("AIVO_VIDEO_MODEL_VERSION", "").strip():
+            issues.append("video-model-version-required")
+        for key in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "AIVO_RUNTIME_EGRESS_DISABLED"):
+            if self.env.get(key) != "1":
+                issues.append(f"video-offline-control-required:{key}")
+        if not any(ref.env_var == "AIVO_VIDEO_RUNTIME_TOKEN" for ref in self.secrets):
+            issues.append("video-runtime-token-reference-required")
+        if not any(
+            re.fullmatch(r"AIVO_TRAINING_RECEIPT_KEY_V\d+", ref.env_var)
+            and re.fullmatch(r"AIVO_SERVING_RECEIPT_KEY_V\d+", ref.secret_name)
+            for ref in self.secrets
+        ):
+            issues.append("video-serving-verification-key-reference-required")
+        mount = PurePosixPath(self.volume_mount_path)
+        for prefix in ("AIVO_VIDEO_SNAPSHOT", "AIVO_VIDEO_LORA_HIGH", "AIVO_VIDEO_LORA_LOW"):
+            for suffix in ("_DIR", "_DOCUMENT"):
+                value = self.env.get(prefix + suffix, "")
+                path = PurePosixPath(value)
+                if (
+                    not mount.is_absolute()
+                    or not path.is_absolute()
+                    or ".." in path.parts
+                    or path == mount
+                    or not path.is_relative_to(mount)
+                ):
+                    issues.append(f"video-snapshot-path-outside-mount:{prefix + suffix}")
+        pins = (
+            self.env.get("AIVO_VIDEO_ARTIFACT_DIGEST", ""),
+            self.env.get("AIVO_VIDEO_LORA_HIGH_DIGEST", ""),
+            self.env.get("AIVO_VIDEO_LORA_LOW_DIGEST", ""),
+        )
+        if pins[0] != self.model_snapshot_digest:
+            issues.append("video-base-digest-mismatch")
+        if tuple(pins[1:]) != self.adapter_digests or len(self.adapter_digests) != 2:
+            issues.append("video-adapter-digests-mismatch")
+        for digest in pins:
+            if digest_issue("video-artifact-digest", digest):
+                issues.append("video-artifact-digest-not-pinned")
         return issues
 
     def _validate_identity(self) -> list[str]:
@@ -977,11 +1054,14 @@ class DeploymentConfig:
                 "execute-refused:snapshot-object-key-missing: the snapshot must come from "
                 "the approved object store (base-snapshots layout)"
             )
-        if self.resolved_image_repository() not in APPROVED_IMAGE_REPOSITORIES.values():
+        if self.resolved_image_repository() not in (
+            *APPROVED_IMAGE_REPOSITORIES.values(),
+            VIDEO_IMAGE_REPOSITORY,
+        ):
             issues.append(
                 f"execute-refused:image-repository-not-approved:{self.resolved_image_repository()}"
             )
-        expected_repo = APPROVED_IMAGE_REPOSITORIES.get(self.workload)
+        expected_repo = self.expected_image_repository()
         if expected_repo and self.resolved_image_repository() != expected_repo:
             issues.append(
                 f"execute-refused:image-repository-workload-mismatch:"
@@ -1001,6 +1081,7 @@ class DeploymentConfig:
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            **({"runtimeKind": self.runtime_kind} if self.runtime_kind != "text" else {}),
             "name": self.name,
             "workload": self.workload,
             "cloudType": self.cloud_type,

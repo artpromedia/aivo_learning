@@ -9,6 +9,7 @@ import {
   iepConsentSchema,
   iepExcusalSchema,
   iepGoalMeasurementPlanSchema,
+  iepMeasurementPlanDraftSchema,
   iepGoalObservationSchema,
   iepGoalProgressSnapshotSchema,
   iepGoalSchema,
@@ -483,5 +484,38 @@ describe("validateEnvelopeBinding", () => {
       "envelope-missing:modelVersion",
       "envelope-missing:correlationId",
     ]);
+  });
+});
+
+describe("closed decision-rule vocabulary (DV2 / TM1)", () => {
+  it.each(["consecutive_vs_aimline", "trend_vs_aimline", "mastery_criterion", "gas_scale"])(
+    "a new plan may use %s",
+    (kind) => {
+      const plan = { ...FIXTURES.readingMeasurementPlan, decisionRule: { kind, params: {} } };
+      expect(validateMeasurementPlan(plan)).toEqual([]);
+    },
+  );
+
+  it.each(["three_consecutive_below_aimline", "four_point_trend", "custom"])(
+    "a new plan may not use the legacy name %s",
+    (kind) => {
+      const plan = { ...FIXTURES.readingMeasurementPlan, decisionRule: { kind, params: {} } };
+      expect(validateMeasurementPlan(plan)).toEqual([`plan:decision-rule-legacy:${kind}`]);
+    },
+  );
+
+  it("rejects any other name", () => {
+    const plan = { ...FIXTURES.readingMeasurementPlan, decisionRule: { kind: "fifty_eighty_percent", params: {} } };
+    expect(validateMeasurementPlan(plan)).toEqual(["plan:decision-rule-unknown:fifty_eighty_percent"]);
+    expect(iepGoalMeasurementPlanSchema.safeParse(plan).success).toBe(false);
+  });
+
+  it("stored plans may keep a legacy name, the draft schema may not", () => {
+    const legacy = { ...FIXTURES.readingMeasurementPlan, decisionRule: { kind: "four_point_trend", params: {} } };
+    expect(iepGoalMeasurementPlanSchema.safeParse(legacy).success).toBe(true);
+    const { id: _id, tenantId: _t, districtId: _d, schoolId: _s, learnerId: _l, planId: _p, versionId: _v, goalId: _g, planVersion: _pv, ...content } =
+      legacy as Record<string, unknown>;
+    const draft = iepMeasurementPlanDraftSchema.safeParse(content);
+    expect(draft.success).toBe(false);
   });
 });

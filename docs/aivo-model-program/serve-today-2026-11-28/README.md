@@ -94,49 +94,33 @@ Operator steps, in order. Each names its existing tool.
 
 Omni-Edu stays out: its license is unverified, `sourceRevision` is null and educator review is 0/44.
 
-## 5. Track C: `aivo-video` from candidate to reserve clips (one to two weeks, gated)
+## 5. Track C — owned lesson video
 
-The chosen model is Wan 2.2, under Apache-2.0 with no revenue cap, no territory limit and no claim on outputs:
+The primary candidate is Wan 2.2. I2V-A14B takes a reviewed deterministic
+keyframe. T2V-A14B covers eligible shots without a keyframe. Each uses two
+LightX2V adapters for the high- and low-noise stages. TI2V-5B remains a
+candidate for drafts, pending a compatible reviewed four-step adapter.
+LongCat-Video is the fallback candidate and needs a reviewed full-load
+runtime after quarantine inspection.
 
-- Wan2.2-I2V-A14B, used when an approved first frame exists;
-- T2V-A14B, used otherwise;
-- TI2V-5B, the draft tier;
-- the LightX2V 4-step LoRA.
+- Candidate intake validates the reviewed Diffusers layout, safetensors
+  shards and dependent adapters. Devin captures exact revisions, snapshot
+  and license digests before the acquisition ladder. UMT5 and the VAE are
+  bundled in the Wan snapshots.
+- Migration `0477` and the TypeScript and Python contracts register the
+  image and video family IDs. Registration alone carries no serving approval.
+- The GPU runtime, async gateway, closed shot contracts, frame-review routes
+  and unsigned evaluation suite have local test coverage. Real worker
+  provisioning and readings on the acquired weights are pending.
+- The production and staging values for the deterministic explainer renderer
+  already exist. Its slideshow and captions can serve when owned narration
+  or generated clips are unavailable.
 
-The fallback is LongCat-Video (MIT). HunyuanVideo is rejected because its license excludes the EU and UK. LTX-2.x is restricted: organizations above USD 10M in revenue need a paid license.
-
-**Already on `claude/cool-dirac-sci3yr` (`a9be247fd`):**
-
-- the corrected and new candidate records;
-- the video validator (`model_stack_intake.py validate-video`), with diffusion-only hardware profiles, a license screen that is never a legal review, and fail-closed serving rules;
-- `aivo-video` in `owned-role-split.json` as `unacquired`, with no hosted fallback and outside every text chain.
-
-**Remaining, in order:**
-
-1. **Acquire.** Quarantine-fetch the four repos, then pin 40-character SHAs and record the license and NOTICE digests. That covers Wan2.2-I2V-A14B, T2V-A14B, TI2V-5B and LightX2V Wan2.2-Lightning, plus the UMT5-XXL text encoder. Acquisition must first accept diffusers subfolders: `weights_validation.py:159` rejects any path with `/`. Take the safetensors only, never `.pth`.
-2. **Review.** Legal review confirming US, EU and UK commercial K-12 use. Then the 4-rung ladder under `ml/approvals/wan-video/`. Exclude the LightX2V evaluation prompts (CC BY-NC).
-3. **Family alias.** Add `aivo-video`, and the missing `aivo-image`, to:
-   - `model-plane.ts`, then regenerate the schemas and the golden corpus;
-   - the gateway `contracts.py`;
-   - `scripts/ci/model-production-readiness.mjs`;
-   - `example_contract.py`;
-   - a new migration `0471` (with `down/` and the journal) that re-asserts the binding CHECK;
-   - `MODEL_FAMILY_PLAN.md`;
-   - the fixtures listed in the audit, section 2.4.
-4. **GPU video worker.** Add `docker/Dockerfile.video-worker`. The media worker is CPU-only torch. Pin diffusers at a version with Wan 2.2 support, and add a `ci/components.json` entry with its prerequisites. Helm values go in staging first: one H100 80 GB (or an L40S with FP8), with node affinity.
-5. **Async path.**
-   - The chain is render worker, then ai-svc, then gateway `aivo-video`, then the video worker, the same as TTS.
-   - Every existing deadline is too short for a 26-72 s shot: 30 s in ai-svc, 30 s at the gateway, 60 s in the media worker. Make clip generation an ahead-of-time job, with raised deadlines on that route only.
-   - Add the worker host to `AIVO_MODEL_EGRESS_ALLOWLIST`. Start with `aivo-video` held in `AIVO_MODEL_KILL_SWITCH`.
-6. **Gates.**
-   - Implement the four hooks in `packages/lesson-media-render/src/generated-clips.ts`: frame safety, no realistic children's faces, OCR rejection of rendered text, and WS9 vision review.
-   - Add templated prompts and a prompt guard.
-   - Add a photosensitivity check (WCAG 2.3.1) and C2PA signing.
-   - Replace the in-memory clip store and budget tracker with durable ones.
-7. **Render worker.** Pass `explainerMode` and `approvedClips` at `explainer-render-worker.ts:278`, and make `IMPLEMENTED_EXPLAINER_MODES` truthful.
-8. **Measure on RunPod.** Measure seconds and cost per 5 s shot. Today's figures are estimates only: about 26 s and about $0.02 per 480p shot on an H100 with 4 steps, and about $0.13 for a 30 s segment. Budget twice that for rejected takes. Clips are generated once per lesson and cached, not per learner.
-
-Until step 8 passes, every video lesson ships as the slideshow. Production also needs the render worker's production values file, which does not exist yet. The `AIVO_FEATURE_LESSON_EXPLAINERS` flag is for an owner to flip.
+The [coordination board](../../release/lesson-video-fix/COORDINATION.md)
+tracks exact acquisition artifacts, RunPod evidence, the production shadow
+binding and the human release gates. Production learner traffic requires the
+signed scorecard, the shadow observation window, the rollback drill and the
+owner’s written go. No video binding evidence has been recorded yet.
 
 ## 6. Who has to sign what
 

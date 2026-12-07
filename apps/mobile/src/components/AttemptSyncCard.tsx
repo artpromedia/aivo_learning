@@ -5,6 +5,7 @@ import { C, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { attemptSyncPresentation, type AttemptSyncState, type AttemptSyncTone, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * AttemptSyncCard — D01 §1 lesson evidence sync (contract C04), the native
@@ -140,7 +141,7 @@ export function AttemptSyncCard({
             style={[s.retryBtn, { backgroundColor: C.dangerInkDeep }]}
           >
             <Text style={s.retryGlyph} accessibilityElementsHidden importantForAccessibility="no">
-              ←
+              <DirArrow dir="back" />
             </Text>
             <Text style={s.retryText}>{t("leave")}</Text>
           </Pressable>

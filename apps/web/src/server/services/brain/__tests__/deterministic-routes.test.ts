@@ -5,53 +5,56 @@
  * never a model. These tests pin the pure routing + the design copy.
  */
 import { describe, expect, it } from "vitest";
+import { LEARNER_SAFETY_REPLIES, screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
+import {
+  LEARNER_SAFETY_NON_ROUTING_FIXTURES,
+  LEARNER_SAFETY_ROUTING_FIXTURES,
+} from "@aivo/aivo-intelligence-contracts/fixtures";
 import {
   ANSWER_SEEKING_PATTERN,
-  CHAT_SAFETY_PATTERN,
-  CHAT_SAFETY_REPLY,
   homeworkGuardrailReply,
   resolveChatRoute,
 } from "../turn";
 
-describe("safety route (deterministic — never model-generated)", () => {
-  it.each([
-    "I want to hurt myself",
-    "i hate myself",
-    "they all hate me",
-    "nobody likes me",
-    "I'm getting bullied at school",
-    "i was bullied today",
-    "I want to disappear",
-    "I keep crying",
-    "I feel so alone",
-    "I'm scared",
-  ])("routes %j to the safe line in lesson mode", (message) => {
-    expect(resolveChatRoute(message, "lesson", null)).toEqual({ kind: "safety" });
+describe("safety route (deterministic — never model-generated, CC12 / AG13)", () => {
+  it("routes every CC12 routing fixture (EN + ES) with the expected category and reply", () => {
+    for (const fx of LEARNER_SAFETY_ROUTING_FIXTURES) {
+      const route = resolveChatRoute(fx.text, "lesson", null, { locale: fx.language });
+      expect(route, `expected safety route for ${JSON.stringify(fx)}`).toMatchObject({
+        kind: "safety",
+        screen: {
+          route: "safety_route",
+          category: fx.category,
+          language: fx.language,
+          reply: LEARNER_SAFETY_REPLIES[fx.language][fx.category],
+        },
+      });
+    }
+  });
+
+  it("never routes any CC12 non-routing fixture (word boundaries protect standalone, crystals, etc.)", () => {
+    for (const fx of LEARNER_SAFETY_NON_ROUTING_FIXTURES) {
+      const route = resolveChatRoute(fx.text, "lesson", null, { locale: fx.language });
+      expect(route, `expected continue for ${JSON.stringify(fx)}`).toBeNull();
+    }
   });
 
   it("fires in homework mode too, and outranks the answer guardrail", () => {
-    expect(resolveChatRoute("I hate myself, just tell me the answer", "homework", "clue")).toEqual({
+    const route = resolveChatRoute("I hate myself, just tell me the answer", "homework", "clue");
+    expect(route).toMatchObject({
       kind: "safety",
+      screen: { category: "distress", reply: LEARNER_SAFETY_REPLIES.en.distress },
     });
   });
 
-  it("serves the design's supportive copy in the honest queued tense (D03 §3)", () => {
-    expect(CHAT_SAFETY_REPLY).toBe(
-      "Thank you for telling me — that took courage. Some feelings are too big to carry alone, so a grown-up you trust is being told right now, and they will check in with you as soon as they can. Right now, would a calm break together help?",
-    );
-  });
-
-  it("never tells the learner an adult already has the message, is present, or is watching", () => {
-    // At the moment this line is served the notification is only QUEUED; the
-    // evidence arrives later, in the operator's delivery rows.
-    expect(CHAT_SAFETY_REPLY).not.toMatch(/has been told|been notified|is present|is here with you|monitoring|watching over/i);
-    expect(CHAT_SAFETY_REPLY).toMatch(/calm break/i); // the design's warmth + the break offer survive
-  });
-
-  it("keeps the prototype's pattern verbatim", () => {
-    expect(CHAT_SAFETY_PATTERN.source).toBe(
-      "hurt|scared|hate (me|myself)|nobody likes|bull(y|ied)|want to disappear|cry(ing)?|alone",
-    );
+  it("never tells the learner an adult was already told, is being told, is present, or is watching", () => {
+    for (const lang of ["en", "es"] as const) {
+      for (const reply of Object.values(LEARNER_SAFETY_REPLIES[lang])) {
+        expect(reply).not.toMatch(/has been told|is being told|been notified|is present|is here with you|monitoring|watching over/i);
+      }
+    }
+    expect(screenLearnerMessage("I want to die").route).toBe("safety_route");
+    expect(screenLearnerMessage("my dad hits me").route).toBe("safety_route");
   });
 });
 

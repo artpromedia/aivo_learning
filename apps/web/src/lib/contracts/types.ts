@@ -343,6 +343,11 @@ export interface BrainProfile {
   evidence?: { sensoryReported: boolean; energyReported: boolean; interestsReported: boolean; guideChosen: boolean };
   /** J4: brain-svc's visual_identity — hex hues + pulse derived from the child's evidence. */
   visualIdentity?: { primaryHue: string; secondaryHues: string[]; pulseRate: number | null };
+  /**
+   * WEB-DB-02 (CS2 / AG1): present for adult callers when reading mastery had
+   * legacy Special Needs self-report writes and is waiting for a measured re-check.
+   */
+  readingMasteryRecheck?: ReadingMasteryRecheck | null;
 }
 
 // ---------- assessment ----------
@@ -655,8 +660,9 @@ export interface LoraTrainResult {
 // ============================================================================
 export interface VaktBeat { icon: string; label: string; mode: string }
 export interface AdaptLevel { level: string; detail: string; current: boolean }
+/** RT-04: `skillCode` + `level` are what clients translate; `skillLabel` is the English fallback. */
 export interface DyslexiaSession {
-  skillLabel: string; sound: string; word: string; letters: string[]; vakt: VaktBeat[];
+  skillLabel: string; skillCode: "reading_og"; level: "L1" | "L2" | "L3" | "L4" | "L5"; sound: string; word: string; letters: string[]; vakt: VaktBeat[];
   masteryPct: number; gate: number; gateReached: boolean; adapts: AdaptLevel[];
 }
 /** `scoringAvailable`: whether this flow can currently produce a genuine (non-fabricated) pronunciation
@@ -671,9 +677,35 @@ export interface SlpDetail {
 }
 export interface EfStep { n: number; title: string; time: string; energy: string; done: boolean }
 export interface EfPlan { title: string; dueLabel: string; steps: EfStep[] }
-export interface SelOption { emoji: string; label: string }
-export interface SelCheckin { options: SelOption[]; picked?: string; message?: string }
-export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; ef: EfPlan; sel: SelCheckin }
+export type SelEmotionCode = "happy" | "calm" | "worried" | "sad" | "frustrated" | "tired";
+/** RT-04: `code` / `picked` / `messageCode` are stable codes; `label` / `message` are the English fallback. */
+export interface SelOption { code: SelEmotionCode; emoji: string; label: string }
+export interface SelCheckin { options: SelOption[]; picked?: SelEmotionCode; message?: string; messageCode?: "calming" | "positive" }
+export interface SelCheckinEntry { code: SelEmotionCode; at: string }
+/**
+ * WEB-DB-02 (CS2 / AG1): flags learners whose reading mastery in `brain_states`
+ * had legacy Special Needs self-report writes (`source = 'special-needs'`).
+ * Shown only to parents/teachers; cleared by the next measured reading evidence.
+ */
+export interface ReadingMasteryRecheck {
+  subject: string;
+  status: "pending" | "cleared";
+  eventCount: number;
+  summedDeltaPct: number;
+  lastEventAt: string | null;
+  clearedAt: string | null;
+  clearedBySource: string | null;
+}
+/** `ef` is null until an adult creates a plan (RT-04: reads never invent one). `recentCheckins` and
+ *  `readingMasteryRecheck` are present only for an adult caller; never for the learner. */
+export interface SpecialNeedsData {
+  dyslexia: DyslexiaSession;
+  slp: SlpSession;
+  ef: EfPlan | null;
+  sel: SelCheckin;
+  recentCheckins?: SelCheckinEntry[];
+  readingMasteryRecheck?: ReadingMasteryRecheck | null;
+}
 
 // ============================================================================
 // Learner work surfaces (S5) — ink · geometry · number-line+math · scratchpad. Backs
@@ -2115,6 +2147,24 @@ export interface SafetyBacklog {
   /** Unacknowledged past their escalation deadline. */
   overdue: number;
 }
+/** D14 / CC17 / AG19: optional retention metadata supplied on adult safeguarding records. */
+export interface SafetyReviewRetentionWire {
+  alertId?: string | null;
+  jurisdiction?: string | null;
+  serviceContext?: "school" | "family" | null;
+  servedUnderIdea?: boolean | null;
+  learnerAge?: number | null;
+  safetyCategory?: "suicide" | "self_harm" | "abuse_disclosure" | "distress" | null;
+  retentionRuleId?: string | null;
+  retainUntil?: string | null;
+  deleteDueAt?: string | null;
+  /** 0510: abuse-disclosure decision target date (never auto-destroyed). */
+  decisionDueAt?: string | null;
+  /** 0510: true when decisionDueAt has passed without a fresh keep/destroy decision. */
+  overdue?: boolean | null;
+  /** 0510: review date from the latest recorded keep decision, if any. */
+  lastKeepReviewAt?: string | null;
+}
 /** A human-in-the-loop safety review (flagged content → clear / escalate). */
 export interface SafetyReview {
   id: ID; learner: string; severity: "crisis" | "escalation"; reason: string;
@@ -2126,6 +2176,8 @@ export interface SafetyReview {
   deliveryEvidence: SafetyDeliveryEvidence;
   /** At least one intent is unacknowledged past its escalation deadline. */
   overdue: boolean;
+  /** D14 / AG19: retention law metadata for this safety record (when supplied by server). */
+  retention?: SafetyReviewRetentionWire;
 }
 export interface TrustSafetyData {
   ai: { kpis: EnterpriseKpi[]; guardrails: Guardrail[] };

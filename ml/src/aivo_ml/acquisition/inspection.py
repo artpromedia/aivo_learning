@@ -123,7 +123,13 @@ def load_json_guarded(path: Path, max_bytes: int) -> tuple[Any | None, list[str]
     return payload, []
 
 
-def inspect_json_document(name: str, payload: Any) -> list[str]:
+def inspect_json_document(
+    name: str,
+    payload: Any,
+    *,
+    require_model_type: bool = True,
+    tokenizer_classes: tuple[str, ...] = REVIEWED_TOKENIZER_CLASSES,
+) -> list[str]:
     """Remote-code / custom-code gates for one parsed JSON document."""
     issues: list[str] = []
     for hit in _find_keys(payload, REMOTE_CODE_KEYS):
@@ -137,7 +143,7 @@ def inspect_json_document(name: str, payload: Any) -> list[str]:
             "False by constant and never configurable"
         )
     base = name.rsplit("/", 1)[-1]
-    if base == "config.json" and isinstance(payload, dict):
+    if require_model_type and base == "config.json" and isinstance(payload, dict):
         model_type = payload.get("model_type")
         if not isinstance(model_type, str) or not model_type.strip():
             issues.append(
@@ -146,7 +152,7 @@ def inspect_json_document(name: str, payload: Any) -> list[str]:
             )
     if base == "tokenizer_config.json" and isinstance(payload, dict):
         cls = payload.get("tokenizer_class")
-        if isinstance(cls, str) and cls and cls not in REVIEWED_TOKENIZER_CLASSES:
+        if isinstance(cls, str) and cls and cls not in tokenizer_classes:
             issues.append(
                 f"unreviewed-tokenizer-class:{cls}: not in the reviewed set — "
                 "requires human review before adaptation"

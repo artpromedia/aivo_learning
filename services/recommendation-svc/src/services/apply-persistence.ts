@@ -34,13 +34,9 @@
  *      is bounded and applied in the scale the stored leaf uses;
  *   6. records a durable notification task where the effect IS a task
  *      (teacher_review_request);
- *   7. enqueues outbox events (recommendation.applied, profile.version
- *      .created) in the SAME transaction;
- *   8. returns a typed AppliedReceipt the route persists on the row. The
- *      receipt's `details.brainEffect` starts as `pending` (the owner has
- *      not adjudicated yet) and is flipped to `applied` / `refused` by the
- *      drain worker (brain-command-delivery.ts) — an owner refusal is never
- *      a green receipt.
+ *   7. records the profile revision event and the pending brain receipt in
+ *      the transaction. The drain worker publishes applied events when the
+ *      owner confirms the effect, or records a failed recommendation.
  *
  * mastery_adjustment intentionally does NOT write a governed profile
  * revision: mastery is OBSERVED state. It proposes a bounded nudge to the
@@ -48,9 +44,10 @@
  * both in the receipt — the governed profile and observed state stay
  * distinct axes (Phase 0 rule).
  */
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   OWNER_COMMAND_TARGETS,
+  type Database,
   accommodationKey,
   accommodationNameOf,
   brainStates,
@@ -64,6 +61,7 @@ import {
   learners,
   notificationTasks,
   profileRecommendationSnapshots,
+  profileRecommendationsV2,
   selectGoverningRevision,
 } from "@aivo/db";
 import {
@@ -115,6 +113,120 @@ export interface ApplyActor {
 export type PersistOutcome =
   | { ok: true; receipt: AppliedReceipt }
   | { ok: false; reason: string; refusal?: AccommodationRemovalRefusal };
+
+export async function publishAppliedRecommendationEvents(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  tx: any,
+  recommendation: ProfileRecommendation,
+  receipt: AppliedReceipt,
+  correlationId?: string,
+): Promise<void> {
+  const { details = {}, observedStateVersion, outboxEventIds, profileVersionCreated, rowsTouched } = receipt;
+  const applied = await enqueueAdaptiveEvent(tx, {
+    tenantId: recommendation.tenantId,
+    learnerId: recommendation.learnerId,
+    eventType: "recommendation.applied",
+    aggregateType: "profile_recommendation",
+    aggregateId: recommendation.id,
+    payload: {
+      recommendationId: recommendation.id,
+      type: recommendation.type,
+      learnerId: recommendation.learnerId,
+      tenantId: recommendation.tenantId,
+      profileVersionCreated: profileVersionCreated ?? null,
+      observedStateVersion: observedStateVersion ?? null,
+      decidedBy: receipt.appliedBy,
+      decidedRole: receipt.appliedRole,
+    },
+    sourceService: SOURCE_SERVICE,
+    audience: "events",
+    correlationId,
+    causationId: recommendation.id,
+    idempotencyKey: `recommendation.applied:${recommendation.id}`,
+  });
+  if (applied.id) outboxEventIds.push(applied.id);
+  // BX04: an APPLIED "Raise delivery level" is the learner's level-up —
+  // engagement awards the badge/XP and the frontends read it from the
+  // levels endpoint. When the raise reaches the enrolled grade band, it
+  // is the caught-up milestone instead. Same tx as the effect; the drain
+  // worker delivers it to engagement-svc idempotently (badge identity).
+  // E2: ONLY a raise. A lowered (or unchanged) band is not a level-up —
+  // no badge, no learner-facing event, no "Moved up a level" message.
+  // An unknown prior band keeps the historic behaviour (every pre-E2
+  // delivery proposal was upward).
+  if (
+    recommendation.type === "delivery_level_change" &&
+    typeof details.deliveryLevel === "string" &&
+    (details.immediateDeliveryLevel ?? details.deliveryLevel) === details.deliveryLevel &&
+    (details.deliveryDirection === "raise" || details.deliveryDirection === "unknown")
+  ) {
+    const [learner] = await tx.select({
+      parentId: learners.parentId,
+      curriculumAlignment: learners.curriculumAlignment,
+      gradeLevel: learners.gradeLevel,
+    }).from(learners).where(eq(learners.id, recommendation.learnerId));
+    if (!learner) throw new Error("learner_not_found");
+    const alignmentNow =
+      learner.curriculumAlignment && typeof learner.curriculumAlignment === "object"
+        ? (learner.curriculumAlignment as Record<string, unknown>)
+        : {};
+    const gradeBand =
+      normalizeGradeBand(
+        typeof alignmentNow.grade_band === "string" ? alignmentNow.grade_band : null,
+      ) ?? normalizeGradeBand(learner.gradeLevel ?? null);
+    const toBand = normalizeGradeBand(details.deliveryLevel);
+    if (!toBand) return;
+    const caughtUp =
+      gradeBand !== null && gradeBandIndex(toBand) >= gradeBandIndex(gradeBand);
+    const kind = caughtUp ? "caught_up" : "level_up";
+    const levelEvent = await enqueueAdaptiveEvent(tx, {
+      tenantId: recommendation.tenantId,
+      learnerId: recommendation.learnerId,
+      eventType: `learner.${kind}`,
+      aggregateType: "profile_recommendation",
+      aggregateId: recommendation.id,
+      payload: {
+        kind,
+        tenantId: recommendation.tenantId,
+        learnerId: recommendation.learnerId,
+        subjectKey: (details.subjectKey as string | null) ?? null,
+        from: (recommendation.currentValue as string | null) ?? null,
+        to: details.deliveryLevel,
+        recommendationId: recommendation.id,
+      },
+      sourceService: SOURCE_SERVICE,
+      audience: "engagement-svc",
+      targetPath: "/api/engagement/internal/level-event",
+      correlationId,
+      causationId: recommendation.id,
+      idempotencyKey: `learner.${kind}:${recommendation.id}`,
+    });
+    if (levelEvent.id) outboxEventIds.push(levelEvent.id);
+    details.levelEvent = { kind, enqueued: levelEvent.enqueued ?? true };
+    if (!learner.parentId) return;
+    await tx
+      .insert(notificationTasks)
+      .values({
+        tenantId: recommendation.tenantId,
+        schoolId: recommendation.schoolId ?? null,
+        learnerId: recommendation.learnerId,
+        audienceUserId: learner.parentId,
+        audienceRole: "parent",
+        kind,
+        title: caughtUp ? "Caught up to grade level!" : "Moved up a level",
+        body: caughtUp
+          ? "Lessons in this subject now match your learner's enrolled grade."
+          : `Lessons in this subject now use ${toBand === "K" ? "kindergarten" : `grade ${toBand}`} work.`,
+        deepLink: { learnerId: recommendation.learnerId, recommendationId: recommendation.id },
+        recommendationId: recommendation.id,
+        findingId: recommendation.findingId ?? null,
+        priority: "normal",
+        dedupeKey: `${kind}:${recommendation.id}`,
+      })
+      .onConflictDoNothing();
+    rowsTouched.push("notification_tasks");
+  }
+}
 
 /**
  * Governed accommodation source written for an approved recommendation's
@@ -336,6 +448,252 @@ function placementProbeApprovedPatch(
   };
 }
 
+async function writeGovernedRevision(
+  tx: PlacementTransaction, learner: Pick<typeof learners.$inferSelect, "gradeLevel" | "curriculumFramework" | "schoolingMode">,
+  governingProfile: Awaited<ReturnType<typeof selectGoverningRevision>>,
+  recommendation: ProfileRecommendation, actor: ApplyActor, governed: GovernedPatch,
+): Promise<number> {
+  // Content comes from the GOVERNING revision only (tenant-scoped,
+  // above). The version is allocated above every revision of any
+  // status, so a newer pending synthesis keeps its own version and
+  // stays pending — never copied, never rewritten. The allocation is
+  // scoped exactly like the unique key it must satisfy,
+  // uq_learner_adaptive_profiles_version (learner_id, profile_version):
+  // a tenant-scoped max would collide with a same-learner_id row under
+  // another tenant and fail the apply. Only the version NUMBER is read
+  // across that boundary, never content (evidence-ledger.ts allocates
+  // the same way).
+  const base = governingProfile;
+  const [newest] = await tx
+    .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
+    .from(learnerAdaptiveProfiles)
+    .where(eq(learnerAdaptiveProfiles.learnerId, recommendation.learnerId))
+    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+    .limit(1);
+  const nextVersion = (newest?.profileVersion ?? 0) + 1;
+  // Base entries in the CANONICAL AccommodationEntry shape: a legacy
+  // `{ token }` row (pre-D-D apply) is normalized forward onto this new
+  // revision; the stored base row is never rewritten (append-only).
+  const baseAccommodations: Array<Record<string, unknown>> = Array.isArray(
+    base?.accommodations,
+  )
+    ? (base!.accommodations as unknown[])
+        .map(canonicalAccommodationEntry)
+        .filter((a): a is Record<string, unknown> => a !== null)
+    : [];
+  let accommodations = baseAccommodations;
+  const names = (a: Record<string, unknown>, token: string) =>
+    accommodationKey(String(a.accommodation)) === accommodationKey(token);
+  for (const token of governed.accommodationsAdd ?? []) {
+    if (!accommodations.some((a) => names(a, token))) {
+      accommodations = [
+        ...accommodations,
+        {
+          source: APPROVED_RECOMMENDATION_ACCOMMODATION_SOURCE,
+          accommodation: token,
+          required: false,
+          confidence: recommendationConfidence(recommendation.confidence),
+          recommendationId: recommendation.id,
+        },
+      ];
+    }
+  }
+  for (const token of governed.accommodationsRemove ?? []) {
+    // Protected entries were refused above; the guard is repeated so
+    // this filter can never drop one.
+    accommodations = accommodations.filter(
+      (a) => !names(a, token) || isProtectedAccommodationEntry(a),
+    );
+  }
+  const baseAccess =
+    base?.accessProfile && typeof base.accessProfile === "object"
+      ? (base.accessProfile as Record<string, unknown>)
+      : {};
+  const baseCognitive =
+    base?.cognitiveProfile && typeof base.cognitiveProfile === "object"
+      ? (base.cognitiveProfile as Record<string, unknown>)
+      : {};
+  const basePlacements =
+    base?.academicPlacements && typeof base.academicPlacements === "object"
+      ? { ...(base.academicPlacements as Record<string, Record<string, unknown>>) }
+      : {};
+  const accessProfile: Record<string, unknown> = { ...baseAccess, ...(governed.accessProfile ?? {}) };
+  // A legacy base may still hold the old pseudo-placement: it moves to
+  // the override slot on this new revision (history is not rewritten).
+  const legacyAll = basePlacements[LEGACY_ALL_PLACEMENT_KEY];
+  if (legacyAll !== undefined) {
+    delete basePlacements[LEGACY_ALL_PLACEMENT_KEY];
+    if (accessProfile.instructionalOverride === undefined && legacyAll && typeof legacyAll === "object") {
+      accessProfile.instructionalOverride = {
+        instructionalLevel: legacyAll.currentInstructionalLevel ?? null,
+        source: legacyAll.source ?? "parent_approved_recommendation",
+        recommendationId: null,
+      };
+    }
+  }
+  if (governed.academicPlacementPatch) {
+    const { subjectKey, instructionalLevel } = governed.academicPlacementPatch;
+    if (subjectKey) {
+      basePlacements[subjectKey] = {
+        ...(basePlacements[subjectKey] ?? {}),
+        currentInstructionalLevel: instructionalLevel,
+        source: "parent_approved_recommendation",
+      };
+    } else {
+      // Subject-less (global) delivery change: an instructional
+      // override for every subject, not a subject of its own.
+      accessProfile.instructionalOverride = {
+        instructionalLevel,
+        source: "parent_approved_recommendation",
+        recommendationId: recommendation.id,
+      };
+    }
+  }
+  const baseSynthesis: Record<string, unknown> =
+    base?.synthesisProfile && typeof base.synthesisProfile === "object"
+      ? (base.synthesisProfile as Record<string, unknown>)
+      : {};
+  let synthesisProfile = baseSynthesis;
+  if (governed.regulationSupportsAdd) {
+    const existing = Array.isArray(baseSynthesis.regulationSupports)
+      ? (baseSynthesis.regulationSupports as unknown[]).filter((s): s is string => typeof s === "string")
+      : [];
+    const merged = [...existing];
+    for (const support of governed.regulationSupportsAdd) {
+      if (!merged.some((s) => sameRegulationSupport(s, support))) merged.push(support);
+    }
+    synthesisProfile = { ...baseSynthesis, regulationSupports: merged };
+  }
+  const [revision] = await tx
+    .insert(learnerAdaptiveProfiles)
+    .values({
+      tenantId: recommendation.tenantId,
+      learnerId: recommendation.learnerId,
+      profileVersion: nextVersion,
+      enrolledGrade: base?.enrolledGrade ?? learner.gradeLevel ?? "unspecified",
+      targetCurriculumGrade:
+        base?.targetCurriculumGrade ?? learner.gradeLevel ?? "unspecified",
+      curriculumFramework: base?.curriculumFramework ?? learner.curriculumFramework ?? "AIVO",
+      schoolingMode: base?.schoolingMode ?? learner.schoolingMode ?? "in_school",
+      academicPlacements: basePlacements,
+      accessProfile,
+      cognitiveProfile: { ...baseCognitive, ...(governed.cognitiveProfile ?? {}) },
+      accommodations,
+      prerequisiteGaps: base?.prerequisiteGaps ?? [],
+      evidenceProvenance: recommendation.evidence.map((e) => e.source),
+      revisionReason: "recommendation_effect",
+      fieldProvenance: {
+        [`recommendation:${recommendation.type}`]: {
+          recommendationId: recommendation.id,
+          findingId: recommendation.findingId ?? null,
+          decidedBy: actor.actorId,
+          decidedRole: actor.actorRole,
+        },
+      },
+      synthesisProfile,
+      reviewStatus: "approved",
+      reviewedBy: actor.actorId,
+      reviewedAt: new Date(),
+      reviewNote: `Applied recommendation ${recommendation.id} (${recommendation.type})`,
+      // Governs from now; the measurement facts are the base's, never
+      // this adult decision's date.
+      effectiveAt: new Date(),
+      ...inheritedMeasurementFacts(base as Record<string, unknown> | null),
+    })
+    .returning({ profileVersion: learnerAdaptiveProfiles.profileVersion });
+  return revision.profileVersion;
+}
+
+async function publishProfileRevision(
+  tx: PlacementTransaction, recommendation: ProfileRecommendation, profileVersionCreated: number, correlationId?: string,
+) {
+  const created = await enqueueAdaptiveEvent(tx, {
+    tenantId: recommendation.tenantId,
+    learnerId: recommendation.learnerId,
+    eventType: "profile.version.created",
+    aggregateType: "learner_adaptive_profile",
+    aggregateId: `${recommendation.learnerId}:${profileVersionCreated}`,
+    payload: {
+      learnerId: recommendation.learnerId,
+      tenantId: recommendation.tenantId,
+      profileVersion: profileVersionCreated,
+      revisionReason: "recommendation_effect",
+      recommendationId: recommendation.id,
+    },
+    sourceService: SOURCE_SERVICE,
+    audience: "events",
+    correlationId,
+    causationId: recommendation.id,
+    idempotencyKey: `profile.version.created:${recommendation.learnerId}:${profileVersionCreated}`,
+  });
+  return created.id;
+}
+
+const ALIGNMENT_SUBJECT_MAPS = [
+  "delivery_levels", "delivery_levels_source_by_subject", "delivery_levels_status",
+  "delivery_levels_reason", "delivery_level_variations", "placement_probe_pending",
+];
+type PlacementTransaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+function placementProjectionDelta(
+  before: Record<string, unknown>, after: Record<string, unknown>, subjectKey: string | null,
+): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(after).filter(([key, value]) =>
+    !ALIGNMENT_SUBJECT_MAPS.includes(key) && value !== before[key],
+  ).concat(subjectKey ? ALIGNMENT_SUBJECT_MAPS.flatMap((key) => {
+    const value = asObject(after[key])?.[subjectKey];
+    return value !== undefined && value !== asObject(before[key])?.[subjectKey]
+      ? [[key, value]] : [];
+  }) : []));
+}
+
+export async function finalizeConfirmedPlacement(
+  tx: PlacementTransaction, recommendation: ProfileRecommendation, receipt: AppliedReceipt, correlationId?: string,
+): Promise<void> {
+  const details = receipt.details;
+  if (!details) return;
+  const placement = details.pendingPlacement as {
+    academic: NonNullable<GovernedPatch["academicPlacementPatch"]>;
+    projection: Record<string, unknown>;
+  } | undefined;
+  if (!placement) return;
+
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${recommendation.learnerId}`}))`);
+  const [learner] = await tx.select().from(learners).where(and(
+    eq(learners.id, recommendation.learnerId), eq(learners.tenantId, recommendation.tenantId),
+  )).for("update");
+  if (!learner) throw new Error("placement_learner_not_found");
+  const governingProfile = await selectGoverningRevision(tx, {
+    tenantId: learner.tenantId, learnerId: learner.id,
+  });
+  const alignment = { ...asObject(learner.curriculumAlignment) };
+  const { subjectKey } = placement.academic;
+  for (const [key, value] of Object.entries(placement.projection)) {
+    alignment[key] = subjectKey && ALIGNMENT_SUBJECT_MAPS.includes(key)
+      ? { ...asObject(alignment[key]), [subjectKey]: value } : value;
+  }
+  if (placement.projection.delivery_levels_reason === "placement_probe" && subjectKey) {
+    const pending = { ...asObject(alignment.placement_probe_pending) };
+    delete pending[subjectKey];
+    alignment.placement_probe_pending = pending;
+  }
+  if (details.policyVersion === "delivery-policy/2") {
+    if (!subjectKey) delete alignment.delivery_level_v2_pending_consent;
+    else if (allHeldSubjectsApproved(alignment.delivery_levels_shadow, asObject(alignment.delivery_levels_source_by_subject) ?? {})) {
+      delete alignment.delivery_levels_v2_pending_consent;
+    }
+  }
+
+  const version = await writeGovernedRevision(tx, learner, governingProfile, recommendation,
+    { actorId: receipt.appliedBy, actorRole: receipt.appliedRole }, { academicPlacementPatch: placement.academic });
+  await tx.update(learners).set({ curriculumAlignment: alignment, updatedAt: new Date() }).where(eq(learners.id, learner.id));
+  receipt.profileVersionCreated = version;
+  receipt.rowsTouched.push("learner_adaptive_profiles", "learners.curriculum_alignment");
+  const eventId = await publishProfileRevision(tx, recommendation, version, correlationId);
+  if (eventId) receipt.outboxEventIds.push(eventId);
+  delete details.pendingPlacement;
+}
+
 export async function persistAppliedRecommendation(
   dbLike: DbLike,
   log: LogLike,
@@ -478,8 +836,8 @@ export async function persistAppliedRecommendation(
         case "functioning_level_change": {
           const level = asStringToken(proposed);
           if (!level) return { ok: false, reason: "functioning_level_missing" };
-          governed.cognitiveProfile = { functioningLevel: level };
-          // Every brain reader takes functioning_level_profile.LEVEL
+          // LM5: the level is a presentation hint on the brain, never a
+          // cognitive fact on the learner profile. Every brain reader takes functioning_level_profile.LEVEL
           // (learning-svc lesson-shell/adaptive/sessions, brain-svc
           // adaptation_profile/master_brain/routes/curriculum, ai-svc
           // homework_adapter); nothing reads a `functioningLevel` key there.
@@ -890,167 +1248,17 @@ export async function persistAppliedRecommendation(
         governed.accommodationsRemove !== undefined ||
         governed.academicPlacementPatch !== undefined ||
         governed.regulationSupportsAdd !== undefined;
-      if (isGovernedChange) {
-        // Content comes from the GOVERNING revision only (tenant-scoped,
-        // above). The version is allocated above every revision of any
-        // status, so a newer pending synthesis keeps its own version and
-        // stays pending — never copied, never rewritten. The allocation is
-        // scoped exactly like the unique key it must satisfy,
-        // uq_learner_adaptive_profiles_version (learner_id, profile_version):
-        // a tenant-scoped max would collide with a same-learner_id row under
-        // another tenant and fail the apply. Only the version NUMBER is read
-        // across that boundary, never content (evidence-ledger.ts allocates
-        // the same way).
-        const base = governingProfile;
-        const [newest] = await tx
-          .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
-          .from(learnerAdaptiveProfiles)
-          .where(eq(learnerAdaptiveProfiles.learnerId, recommendation.learnerId))
-          .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-          .limit(1);
-        const nextVersion = (newest?.profileVersion ?? 0) + 1;
-        // Base entries in the CANONICAL AccommodationEntry shape: a legacy
-        // `{ token }` row (pre-D-D apply) is normalized forward onto this new
-        // revision; the stored base row is never rewritten (append-only).
-        const baseAccommodations: Array<Record<string, unknown>> = Array.isArray(
-          base?.accommodations,
-        )
-          ? (base!.accommodations as unknown[])
-              .map(canonicalAccommodationEntry)
-              .filter((a): a is Record<string, unknown> => a !== null)
-          : [];
-        let accommodations = baseAccommodations;
-        const names = (a: Record<string, unknown>, token: string) =>
-          accommodationKey(String(a.accommodation)) === accommodationKey(token);
-        for (const token of governed.accommodationsAdd ?? []) {
-          if (!accommodations.some((a) => names(a, token))) {
-            accommodations = [
-              ...accommodations,
-              {
-                source: APPROVED_RECOMMENDATION_ACCOMMODATION_SOURCE,
-                accommodation: token,
-                required: false,
-                confidence: recommendationConfidence(recommendation.confidence),
-                recommendationId: recommendation.id,
-              },
-            ];
-          }
-        }
-        for (const token of governed.accommodationsRemove ?? []) {
-          // Protected entries were refused above; the guard is repeated so
-          // this filter can never drop one.
-          accommodations = accommodations.filter(
-            (a) => !names(a, token) || isProtectedAccommodationEntry(a),
-          );
-        }
-        const baseAccess =
-          base?.accessProfile && typeof base.accessProfile === "object"
-            ? (base.accessProfile as Record<string, unknown>)
-            : {};
-        const baseCognitive =
-          base?.cognitiveProfile && typeof base.cognitiveProfile === "object"
-            ? (base.cognitiveProfile as Record<string, unknown>)
-            : {};
-        const basePlacements =
-          base?.academicPlacements && typeof base.academicPlacements === "object"
-            ? { ...(base.academicPlacements as Record<string, Record<string, unknown>>) }
-            : {};
-        const accessProfile: Record<string, unknown> = { ...baseAccess, ...(governed.accessProfile ?? {}) };
-        // A legacy base may still hold the old pseudo-placement: it moves to
-        // the override slot on this new revision (history is not rewritten).
-        const legacyAll = basePlacements[LEGACY_ALL_PLACEMENT_KEY];
-        if (legacyAll !== undefined) {
-          delete basePlacements[LEGACY_ALL_PLACEMENT_KEY];
-          if (accessProfile.instructionalOverride === undefined && legacyAll && typeof legacyAll === "object") {
-            accessProfile.instructionalOverride = {
-              instructionalLevel: legacyAll.currentInstructionalLevel ?? null,
-              source: legacyAll.source ?? "parent_approved_recommendation",
-              recommendationId: null,
-            };
-          }
-        }
-        if (governed.academicPlacementPatch) {
-          const { subjectKey, instructionalLevel } = governed.academicPlacementPatch;
-          if (subjectKey) {
-            basePlacements[subjectKey] = {
-              ...(basePlacements[subjectKey] ?? {}),
-              currentInstructionalLevel: instructionalLevel,
-              source: "parent_approved_recommendation",
-            };
-          } else {
-            // Subject-less (global) delivery change: an instructional
-            // override for every subject, not a subject of its own.
-            accessProfile.instructionalOverride = {
-              instructionalLevel,
-              source: "parent_approved_recommendation",
-              recommendationId: recommendation.id,
-            };
-          }
-        }
-        const baseSynthesis: Record<string, unknown> =
-          base?.synthesisProfile && typeof base.synthesisProfile === "object"
-            ? (base.synthesisProfile as Record<string, unknown>)
-            : {};
-        let synthesisProfile = baseSynthesis;
-        if (governed.regulationSupportsAdd) {
-          const existing = Array.isArray(baseSynthesis.regulationSupports)
-            ? (baseSynthesis.regulationSupports as unknown[]).filter((s): s is string => typeof s === "string")
-            : [];
-          const merged = [...existing];
-          for (const support of governed.regulationSupportsAdd) {
-            if (!merged.some((s) => sameRegulationSupport(s, support))) merged.push(support);
-          }
-          synthesisProfile = { ...baseSynthesis, regulationSupports: merged };
-        }
-        const [revision] = await tx
-          .insert(learnerAdaptiveProfiles)
-          .values({
-            tenantId: recommendation.tenantId,
-            learnerId: recommendation.learnerId,
-            profileVersion: nextVersion,
-            enrolledGrade: base?.enrolledGrade ?? learner.gradeLevel ?? "unspecified",
-            targetCurriculumGrade:
-              base?.targetCurriculumGrade ?? learner.gradeLevel ?? "unspecified",
-            curriculumFramework: base?.curriculumFramework ?? learner.curriculumFramework ?? "AIVO",
-            schoolingMode: base?.schoolingMode ?? learner.schoolingMode ?? "in_school",
-            academicPlacements: basePlacements,
-            accessProfile,
-            cognitiveProfile: { ...baseCognitive, ...(governed.cognitiveProfile ?? {}) },
-            accommodations,
-            prerequisiteGaps: base?.prerequisiteGaps ?? [],
-            evidenceProvenance: recommendation.evidence.map((e) => e.source),
-            revisionReason: "recommendation_effect",
-            fieldProvenance: {
-              [`recommendation:${recommendation.type}`]: {
-                recommendationId: recommendation.id,
-                findingId: recommendation.findingId ?? null,
-                decidedBy: actor.actorId,
-                decidedRole: actor.actorRole,
-              },
-            },
-            synthesisProfile,
-            reviewStatus: "approved",
-            reviewedBy: actor.actorId,
-            reviewedAt: new Date(),
-            reviewNote: `Applied recommendation ${recommendation.id} (${recommendation.type})`,
-            // Governs from now; the measurement facts are the base's, never
-            // this adult decision's date.
-            effectiveAt: new Date(),
-            ...inheritedMeasurementFacts(base as Record<string, unknown> | null),
-          })
-          .returning({ profileVersion: learnerAdaptiveProfiles.profileVersion });
-        profileVersionCreated = revision.profileVersion;
+      if (governed.academicPlacementPatch && learnerAlignmentPatch) {
+        details.pendingPlacement = {
+          academic: governed.academicPlacementPatch,
+          projection: placementProjectionDelta(asObject(learner.curriculumAlignment) ?? {}, learnerAlignmentPatch,
+            governed.academicPlacementPatch.subjectKey),
+        };
+      } else if (isGovernedChange) {
+        profileVersionCreated = await writeGovernedRevision(tx, learner, governingProfile, recommendation, actor, governed);
         rowsTouched.push("learner_adaptive_profiles");
       }
 
-      // 5. Projection updates.
-      if (learnerAlignmentPatch) {
-        await tx
-          .update(learners)
-          .set({ curriculumAlignment: learnerAlignmentPatch, updatedAt: new Date() })
-          .where(eq(learners.id, recommendation.learnerId));
-        rowsTouched.push("learners.curriculum_alignment");
-      }
       const hasBrainEffect = brainEffects.length > 0;
       if (hasBrainEffect) {
         if (!brain) return { ok: false, reason: "brain_state_missing" };
@@ -1134,126 +1342,11 @@ export async function persistAppliedRecommendation(
       });
       rowsTouched.push("profile_recommendation_snapshots");
 
-      // 7. Outbox events — same transaction as the effect.
-      const applied = await enqueueAdaptiveEvent(tx, {
-        tenantId: recommendation.tenantId,
-        learnerId: recommendation.learnerId,
-        eventType: "recommendation.applied",
-        aggregateType: "profile_recommendation",
-        aggregateId: recommendation.id,
-        payload: {
-          recommendationId: recommendation.id,
-          type: recommendation.type,
-          learnerId: recommendation.learnerId,
-          tenantId: recommendation.tenantId,
-          profileVersionCreated: profileVersionCreated ?? null,
-          observedStateVersion: observedStateVersion ?? null,
-          decidedBy: actor.actorId,
-          decidedRole: actor.actorRole,
-        },
-        sourceService: SOURCE_SERVICE,
-        audience: "events",
-        correlationId: actor.correlationId,
-        causationId: recommendation.id,
-        idempotencyKey: `recommendation.applied:${recommendation.id}`,
-      });
-      if (applied.id) outboxEventIds.push(applied.id);
+      // Profile revisions are already persisted; the recommendation effect
+      // itself is not applied until the brain owner confirms the command.
       if (profileVersionCreated !== undefined) {
-        const created = await enqueueAdaptiveEvent(tx, {
-          tenantId: recommendation.tenantId,
-          learnerId: recommendation.learnerId,
-          eventType: "profile.version.created",
-          aggregateType: "learner_adaptive_profile",
-          aggregateId: `${recommendation.learnerId}:${profileVersionCreated}`,
-          payload: {
-            learnerId: recommendation.learnerId,
-            tenantId: recommendation.tenantId,
-            profileVersion: profileVersionCreated,
-            revisionReason: "recommendation_effect",
-            recommendationId: recommendation.id,
-          },
-          sourceService: SOURCE_SERVICE,
-          audience: "events",
-          correlationId: actor.correlationId,
-          causationId: recommendation.id,
-          idempotencyKey: `profile.version.created:${recommendation.learnerId}:${profileVersionCreated}`,
-        });
-        if (created.id) outboxEventIds.push(created.id);
-      }
-
-      // BX04: an APPLIED "Raise delivery level" is the learner's level-up —
-      // engagement awards the badge/XP and the frontends read it from the
-      // levels endpoint. When the raise reaches the enrolled grade band, it
-      // is the caught-up milestone instead. Same tx as the effect; the drain
-      // worker delivers it to engagement-svc idempotently (badge identity).
-      // E2: ONLY a raise. A lowered (or unchanged) band is not a level-up —
-      // no badge, no learner-facing event, no "Moved up a level" message.
-      // An unknown prior band keeps the historic behaviour (every pre-E2
-      // delivery proposal was upward).
-      if (
-        recommendation.type === "delivery_level_change" &&
-        typeof details.deliveryLevel === "string" &&
-        (details.deliveryDirection === "raise" || details.deliveryDirection === "unknown")
-      ) {
-        const alignmentNow =
-          learner.curriculumAlignment && typeof learner.curriculumAlignment === "object"
-            ? (learner.curriculumAlignment as Record<string, unknown>)
-            : {};
-        const gradeBand =
-          normalizeGradeBand(
-            typeof alignmentNow.grade_band === "string" ? alignmentNow.grade_band : null,
-          ) ?? normalizeGradeBand(learner.gradeLevel ?? null);
-        const toBand = normalizeGradeBand(details.deliveryLevel as string);
-        const caughtUp =
-          gradeBand !== null && toBand !== null && gradeBandIndex(toBand) >= gradeBandIndex(gradeBand);
-        const kind = caughtUp ? "caught_up" : "level_up";
-        const levelEvent = await enqueueAdaptiveEvent(tx, {
-          tenantId: recommendation.tenantId,
-          learnerId: recommendation.learnerId,
-          eventType: `learner.${kind}`,
-          aggregateType: "profile_recommendation",
-          aggregateId: recommendation.id,
-          payload: {
-            kind,
-            tenantId: recommendation.tenantId,
-            learnerId: recommendation.learnerId,
-            subjectKey: (details.subjectKey as string | null) ?? null,
-            from: (recommendation.currentValue as string | null) ?? null,
-            to: details.deliveryLevel,
-            recommendationId: recommendation.id,
-          },
-          sourceService: SOURCE_SERVICE,
-          audience: "engagement-svc",
-          targetPath: "/api/engagement/internal/level-event",
-          correlationId: actor.correlationId,
-          causationId: recommendation.id,
-          idempotencyKey: `learner.${kind}:${recommendation.id}`,
-        });
-        if (levelEvent.id) outboxEventIds.push(levelEvent.id);
-        details.levelEvent = { kind, enqueued: levelEvent.enqueued ?? true };
-        // Parent nudge through the EXISTING notification-task machinery (the
-        // same channel the pending-recommendation notifier drains to comms);
-        // dedupeKey makes a replayed apply write one task.
-        await tx
-          .insert(notificationTasks)
-          .values({
-            tenantId: recommendation.tenantId,
-            schoolId: recommendation.schoolId ?? null,
-            learnerId: recommendation.learnerId,
-            audienceRole: "parent",
-            kind,
-            title: caughtUp ? "Caught up to grade level!" : "Moved up a level",
-            body: caughtUp
-              ? "Your learner's delivery level now matches their enrolled grade in this subject. The change you approved is live."
-              : `The delivery level you approved is live: lessons in this subject now come from grade ${details.deliveryLevel}.`,
-            deepLink: { learnerId: recommendation.learnerId, recommendationId: recommendation.id },
-            recommendationId: recommendation.id,
-            findingId: recommendation.findingId ?? null,
-            priority: "normal",
-            dedupeKey: `${kind}:${recommendation.id}`,
-          })
-          .onConflictDoNothing();
-        rowsTouched.push("notification_tasks");
+        const eventId = await publishProfileRevision(tx, recommendation, profileVersionCreated, actor.correlationId);
+        if (eventId) outboxEventIds.push(eventId);
       }
 
       const receipt: AppliedReceipt = {
@@ -1265,6 +1358,16 @@ export async function persistAppliedRecommendation(
         appliedRole: actor.actorRole,
         details,
       };
+      if (hasBrainEffect) {
+        await tx.update(profileRecommendationsV2)
+          .set({ appliedReceipt: receipt, updatedAt: new Date() })
+          .where(and(
+            eq(profileRecommendationsV2.id, recommendation.id),
+            eq(profileRecommendationsV2.status, "APPLYING"),
+          ));
+      } else {
+        await publishAppliedRecommendationEvents(tx, recommendation, receipt, actor.correlationId);
+      }
       log.info(
         {
           event: "recommendation.effect_persisted",

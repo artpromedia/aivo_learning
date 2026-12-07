@@ -164,13 +164,16 @@ export function createIdentityOutboxDeliver(options: {
   };
   return async (row) => {
     // Curriculum publication events (syllabus-sync WS9): district publishes
-    // enqueue rows for brain-svc's pacing worker on this same drain. Owner
-    // commands (`owner.command`, e.g. brain.enrolled_grade.set) go to the
-    // brain inbox, whose wire body IS the command envelope (row.payload); a
-    // 422 refusal is non-retryable and dead-letters the row, visibly.
-    if (row.audience === "brain-svc") {
-      const baseUrl = (process.env.BRAIN_SVC_URL || "").trim();
-      if (!baseUrl) return { ok: false, error: "brain_svc_url_unset", retryable: true };
+    // enqueue rows for brain-svc's pacing worker on this same drain, and a
+    // twin row for learning-svc's reserve (CC9), which withdraws stored
+    // lessons the new assignment makes wrong. Owner commands
+    // (`owner.command`, e.g. brain.enrolled_grade.set) go to the brain inbox,
+    // whose wire body IS the command envelope (row.payload); a 422 refusal is
+    // non-retryable and dead-letters the row, visibly.
+    if (row.audience === "brain-svc" || row.audience === "learning-svc") {
+      const toLearning = row.audience === "learning-svc";
+      const baseUrl = ((toLearning ? process.env.LEARNING_SVC_URL : process.env.BRAIN_SVC_URL) || "").trim();
+      if (!baseUrl) return { ok: false, error: toLearning ? "learning_svc_url_unset" : "brain_svc_url_unset", retryable: true };
       if (!row.targetPath) return { ok: false, error: "missing_target_path", retryable: false };
       const token = process.env.INTERNAL_SERVICE_TOKEN;
       if (!token) return { ok: false, error: "internal_service_token_unset", retryable: true };
@@ -185,7 +188,7 @@ export function createIdentityOutboxDeliver(options: {
             "x-idempotency-key": row.idempotencyKey,
           },
           body: JSON.stringify(
-            row.eventType === OWNER_COMMAND_EVENT_TYPE
+            !toLearning && row.eventType === OWNER_COMMAND_EVENT_TYPE
               ? row.payload
               : { eventType: row.eventType, payload: row.payload },
           ),
@@ -196,7 +199,7 @@ export function createIdentityOutboxDeliver(options: {
       if (!res.ok) {
         return {
           ok: false,
-          error: `brain-svc answered ${res.status}`,
+          error: `${row.audience} answered ${res.status}`,
           retryable: res.status >= 500 || res.status === 429,
         };
       }
@@ -281,6 +284,7 @@ export function createIdentityOutboxDeliver(options: {
             name: p.name,
             schoolName: p.schoolName,
             inviteUrl: p.inviteUrl,
+            ...(p.role === "INTERVENER" || p.role === "SCHOOL_NURSE" ? { role: p.role } : {}),
           }),
         });
         if (!res.ok) {

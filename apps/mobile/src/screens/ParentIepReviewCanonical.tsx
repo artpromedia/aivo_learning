@@ -54,6 +54,7 @@ import {
   visualText,
   provenanceVisual,
 } from "@mobile/lib/iepCanonicalTokens";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /** Announce a state change ONCE (no token-by-token narration — 03-agent-spec.md). */
 function useAnnounceOnce(message: string | null) {
@@ -520,7 +521,7 @@ function ConsentRow({
               <Text style={s.staleBody}>{tc("binding.staleBody")}</Text>
             </View>
             <Pressable onPress={onRefresh} accessibilityRole="button" accessibilityLabel={tc("binding.staleRefresh")} style={s.staleReturnBtn}>
-              <Text style={s.staleReturnText}>{tc("binding.staleRefresh")} →</Text>
+              <Text style={s.staleReturnText}>{tc("binding.staleRefresh")}{" "}<DirArrow dir="forward" /></Text>
             </Pressable>
           </View>
         </>
@@ -578,7 +579,7 @@ function ConsentRow({
                     >
                       <Text style={s.changeLabel}>{row.label}: </Text>
                       <Text style={s.changeFrom} testID="consent-change-from">{row.from}</Text>
-                      <Text> → </Text>
+                      <Text>{" "}<DirArrow dir="forward" />{" "}</Text>
                       <Text style={s.changeTo}>{row.to}</Text>
                     </Text>
                   ),

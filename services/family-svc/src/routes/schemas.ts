@@ -998,7 +998,11 @@ export const recommendationsByLearnerIdByRecIdRespondSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
+    401: errorResponse,
+    422: errorResponse,
     500: errorResponse,
+    502: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -2699,7 +2703,10 @@ export const learnerNotifySchema = {
     additionalProperties: true,
     properties: {
       learnerId: { type: "string" },
-      reason: { type: "string", enum: ["get_my_adult", "need_help", "pin_help"] },
+      reason: {
+        type: "string",
+        enum: ["get_my_adult", "need_help", "pin_help", "unresponsive", "feel_sick", "break", "too_hard", "too_loud", "i_feel_bad", "quiet"],
+      },
     },
   },
   response: {
@@ -2712,6 +2719,18 @@ export const learnerNotifySchema = {
         accepted: { type: "boolean" },
         reason: { type: "string" },
         urgency: { type: "string" },
+        deliveredTo: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["role"],
+            additionalProperties: false,
+            properties: {
+              role: { type: "string", enum: ["parent", "teacher", "case_manager", "school_contact"] },
+              name: { type: ["string", "null"] },
+            },
+          },
+        },
         createdAt: { type: ["string", "null"] },
       },
     },
@@ -2861,7 +2880,7 @@ const roleTaskFeedResponse = {
   type: "object",
   required: ["role", "viewerUserId", "generatedAt", "tasks", "coverage"],
   properties: {
-    role: { type: "string", enum: ["teacher", "therapist", "caregiver"] },
+    role: { type: "string", enum: ["teacher", "therapist", "caregiver", "intervener", "school_nurse"] },
     viewerUserId: { type: "string" },
     generatedAt: { type: "string" },
     contractVersion: { type: "string", enum: ["role-tasks/2"] },
@@ -2884,10 +2903,10 @@ export const getRoleTasksSchema = {
        * A hint only. The role is taken from the VERIFIED claims; this may
        * narrow to a role the caller actually holds and nothing else.
        */
-      role: { type: "string", enum: ["teacher", "therapist", "caregiver"] },
+      role: { type: "string", enum: ["teacher", "therapist", "caregiver", "intervener", "school_nurse"] },
       tz: { type: "string" },
       learnerId: { type: "string", format: "uuid" },
-      kind: { type: "string", enum: ["grading_due", "access_exception", "session_within_hour", "session_note_due", "goal_review_due", "shared_assignment_today", "upcoming_session", "class_starting_soon", "observation_requested", "iep_input_requested"] },
+      kind: { type: "string", enum: ["grading_due", "access_exception", "session_within_hour", "session_note_due", "goal_review_due", "shared_assignment_today", "upcoming_session", "class_starting_soon", "observation_requested", "iep_input_requested", "health_check_requested"] },
       limit: { type: "integer", minimum: 1, maximum: 200 },
       cursor: { type: "string", maxLength: 2048 },
     },
@@ -3898,3 +3917,42 @@ export const getLearnersByLearnerIdIepReportsByBundleIdExportSchema = {
   params: parentIepBundleParams,
   response: { 200: { type: "string" }, 403: errorResponse, 404: errorResponse },
 } as const;
+
+
+const learnerSupportErrors = {
+  400: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse,
+} as const;
+
+function learnerSupportRouteSchema(operationId: string, summary: string, params: readonly string[]) {
+  return {
+    tags: ["Learner support"],
+    operationId,
+    summary,
+    ...(params.length > 0 ? {
+      params: {
+        type: "object",
+        required: [...params],
+        additionalProperties: true,
+        properties: Object.fromEntries(params.map((name) => [name, { type: "string" }])),
+      },
+    } : {}),
+    response: { 200: passthroughObject, 201: passthroughObject, ...learnerSupportErrors },
+  } as const;
+}
+
+export const listLearnerContentExclusionsSchema = learnerSupportRouteSchema(
+  "listLearnerContentExclusions", "GET /api/family/learners/:learnerId/content-exclusions", ["learnerId"]);
+export const setLearnerContentExclusionSchema = learnerSupportRouteSchema(
+  "setLearnerContentExclusion", "PUT /api/family/learners/:learnerId/content-exclusions/:topic", ["learnerId", "topic"]);
+export const clearLearnerContentExclusionSchema = learnerSupportRouteSchema(
+  "clearLearnerContentExclusion", "DELETE /api/family/learners/:learnerId/content-exclusions/:topic", ["learnerId", "topic"]);
+export const putLearnerDailySheetSchema = learnerSupportRouteSchema(
+  "putLearnerDailySheet", "PUT /api/family/learners/:learnerId/daily-sheets/:sheetDate", ["learnerId", "sheetDate"]);
+export const listLearnerDailySheetsSchema = learnerSupportRouteSchema(
+  "listLearnerDailySheets", "GET /api/family/learners/:learnerId/daily-sheets", ["learnerId"]);
+export const confirmTherapistDisciplineSchema = learnerSupportRouteSchema(
+  "confirmTherapistDiscipline", "PUT /api/family/learners/:learnerId/therapists/:assignmentId/discipline", ["learnerId", "assignmentId"]);
+export const getDisciplineTemplateSchema = learnerSupportRouteSchema(
+  "getDisciplineTemplate", "GET /api/family/discipline-templates/:discipline", ["discipline"]);
+export const getOwnTransitionPlanSchema = learnerSupportRouteSchema(
+  "getOwnTransitionPlan", "GET /api/family/learner/me/transition-plan", []);

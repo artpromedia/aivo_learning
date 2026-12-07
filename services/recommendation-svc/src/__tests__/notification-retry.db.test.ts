@@ -22,6 +22,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createDb,
+  learnerAccessGrants,
   learners,
   notificationTasks,
   profileRecommendationsV2,
@@ -30,7 +31,7 @@ import {
   type Database,
 } from "@aivo/db";
 import { DrizzleRecommendationStore } from "../services/drizzle-recommendation-store.js";
-import { notifyCareTeamOfPending } from "../services/recommendation-notifier.js";
+import { notifyCareTeamOfPending, notifyDecisionOutcome } from "../services/recommendation-notifier.js";
 import {
   NOTIFY_RETRY_MAX_ATTEMPTS,
   NOTIFY_RETRY_WINDOW_MS,
@@ -179,6 +180,7 @@ describeDb("failed parent notification retry sweep (Postgres)", () => {
     vi.unstubAllGlobals();
     if (!db) return;
     await db.delete(notificationTasks).where(eq(notificationTasks.learnerId, learnerId));
+    await db.delete(learnerAccessGrants).where(eq(learnerAccessGrants.learnerId, learnerId));
     await db
       .delete(profileRecommendationsV2)
       .where(eq(profileRecommendationsV2.learnerId, learnerId));
@@ -195,6 +197,35 @@ describeDb("failed parent notification retry sweep (Postgres)", () => {
     expect(task.lastError).toBe("http_500");
     expect(task.deliverAfter).not.toBeNull();
     expect(task.deliverAfter!.getTime()).toBeGreaterThanOrEqual(before + notifyRetryBackoffMs(1) - 1000);
+  });
+
+  it.each([
+    ["teacher", "parent_invited_teacher", "TEACHER"],
+    ["caregiver", "caregiver", "CAREGIVER"],
+  ] as const)("suppresses a failed %s notice after the learner grant is revoked", async (role, relationship, userRole) => {
+    const userId = randomUUID();
+    await db.insert(users).values({ id: userId, tenantId, role: userRole, name: role, email: `${userId}@t.local` });
+    const [grant] = await db.insert(learnerAccessGrants).values({
+      tenantId, learnerId, userId, relationship, status: "ACCEPTED",
+      grantedBy: parentId, invitationSource: "parent_invited",
+    }).returning();
+    const rec = await store.create({
+      ...baseRec(), type: "delivery_level_change", status: "FAILED",
+      proposedValue: { subjectKey: "math", to: "5" },
+      requiredRecipients: [{ role: "parent" }, { role }],
+    });
+    commsStatus = 500;
+    await notifyDecisionOutcome(db, log, rec, "approved");
+    const tasks = await db.select().from(notificationTasks).where(eq(notificationTasks.recommendationId, rec.id));
+    const task = tasks.find((row) => row.audienceUserId === userId)!;
+    expect(task.status).toBe("failed");
+    await isolate(task.id);
+    await db.update(learnerAccessGrants).set({ status: "REVOKED" }).where(eq(learnerAccessGrants.id, grant.id));
+    commsStatus = 200;
+    commsCalls.length = 0;
+    await retryFailedNotificationDeliveriesOnce(db, log, { tenantId, now: task.deliverAfter! });
+    expect(commsCalls).toHaveLength(0);
+    expect(await reload(task.id)).toMatchObject({ status: "suppressed" });
   });
 
   it("retries a failed delivery after its backoff and marks it delivered", async () => {

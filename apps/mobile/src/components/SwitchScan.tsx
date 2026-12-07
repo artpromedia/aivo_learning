@@ -2,16 +2,32 @@ import * as React from "react";
 import { switchScanKeyboardAction } from "./switchScanKeyboard";
 import { View, Pressable, Platform, StyleSheet, type PressableProps } from "react-native";
 import { Text } from "./ApprovedType";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak } from "@mobile/speak";
 import { useTranslations } from "@mobile/i18n";
+
+const FallbackInsetsContext = React.createContext<{ bottom?: number } | null>(null);
+function resolveSafeAreaInsetsContext(): React.Context<{ bottom?: number } | null> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require("react-native-safe-area-context") as {
+      SafeAreaInsetsContext?: React.Context<{ bottom?: number } | null>;
+    };
+    return mod?.SafeAreaInsetsContext ?? FallbackInsetsContext;
+  } catch {
+    return FallbackInsetsContext;
+  }
+}
+const SafeAreaInsetsContext = resolveSafeAreaInsetsContext();
 
 interface Target { id: string; fn: () => void; label?: string; scope?: string }
 interface ScanCtx {
   enabled: boolean;
   register: (id: string, fn: () => void, label?: string, scope?: string) => () => void;
   activeId: string | null;
+  /** AT3 / AG5: > 0 when eye_gaze / head_pointer dwell is active on OS pointer devices. */
+  dwellMs: number;
 }
 const Ctx = React.createContext<ScanCtx | null>(null);
 
@@ -71,7 +87,13 @@ export function useRenderProfileSwitchScan(on: boolean): void {
  *  CANONICAL accessibility contract (learner-tunable, clamped, synced across
  *  devices via learnerProfile) — not a hardcoded constant. */
 export function SwitchScanProvider({ children }: { children: React.ReactNode }) {
-  const { scanning: profileScanning, audioFirst, scanDelayMs } = useLearnerProfile();
+  const {
+    scanning: profileScanning,
+    audioFirst,
+    scanDelayMs,
+    aacInputMethod,
+    dwellMs: profileDwellMs,
+  } = useLearnerProfile();
   // Render-profile flag from the ACTIVE lesson session (design §5): either the
   // learner's synced preference or the session's Brain-driven flag enables.
   const [scanRequests, setScanRequests] = React.useState(0);
@@ -79,7 +101,14 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
     setScanRequests(count => count + 1);
     return () => setScanRequests(count => count - 1);
   }, []);
-  const scanning = profileScanning || scanRequests > 0;
+  const pointerDwellMs =
+    aacInputMethod === "eye_gaze" || aacInputMethod === "head_pointer"
+      ? profileDwellMs
+      : 0;
+  const scanning =
+    (profileScanning && aacInputMethod !== "eye_gaze" && aacInputMethod !== "head_pointer") ||
+    scanRequests > 0;
+  const isTwoSwitchStep = aacInputMethod === "switch_2";
   const targets = React.useRef<Target[]>([]);
   const [allTargets, setAllTargets] = React.useState<Pick<Target, "id" | "scope">[]>([]);
   const [modals, setModals] = React.useState<string[]>([]);
@@ -103,10 +132,11 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
   React.useEffect(() => { setIdx(0); }, [scanning, scope]);
 
   React.useEffect(() => {
-    if (!scanning || order.length === 0) return;
+    // 2-switch step-scan must NEVER drift on a timer; learner steps with Next/Switch-1.
+    if (!scanning || isTwoSwitchStep || order.length === 0) return;
     const iv = setInterval(() => setIdx((i) => (i + 1) % order.length), scanDelayMs);
     return () => clearInterval(iv);
-  }, [scanning, order.length, scanDelayMs]);
+  }, [scanning, isTwoSwitchStep, order.length, scanDelayMs]);
 
   const activeId = scanning && order.length ? order[idx % order.length] : null;
 
@@ -156,7 +186,7 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
   );
 
   return (
-    <Ctx.Provider value={{ enabled: scanning, register, activeId }}>
+    <Ctx.Provider value={{ enabled: scanning, register, activeId, dwellMs: pointerDwellMs }}>
       <BarCtx.Provider value={barValue}>
         <OpenModal.Provider value={enterModal}><SessionScanCtx.Provider value={requestSessionScan}>{children}</SessionScanCtx.Provider></OpenModal.Provider>
         {/* The root bar — unchanged behavior outside modals (absolute, above
@@ -182,9 +212,15 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
 export function ScanControlBar({ inline }: { inline?: boolean }) {
   const t = useTranslations("mobile.components.switchScan");
   const bar = React.useContext(BarCtx);
+  const insets = React.useContext(SafeAreaInsetsContext);
   if (!bar || !bar.scanning || bar.total === 0) return null;
+  const floatOffset = inline ? undefined : { bottom: 18 + (insets?.bottom ?? 0) };
   return (
-    <View style={[s.bar, inline ? s.barInline : s.barFloat]} accessibilityRole="toolbar">
+    <View
+      testID={inline ? "switch-scan-bar-inline" : "switch-scan-bar"}
+      style={[s.bar, inline ? s.barInline : s.barFloat, floatOffset]}
+      accessibilityRole="toolbar"
+    >
       <View style={{ flex: 1 }}>
         <Text style={s.barTitle}>{t("scanning", { index: bar.index, total: bar.total })}</Text>
         <Text testID="switch-scan-current" accessibilityLabel={bar.label} style={s.barHint}>{bar.label || t("hint")}</Text>
@@ -235,17 +271,41 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
 
   const active = ctx?.enabled && targetEnabled && ctx.activeId === id;
   const activate = React.useCallback(() => fnRef.current(), []);
+  const dwellMs = ctx?.dwellMs ?? 0;
+  const [dwelling, setDwelling] = React.useState(false);
+  const dwellTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelDwell = React.useCallback(() => {
+    if (dwellTimer.current) {
+      clearTimeout(dwellTimer.current);
+      dwellTimer.current = null;
+    }
+    setDwelling(false);
+  }, []);
+  const beginDwell = React.useCallback(() => {
+    if (!targetEnabled || !(dwellMs > 0)) return;
+    cancelDwell();
+    setDwelling(true);
+    dwellTimer.current = setTimeout(() => {
+      dwellTimer.current = null;
+      setDwelling(false);
+      fnRef.current();
+    }, dwellMs);
+  }, [targetEnabled, dwellMs, cancelDwell]);
+  React.useEffect(() => () => cancelDwell(), [cancelDwell]);
+  const highlighted = Boolean(active || dwelling);
 
   if (child) {
     const childStyle = child.props.style;
-    const ring = active && { borderRadius: radius + 4, ...s.activeRing };
+    const ring = highlighted && { borderRadius: radius + 4, ...s.activeRing };
     return React.cloneElement(child, {
-      accessible: targetEnabled && child.props.accessible !== false,
+      accessible: (scanEnabled ? targetEnabled : true) && child.props.accessible !== false,
       accessibilityRole: child.props.accessibilityRole ?? "button",
       accessibilityLabel: child.props.accessibilityLabel ?? label,
-      accessibilityState: { selected: !!active, ...child.props.accessibilityState, disabled: !targetEnabled },
+      accessibilityState: { selected: highlighted, ...child.props.accessibilityState, disabled: !targetEnabled },
       disabled: !targetEnabled,
       onPress: targetEnabled ? child.props.onPress ?? activate : undefined,
+      onPointerEnter: targetEnabled && dwellMs > 0 ? beginDwell : child.props.onPointerEnter,
+      onPointerLeave: targetEnabled && dwellMs > 0 ? cancelDwell : child.props.onPointerLeave,
       onAccessibilityTap: targetEnabled ? child.props.onAccessibilityTap ?? activate : undefined,
       accessibilityActions: targetEnabled ? [...(child.props.accessibilityActions ?? []).filter((action) => action.name !== "activate"), ...ACTIVATE_ACTION] : undefined,
       onAccessibilityAction: targetEnabled ? (event) => {
@@ -254,20 +314,22 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
           else activate();
         } else child.props.onAccessibilityAction?.(event);
       } : undefined,
-      style: !style && !active ? childStyle : typeof childStyle === "function" ? (state) => [style, childStyle(state), ring] : [style, childStyle, ring],
+      style: !style && !highlighted ? childStyle : typeof childStyle === "function" ? (state) => [style, childStyle(state), ring] : [style, childStyle, ring],
     });
   }
 
   return (
     <View
-      style={[style, active && { borderRadius: radius + 4, ...s.activeRing }]}
+      style={[style, highlighted && { borderRadius: radius + 4, ...s.activeRing }]}
+      onPointerEnter={targetEnabled && dwellMs > 0 ? beginDwell : undefined}
+      onPointerLeave={targetEnabled && dwellMs > 0 ? cancelDwell : undefined}
       // Only claim to be a control when it can actually be operated; a
       // disabled target stays out of the platform's focus order entirely
       // rather than being focusable-but-dead.
       accessible={enabled}
       accessibilityRole={enabled ? "button" : undefined}
       accessibilityLabel={enabled ? label : undefined}
-      accessibilityState={enabled ? { selected: !!active } : undefined}
+      accessibilityState={enabled ? { selected: highlighted } : undefined}
       // Switch Control / Switch Access / VoiceOver double-tap all end here.
       onAccessibilityTap={enabled ? activate : undefined}
       accessibilityActions={enabled ? ACTIVATE_ACTION : undefined}
@@ -289,8 +351,8 @@ const s = StyleSheet.create({
   barInline: { marginTop: 10 },
   barTitle: { color: C.white, fontWeight: "800", fontSize: 14, fontFamily: FONT.headingMd },
   barHint: { color: C.primaryOnDark, fontSize: 11.5, marginTop: 1 },
-  nextBtn: { borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 10 },
+  nextBtn: { minHeight: TARGET.min, justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 10 },
   nextText: { color: C.white, fontWeight: "800", fontSize: 13 },
-  selectBtn: { backgroundColor: C.scanHighlight, borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
+  selectBtn: { minHeight: TARGET.min, justifyContent: "center", backgroundColor: C.scanHighlight, borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
   selectText: { color: C.ink, fontWeight: "800", fontSize: 14 },
 });

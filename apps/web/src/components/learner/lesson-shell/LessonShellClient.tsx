@@ -29,7 +29,6 @@ import { LiteracyLanguageLessonNote } from "@/components/i18n/LiteracyLanguageNo
 import { readsAnotherLanguage, showsLiteracyLanguageInLesson } from "@/lib/literacy/literacy-language";
 import { X } from "lucide-react";
 import { StudioLearnerAccess } from "../studio/StudioLearnerAccess";
-import { useAACTarget } from "@aivo/aac-bridge";
 import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
@@ -40,6 +39,13 @@ import { VoiceUnavailableNotice } from "./VoiceUnavailableNotice";
 import { speechTargetOf } from "@/lib/speech-target";
 import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile, useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
+import { readingPrefCssVars, readingSurfaceStyle } from "@/lib/a11y/accessibility-profile";
+import {
+  deriveWebSensoryCssVars,
+  triggerWebHaptic,
+  useCalmDimEverything,
+  useLearnerRenderSettings,
+} from "@/lib/a11y/low-stimulation";
 import {
   lessonShellPresentation,
   type LearnerPresentationMode,
@@ -92,7 +98,13 @@ import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./Respo
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { StageScratchpad } from "../stage/DeferredScratchpad";
 import { SupportTray } from "./SupportTray";
+import { IdleCheckInPrompt } from "./IdleCheckInPrompt";
+import { TalkBar } from "./TalkBar";
 import { RepresentationControls } from "./RepresentationControls";
+import {
+  LearnerAccessInputProvider,
+  useLearnerAccessTarget,
+} from "@/components/learner/access/LearnerAccessInputProvider";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
 import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
 import { TutorPromptBubble } from "./TutorPromptBubble";
@@ -155,13 +167,38 @@ const MODALITY_NAME_KEYS = {
  * wrappers are `display: contents`, so the DOM gains the hooks without any
  * layout change; the ids are invisible semantic anchors, never copy.
  */
-function ShellStateRoot({ uiState, children, access }: { uiState: LessonShellUiState; children: React.ReactNode; access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children"> }) {
+function ShellStateRoot({
+  uiState,
+  children,
+  access,
+  inputMethod,
+  dwellMs,
+}: {
+  uiState: LessonShellUiState;
+  children: React.ReactNode;
+  access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children">;
+  inputMethod?: import("@aivo/aac-bridge").AACInputMethod;
+  dwellMs?: number;
+}) {
+  const pointerOrSwitch =
+    inputMethod === "eye_gaze" ||
+    inputMethod === "head_pointer" ||
+    inputMethod === "switch_1" ||
+    inputMethod === "switch_2";
   return (
     <div data-testid={LESSON_IDS.root} data-state={uiState} className="contents">
       {/* The surface's single write-only live region (doc 06). */}
       <div id="lesson-live" data-testid={LESSON_IDS.live} role="status" aria-live="polite" className="sr-only" />
       <div data-testid={`lesson-root-${uiState}`} className="contents">
-        <StudioLearnerAccess {...access}>{children}</StudioLearnerAccess>
+        <LearnerAccessInputProvider
+          learnerId={access.learnerId}
+          inputMethodOverride={pointerOrSwitch ? inputMethod : undefined}
+          dwellMsOverride={dwellMs}
+          scanDelayMsOverride={access.delay}
+          enabledOverride={pointerOrSwitch ? true : undefined}
+        >
+          <StudioLearnerAccess {...access}>{children}</StudioLearnerAccess>
+        </LearnerAccessInputProvider>
       </div>
     </div>
   );
@@ -253,7 +290,13 @@ export function LessonShellClient({
   const td03 = useTranslations("redteamD03");
   const te = useTranslations("redteamD03Engagement");
   const router = useRouter();
-  const speech = useSpeech();
+  const { renderSettings, accessSupport, checkWhenUnresponsive: profileCheckWhenUnresponsive } =
+    useLearnerRenderSettings(learnerId);
+  const [idleCheckInOpen, setIdleCheckInOpen] = React.useState(false);
+  const handleIdleTrigger = React.useCallback(() => {
+    setIdleCheckInOpen(true);
+  }, []);
+  const speech = useSpeech({ rate: accessSupport.readAloudRate });
   const cancelSpeech = speech.cancel;
   const modelSpeechStartedRef = React.useRef(false);
   const stopModelSpeech = React.useCallback(() => {
@@ -273,7 +316,7 @@ export function LessonShellClient({
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
-  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
+  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId, onIdle: handleIdleTrigger });
   const engagementStatusKey = {
     idle: null,
     queued: "savedWillSync",
@@ -294,6 +337,7 @@ export function LessonShellClient({
   // software-only method the web shell can drive end-to-end (1-switch
   // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
   const a11yProfile = useLearnerAccessibilityProfile(learnerId);
+  const { dimmed: calmDimmed } = useCalmDimEverything(learnerId);
   // Reading accommodations (dyslexia-friendly face/size/spacing, tint) stamp
   // the shell root as --learner-* CSS vars, the canonical engine the IEP
   // console already uses, now live in the lesson itself (W2 §5.2).
@@ -302,6 +346,26 @@ export function LessonShellClient({
   // honors them alongside the canonical accessibility prefs (design §5:
   // flags consumed by every surface, either source alone is sufficient).
   const rpFlags = view.renderProfile;
+  const serverDyslexiaFont = Boolean((rpFlags as { dyslexiaFont?: boolean } | null)?.dyslexiaFont);
+  const effectiveReadingVars = React.useMemo(() => {
+    if (!serverDyslexiaFont || readingVars["--learner-font-family"]) return readingVars;
+    return {
+      ...readingPrefCssVars({
+        largeText: Boolean(a11yProfile?.largeText || rpFlags?.largeText),
+        dyslexiaFriendlyFont: true,
+      }),
+      ...readingVars,
+    };
+  }, [serverDyslexiaFont, readingVars, a11yProfile?.largeText, rpFlags?.largeText]);
+  const rpExtras = rpFlags as {
+    reducedAudio?: boolean;
+    hapticsEnabled?: boolean;
+    extraHints?: boolean;
+    photosensitive?: boolean;
+    confirmBeforeSubmit?: boolean;
+    checkWhenUnresponsive?: boolean;
+    healthSafety?: { checkWhenUnresponsive?: boolean };
+  } | null;
   const aacMethod = a11yProfile?.aacInputMethod ?? (rpFlags?.switchScan ? "switch_1" : "touch");
   // Choosing "Switch access" in the response-method sheet arms the scanner for
   // this session even when no adult set it up: adding a way to answer is
@@ -310,13 +374,33 @@ export function LessonShellClient({
     (!!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2")) ||
     !!rpFlags?.switchScan ||
     view.responseMethod === "switch";
-  const reducedMotion = !!a11yProfile?.reducedMotion || !!rpFlags?.reducedMotion;
-  const lowStimulation = !!rpFlags?.lowStimulation;
+  const effectiveConfirmBeforeSubmit = Boolean(
+    accessSupport.confirmBeforeSubmit || rpExtras?.confirmBeforeSubmit,
+  );
+  const effectiveDwellMs =
+    aacMethod === "eye_gaze" || aacMethod === "head_pointer" || view.responseMethod === "look"
+      ? accessSupport.dwellMs
+      : 0;
+  const effectiveCheckWhenUnresponsive = Boolean(
+    profileCheckWhenUnresponsive ||
+      rpExtras?.checkWhenUnresponsive ||
+      rpExtras?.healthSafety?.checkWhenUnresponsive,
+  );
+  const photosensitive = Boolean(accessSupport.photosensitive || rpExtras?.photosensitive);
+  const reducedMotion = !!a11yProfile?.reducedMotion || !!rpFlags?.reducedMotion || photosensitive;
+  const lowStimulation =
+    !!rpFlags?.lowStimulation || renderSettings.lowStimulation || calmDimmed || photosensitive;
+  const hapticsEnabled =
+    Boolean(a11yProfile?.hapticsEnabled || renderSettings.hapticsEnabled || rpExtras?.hapticsEnabled) &&
+    !photosensitive;
+  const extraHints = Boolean(
+    a11yProfile?.extraHints || renderSettings.extraHints || rpExtras?.extraHints,
+  );
   const reducedAudio =
     !!a11yProfile?.calmAudioCues ||
     !!a11yProfile?.quietCelebration ||
     !!(a11yProfile as { reducedAudio?: boolean } | null)?.reducedAudio ||
-    !!(rpFlags as { reducedAudio?: boolean } | null)?.reducedAudio;
+    !!rpExtras?.reducedAudio;
   const quietByDefault = reducedAudio || lowStimulation;
 
   const tutor = highContrastIdentity(tutorOrFallback(view.tutor, tutorSlug), !!rpFlags?.highContrast);
@@ -406,6 +490,16 @@ export function LessonShellClient({
   // representation. A failed or pending profile read resolves to safe_unknown
   // (every support on, low density), never to the least-supported level.
   const presentationHandle = useLearnerPresentation(learnerId);
+  const sensoryVars = React.useMemo(
+    () =>
+      deriveWebSensoryCssVars({
+        functioningLevel: presentationHandle.resolution.mode,
+        lowStimulation,
+        reducedMotion,
+        photosensitive,
+      }),
+    [presentationHandle.resolution.mode, lowStimulation, reducedMotion, photosensitive],
+  );
   const outcomeProfile = presentationHandle.learner;
   const outcomeRegister = registerForGrade(outcomeProfile?.status === "success" && outcomeProfile.data?.id === learnerId ? outcomeProfile.data.gradeBand : null);
   // teaching-segment/v1 realization: the learner's usable profile interest,
@@ -479,10 +573,15 @@ export function LessonShellClient({
   React.useEffect(() => {
     if (view.phase === prevPhaseRef.current) return;
     prevPhaseRef.current = view.phase;
-    if (view.phase === "right" || view.phase === "accepted") sound.cue("snap");
-    else if (view.phase === "wrong") sound.cue("soft");
-    else if (view.phase === "support") sound.cue("chime");
-  }, [sound, view.phase]);
+    if (view.phase === "right" || view.phase === "accepted") {
+      sound.cue("snap");
+      triggerWebHaptic(hapticsEnabled, { reducedMotion, photosensitive, durationMs: 25 });
+    } else if (view.phase === "wrong") {
+      sound.cue("soft");
+    } else if (view.phase === "support") {
+      sound.cue("chime");
+    }
+  }, [sound, view.phase, hapticsEnabled, reducedMotion, photosensitive]);
   const winPlayedRef = React.useRef(false);
   React.useEffect(() => {
     if (view.status === "complete" && !winPlayedRef.current) {
@@ -978,6 +1077,7 @@ export function LessonShellClient({
         {stageEnabled ? <CompletionCeremony accountId={scoringActor?.actorId ?? learnerId} learnerId={learnerId} sessionId={view.sessionId ?? ""} result={view.completionResult} /> : <CompleteOverlay
           summary={view.summary}
           tutor={tutor}
+          quietCelebration={lowStimulation ? true : undefined}
           syncState={view.syncState}
           rewards={view.rewards}
           probeLearnerId={(view.lessonGoal as { kind?: string } | null)?.kind === "probe" ? learnerId : null}
@@ -1460,6 +1560,9 @@ export function LessonShellClient({
             step={step}
             register={presentationHandle.ageBand ?? registerFallbackForContentBand("k5")}
             presentationMode={shellPresentation.mode}
+            reducedMotion={reducedMotion}
+            lowStimulation={lowStimulation}
+            hapticsEnabled={hapticsEnabled}
             surfaceScope={view.sessionId ? { ...scoringActor, learnerId, sessionId: view.sessionId, stepId: step.id, planVersion: view.planVersion ?? undefined, contentVersion: view.contentVersion ?? undefined } : undefined}
             preservedStageDraft={preservedStageDraft}
             onRespond={(value, o) =>
@@ -1553,6 +1656,8 @@ export function LessonShellClient({
               onTeachingEvent={view.teachingEvent}
               reducedMotion={reducedMotion}
               preservedStageDraft={preservedStageDraft}
+              confirmBeforeSubmit={effectiveConfirmBeforeSubmit}
+              dwellMs={effectiveDwellMs}
             />
           );
           const serverEnvelope =
@@ -1659,6 +1764,26 @@ export function LessonShellClient({
         </div>
       )}
 
+      {extraHints &&
+        step.kind !== "welcome" &&
+        !view.awaitingNext &&
+        ((step.hintCount ?? 0) === 0 || view.revealedHints.length < (step.hintCount ?? 0)) && (
+          <div className="mt-3 flex justify-start">
+            <button
+              type="button"
+              data-testid="lesson-extra-hint-btn"
+              disabled={Boolean(view.supportPending)}
+              onClick={() => void view.stuck()}
+              className={cn(
+                "inline-flex min-h-11 items-center gap-2 rounded-pill border border-subtle bg-white px-4 text-sm font-extrabold text-primary hover:bg-surface disabled:opacity-60",
+                FOCUS_RING,
+              )}
+            >
+              <LearnerUiIcon name="lightbulb" className="size-4" /> {t("tryHint")}
+            </button>
+          </div>
+        )}
+
       {/* Agent `say` surface (spec §2): the accepted utterance in FULL under
           the "{tutor} says:" prefix, additive, polite, never focus-stealing.
           Mounted for every step kind (stage steps included) so an applied
@@ -1702,19 +1827,44 @@ export function LessonShellClient({
               />
   ) : null;
 
+  const lessonInputMethod: import("@aivo/aac-bridge").AACInputMethod | undefined =
+    aacMethod === "eye_gaze" || aacMethod === "head_pointer"
+      ? aacMethod
+      : aacScanEnabled
+        ? aacMethod === "switch_2"
+          ? "switch_2"
+          : "switch_1"
+        : undefined;
+
   return (
-    <ShellStateRoot uiState={uiState} access={access}>
+    <ShellStateRoot
+      uiState={uiState}
+      access={access}
+      inputMethod={lessonInputMethod}
+      dwellMs={effectiveDwellMs > 0 ? effectiveDwellMs : accessSupport.dwellMs}
+    >
     <div
+      data-learner-lesson-shell=""
       data-stage-interest={effectiveTeachingInterest ?? "plain"}
-      className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
+      data-learner-reading-surface={effectiveReadingVars["--learner-font-family"] ? "dyslexia" : "default"}
+      data-low-stimulation={lowStimulation ? "true" : "false"}
+      data-lowstim={lowStimulation ? "on" : "off"}
+      data-photosensitive={photosensitive ? "true" : "false"}
+      data-extra-hints={extraHints ? "true" : "false"}
+      className={cn("min-h-screen", (reducedMotion || lowStimulation) && "shell-reduced-motion")}
       style={{
-        ...readingVars,
-        background: rpFlags?.highContrast ? "#FFFFFF" : "var(--canvas)",
-      }}
+        ...sensoryVars,
+        ...readingSurfaceStyle(effectiveReadingVars),
+        background: rpFlags?.highContrast
+          ? "#FFFFFF"
+          : lowStimulation
+            ? "var(--lowstim-page, #F4F5F6)"
+            : "var(--canvas)",
+      } as React.CSSProperties}
     >
       {stageEnabled ? <StageFrame authority={view}
         minimumTarget={shellPresentation.vars.hitTarget}
-        preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, quiet: quietByDefault, soundEnabled: !sound.muted, hapticsEnabled: false, dir: locale === "ar" ? "rtl" : "ltr" }}
+        preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, quiet: quietByDefault, soundEnabled: !sound.muted, hapticsEnabled, dir: locale === "ar" ? "rtl" : "ltr" }}
         onEvent={(event) => { if (event.type === "EXIT_REQUESTED") void handleExit(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }}
         slots={{
           breadcrumb: (
@@ -1875,6 +2025,7 @@ export function LessonShellClient({
       {/* W2 §4.7, the ONE consolidated Support control (FAB → panel/sheet). */}
       <SupportTray
         externalTriggerId={stageEnabled ? "stage-action-help" : undefined}
+        learnerId={learnerId}
         tutor={tutor}
         presentation={shellPresentation}
         open={supportOpen}
@@ -1926,7 +2077,50 @@ export function LessonShellClient({
         <ScratchpadOverlay
           sessionId={view.sessionId}
           reducedMotion={reducedMotion}
+          contextText={promptText || null}
+          acceptsStrokes={step.kind === "ink"}
+          onTurnIn={(payload) => {
+            setScratchOpen(false);
+            if (step.kind === "ink") {
+              void view.answer(
+                {
+                  sceneResponse: {
+                    mode: payload.text ? "accessible_equivalent" : "scratchpad_ink",
+                    ...(payload.text ? { description: payload.text } : {}),
+                    strokes: payload.strokes,
+                    ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                  },
+                },
+                payload.inputMode,
+              );
+            } else if ((step.kind === "speak" || step.kind === "intake") && payload.text) {
+              void view.answer(
+                {
+                  text: payload.text,
+                  ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                },
+                payload.inputMode,
+              );
+            } else if (payload.text) {
+              openChatWith(payload.text);
+            }
+          }}
           onClose={() => setScratchOpen(false)}
+        />
+      )}
+
+      {/* AT7 / AG5: wire the voice-first TalkBar when the learner chooses voice response
+          (omit on speak steps where SpeakPanel already provides mic + typed input). */}
+      {view.responseMethod === "voice" && step.kind !== "speak" && !view.onBreak && !view.chatOpen && (
+        <TalkBar
+          tutor={tutor}
+          isSpeakStep={false}
+          sessionId={view.sessionId}
+          turnId={step.id}
+          captureEnabled={realSpeechCapture}
+          contextText={promptText || null}
+          onAnswerText={(text, inputMode) => void view.answer({ text }, inputMode ?? "type")}
+          onChatText={(text) => openChatWith(text)}
         />
       )}
 
@@ -1960,6 +2154,24 @@ export function LessonShellClient({
       {view.agentBreakOffer && !view.onBreak && (
         <BreakOfferDialog onAccept={view.acceptAgentBreak} onDecline={view.declineAgentBreak} />
       )}
+
+      <IdleCheckInPrompt
+        open={idleCheckInOpen && !view.onBreak}
+        learnerId={learnerId}
+        checkWhenUnresponsive={effectiveCheckWhenUnresponsive}
+        onYes={() => {
+          setIdleCheckInOpen(false);
+          view.engagement.meaningfulInteraction("navigation");
+        }}
+        onBreak={() => {
+          setIdleCheckInOpen(false);
+          void view.startBreak();
+        }}
+        onHelp={() => {
+          setIdleCheckInOpen(false);
+          setSupportOpen(true);
+        }}
+      />
 
       {/* End-early confirm wires into the SAME exit flow the header uses
           (handleExit → exitAndSave + navigation), the learner is never
@@ -2031,7 +2243,7 @@ function ShellNextButton({
   tutorColor: string;
   onNext: () => void;
 }) {
-  const aac = useAACTarget("lesson-next", label, onNext);
+  const aac = useLearnerAccessTarget("lesson-next", label, onNext);
   return (
     <button
       ref={aac.ref}

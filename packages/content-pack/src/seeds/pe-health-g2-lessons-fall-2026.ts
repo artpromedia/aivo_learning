@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 14 skill(s) in `k12w2-physical-education-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -61,8 +60,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-physical-education-2-track-active-week", "Make a week of movement marks", "PE and Health · Grade 2 · Skill Lessons · Fall 2026 · Grade 2", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Make a week of movement marks: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a movement, health or safety scenario. They do not include a separately authored accessible routine with evidence tied to the scenario’s specific skill."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-build-balanced-plate-instruction", title: "Make a meal from picture choices: watch and learn",
     skillId: S_aivoPhysicalEducation2BuildBalancedPlate, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-build-balanced-plate","steps"],
@@ -70,10 +71,8 @@ const activities: Activity[] = [
   }, [
     "Building a balanced pretend meal is like painting with lots of helpful food groups on one plate! We can combine colorful vegetables and fruits, energy-giving grains like rice, roti, oats, or tortillas, muscle-building proteins like beans, lentils, fish, chicken, or tofu, and calcium options like milk, yogurt, or fortified drinks. Every family has delicious traditions, and we never call anyone's personal food good or bad—we simply enjoy spotting variety across food groups. One step at a time: we look at one example first, then review the key idea together.",
     "Building a balanced pretend meal is like painting with lots of helpful food groups on one plate! We can combine colorful vegetables and fruits, energy-giving grains like rice, roti, oats, or tortillas, muscle-building proteins like beans, lentils, fish, chicken, or tofu, and calcium options like milk, yogurt, or fortified drinks. Every family has delicious traditions, and we never call anyone's personal food good or bad—we simply enjoy spotting variety across food groups. Watch and listen; tap, point, or say one word when ready.",
-    "Building a balanced pretend meal is like painting with lots of helpful food groups on one plate! We can combine colorful vegetables and fruits, energy-giving grains like rice, roti, oats, or tortillas, muscle-building proteins like beans, lentils, fish, chicken, or tofu, and calcium options like milk, yogurt, or fortified drinks. Every family has delicious traditions, and we never call anyone's personal food good or bad—we simply enjoy spotting variety across food groups. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels mirroring the board while reading aloud one step at a time; no response required yet. Say: Building a balanced pretend meal is like painting with lots of helpful food groups on one plate! We can combine colorful vegetables and fruits, energy-giving grains like rice, roti, oats, or tortillas, muscle-building proteins like beans, lentils, fish, chicken, or tofu, and calcium options like milk, yogurt, or fortified drinks. Every family has delicious traditions, and we never call anyone's personal food good or bad—we simply enjoy spotting variety across food groups.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-build-balanced-plate-guided", title: "Make a meal from picture choices: try it together",
     skillId: S_aivoPhysicalEducation2BuildBalancedPlate, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-build-balanced-plate","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Look at Amir's pretend plate: brown rice, black beans, roasted zucchini, and sliced mango, with a cup of yogurt beside it. What makes Amir's pretend meal nicely balanced? Take your time; one step at a time with read-aloud available.",
     "Look at Amir's pretend plate: brown rice, black beans, roasted zucchini, and sliced mango, with a cup of yogurt beside it. What makes Amir's pretend meal nicely balanced? Point, tap, or say one word to answer.",
-    "Look at Amir's pretend plate: brown rice, black beans, roasted zucchini, and sliced mango, with a cup of yogurt beside it. What makes Amir's pretend meal nicely balanced? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels on the table, look at Amir's pretend plate: brown rice, black beans, roasted zucchini, and sliced mango, with a cup of yogurt beside it. What makes Amir's pretend meal nicely balanced? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-build-balanced-plate-independent", title: "Make a meal from picture choices: your turn",
     skillId: S_aivoPhysicalEducation2BuildBalancedPlate, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-build-balanced-plate"],
@@ -95,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "Elena builds a pretend lunch with whole-wheat pita bread (grain) and hummus (protein) plus cucumber sticks (vegetable). Which food group could she add to bring in a fourth group? Take your time; one step at a time with read-aloud available.",
     "Elena builds a pretend lunch with whole-wheat pita bread (grain) and hummus (protein) plus cucumber sticks (vegetable). Which food group could she add to bring in a fourth group? Point, tap, or say one word to answer.",
-    "Elena builds a pretend lunch with whole-wheat pita bread (grain) and hummus (protein) plus cucumber sticks (vegetable). Which food group could she add to bring in a fourth group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels on the table, elena builds a pretend lunch with whole-wheat pita bread (grain) and hummus (protein) plus cucumber sticks (vegetable). Which food group could she add to bring in a fourth group? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-build-balanced-plate-match", title: "Make a meal from picture choices: sort and match",
     skillId: S_aivoPhysicalEducation2BuildBalancedPlate, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-build-balanced-plate"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Match each familiar meal card to the food group section on the pretend plate model. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each familiar meal card to the food group section on the pretend plate model. Point, tap, or slide each card to its partner.",
-    "Match each familiar meal card to the food group section on the pretend plate model. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels on the table, match each familiar meal card to the food group section on the pretend plate model. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-build-balanced-plate-check", title: "Make a meal from picture choices: quick check",
     skillId: S_aivoPhysicalEducation2BuildBalancedPlate, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-build-balanced-plate","rubric-cards"],
@@ -126,10 +119,8 @@ const activities: Activity[] = [
   }, [
     "Noah brings dumplings with veggies and tofu from home while Kai brings a turkey wrap with berries. What respectful idea should our class remember during meal-plate lessons? Take your time; one step at a time with read-aloud available.",
     "Noah brings dumplings with veggies and tofu from home while Kai brings a turkey wrap with berries. What respectful idea should our class remember during meal-plate lessons? Point, tap, or say one word to answer.",
-    "Noah brings dumplings with veggies and tofu from home while Kai brings a turkey wrap with berries. What respectful idea should our class remember during meal-plate lessons? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels on the table, noah brings dumplings with veggies and tofu from home while Kai brings a turkey wrap with berries. What respectful idea should our class remember during meal-plate lessons? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-build-balanced-plate-reteach", title: "Make a meal from picture choices: another way in",
     skillId: S_aivoPhysicalEducation2BuildBalancedPlate, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-build-balanced-plate","steps"],
@@ -137,10 +128,8 @@ const activities: Activity[] = [
   }, [
     "Lay your pretend plate mat in front of you and pick one favorite food card from each basket without judging any food. Put a grain card in the grain spot, a protein card in the protein spot, a vegetable card in the veggie spot, and a fruit card in the fruit spot. Point to or tap your AAC button for each group you placed—look how many helpful foods work together on one plate! One step at a time: we look at one example first, then review the key idea together.",
     "Lay your pretend plate mat in front of you and pick one favorite food card from each basket without judging any food. Put a grain card in the grain spot, a protein card in the protein spot, a vegetable card in the veggie spot, and a fruit card in the fruit spot. Point to or tap your AAC button for each group you placed—look how many helpful foods work together on one plate! Watch and listen; tap, point, or say one word when ready.",
-    "Lay your pretend plate mat in front of you and pick one favorite food card from each basket without judging any food. Put a grain card in the grain spot, a protein card in the protein spot, a vegetable card in the veggie spot, and a fruit card in the fruit spot. Point to or tap your AAC button for each group you placed—look how many helpful foods work together on one plate! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay your pretend plate mat in front of you and pick one favorite food card from each basket without judging any food. Put a grain card in the grain spot, a protein card in the protein spot, a vegetable card in the veggie spot, and a fruit card in the fruit spot. Point to or tap your AAC button for each group you placed—look how many helpful foods work together on one plate!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-build-balanced-plate-transfer", title: "Make a meal from picture choices: choosing lunch in the cafeteria",
     skillId: S_aivoPhysicalEducation2BuildBalancedPlate, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -151,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "In the school cafeteria line, Nadia picks pasta with tomato sauce (grain and vegetable) and grilled chickpeas (protein). She sees sliced pears and milk at the end of the counter. What does adding pears or milk do? Take your time; one step at a time with read-aloud available.",
     "In the school cafeteria line, Nadia picks pasta with tomato sauce (grain and vegetable) and grilled chickpeas (protein). She sees sliced pears and milk at the end of the counter. What does adding pears or milk do? Point, tap, or say one word to answer.",
-    "In the school cafeteria line, Nadia picks pasta with tomato sauce (grain and vegetable) and grilled chickpeas (protein). She sees sliced pears and milk at the end of the counter. What does adding pears or milk do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels on the table, in the school cafeteria line, Nadia picks pasta with tomato sauce (grain and vegetable) and grilled chickpeas (protein). She sees sliced pears and milk at the end of the counter. What does adding pears or milk do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-build-balanced-plate-show", title: "Make a meal from picture choices: show what you know",
     skillId: S_aivoPhysicalEducation2BuildBalancedPlate, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-build-balanced-plate","rubric-cards","help-cards"],
@@ -165,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "You have picture baskets for grains, proteins, vegetables, fruits, and dairy or calcium options. Which pretend dinner shows a multi-group meal without ranking anyone's personal foods? Take your time; one step at a time with read-aloud available.",
     "You have picture baskets for grains, proteins, vegetables, fruits, and dairy or calcium options. Which pretend dinner shows a multi-group meal without ranking anyone's personal foods? Point, tap, or say one word to answer.",
-    "You have picture baskets for grains, proteins, vegetables, fruits, and dairy or calcium options. Which pretend dinner shows a multi-group meal without ranking anyone's personal foods? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels on the table, you have picture baskets for grains, proteins, vegetables, fruits, and dairy or calcium options. Which pretend dinner shows a multi-group meal without ranking anyone's personal foods? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-catch-hands-only-instruction", title: "Receive a soft ball out in front: watch and learn",
     skillId: S_aivoPhysicalEducation2CatchHandsOnly, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-catch-hands-only","steps"],
@@ -176,10 +161,8 @@ const activities: Activity[] = [
   }, [
     "Catching a gentle toss out in front of your body keeps your balance steady and prepares you to pass right away. Hold your hands out in front like an open basket—pinkies near each other for low tosses, thumbs near each other for chest-high tosses—or hold an adapted catch scoop out ahead of your chest. Watch the soft ball all the way into your hands or scoop without pulling it tightly against your ribs. One step at a time: we look at one example first, then review the key idea together.",
     "Catching a gentle toss out in front of your body keeps your balance steady and prepares you to pass right away. Hold your hands out in front like an open basket—pinkies near each other for low tosses, thumbs near each other for chest-high tosses—or hold an adapted catch scoop out ahead of your chest. Watch the soft ball all the way into your hands or scoop without pulling it tightly against your ribs. Watch and listen; tap, point, or say one word when ready.",
-    "Catching a gentle toss out in front of your body keeps your balance steady and prepares you to pass right away. Hold your hands out in front like an open basket—pinkies near each other for low tosses, thumbs near each other for chest-high tosses—or hold an adapted catch scoop out ahead of your chest. Watch the soft ball all the way into your hands or scoop without pulling it tightly against your ribs. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Catching a gentle toss out in front of your body keeps your balance steady and prepares you to pass right away. Hold your hands out in front like an open basket—pinkies near each other for low tosses, thumbs near each other for chest-high tosses—or hold an adapted catch scoop out ahead of your chest. Watch the soft ball all the way into your hands or scoop without pulling it tightly against your ribs.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-catch-hands-only-guided", title: "Receive a soft ball out in front: try it together",
     skillId: S_aivoPhysicalEducation2CatchHandsOnly, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-catch-hands-only","steps"],
@@ -188,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "A partner tosses a soft yarn ball gently toward Amir's chest. Where should Amir hold his hands or catch scoop to receive it cleanly? Take your time; one step at a time with read-aloud available.",
     "A partner tosses a soft yarn ball gently toward Amir's chest. Where should Amir hold his hands or catch scoop to receive it cleanly? Point, tap, or say one word to answer.",
-    "A partner tosses a soft yarn ball gently toward Amir's chest. Where should Amir hold his hands or catch scoop to receive it cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards on the table, a partner tosses a soft yarn ball gently toward Amir's chest. Where should Amir hold his hands or catch scoop to receive it cleanly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-catch-hands-only-independent", title: "Receive a soft ball out in front: your turn",
     skillId: S_aivoPhysicalEducation2CatchHandsOnly, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-catch-hands-only"],
@@ -201,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "Sofia receives a gentle underhand toss below her waist. How should her fingers face to make a cozy low catch basket? Take your time; one step at a time with read-aloud available.",
     "Sofia receives a gentle underhand toss below her waist. How should her fingers face to make a cozy low catch basket? Point, tap, or say one word to answer.",
-    "Sofia receives a gentle underhand toss below her waist. How should her fingers face to make a cozy low catch basket? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards on the table, sofia receives a gentle underhand toss below her waist. How should her fingers face to make a cozy low catch basket? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-catch-hands-only-match", title: "Receive a soft ball out in front: sort and match",
     skillId: S_aivoPhysicalEducation2CatchHandsOnly, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-catch-hands-only"],
@@ -219,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "Match each gentle ball toss height to the helpful receiving cue. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each gentle ball toss height to the helpful receiving cue. Point, tap, or slide each card to its partner.",
-    "Match each gentle ball toss height to the helpful receiving cue. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards on the table, match each gentle ball toss height to the helpful receiving cue. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-catch-hands-only-check", title: "Receive a soft ball out in front: quick check",
     skillId: S_aivoPhysicalEducation2CatchHandsOnly, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-catch-hands-only","rubric-cards"],
@@ -232,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "When Devon catches a foam ball by hugging it tightly against his sweatshirt, what small change helps him catch with hands only on the next gentle toss? Take your time; one step at a time with read-aloud available.",
     "When Devon catches a foam ball by hugging it tightly against his sweatshirt, what small change helps him catch with hands only on the next gentle toss? Point, tap, or say one word to answer.",
-    "When Devon catches a foam ball by hugging it tightly against his sweatshirt, what small change helps him catch with hands only on the next gentle toss? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards on the table, when Devon catches a foam ball by hugging it tightly against his sweatshirt, what small change helps him catch with hands only on the next gentle toss? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-catch-hands-only-reteach", title: "Receive a soft ball out in front: another way in",
     skillId: S_aivoPhysicalEducation2CatchHandsOnly, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-catch-hands-only","steps"],
@@ -243,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Imagine your two hands—or your adapted scoop—are a friendly butterfly net resting a short stretch out in front of your belly button. First, tap the receiving space in the air right in front of you so you know where the catch happens. Next, watch a soft fleece ball float slowly into that space, cushion it with soft fingers, and hold it away from your shirt for a quiet count of one! One step at a time: we look at one example first, then review the key idea together.",
     "Imagine your two hands—or your adapted scoop—are a friendly butterfly net resting a short stretch out in front of your belly button. First, tap the receiving space in the air right in front of you so you know where the catch happens. Next, watch a soft fleece ball float slowly into that space, cushion it with soft fingers, and hold it away from your shirt for a quiet count of one! Watch and listen; tap, point, or say one word when ready.",
-    "Imagine your two hands—or your adapted scoop—are a friendly butterfly net resting a short stretch out in front of your belly button. First, tap the receiving space in the air right in front of you so you know where the catch happens. Next, watch a soft fleece ball float slowly into that space, cushion it with soft fingers, and hold it away from your shirt for a quiet count of one! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Imagine your two hands—or your adapted scoop—are a friendly butterfly net resting a short stretch out in front of your belly button. First, tap the receiving space in the air right in front of you so you know where the catch happens. Next, watch a soft fleece ball float slowly into that space, cushion it with soft fingers, and hold it away from your shirt for a quiet count of one!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-catch-hands-only-transfer", title: "Receive a soft ball out in front: playing catch at the park",
     skillId: S_aivoPhysicalEducation2CatchHandsOnly, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -257,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "At a family picnic, Lily's cousin tosses a light beach ball softly across the grass. How does Lily catch it cleanly out in front? Take your time; one step at a time with read-aloud available.",
     "At a family picnic, Lily's cousin tosses a light beach ball softly across the grass. How does Lily catch it cleanly out in front? Point, tap, or say one word to answer.",
-    "At a family picnic, Lily's cousin tosses a light beach ball softly across the grass. How does Lily catch it cleanly out in front? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards on the table, at a family picnic, Lily's cousin tosses a light beach ball softly across the grass. How does Lily catch it cleanly out in front? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-catch-hands-only-show", title: "Receive a soft ball out in front: show what you know",
     skillId: S_aivoPhysicalEducation2CatchHandsOnly, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-catch-hands-only","rubric-cards","help-cards"],
@@ -271,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "After receiving a gentle toss away from her torso, Nadia's teacher asks her to show the receiving area. Which action demonstrates the skill? Take your time; one step at a time with read-aloud available.",
     "After receiving a gentle toss away from her torso, Nadia's teacher asks her to show the receiving area. Which action demonstrates the skill? Point, tap, or say one word to answer.",
-    "After receiving a gentle toss away from her torso, Nadia's teacher asks her to show the receiving area. Which action demonstrates the skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards on the table, after receiving a gentle toss away from her torso, Nadia's teacher asks her to show the receiving area. Which action demonstrates the skill? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-check-report-hazards-instruction", title: "Find and report a problem before play: watch and learn",
     skillId: S_aivoPhysicalEducation2CheckReportHazards, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-check-report-hazards","steps"],
@@ -282,10 +251,8 @@ const activities: Activity[] = [
   }, [
     "Before any game starts, smart movers become safety detectives and scan the space and equipment for hazards. Hazards are things that could cause a slip, trip, or pinch—like a spilled water puddle, a cracked plastic bat, a loose shoelace or jump rope tangled in a lane, or a wobbly bench. We never try to fix broken gear or wipe mystery spills by ourselves; instead, we pause play and show an adult our hazard card, hand signal, or AAC alert right away. One step at a time: we look at one example first, then review the key idea together.",
     "Before any game starts, smart movers become safety detectives and scan the space and equipment for hazards. Hazards are things that could cause a slip, trip, or pinch—like a spilled water puddle, a cracked plastic bat, a loose shoelace or jump rope tangled in a lane, or a wobbly bench. We never try to fix broken gear or wipe mystery spills by ourselves; instead, we pause play and show an adult our hazard card, hand signal, or AAC alert right away. Watch and listen; tap, point, or say one word when ready.",
-    "Before any game starts, smart movers become safety detectives and scan the space and equipment for hazards. Hazards are things that could cause a slip, trip, or pinch—like a spilled water puddle, a cracked plastic bat, a loose shoelace or jump rope tangled in a lane, or a wobbly bench. We never try to fix broken gear or wipe mystery spills by ourselves; instead, we pause play and show an adult our hazard card, hand signal, or AAC alert right away. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner mirroring the board while reading aloud one step at a time; no response required yet. Say: Before any game starts, smart movers become safety detectives and scan the space and equipment for hazards. Hazards are things that could cause a slip, trip, or pinch—like a spilled water puddle, a cracked plastic bat, a loose shoelace or jump rope tangled in a lane, or a wobbly bench. We never try to fix broken gear or wipe mystery spills by ourselves; instead, we pause play and show an adult our hazard card, hand signal, or AAC alert right away.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-check-report-hazards-guided", title: "Find and report a problem before play: try it together",
     skillId: S_aivoPhysicalEducation2CheckReportHazards, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-check-report-hazards","steps"],
@@ -294,10 +261,8 @@ const activities: Activity[] = [
   }, [
     "Before starting relay stations, Mia spots a shiny puddle of spilled water right beside the drinking fountain near Lane 1. What should Mia do first? Take your time; one step at a time with read-aloud available.",
     "Before starting relay stations, Mia spots a shiny puddle of spilled water right beside the drinking fountain near Lane 1. What should Mia do first? Point, tap, or say one word to answer.",
-    "Before starting relay stations, Mia spots a shiny puddle of spilled water right beside the drinking fountain near Lane 1. What should Mia do first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner on the table, before starting relay stations, Mia spots a shiny puddle of spilled water right beside the drinking fountain near Lane 1. What should Mia do first? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-check-report-hazards-independent", title: "Find and report a problem before play: your turn",
     skillId: S_aivoPhysicalEducation2CheckReportHazards, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-check-report-hazards"],
@@ -307,10 +272,8 @@ const activities: Activity[] = [
   }, [
     "While checking the hoop basket, Lucas notices one plastic hula hoop is snapped open with a sharp jagged edge. Which safety step is best? Take your time; one step at a time with read-aloud available.",
     "While checking the hoop basket, Lucas notices one plastic hula hoop is snapped open with a sharp jagged edge. Which safety step is best? Point, tap, or say one word to answer.",
-    "While checking the hoop basket, Lucas notices one plastic hula hoop is snapped open with a sharp jagged edge. Which safety step is best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner on the table, while checking the hoop basket, Lucas notices one plastic hula hoop is snapped open with a sharp jagged edge. Which safety step is best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-check-report-hazards-match", title: "Find and report a problem before play: sort and match",
     skillId: S_aivoPhysicalEducation2CheckReportHazards, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-check-report-hazards"],
@@ -325,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Sort each gym-check finding into Report to Adult Before Play or Safe to Play. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each gym-check finding into Report to Adult Before Play or Safe to Play. Point, tap, or slide each card to its partner.",
-    "Sort each gym-check finding into Report to Adult Before Play or Safe to Play. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner on the table, sort each gym-check finding into Report to Adult Before Play or Safe to Play. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-check-report-hazards-check", title: "Find and report a problem before play: quick check",
     skillId: S_aivoPhysicalEducation2CheckReportHazards, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-check-report-hazards","rubric-cards"],
@@ -338,10 +299,8 @@ const activities: Activity[] = [
   }, [
     "Why do we report a cracked cone or wet patch to an adult BEFORE starting play instead of waiting until recess is over? Take your time; one step at a time with read-aloud available.",
     "Why do we report a cracked cone or wet patch to an adult BEFORE starting play instead of waiting until recess is over? Point, tap, or say one word to answer.",
-    "Why do we report a cracked cone or wet patch to an adult BEFORE starting play instead of waiting until recess is over? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner on the table, why do we report a cracked cone or wet patch to an adult BEFORE starting play instead of waiting until recess is over? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-check-report-hazards-reteach", title: "Find and report a problem before play: another way in",
     skillId: S_aivoPhysicalEducation2CheckReportHazards, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-check-report-hazards","steps"],
@@ -349,10 +308,8 @@ const activities: Activity[] = [
   }, [
     "Use our three-spot safety scan before every game: Floor, Gear, Space! First, scan the Floor for water spills, stray pencils, or loose cords. Second, check the Gear for sharp cracks, splinters, or torn straps. Third, check the Space so paths are clear. If anything looks unsafe, freeze play and use your agreed hand raise, picture alert card, or AAC 'Safety help please' message to bring an adult over. One step at a time: we look at one example first, then review the key idea together.",
     "Use our three-spot safety scan before every game: Floor, Gear, Space! First, scan the Floor for water spills, stray pencils, or loose cords. Second, check the Gear for sharp cracks, splinters, or torn straps. Third, check the Space so paths are clear. If anything looks unsafe, freeze play and use your agreed hand raise, picture alert card, or AAC 'Safety help please' message to bring an adult over. Watch and listen; tap, point, or say one word when ready.",
-    "Use our three-spot safety scan before every game: Floor, Gear, Space! First, scan the Floor for water spills, stray pencils, or loose cords. Second, check the Gear for sharp cracks, splinters, or torn straps. Third, check the Space so paths are clear. If anything looks unsafe, freeze play and use your agreed hand raise, picture alert card, or AAC 'Safety help please' message to bring an adult over. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner mirroring the board while reading aloud one step at a time; no response required yet. Say: Use our three-spot safety scan before every game: Floor, Gear, Space! First, scan the Floor for water spills, stray pencils, or loose cords. Second, check the Gear for sharp cracks, splinters, or torn straps. Third, check the Space so paths are clear. If anything looks unsafe, freeze play and use your agreed hand raise, picture alert card, or AAC 'Safety help please' message to bring an adult over.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-check-report-hazards-transfer", title: "Find and report a problem before play: arriving at a neighborhood playground",
     skillId: S_aivoPhysicalEducation2CheckReportHazards, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -363,10 +320,8 @@ const activities: Activity[] = [
   }, [
     "At the park with her grandpa, Sofia notices a broken wooden slat on the bridge near the slide. What shows her hazard-reporting habit outside school? Take your time; one step at a time with read-aloud available.",
     "At the park with her grandpa, Sofia notices a broken wooden slat on the bridge near the slide. What shows her hazard-reporting habit outside school? Point, tap, or say one word to answer.",
-    "At the park with her grandpa, Sofia notices a broken wooden slat on the bridge near the slide. What shows her hazard-reporting habit outside school? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner on the table, at the park with her grandpa, Sofia notices a broken wooden slat on the bridge near the slide. What shows her hazard-reporting habit outside school? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-check-report-hazards-show", title: "Find and report a problem before play: show what you know",
     skillId: S_aivoPhysicalEducation2CheckReportHazards, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-check-report-hazards","rubric-cards","help-cards"],
@@ -377,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "In a staged safety check of the gym corner, you see a loose jump rope tangled across the walking ramp and a cracked plastic paddle. Which action shows complete hazard reporting? Take your time; one step at a time with read-aloud available.",
     "In a staged safety check of the gym corner, you see a loose jump rope tangled across the walking ramp and a cracked plastic paddle. Which action shows complete hazard reporting? Point, tap, or say one word to answer.",
-    "In a staged safety check of the gym corner, you see a loose jump rope tangled across the walking ramp and a cracked plastic paddle. Which action shows complete hazard reporting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner on the table, in a staged safety check of the gym corner, you see a loose jump rope tangled across the walking ramp and a cracked plastic paddle. Which action shows complete hazard reporting? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-combine-concept-sequence-instruction", title: "Build a movement plan from three cards: watch and learn",
     skillId: S_aivoPhysicalEducation2CombineConceptSequence, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-combine-concept-sequence","steps"],
@@ -388,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "Movement planners combine three building blocks into one fun travel sequence: a direction (forward or sideways), a level (low, medium, or high), and a pathway (straight, curved, or zigzag). First, arrange one card from each deck onto your three-slot plan board. Then follow your own card plan across the gym—walking, wheeling, or guiding a tabletop figure—showing all three choices together! One step at a time: we look at one example first, then review the key idea together.",
     "Movement planners combine three building blocks into one fun travel sequence: a direction (forward or sideways), a level (low, medium, or high), and a pathway (straight, curved, or zigzag). First, arrange one card from each deck onto your three-slot plan board. Then follow your own card plan across the gym—walking, wheeling, or guiding a tabletop figure—showing all three choices together! Watch and listen; tap, point, or say one word when ready.",
-    "Movement planners combine three building blocks into one fun travel sequence: a direction (forward or sideways), a level (low, medium, or high), and a pathway (straight, curved, or zigzag). First, arrange one card from each deck onto your three-slot plan board. Then follow your own card plan across the gym—walking, wheeling, or guiding a tabletop figure—showing all three choices together! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three decks of movement-concept cards (Direction, Level, Pathway), a three-slot plan board, and floor cones mirroring the board while reading aloud one step at a time; no response required yet. Say: Movement planners combine three building blocks into one fun travel sequence: a direction (forward or sideways), a level (low, medium, or high), and a pathway (straight, curved, or zigzag). First, arrange one card from each deck onto your three-slot plan board. Then follow your own card plan across the gym—walking, wheeling, or guiding a tabletop figure—showing all three choices together!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-combine-concept-sequence-guided", title: "Build a movement plan from three cards: try it together",
     skillId: S_aivoPhysicalEducation2CombineConceptSequence, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-combine-concept-sequence","steps"],
@@ -400,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "Zoe places three cards on her plan board: Forward (direction), High (level), and Straight (pathway). How can Zoe travel to match all three cards at once? Take your time; one step at a time with read-aloud available.",
     "Zoe places three cards on her plan board: Forward (direction), High (level), and Straight (pathway). How can Zoe travel to match all three cards at once? Point, tap, or say one word to answer.",
-    "Zoe places three cards on her plan board: Forward (direction), High (level), and Straight (pathway). How can Zoe travel to match all three cards at once? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three decks of movement-concept cards (Direction, Level, Pathway), a three-slot plan board, and floor cones on the table, zoe places three cards on her plan board: Forward (direction), High (level), and Straight (pathway). How can Zoe travel to match all three cards at once? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-combine-concept-sequence-independent", title: "Build a movement plan from three cards: your turn",
     skillId: S_aivoPhysicalEducation2CombineConceptSequence, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-combine-concept-sequence"],
@@ -413,10 +362,8 @@ const activities: Activity[] = [
   }, [
     "Mateo picks Sideways, Low, and Curved on his plan board. Which card did he forget if he travels sideways in a low crouch along a straight tape line? Take your time; one step at a time with read-aloud available.",
     "Mateo picks Sideways, Low, and Curved on his plan board. Which card did he forget if he travels sideways in a low crouch along a straight tape line? Point, tap, or say one word to answer.",
-    "Mateo picks Sideways, Low, and Curved on his plan board. Which card did he forget if he travels sideways in a low crouch along a straight tape line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three decks of movement-concept cards (Direction, Level, Pathway), a three-slot plan board, and floor cones on the table, mateo picks Sideways, Low, and Curved on his plan board. Which card did he forget if he travels sideways in a low crouch along a straight tape line? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-combine-concept-sequence-match", title: "Build a movement plan from three cards: sort and match",
     skillId: S_aivoPhysicalEducation2CombineConceptSequence, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-combine-concept-sequence"],
@@ -431,10 +378,8 @@ const activities: Activity[] = [
   }, [
     "Sort each movement card into its correct planning category: Direction, Level, or Pathway. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each movement card into its correct planning category: Direction, Level, or Pathway. Point, tap, or slide each card to its partner.",
-    "Sort each movement card into its correct planning category: Direction, Level, or Pathway. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three decks of movement-concept cards (Direction, Level, Pathway), a three-slot plan board, and floor cones on the table, sort each movement card into its correct planning category: Direction, Level, or Pathway. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-combine-concept-sequence-check", title: "Build a movement plan from three cards: quick check",
     skillId: S_aivoPhysicalEducation2CombineConceptSequence, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-combine-concept-sequence","rubric-cards"],
@@ -444,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "Why do we lay out all three concept cards on the plan board before starting across the gym? Take your time; one step at a time with read-aloud available.",
     "Why do we lay out all three concept cards on the plan board before starting across the gym? Point, tap, or say one word to answer.",
-    "Why do we lay out all three concept cards on the plan board before starting across the gym? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three decks of movement-concept cards (Direction, Level, Pathway), a three-slot plan board, and floor cones on the table, why do we lay out all three concept cards on the plan board before starting across the gym? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-combine-concept-sequence-reteach", title: "Build a movement plan from three cards: another way in",
     skillId: S_aivoPhysicalEducation2CombineConceptSequence, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-combine-concept-sequence","steps"],
@@ -455,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Build your plan one color at a time! Put a blue Direction card in slot one (like Forward). Put a green Level card in slot two (like Medium chest-level arms or Low tuck). Put an orange Pathway card in slot three (like Curved around two cones). Say or tap all three words aloud, trace the route with your finger on the board, and then travel your own custom plan! One step at a time: we look at one example first, then review the key idea together.",
     "Build your plan one color at a time! Put a blue Direction card in slot one (like Forward). Put a green Level card in slot two (like Medium chest-level arms or Low tuck). Put an orange Pathway card in slot three (like Curved around two cones). Say or tap all three words aloud, trace the route with your finger on the board, and then travel your own custom plan! Watch and listen; tap, point, or say one word when ready.",
-    "Build your plan one color at a time! Put a blue Direction card in slot one (like Forward). Put a green Level card in slot two (like Medium chest-level arms or Low tuck). Put an orange Pathway card in slot three (like Curved around two cones). Say or tap all three words aloud, trace the route with your finger on the board, and then travel your own custom plan! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three decks of movement-concept cards (Direction, Level, Pathway), a three-slot plan board, and floor cones mirroring the board while reading aloud one step at a time; no response required yet. Say: Build your plan one color at a time! Put a blue Direction card in slot one (like Forward). Put a green Level card in slot two (like Medium chest-level arms or Low tuck). Put an orange Pathway card in slot three (like Curved around two cones). Say or tap all three words aloud, trace the route with your finger on the board, and then travel your own custom plan!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-combine-concept-sequence-transfer", title: "Build a movement plan from three cards: designing a backyard obstacle path",
     skillId: S_aivoPhysicalEducation2CombineConceptSequence, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -469,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "At home, Benji builds a chalk path for his younger cousin using cones and ribbons. He draws a wavy chalk line under a low ribbon arch going forward. Which three movement concepts did he combine? Take your time; one step at a time with read-aloud available.",
     "At home, Benji builds a chalk path for his younger cousin using cones and ribbons. He draws a wavy chalk line under a low ribbon arch going forward. Which three movement concepts did he combine? Point, tap, or say one word to answer.",
-    "At home, Benji builds a chalk path for his younger cousin using cones and ribbons. He draws a wavy chalk line under a low ribbon arch going forward. Which three movement concepts did he combine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three decks of movement-concept cards (Direction, Level, Pathway), a three-slot plan board, and floor cones on the table, at home, Benji builds a chalk path for his younger cousin using cones and ribbons. He draws a wavy chalk line under a low ribbon arch going forward. Which three movement concepts did he combine? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-combine-concept-sequence-show", title: "Build a movement plan from three cards: show what you know",
     skillId: S_aivoPhysicalEducation2CombineConceptSequence, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-combine-concept-sequence","rubric-cards","help-cards"],
@@ -483,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "You have three decks—Direction, Level, and Pathway—and an empty three-slot plan board. What shows complete mastery of planning a combined sequence? Take your time; one step at a time with read-aloud available.",
     "You have three decks—Direction, Level, and Pathway—and an empty three-slot plan board. What shows complete mastery of planning a combined sequence? Point, tap, or say one word to answer.",
-    "You have three decks—Direction, Level, and Pathway—and an empty three-slot plan board. What shows complete mastery of planning a combined sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three decks of movement-concept cards (Direction, Level, Pathway), a three-slot plan board, and floor cones on the table, you have three decks—Direction, Level, and Pathway—and an empty three-slot plan board. What shows complete mastery of planning a combined sequence? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-dribble-in-place-instruction", title: "Keep five bounces near one spot: watch and learn",
     skillId: S_aivoPhysicalEducation2DribbleInPlace, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-dribble-in-place","steps"],
@@ -494,10 +431,8 @@ const activities: Activity[] = [
   }, [
     "Dribbling in place means pushing a ball smoothly toward one floor spot so it bounces right back to your waiting hand five times in a row. Use your soft finger pads—not a noisy flat slap—and push the ball straight down beside your hip or wheelchair wheel at a calm pace you choose. Keeping your eyes glancing softly at the spot helps all five bounces stay right near your marker. One step at a time: we look at one example first, then review the key idea together.",
     "Dribbling in place means pushing a ball smoothly toward one floor spot so it bounces right back to your waiting hand five times in a row. Use your soft finger pads—not a noisy flat slap—and push the ball straight down beside your hip or wheelchair wheel at a calm pace you choose. Keeping your eyes glancing softly at the spot helps all five bounces stay right near your marker. Watch and listen; tap, point, or say one word when ready.",
-    "Dribbling in place means pushing a ball smoothly toward one floor spot so it bounces right back to your waiting hand five times in a row. Use your soft finger pads—not a noisy flat slap—and push the ball straight down beside your hip or wheelchair wheel at a calm pace you choose. Keeping your eyes glancing softly at the spot helps all five bounces stay right near your marker. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real bouncy playground balls, flat floor marker spots, an adapted bounce tether or seated lap-side spot, and finger-pad cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Dribbling in place means pushing a ball smoothly toward one floor spot so it bounces right back to your waiting hand five times in a row. Use your soft finger pads—not a noisy flat slap—and push the ball straight down beside your hip or wheelchair wheel at a calm pace you choose. Keeping your eyes glancing softly at the spot helps all five bounces stay right near your marker.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-dribble-in-place-guided", title: "Keep five bounces near one spot: try it together",
     skillId: S_aivoPhysicalEducation2DribbleInPlace, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-dribble-in-place","steps"],
@@ -506,10 +441,8 @@ const activities: Activity[] = [
   }, [
     "Carlos wants his playground ball to bounce smoothly up and down near his yellow floor spot. Which hand touch gives the best bounce control? Take your time; one step at a time with read-aloud available.",
     "Carlos wants his playground ball to bounce smoothly up and down near his yellow floor spot. Which hand touch gives the best bounce control? Point, tap, or say one word to answer.",
-    "Carlos wants his playground ball to bounce smoothly up and down near his yellow floor spot. Which hand touch gives the best bounce control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real bouncy playground balls, flat floor marker spots, an adapted bounce tether or seated lap-side spot, and finger-pad cards on the table, carlos wants his playground ball to bounce smoothly up and down near his yellow floor spot. Which hand touch gives the best bounce control? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-dribble-in-place-independent", title: "Keep five bounces near one spot: your turn",
     skillId: S_aivoPhysicalEducation2DribbleInPlace, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-dribble-in-place"],
@@ -519,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "After two smooth bounces near her side spot, Tessa pushes the third bounce at a slant and the ball rolls away. What helps her keep five bounces near one spot? Take your time; one step at a time with read-aloud available.",
     "After two smooth bounces near her side spot, Tessa pushes the third bounce at a slant and the ball rolls away. What helps her keep five bounces near one spot? Point, tap, or say one word to answer.",
-    "After two smooth bounces near her side spot, Tessa pushes the third bounce at a slant and the ball rolls away. What helps her keep five bounces near one spot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real bouncy playground balls, flat floor marker spots, an adapted bounce tether or seated lap-side spot, and finger-pad cards on the table, after two smooth bounces near her side spot, Tessa pushes the third bounce at a slant and the ball rolls away. What helps her keep five bounces near one spot? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-dribble-in-place-match", title: "Keep five bounces near one spot: sort and match",
     skillId: S_aivoPhysicalEducation2DribbleInPlace, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-dribble-in-place"],
@@ -537,10 +468,8 @@ const activities: Activity[] = [
   }, [
     "Sort each dribbling habit into Stays Near the Spot or Sends the Ball Away. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each dribbling habit into Stays Near the Spot or Sends the Ball Away. Point, tap, or slide each card to its partner.",
-    "Sort each dribbling habit into Stays Near the Spot or Sends the Ball Away. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real bouncy playground balls, flat floor marker spots, an adapted bounce tether or seated lap-side spot, and finger-pad cards on the table, sort each dribbling habit into Stays Near the Spot or Sends the Ball Away. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-dribble-in-place-check", title: "Keep five bounces near one spot: quick check",
     skillId: S_aivoPhysicalEducation2DribbleInPlace, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-dribble-in-place","rubric-cards"],
@@ -550,10 +479,8 @@ const activities: Activity[] = [
   }, [
     "Omar sits in his chair with a marker disc taped beside his right wheel and completes five connected bounces at a comfortable pace. How does he check his work afterward? Take your time; one step at a time with read-aloud available.",
     "Omar sits in his chair with a marker disc taped beside his right wheel and completes five connected bounces at a comfortable pace. How does he check his work afterward? Point, tap, or say one word to answer.",
-    "Omar sits in his chair with a marker disc taped beside his right wheel and completes five connected bounces at a comfortable pace. How does he check his work afterward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real bouncy playground balls, flat floor marker spots, an adapted bounce tether or seated lap-side spot, and finger-pad cards on the table, omar sits in his chair with a marker disc taped beside his right wheel and completes five connected bounces at a comfortable pace. How does he check his work afterward? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-dribble-in-place-reteach", title: "Keep five bounces near one spot: another way in",
     skillId: S_aivoPhysicalEducation2DribbleInPlace, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-dribble-in-place","steps"],
@@ -561,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "Let us shrink the goal first: start with just one push-and-catch right on top of the floor disc, using spread finger pads. Feel the ball return softly like a yo-yo! Next, connect two bounces, then three, then five calm bounces in a row—whether standing or seated beside your marker—checking that every single touch lands close to your spot. One step at a time: we look at one example first, then review the key idea together.",
     "Let us shrink the goal first: start with just one push-and-catch right on top of the floor disc, using spread finger pads. Feel the ball return softly like a yo-yo! Next, connect two bounces, then three, then five calm bounces in a row—whether standing or seated beside your marker—checking that every single touch lands close to your spot. Watch and listen; tap, point, or say one word when ready.",
-    "Let us shrink the goal first: start with just one push-and-catch right on top of the floor disc, using spread finger pads. Feel the ball return softly like a yo-yo! Next, connect two bounces, then three, then five calm bounces in a row—whether standing or seated beside your marker—checking that every single touch lands close to your spot. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real bouncy playground balls, flat floor marker spots, an adapted bounce tether or seated lap-side spot, and finger-pad cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let us shrink the goal first: start with just one push-and-catch right on top of the floor disc, using spread finger pads. Feel the ball return softly like a yo-yo! Next, connect two bounces, then three, then five calm bounces in a row—whether standing or seated beside your marker—checking that every single touch lands close to your spot.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-dribble-in-place-transfer", title: "Keep five bounces near one spot: on a driveway basketball court",
     skillId: S_aivoPhysicalEducation2DribbleInPlace, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -575,10 +500,8 @@ const activities: Activity[] = [
   }, [
     "On a calm afternoon outside, Mia practices bouncing a junior basketball next to a chalk circle on the sidewalk. Which habit keeps her ball inside the chalk circle? Take your time; one step at a time with read-aloud available.",
     "On a calm afternoon outside, Mia practices bouncing a junior basketball next to a chalk circle on the sidewalk. Which habit keeps her ball inside the chalk circle? Point, tap, or say one word to answer.",
-    "On a calm afternoon outside, Mia practices bouncing a junior basketball next to a chalk circle on the sidewalk. Which habit keeps her ball inside the chalk circle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real bouncy playground balls, flat floor marker spots, an adapted bounce tether or seated lap-side spot, and finger-pad cards on the table, on a calm afternoon outside, Mia practices bouncing a junior basketball next to a chalk circle on the sidewalk. Which habit keeps her ball inside the chalk circle? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-dribble-in-place-show", title: "Keep five bounces near one spot: show what you know",
     skillId: S_aivoPhysicalEducation2DribbleInPlace, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-dribble-in-place","rubric-cards","help-cards"],
@@ -589,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "At your marked gym spot, you prepare for five connected one-hand or adapted bounces. Which performance shows steady in-place control? Take your time; one step at a time with read-aloud available.",
     "At your marked gym spot, you prepare for five connected one-hand or adapted bounces. Which performance shows steady in-place control? Point, tap, or say one word to answer.",
-    "At your marked gym spot, you prepare for five connected one-hand or adapted bounces. Which performance shows steady in-place control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real bouncy playground balls, flat floor marker spots, an adapted bounce tether or seated lap-side spot, and finger-pad cards on the table, at your marked gym spot, you prepare for five connected one-hand or adapted bounces. Which performance shows steady in-place control? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-friendly-game-ending-instruction", title: "Choose a friendly sign at the end: watch and learn",
     skillId: S_aivoPhysicalEducation2FriendlyGameEnding, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-friendly-game-ending","steps"],
@@ -600,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Every active game comes to an end—sometimes your team scores more points, sometimes the other team scores more, and sometimes it is a tie. A friendly ending routine shows respect to everyone who played, no matter what the score was! You can pick a contact-free wave, a gentle high-five if both people want one, a sign, or an AAC 'Good game!' message so everyone leaves feeling included. One step at a time: we look at one example first, then review the key idea together.",
     "Every active game comes to an end—sometimes your team scores more points, sometimes the other team scores more, and sometimes it is a tie. A friendly ending routine shows respect to everyone who played, no matter what the score was! You can pick a contact-free wave, a gentle high-five if both people want one, a sign, or an AAC 'Good game!' message so everyone leaves feeling included. Watch and listen; tap, point, or say one word when ready.",
-    "Every active game comes to an end—sometimes your team scores more points, sometimes the other team scores more, and sometimes it is a tie. A friendly ending routine shows respect to everyone who played, no matter what the score was! You can pick a contact-free wave, a gentle high-five if both people want one, a sign, or an AAC 'Good game!' message so everyone leaves feeling included. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real friendly-ending choice cards (wave, air high-five, ASL thank-you sign, AAC good-game button) and two-outcome story cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Every active game comes to an end—sometimes your team scores more points, sometimes the other team scores more, and sometimes it is a tie. A friendly ending routine shows respect to everyone who played, no matter what the score was! You can pick a contact-free wave, a gentle high-five if both people want one, a sign, or an AAC 'Good game!' message so everyone leaves feeling included.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-friendly-game-ending-guided", title: "Choose a friendly sign at the end: try it together",
     skillId: S_aivoPhysicalEducation2FriendlyGameEnding, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-friendly-game-ending","steps"],
@@ -612,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Elena's team finishes second in a beanbag relay. She feels a tiny pinch of disappointment, takes one deep breath, and wants to close the game respectfully. Which ending choice fits best? Take your time; one step at a time with read-aloud available.",
     "Elena's team finishes second in a beanbag relay. She feels a tiny pinch of disappointment, takes one deep breath, and wants to close the game respectfully. Which ending choice fits best? Point, tap, or say one word to answer.",
-    "Elena's team finishes second in a beanbag relay. She feels a tiny pinch of disappointment, takes one deep breath, and wants to close the game respectfully. Which ending choice fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real friendly-ending choice cards (wave, air high-five, ASL thank-you sign, AAC good-game button) and two-outcome story cards on the table, elena's team finishes second in a beanbag relay. She feels a tiny pinch of disappointment, takes one deep breath, and wants to close the game respectfully. Which ending choice fits best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-friendly-game-ending-independent", title: "Choose a friendly sign at the end: your turn",
     skillId: S_aivoPhysicalEducation2FriendlyGameEnding, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-friendly-game-ending"],
@@ -625,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "Marcus's team wins a friendly parachute bounce game. His opponent prefers no physical touch. Which friendly ending respects his opponent's space? Take your time; one step at a time with read-aloud available.",
     "Marcus's team wins a friendly parachute bounce game. His opponent prefers no physical touch. Which friendly ending respects his opponent's space? Point, tap, or say one word to answer.",
-    "Marcus's team wins a friendly parachute bounce game. His opponent prefers no physical touch. Which friendly ending respects his opponent's space? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real friendly-ending choice cards (wave, air high-five, ASL thank-you sign, AAC good-game button) and two-outcome story cards on the table, marcus's team wins a friendly parachute bounce game. His opponent prefers no physical touch. Which friendly ending respects his opponent's space? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-friendly-game-ending-match", title: "Choose a friendly sign at the end: sort and match",
     skillId: S_aivoPhysicalEducation2FriendlyGameEnding, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-friendly-game-ending"],
@@ -643,10 +558,8 @@ const activities: Activity[] = [
   }, [
     "Sort each post-game action into Friendly Ending Routine or Unfriendly Habit. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each post-game action into Friendly Ending Routine or Unfriendly Habit. Point, tap, or slide each card to its partner.",
-    "Sort each post-game action into Friendly Ending Routine or Unfriendly Habit. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real friendly-ending choice cards (wave, air high-five, ASL thank-you sign, AAC good-game button) and two-outcome story cards on the table, sort each post-game action into Friendly Ending Routine or Unfriendly Habit. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-friendly-game-ending-check", title: "Choose a friendly sign at the end: quick check",
     skillId: S_aivoPhysicalEducation2FriendlyGameEnding, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-friendly-game-ending","rubric-cards"],
@@ -656,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "When should we use our friendly game-ending wave, sign, or message? Take your time; one step at a time with read-aloud available.",
     "When should we use our friendly game-ending wave, sign, or message? Point, tap, or say one word to answer.",
-    "When should we use our friendly game-ending wave, sign, or message? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real friendly-ending choice cards (wave, air high-five, ASL thank-you sign, AAC good-game button) and two-outcome story cards on the table, when should we use our friendly game-ending wave, sign, or message? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-friendly-game-ending-reteach", title: "Choose a friendly sign at the end: another way in",
     skillId: S_aivoPhysicalEducation2FriendlyGameEnding, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-friendly-game-ending","steps"],
@@ -667,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "Pick your favorite friendly closer right now from our picture strip: a cheerful wave, a two-finger peace sign, a gentle elbow bump (if both agree), or a recorded AAC 'Good game!' button. Practice using that exact same friendly ending twice—once after pretending your team won, and once after pretending the other team won. Both outcomes finish with kindness! One step at a time: we look at one example first, then review the key idea together.",
     "Pick your favorite friendly closer right now from our picture strip: a cheerful wave, a two-finger peace sign, a gentle elbow bump (if both agree), or a recorded AAC 'Good game!' button. Practice using that exact same friendly ending twice—once after pretending your team won, and once after pretending the other team won. Both outcomes finish with kindness! Watch and listen; tap, point, or say one word when ready.",
-    "Pick your favorite friendly closer right now from our picture strip: a cheerful wave, a two-finger peace sign, a gentle elbow bump (if both agree), or a recorded AAC 'Good game!' button. Practice using that exact same friendly ending twice—once after pretending your team won, and once after pretending the other team won. Both outcomes finish with kindness! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real friendly-ending choice cards (wave, air high-five, ASL thank-you sign, AAC good-game button) and two-outcome story cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Pick your favorite friendly closer right now from our picture strip: a cheerful wave, a two-finger peace sign, a gentle elbow bump (if both agree), or a recorded AAC 'Good game!' button. Practice using that exact same friendly ending twice—once after pretending your team won, and once after pretending the other team won. Both outcomes finish with kindness!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-friendly-game-ending-transfer", title: "Choose a friendly sign at the end: playing a board game indoors",
     skillId: S_aivoPhysicalEducation2FriendlyGameEnding, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -681,10 +590,8 @@ const activities: Activity[] = [
   }, [
     "During rainy-day indoor recess, Leo loses a round of Connect Four to his classmate Maya. How does Leo bring his PE game-ending skill to the table? Take your time; one step at a time with read-aloud available.",
     "During rainy-day indoor recess, Leo loses a round of Connect Four to his classmate Maya. How does Leo bring his PE game-ending skill to the table? Point, tap, or say one word to answer.",
-    "During rainy-day indoor recess, Leo loses a round of Connect Four to his classmate Maya. How does Leo bring his PE game-ending skill to the table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real friendly-ending choice cards (wave, air high-five, ASL thank-you sign, AAC good-game button) and two-outcome story cards on the table, during rainy-day indoor recess, Leo loses a round of Connect Four to his classmate Maya. How does Leo bring his PE game-ending skill to the table? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-friendly-game-ending-show", title: "Choose a friendly sign at the end: show what you know",
     skillId: S_aivoPhysicalEducation2FriendlyGameEnding, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-friendly-game-ending","rubric-cards","help-cards"],
@@ -695,10 +602,8 @@ const activities: Activity[] = [
   }, [
     "Your class practices two sample endings: Round 1 you win, and Round 2 your partner wins. What shows consistent respectful sportsmanship across both rounds? Take your time; one step at a time with read-aloud available.",
     "Your class practices two sample endings: Round 1 you win, and Round 2 your partner wins. What shows consistent respectful sportsmanship across both rounds? Point, tap, or say one word to answer.",
-    "Your class practices two sample endings: Round 1 you win, and Round 2 your partner wins. What shows consistent respectful sportsmanship across both rounds? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real friendly-ending choice cards (wave, air high-five, ASL thank-you sign, AAC good-game button) and two-outcome story cards on the table, your class practices two sample endings: Round 1 you win, and Round 2 your partner wins. What shows consistent respectful sportsmanship across both rounds? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-mirror-match-partner-instruction", title: "Move like a mirror: watch and learn",
     skillId: S_aivoPhysicalEducation2MirrorMatchPartner, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-mirror-match-partner","steps"],
@@ -706,10 +611,8 @@ const activities: Activity[] = [
   }, [
     "Moving like a mirror with a partner is a calm teamwork game where one partner leads slow, clear moves and the other partner copies the exact level and rhythm right across from them. You can mirror standing up or seated face-to-face—lifting arms high, dipping hands low, or drawing slow rainbow arcs in time together. When you finish two smooth moves, use your wave, sign, or swap card so both partners get a turn to lead! One step at a time: we look at one example first, then review the key idea together.",
     "Moving like a mirror with a partner is a calm teamwork game where one partner leads slow, clear moves and the other partner copies the exact level and rhythm right across from them. You can mirror standing up or seated face-to-face—lifting arms high, dipping hands low, or drawing slow rainbow arcs in time together. When you finish two smooth moves, use your wave, sign, or swap card so both partners get a turn to lead! Watch and listen; tap, point, or say one word when ready.",
-    "Moving like a mirror with a partner is a calm teamwork game where one partner leads slow, clear moves and the other partner copies the exact level and rhythm right across from them. You can mirror standing up or seated face-to-face—lifting arms high, dipping hands low, or drawing slow rainbow arcs in time together. When you finish two smooth moves, use your wave, sign, or swap card so both partners get a turn to lead! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real partner mirror mats, Leader and Mirror role lanyards, slow-tempo cue cards, and swap-roles signal cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Moving like a mirror with a partner is a calm teamwork game where one partner leads slow, clear moves and the other partner copies the exact level and rhythm right across from them. You can mirror standing up or seated face-to-face—lifting arms high, dipping hands low, or drawing slow rainbow arcs in time together. When you finish two smooth moves, use your wave, sign, or swap card so both partners get a turn to lead!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-mirror-match-partner-guided", title: "Move like a mirror: try it together",
     skillId: S_aivoPhysicalEducation2MirrorMatchPartner, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-mirror-match-partner","steps"],
@@ -718,10 +621,8 @@ const activities: Activity[] = [
   }, [
     "Maya wears the Leader lanyard and slowly raises both hands high like tall tree branches. How should her partner Leo respond as the Mirror? Take your time; one step at a time with read-aloud available.",
     "Maya wears the Leader lanyard and slowly raises both hands high like tall tree branches. How should her partner Leo respond as the Mirror? Point, tap, or say one word to answer.",
-    "Maya wears the Leader lanyard and slowly raises both hands high like tall tree branches. How should her partner Leo respond as the Mirror? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real partner mirror mats, Leader and Mirror role lanyards, slow-tempo cue cards, and swap-roles signal cards on the table, maya wears the Leader lanyard and slowly raises both hands high like tall tree branches. How should her partner Leo respond as the Mirror? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-mirror-match-partner-independent", title: "Move like a mirror: your turn",
     skillId: S_aivoPhysicalEducation2MirrorMatchPartner, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-mirror-match-partner"],
@@ -731,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "During seated mirror play, Priya is the Leader and wants her partner to stay smoothly in time with her. What makes a great Leader move? Take your time; one step at a time with read-aloud available.",
     "During seated mirror play, Priya is the Leader and wants her partner to stay smoothly in time with her. What makes a great Leader move? Point, tap, or say one word to answer.",
-    "During seated mirror play, Priya is the Leader and wants her partner to stay smoothly in time with her. What makes a great Leader move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real partner mirror mats, Leader and Mirror role lanyards, slow-tempo cue cards, and swap-roles signal cards on the table, during seated mirror play, Priya is the Leader and wants her partner to stay smoothly in time with her. What makes a great Leader move? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-mirror-match-partner-match", title: "Move like a mirror: sort and match",
     skillId: S_aivoPhysicalEducation2MirrorMatchPartner, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-mirror-match-partner"],
@@ -749,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "Match each partner mirror action to the role or transition it shows. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each partner mirror action to the role or transition it shows. Point, tap, or slide each card to its partner.",
-    "Match each partner mirror action to the role or transition it shows. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real partner mirror mats, Leader and Mirror role lanyards, slow-tempo cue cards, and swap-roles signal cards on the table, match each partner mirror action to the role or transition it shows. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-mirror-match-partner-check", title: "Move like a mirror: quick check",
     skillId: S_aivoPhysicalEducation2MirrorMatchPartner, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-mirror-match-partner","rubric-cards"],
@@ -762,10 +659,8 @@ const activities: Activity[] = [
   }, [
     "Carlos and Avery finish mirroring a two-move sequence (high sun stretch, then low sea wave). What friendly step comes next? Take your time; one step at a time with read-aloud available.",
     "Carlos and Avery finish mirroring a two-move sequence (high sun stretch, then low sea wave). What friendly step comes next? Point, tap, or say one word to answer.",
-    "Carlos and Avery finish mirroring a two-move sequence (high sun stretch, then low sea wave). What friendly step comes next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real partner mirror mats, Leader and Mirror role lanyards, slow-tempo cue cards, and swap-roles signal cards on the table, carlos and Avery finish mirroring a two-move sequence (high sun stretch, then low sea wave). What friendly step comes next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-mirror-match-partner-reteach", title: "Move like a mirror: another way in",
     skillId: S_aivoPhysicalEducation2MirrorMatchPartner, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-mirror-match-partner","steps"],
@@ -773,10 +668,8 @@ const activities: Activity[] = [
   }, [
     "Pretend an invisible glass window stands right between you and your partner—seated or standing, knee-to-knee distance with safe space. Leader makes just two slow moves, like holding hands medium-wide like a tray and then reaching low toward the knees. Mirror watches (or follows a gentle agreed hand-guide cue) to match the same level and timing. Then trade lanyards so everyone shines as Leader and Mirror! One step at a time: we look at one example first, then review the key idea together.",
     "Pretend an invisible glass window stands right between you and your partner—seated or standing, knee-to-knee distance with safe space. Leader makes just two slow moves, like holding hands medium-wide like a tray and then reaching low toward the knees. Mirror watches (or follows a gentle agreed hand-guide cue) to match the same level and timing. Then trade lanyards so everyone shines as Leader and Mirror! Watch and listen; tap, point, or say one word when ready.",
-    "Pretend an invisible glass window stands right between you and your partner—seated or standing, knee-to-knee distance with safe space. Leader makes just two slow moves, like holding hands medium-wide like a tray and then reaching low toward the knees. Mirror watches (or follows a gentle agreed hand-guide cue) to match the same level and timing. Then trade lanyards so everyone shines as Leader and Mirror! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real partner mirror mats, Leader and Mirror role lanyards, slow-tempo cue cards, and swap-roles signal cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Pretend an invisible glass window stands right between you and your partner—seated or standing, knee-to-knee distance with safe space. Leader makes just two slow moves, like holding hands medium-wide like a tray and then reaching low toward the knees. Mirror watches (or follows a gentle agreed hand-guide cue) to match the same level and timing. Then trade lanyards so everyone shines as Leader and Mirror!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-mirror-match-partner-transfer", title: "Move like a mirror: warming up with a dance buddy",
     skillId: S_aivoPhysicalEducation2MirrorMatchPartner, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -787,10 +680,8 @@ const activities: Activity[] = [
   }, [
     "Before a classroom stretch break, Sofia pairs up with a buddy to lead two quiet shoulder rolls and a tall reach. How does Sofia's buddy mirror well? Take your time; one step at a time with read-aloud available.",
     "Before a classroom stretch break, Sofia pairs up with a buddy to lead two quiet shoulder rolls and a tall reach. How does Sofia's buddy mirror well? Point, tap, or say one word to answer.",
-    "Before a classroom stretch break, Sofia pairs up with a buddy to lead two quiet shoulder rolls and a tall reach. How does Sofia's buddy mirror well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real partner mirror mats, Leader and Mirror role lanyards, slow-tempo cue cards, and swap-roles signal cards on the table, before a classroom stretch break, Sofia pairs up with a buddy to lead two quiet shoulder rolls and a tall reach. How does Sofia's buddy mirror well? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-mirror-match-partner-show", title: "Move like a mirror: show what you know",
     skillId: S_aivoPhysicalEducation2MirrorMatchPartner, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-mirror-match-partner","rubric-cards","help-cards"],
@@ -801,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "In a two-move partner mirror round, your partner holds a medium-level airplane pose and then smoothly lowers to a low tuck. Which response shows skilled mirroring? Take your time; one step at a time with read-aloud available.",
     "In a two-move partner mirror round, your partner holds a medium-level airplane pose and then smoothly lowers to a low tuck. Which response shows skilled mirroring? Point, tap, or say one word to answer.",
-    "In a two-move partner mirror round, your partner holds a medium-level airplane pose and then smoothly lowers to a low tuck. Which response shows skilled mirroring? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real partner mirror mats, Leader and Mirror role lanyards, slow-tempo cue cards, and swap-roles signal cards on the table, in a two-move partner mirror round, your partner holds a medium-level airplane pose and then smoothly lowers to a low tuck. Which response shows skilled mirroring? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-patterned-travel-beat-instruction", title: "Repeat a travel pattern with a beat: watch and learn",
     skillId: S_aivoPhysicalEducation2PatternedTravelBeat, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-patterned-travel-beat","steps"],
@@ -812,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "A travel pattern repeats the same cozy rhythm over and over while moving along a lane—like step-together-step-together for a gallop, step-hop-step-hop for a skip, or push-glide-push-glide for a patterned wheelchair rhythm. Listening to a woodblock, watching a steady light pulse, or feeling a tactile beat helps us keep our chosen pattern smooth from start to finish. After traveling, we match the pattern we chose to its picture card. One step at a time: we look at one example first, then review the key idea together.",
     "A travel pattern repeats the same cozy rhythm over and over while moving along a lane—like step-together-step-together for a gallop, step-hop-step-hop for a skip, or push-glide-push-glide for a patterned wheelchair rhythm. Listening to a woodblock, watching a steady light pulse, or feeling a tactile beat helps us keep our chosen pattern smooth from start to finish. After traveling, we match the pattern we chose to its picture card. Watch and listen; tap, point, or say one word when ready.",
-    "A travel pattern repeats the same cozy rhythm over and over while moving along a lane—like step-together-step-together for a gallop, step-hop-step-hop for a skip, or push-glide-push-glide for a patterned wheelchair rhythm. Listening to a woodblock, watching a steady light pulse, or feeling a tactile beat helps us keep our chosen pattern smooth from start to finish. After traveling, we match the pattern we chose to its picture card. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pattern cards (gallop, skip, patterned wheel push), a steady woodblock or visual metronome, and floor travel lanes mirroring the board while reading aloud one step at a time; no response required yet. Say: A travel pattern repeats the same cozy rhythm over and over while moving along a lane—like step-together-step-together for a gallop, step-hop-step-hop for a skip, or push-glide-push-glide for a patterned wheelchair rhythm. Listening to a woodblock, watching a steady light pulse, or feeling a tactile beat helps us keep our chosen pattern smooth from start to finish. After traveling, we match the pattern we chose to its picture card.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-patterned-travel-beat-guided", title: "Repeat a travel pattern with a beat: try it together",
     skillId: S_aivoPhysicalEducation2PatternedTravelBeat, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-patterned-travel-beat","steps"],
@@ -824,10 +711,8 @@ const activities: Activity[] = [
   }, [
     "Avery chooses a gallop card where the same front foot always leads—step-together, step-together—along a short lane. What makes a gallop different from a skip? Take your time; one step at a time with read-aloud available.",
     "Avery chooses a gallop card where the same front foot always leads—step-together, step-together—along a short lane. What makes a gallop different from a skip? Point, tap, or say one word to answer.",
-    "Avery chooses a gallop card where the same front foot always leads—step-together, step-together—along a short lane. What makes a gallop different from a skip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pattern cards (gallop, skip, patterned wheel push), a steady woodblock or visual metronome, and floor travel lanes on the table, avery chooses a gallop card where the same front foot always leads—step-together, step-together—along a short lane. What makes a gallop different from a skip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-patterned-travel-beat-independent", title: "Repeat a travel pattern with a beat: your turn",
     skillId: S_aivoPhysicalEducation2PatternedTravelBeat, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-patterned-travel-beat"],
@@ -837,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "Lucas uses a wheelchair and selects the patterned-push card showing push-glide, push-glide to the steady visual beat light. How does he show he is following the pattern? Take your time; one step at a time with read-aloud available.",
     "Lucas uses a wheelchair and selects the patterned-push card showing push-glide, push-glide to the steady visual beat light. How does he show he is following the pattern? Point, tap, or say one word to answer.",
-    "Lucas uses a wheelchair and selects the patterned-push card showing push-glide, push-glide to the steady visual beat light. How does he show he is following the pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pattern cards (gallop, skip, patterned wheel push), a steady woodblock or visual metronome, and floor travel lanes on the table, lucas uses a wheelchair and selects the patterned-push card showing push-glide, push-glide to the steady visual beat light. How does he show he is following the pattern? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-patterned-travel-beat-match", title: "Repeat a travel pattern with a beat: sort and match",
     skillId: S_aivoPhysicalEducation2PatternedTravelBeat, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-patterned-travel-beat"],
@@ -855,10 +738,8 @@ const activities: Activity[] = [
   }, [
     "Match each repeated movement rhythm to the travel pattern card it names. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each repeated movement rhythm to the travel pattern card it names. Point, tap, or slide each card to its partner.",
-    "Match each repeated movement rhythm to the travel pattern card it names. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real pattern cards (gallop, skip, patterned wheel push), a steady woodblock or visual metronome, and floor travel lanes on the table, match each repeated movement rhythm to the travel pattern card it names. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-patterned-travel-beat-check", title: "Repeat a travel pattern with a beat: quick check",
     skillId: S_aivoPhysicalEducation2PatternedTravelBeat, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-patterned-travel-beat","rubric-cards"],
@@ -868,10 +749,8 @@ const activities: Activity[] = [
   }, [
     "After finishing a short lane with a steady step-hop, step-hop rhythm on the woodblock beat, which pattern card should Maya point to? Take your time; one step at a time with read-aloud available.",
     "After finishing a short lane with a steady step-hop, step-hop rhythm on the woodblock beat, which pattern card should Maya point to? Point, tap, or say one word to answer.",
-    "After finishing a short lane with a steady step-hop, step-hop rhythm on the woodblock beat, which pattern card should Maya point to? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pattern cards (gallop, skip, patterned wheel push), a steady woodblock or visual metronome, and floor travel lanes on the table, after finishing a short lane with a steady step-hop, step-hop rhythm on the woodblock beat, which pattern card should Maya point to? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-patterned-travel-beat-reteach", title: "Repeat a travel pattern with a beat: another way in",
     skillId: S_aivoPhysicalEducation2PatternedTravelBeat, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-patterned-travel-beat","steps"],
@@ -879,10 +758,8 @@ const activities: Activity[] = [
   }, [
     "Chant or tap your pattern on your knees first while watching the beat light: step-close, step-close for gallop; step-hop, step-hop for skip; or push-glide, push-glide for patterned wheel travel. Keep your route short and relaxed with plenty of personal space. When you reach the end cone, tap the picture card that matches the exact rhythm your body just repeated! One step at a time: we look at one example first, then review the key idea together.",
     "Chant or tap your pattern on your knees first while watching the beat light: step-close, step-close for gallop; step-hop, step-hop for skip; or push-glide, push-glide for patterned wheel travel. Keep your route short and relaxed with plenty of personal space. When you reach the end cone, tap the picture card that matches the exact rhythm your body just repeated! Watch and listen; tap, point, or say one word when ready.",
-    "Chant or tap your pattern on your knees first while watching the beat light: step-close, step-close for gallop; step-hop, step-hop for skip; or push-glide, push-glide for patterned wheel travel. Keep your route short and relaxed with plenty of personal space. When you reach the end cone, tap the picture card that matches the exact rhythm your body just repeated! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pattern cards (gallop, skip, patterned wheel push), a steady woodblock or visual metronome, and floor travel lanes mirroring the board while reading aloud one step at a time; no response required yet. Say: Chant or tap your pattern on your knees first while watching the beat light: step-close, step-close for gallop; step-hop, step-hop for skip; or push-glide, push-glide for patterned wheel travel. Keep your route short and relaxed with plenty of personal space. When you reach the end cone, tap the picture card that matches the exact rhythm your body just repeated!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-patterned-travel-beat-transfer", title: "Repeat a travel pattern with a beat: dancing at a community celebration",
     skillId: S_aivoPhysicalEducation2PatternedTravelBeat, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -893,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "At a neighborhood music festival, the drummer plays a steady two-beat rhythm while kids parade down a grassy lane. How can Eli join with his travel-pattern skill? Take your time; one step at a time with read-aloud available.",
     "At a neighborhood music festival, the drummer plays a steady two-beat rhythm while kids parade down a grassy lane. How can Eli join with his travel-pattern skill? Point, tap, or say one word to answer.",
-    "At a neighborhood music festival, the drummer plays a steady two-beat rhythm while kids parade down a grassy lane. How can Eli join with his travel-pattern skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pattern cards (gallop, skip, patterned wheel push), a steady woodblock or visual metronome, and floor travel lanes on the table, at a neighborhood music festival, the drummer plays a steady two-beat rhythm while kids parade down a grassy lane. How can Eli join with his travel-pattern skill? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-patterned-travel-beat-show", title: "Repeat a travel pattern with a beat: show what you know",
     skillId: S_aivoPhysicalEducation2PatternedTravelBeat, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-patterned-travel-beat","rubric-cards","help-cards"],
@@ -907,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "Coach Vigor starts a steady woodblock beat along a marked lane and lays out gallop, skip, and patterned-push cards. Which performance shows the skill? Take your time; one step at a time with read-aloud available.",
     "Coach Vigor starts a steady woodblock beat along a marked lane and lays out gallop, skip, and patterned-push cards. Which performance shows the skill? Point, tap, or say one word to answer.",
-    "Coach Vigor starts a steady woodblock beat along a marked lane and lays out gallop, skip, and patterned-push cards. Which performance shows the skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pattern cards (gallop, skip, patterned wheel push), a steady woodblock or visual metronome, and floor travel lanes on the table, coach Vigor starts a steady woodblock beat along a marked lane and lays out gallop, skip, and patterned-push cards. Which performance shows the skill? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-pick-calming-strategy-instruction", title: "Choose a regulation tool for the moment: watch and learn",
     skillId: S_aivoPhysicalEducation2PickCalmingStrategy, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-pick-calming-strategy","steps"],
@@ -918,10 +791,8 @@ const activities: Activity[] = [
   }, [
     "When our minds feel busy or our muscles feel jittery, having two calming choices lets us pick what feels best in the moment. You might trace five slow breaths along your fingers, reach into a gentle seated shoulder stretch, or count quietly to ten in your head. If the first tool does not feel right today, you can always signal stop and try the second tool instead. One step at a time: we look at one example first, then review the key idea together.",
     "When our minds feel busy or our muscles feel jittery, having two calming choices lets us pick what feels best in the moment. You might trace five slow breaths along your fingers, reach into a gentle seated shoulder stretch, or count quietly to ten in your head. If the first tool does not feel right today, you can always signal stop and try the second tool instead. Watch and listen; tap, point, or say one word when ready.",
-    "When our minds feel busy or our muscles feel jittery, having two calming choices lets us pick what feels best in the moment. You might trace five slow breaths along your fingers, reach into a gentle seated shoulder stretch, or count quietly to ten in your head. If the first tool does not feel right today, you can always signal stop and try the second tool instead. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real calming-strategy choice cards (finger breathing, shoulder stretch, quiet counting), a swap-tool card, and a pause card mirroring the board while reading aloud one step at a time; no response required yet. Say: When our minds feel busy or our muscles feel jittery, having two calming choices lets us pick what feels best in the moment. You might trace five slow breaths along your fingers, reach into a gentle seated shoulder stretch, or count quietly to ten in your head. If the first tool does not feel right today, you can always signal stop and try the second tool instead.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-pick-calming-strategy-guided", title: "Choose a regulation tool for the moment: try it together",
     skillId: S_aivoPhysicalEducation2PickCalmingStrategy, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-pick-calming-strategy","steps"],
@@ -930,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "Before a loud school assembly, Hannah looks at two calming cards: finger-trace breathing and gentle arm stretches. She notices her arms feel stiff from sitting. Which strategy fits what her body wants right now? Take your time; one step at a time with read-aloud available.",
     "Before a loud school assembly, Hannah looks at two calming cards: finger-trace breathing and gentle arm stretches. She notices her arms feel stiff from sitting. Which strategy fits what her body wants right now? Point, tap, or say one word to answer.",
-    "Before a loud school assembly, Hannah looks at two calming cards: finger-trace breathing and gentle arm stretches. She notices her arms feel stiff from sitting. Which strategy fits what her body wants right now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real calming-strategy choice cards (finger breathing, shoulder stretch, quiet counting), a swap-tool card, and a pause card on the table, before a loud school assembly, Hannah looks at two calming cards: finger-trace breathing and gentle arm stretches. She notices her arms feel stiff from sitting. Which strategy fits what her body wants right now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-pick-calming-strategy-independent", title: "Choose a regulation tool for the moment: your turn",
     skillId: S_aivoPhysicalEducation2PickCalmingStrategy, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-pick-calming-strategy"],
@@ -943,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Noah starts quiet counting to ten after a bumpy recess game, but notices counting is not helping him settle today. What is a healthy next step? Take your time; one step at a time with read-aloud available.",
     "Noah starts quiet counting to ten after a bumpy recess game, but notices counting is not helping him settle today. What is a healthy next step? Point, tap, or say one word to answer.",
-    "Noah starts quiet counting to ten after a bumpy recess game, but notices counting is not helping him settle today. What is a healthy next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real calming-strategy choice cards (finger breathing, shoulder stretch, quiet counting), a swap-tool card, and a pause card on the table, noah starts quiet counting to ten after a bumpy recess game, but notices counting is not helping him settle today. What is a healthy next step? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-pick-calming-strategy-match", title: "Choose a regulation tool for the moment: sort and match",
     skillId: S_aivoPhysicalEducation2PickCalmingStrategy, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-pick-calming-strategy"],
@@ -961,10 +828,8 @@ const activities: Activity[] = [
   }, [
     "Match each calming strategy card to how a student uses it comfortably. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each calming strategy card to how a student uses it comfortably. Point, tap, or slide each card to its partner.",
-    "Match each calming strategy card to how a student uses it comfortably. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real calming-strategy choice cards (finger breathing, shoulder stretch, quiet counting), a swap-tool card, and a pause card on the table, match each calming strategy card to how a student uses it comfortably. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-pick-calming-strategy-check", title: "Choose a regulation tool for the moment: quick check",
     skillId: S_aivoPhysicalEducation2PickCalmingStrategy, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-pick-calming-strategy","rubric-cards"],
@@ -974,10 +839,8 @@ const activities: Activity[] = [
   }, [
     "Why is it helpful to choose between two calming strategies instead of being told only one tool works for everyone? Take your time; one step at a time with read-aloud available.",
     "Why is it helpful to choose between two calming strategies instead of being told only one tool works for everyone? Point, tap, or say one word to answer.",
-    "Why is it helpful to choose between two calming strategies instead of being told only one tool works for everyone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real calming-strategy choice cards (finger breathing, shoulder stretch, quiet counting), a swap-tool card, and a pause card on the table, why is it helpful to choose between two calming strategies instead of being told only one tool works for everyone? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-pick-calming-strategy-reteach", title: "Choose a regulation tool for the moment: another way in",
     skillId: S_aivoPhysicalEducation2PickCalmingStrategy, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-pick-calming-strategy","steps"],
@@ -985,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "Think of calming strategies like picking a cozy jacket or a soft hat—you choose what fits the weather inside you right now. Hold two picture cards side by side, such as slow belly breaths and a gentle neck-and-arm stretch. Point to the one you want to try first, test it softly for three slow counts, and remember you can always hold up your pause card or switch to the other card anytime. One step at a time: we look at one example first, then review the key idea together.",
     "Think of calming strategies like picking a cozy jacket or a soft hat—you choose what fits the weather inside you right now. Hold two picture cards side by side, such as slow belly breaths and a gentle neck-and-arm stretch. Point to the one you want to try first, test it softly for three slow counts, and remember you can always hold up your pause card or switch to the other card anytime. Watch and listen; tap, point, or say one word when ready.",
-    "Think of calming strategies like picking a cozy jacket or a soft hat—you choose what fits the weather inside you right now. Hold two picture cards side by side, such as slow belly breaths and a gentle neck-and-arm stretch. Point to the one you want to try first, test it softly for three slow counts, and remember you can always hold up your pause card or switch to the other card anytime. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real calming-strategy choice cards (finger breathing, shoulder stretch, quiet counting), a swap-tool card, and a pause card mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of calming strategies like picking a cozy jacket or a soft hat—you choose what fits the weather inside you right now. Hold two picture cards side by side, such as slow belly breaths and a gentle neck-and-arm stretch. Point to the one you want to try first, test it softly for three slow counts, and remember you can always hold up your pause card or switch to the other card anytime.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-pick-calming-strategy-transfer", title: "Choose a regulation tool for the moment: waiting at the dentist office",
     skillId: S_aivoPhysicalEducation2PickCalmingStrategy, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -999,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "In a quiet dentist waiting room, Mia feels butterflies in her stomach while waiting for her name. Which discreet calming choice can she use right in her chair? Take your time; one step at a time with read-aloud available.",
     "In a quiet dentist waiting room, Mia feels butterflies in her stomach while waiting for her name. Which discreet calming choice can she use right in her chair? Point, tap, or say one word to answer.",
-    "In a quiet dentist waiting room, Mia feels butterflies in her stomach while waiting for her name. Which discreet calming choice can she use right in her chair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real calming-strategy choice cards (finger breathing, shoulder stretch, quiet counting), a swap-tool card, and a pause card on the table, in a quiet dentist waiting room, Mia feels butterflies in her stomach while waiting for her name. Which discreet calming choice can she use right in her chair? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-pick-calming-strategy-show", title: "Choose a regulation tool for the moment: show what you know",
     skillId: S_aivoPhysicalEducation2PickCalmingStrategy, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-pick-calming-strategy","rubric-cards","help-cards"],
@@ -1013,10 +872,8 @@ const activities: Activity[] = [
   }, [
     "After a practice cue, your teacher places two strategy cards on your desk: tracing breaths and gentle seated stretches. Which response shows confident tool selection? Take your time; one step at a time with read-aloud available.",
     "After a practice cue, your teacher places two strategy cards on your desk: tracing breaths and gentle seated stretches. Which response shows confident tool selection? Point, tap, or say one word to answer.",
-    "After a practice cue, your teacher places two strategy cards on your desk: tracing breaths and gentle seated stretches. Which response shows confident tool selection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real calming-strategy choice cards (finger breathing, shoulder stretch, quiet counting), a swap-tool card, and a pause card on the table, after a practice cue, your teacher places two strategy cards on your desk: tracing breaths and gentle seated stretches. Which response shows confident tool selection? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-share-partner-task-instruction", title: "Share a job and the equipment: watch and learn",
     skillId: S_aivoPhysicalEducation2SharePartnerTask, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-share-partner-task","steps"],
@@ -1024,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "Cooperative tasks work best when two partners share both the jobs and the equipment so everyone has an important part to play. Using picture role cards or AAC, you and your partner can divide a task cleanly—for example, one partner rolls the foam ball while the other sets up the cones, and then you trade roles halfway through. Sharing roles and gear lets both partners contribute and feel proud of finishing together! One step at a time: we look at one example first, then review the key idea together.",
     "Cooperative tasks work best when two partners share both the jobs and the equipment so everyone has an important part to play. Using picture role cards or AAC, you and your partner can divide a task cleanly—for example, one partner rolls the foam ball while the other sets up the cones, and then you trade roles halfway through. Sharing roles and gear lets both partners contribute and feel proud of finishing together! Watch and listen; tap, point, or say one word when ready.",
-    "Cooperative tasks work best when two partners share both the jobs and the equipment so everyone has an important part to play. Using picture role cards or AAC, you and your partner can divide a task cleanly—for example, one partner rolls the foam ball while the other sets up the cones, and then you trade roles halfway through. Sharing roles and gear lets both partners contribute and feel proud of finishing together! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-job partner role cards (Builder/Helper, Roller/Setter), shared foam blocks or cones, and a switch-roles timer-free cue card mirroring the board while reading aloud one step at a time; no response required yet. Say: Cooperative tasks work best when two partners share both the jobs and the equipment so everyone has an important part to play. Using picture role cards or AAC, you and your partner can divide a task cleanly—for example, one partner rolls the foam ball while the other sets up the cones, and then you trade roles halfway through. Sharing roles and gear lets both partners contribute and feel proud of finishing together!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-share-partner-task-guided", title: "Share a job and the equipment: try it together",
     skillId: S_aivoPhysicalEducation2SharePartnerTask, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-share-partner-task","steps"],
@@ -1036,10 +891,8 @@ const activities: Activity[] = [
   }, [
     "Hannah and Devon are assigned to build a six-cone bridge across the gym together using one shared basket of cones. How should they start using their role cards? Take your time; one step at a time with read-aloud available.",
     "Hannah and Devon are assigned to build a six-cone bridge across the gym together using one shared basket of cones. How should they start using their role cards? Point, tap, or say one word to answer.",
-    "Hannah and Devon are assigned to build a six-cone bridge across the gym together using one shared basket of cones. How should they start using their role cards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-job partner role cards (Builder/Helper, Roller/Setter), shared foam blocks or cones, and a switch-roles timer-free cue card on the table, hannah and Devon are assigned to build a six-cone bridge across the gym together using one shared basket of cones. How should they start using their role cards? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-share-partner-task-independent", title: "Share a job and the equipment: your turn",
     skillId: S_aivoPhysicalEducation2SharePartnerTask, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-share-partner-task"],
@@ -1049,10 +902,8 @@ const activities: Activity[] = [
   }, [
     "Sam and Chloe are sharing one scooter board and one bucket of beanbags to move six bags across a mat. Sam just finished his turn as Mover. What keeps the partner task fair? Take your time; one step at a time with read-aloud available.",
     "Sam and Chloe are sharing one scooter board and one bucket of beanbags to move six bags across a mat. Sam just finished his turn as Mover. What keeps the partner task fair? Point, tap, or say one word to answer.",
-    "Sam and Chloe are sharing one scooter board and one bucket of beanbags to move six bags across a mat. Sam just finished his turn as Mover. What keeps the partner task fair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-job partner role cards (Builder/Helper, Roller/Setter), shared foam blocks or cones, and a switch-roles timer-free cue card on the table, sam and Chloe are sharing one scooter board and one bucket of beanbags to move six bags across a mat. Sam just finished his turn as Mover. What keeps the partner task fair? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-share-partner-task-match", title: "Share a job and the equipment: sort and match",
     skillId: S_aivoPhysicalEducation2SharePartnerTask, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-share-partner-task"],
@@ -1067,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Match each partner action to whether it shows Sharing Roles and Gear or Working Solo. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each partner action to whether it shows Sharing Roles and Gear or Working Solo. Point, tap, or slide each card to its partner.",
-    "Match each partner action to whether it shows Sharing Roles and Gear or Working Solo. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two-job partner role cards (Builder/Helper, Roller/Setter), shared foam blocks or cones, and a switch-roles timer-free cue card on the table, match each partner action to whether it shows Sharing Roles and Gear or Working Solo. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-share-partner-task-check", title: "Share a job and the equipment: quick check",
     skillId: S_aivoPhysicalEducation2SharePartnerTask, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-share-partner-task","rubric-cards"],
@@ -1080,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "What if your assigned partner uses a wheelchair or an AAC device during a cooperative cone-building task? Take your time; one step at a time with read-aloud available.",
     "What if your assigned partner uses a wheelchair or an AAC device during a cooperative cone-building task? Point, tap, or say one word to answer.",
-    "What if your assigned partner uses a wheelchair or an AAC device during a cooperative cone-building task? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-job partner role cards (Builder/Helper, Roller/Setter), shared foam blocks or cones, and a switch-roles timer-free cue card on the table, what if your assigned partner uses a wheelchair or an AAC device during a cooperative cone-building task? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-share-partner-task-reteach", title: "Share a job and the equipment: another way in",
     skillId: S_aivoPhysicalEducation2SharePartnerTask, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-share-partner-task","steps"],
@@ -1091,10 +938,8 @@ const activities: Activity[] = [
   }, [
     "Think of a two-partner task like making a peanut-butter-free sunbutter sandwich: one job holds the plate steady while the other spreads, and then you switch! Lay two role cards on the mat—Job A and Job B—point to who starts with Job A and who starts with Job B, keep the shared equipment between you, and flip the cards halfway so both teammates do every part. One step at a time: we look at one example first, then review the key idea together.",
     "Think of a two-partner task like making a peanut-butter-free sunbutter sandwich: one job holds the plate steady while the other spreads, and then you switch! Lay two role cards on the mat—Job A and Job B—point to who starts with Job A and who starts with Job B, keep the shared equipment between you, and flip the cards halfway so both teammates do every part. Watch and listen; tap, point, or say one word when ready.",
-    "Think of a two-partner task like making a peanut-butter-free sunbutter sandwich: one job holds the plate steady while the other spreads, and then you switch! Lay two role cards on the mat—Job A and Job B—point to who starts with Job A and who starts with Job B, keep the shared equipment between you, and flip the cards halfway so both teammates do every part. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-job partner role cards (Builder/Helper, Roller/Setter), shared foam blocks or cones, and a switch-roles timer-free cue card mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of a two-partner task like making a peanut-butter-free sunbutter sandwich: one job holds the plate steady while the other spreads, and then you switch! Lay two role cards on the mat—Job A and Job B—point to who starts with Job A and who starts with Job B, keep the shared equipment between you, and flip the cards halfway so both teammates do every part.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-share-partner-task-transfer", title: "Share a job and the equipment: setting up art supplies",
     skillId: S_aivoPhysicalEducation2SharePartnerTask, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -1105,10 +950,8 @@ const activities: Activity[] = [
   }, [
     "During art cleanup, Jordan and Priya are partners responsible for washing brushes and wiping their shared table. How do they apply their partner-task skill? Take your time; one step at a time with read-aloud available.",
     "During art cleanup, Jordan and Priya are partners responsible for washing brushes and wiping their shared table. How do they apply their partner-task skill? Point, tap, or say one word to answer.",
-    "During art cleanup, Jordan and Priya are partners responsible for washing brushes and wiping their shared table. How do they apply their partner-task skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-job partner role cards (Builder/Helper, Roller/Setter), shared foam blocks or cones, and a switch-roles timer-free cue card on the table, during art cleanup, Jordan and Priya are partners responsible for washing brushes and wiping their shared table. How do they apply their partner-task skill? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-share-partner-task-show", title: "Share a job and the equipment: show what you know",
     skillId: S_aivoPhysicalEducation2SharePartnerTask, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-share-partner-task","rubric-cards","help-cards"],
@@ -1119,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "You and an assigned partner need to move eight soft rings onto two cones using one shared wand and two role cards. Which plan shows full cooperative teamwork? Take your time; one step at a time with read-aloud available.",
     "You and an assigned partner need to move eight soft rings onto two cones using one shared wand and two role cards. Which plan shows full cooperative teamwork? Point, tap, or say one word to answer.",
-    "You and an assigned partner need to move eight soft rings onto two cones using one shared wand and two role cards. Which plan shows full cooperative teamwork? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-job partner role cards (Builder/Helper, Roller/Setter), shared foam blocks or cones, and a switch-roles timer-free cue card on the table, you and an assigned partner need to move eight soft rings onto two cones using one shared wand and two role cards. Which plan shows full cooperative teamwork? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-hunger-fullness-instruction", title: "Pick a hunger or fullness cue: watch and learn",
     skillId: S_aivoPhysicalEducation2ShowHungerFullness, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-show-hunger-fullness","steps"],
@@ -1130,10 +971,8 @@ const activities: Activity[] = [
   }, [
     "Inside our bodies, our stomachs send gentle messages about hunger and fullness. A simple picture scale helps us notice where a body might feel: very hungry with a grumbly tummy, a little hungry, comfortably satisfied, or overly full and tight. On a private check-in, your own body feeling is always honest—and choosing Not Sure is always welcome if your stomach cues feel quiet or tricky to tell. One step at a time: we look at one example first, then review the key idea together.",
     "Inside our bodies, our stomachs send gentle messages about hunger and fullness. A simple picture scale helps us notice where a body might feel: very hungry with a grumbly tummy, a little hungry, comfortably satisfied, or overly full and tight. On a private check-in, your own body feeling is always honest—and choosing Not Sure is always welcome if your stomach cues feel quiet or tricky to tell. Watch and listen; tap, point, or say one word when ready.",
-    "Inside our bodies, our stomachs send gentle messages about hunger and fullness. A simple picture scale helps us notice where a body might feel: very hungry with a grumbly tummy, a little hungry, comfortably satisfied, or overly full and tight. On a private check-in, your own body feeling is always honest—and choosing Not Sure is always welcome if your stomach cues feel quiet or tricky to tell. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a simple 5-step hunger-fullness picture scale (empty to stuffed) plus a Not Sure card and fictional story cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Inside our bodies, our stomachs send gentle messages about hunger and fullness. A simple picture scale helps us notice where a body might feel: very hungry with a grumbly tummy, a little hungry, comfortably satisfied, or overly full and tight. On a private check-in, your own body feeling is always honest—and choosing Not Sure is always welcome if your stomach cues feel quiet or tricky to tell.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-hunger-fullness-guided", title: "Pick a hunger or fullness cue: try it together",
     skillId: S_aivoPhysicalEducation2ShowHungerFullness, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-show-hunger-fullness","steps"],
@@ -1142,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "Story card: Before lunch, Benji's stomach rumbles softly and he feels ready to eat soon, though he is not dizzy. Which cue on the hunger scale matches Benji's story? Take your time; one step at a time with read-aloud available.",
     "Story card: Before lunch, Benji's stomach rumbles softly and he feels ready to eat soon, though he is not dizzy. Which cue on the hunger scale matches Benji's story? Point, tap, or say one word to answer.",
-    "Story card: Before lunch, Benji's stomach rumbles softly and he feels ready to eat soon, though he is not dizzy. Which cue on the hunger scale matches Benji's story? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a simple 5-step hunger-fullness picture scale (empty to stuffed) plus a Not Sure card and fictional story cards on the table, story card: Before lunch, Benji's stomach rumbles softly and he feels ready to eat soon, though he is not dizzy. Which cue on the hunger scale matches Benji's story? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-hunger-fullness-independent", title: "Pick a hunger or fullness cue: your turn",
     skillId: S_aivoPhysicalEducation2ShowHungerFullness, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-show-hunger-fullness"],
@@ -1155,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Story card: Halfway through snack time, Mia pauses, notices her stomach feels cozy and satisfied, and puts the lid on her leftover crackers for later. Which scale cue matches Mia? Take your time; one step at a time with read-aloud available.",
     "Story card: Halfway through snack time, Mia pauses, notices her stomach feels cozy and satisfied, and puts the lid on her leftover crackers for later. Which scale cue matches Mia? Point, tap, or say one word to answer.",
-    "Story card: Halfway through snack time, Mia pauses, notices her stomach feels cozy and satisfied, and puts the lid on her leftover crackers for later. Which scale cue matches Mia? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a simple 5-step hunger-fullness picture scale (empty to stuffed) plus a Not Sure card and fictional story cards on the table, story card: Halfway through snack time, Mia pauses, notices her stomach feels cozy and satisfied, and puts the lid on her leftover crackers for later. Which scale cue matches Mia? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-hunger-fullness-match", title: "Pick a hunger or fullness cue: sort and match",
     skillId: S_aivoPhysicalEducation2ShowHungerFullness, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-show-hunger-fullness"],
@@ -1173,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Match each fictional character's tummy clue to its meaning on the hunger-fullness scale. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each fictional character's tummy clue to its meaning on the hunger-fullness scale. Point, tap, or slide each card to its partner.",
-    "Match each fictional character's tummy clue to its meaning on the hunger-fullness scale. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a simple 5-step hunger-fullness picture scale (empty to stuffed) plus a Not Sure card and fictional story cards on the table, match each fictional character's tummy clue to its meaning on the hunger-fullness scale. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-hunger-fullness-check", title: "Pick a hunger or fullness cue: quick check",
     skillId: S_aivoPhysicalEducation2ShowHungerFullness, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-show-hunger-fullness","rubric-cards"],
@@ -1186,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "During a quiet self-check before afternoon snack, Sam listens to his stomach and genuinely cannot tell whether he feels hungry or full yet. What honest option can Sam point to? Take your time; one step at a time with read-aloud available.",
     "During a quiet self-check before afternoon snack, Sam listens to his stomach and genuinely cannot tell whether he feels hungry or full yet. What honest option can Sam point to? Point, tap, or say one word to answer.",
-    "During a quiet self-check before afternoon snack, Sam listens to his stomach and genuinely cannot tell whether he feels hungry or full yet. What honest option can Sam point to? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a simple 5-step hunger-fullness picture scale (empty to stuffed) plus a Not Sure card and fictional story cards on the table, during a quiet self-check before afternoon snack, Sam listens to his stomach and genuinely cannot tell whether he feels hungry or full yet. What honest option can Sam point to? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-hunger-fullness-reteach", title: "Pick a hunger or fullness cue: another way in",
     skillId: S_aivoPhysicalEducation2ShowHungerFullness, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-show-hunger-fullness","steps"],
@@ -1197,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "Think of your tummy like a gentle fuel gauge on a cozy toy car—never a test with right or wrong personal feelings. Use our story puppets first: when Puppet Bear wakes up after sleeping all night, touch the Hungry cue; after Bear eats a cozy bowl of oats and feels just right, touch the Satisfied cue; if Bear's tummy feels unclear, touch the Not Sure card. Every clue simply gives helpful information! One step at a time: we look at one example first, then review the key idea together.",
     "Think of your tummy like a gentle fuel gauge on a cozy toy car—never a test with right or wrong personal feelings. Use our story puppets first: when Puppet Bear wakes up after sleeping all night, touch the Hungry cue; after Bear eats a cozy bowl of oats and feels just right, touch the Satisfied cue; if Bear's tummy feels unclear, touch the Not Sure card. Every clue simply gives helpful information! Watch and listen; tap, point, or say one word when ready.",
-    "Think of your tummy like a gentle fuel gauge on a cozy toy car—never a test with right or wrong personal feelings. Use our story puppets first: when Puppet Bear wakes up after sleeping all night, touch the Hungry cue; after Bear eats a cozy bowl of oats and feels just right, touch the Satisfied cue; if Bear's tummy feels unclear, touch the Not Sure card. Every clue simply gives helpful information! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a simple 5-step hunger-fullness picture scale (empty to stuffed) plus a Not Sure card and fictional story cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of your tummy like a gentle fuel gauge on a cozy toy car—never a test with right or wrong personal feelings. Use our story puppets first: when Puppet Bear wakes up after sleeping all night, touch the Hungry cue; after Bear eats a cozy bowl of oats and feels just right, touch the Satisfied cue; if Bear's tummy feels unclear, touch the Not Sure card. Every clue simply gives helpful information!",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-hunger-fullness-transfer", title: "Pick a hunger or fullness cue: eating at a birthday party",
     skillId: S_aivoPhysicalEducation2ShowHungerFullness, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -1211,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "Story card: At a friend's birthday picnic, Devon finishes his plate and notices his stomach already feels comfortably satisfied before seconds are offered. What does listening to his body cue help him decide? Take your time; one step at a time with read-aloud available.",
     "Story card: At a friend's birthday picnic, Devon finishes his plate and notices his stomach already feels comfortably satisfied before seconds are offered. What does listening to his body cue help him decide? Point, tap, or say one word to answer.",
-    "Story card: At a friend's birthday picnic, Devon finishes his plate and notices his stomach already feels comfortably satisfied before seconds are offered. What does listening to his body cue help him decide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a simple 5-step hunger-fullness picture scale (empty to stuffed) plus a Not Sure card and fictional story cards on the table, story card: At a friend's birthday picnic, Devon finishes his plate and notices his stomach already feels comfortably satisfied before seconds are offered. What does listening to his body cue help him decide? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-hunger-fullness-show", title: "Pick a hunger or fullness cue: show what you know",
     skillId: S_aivoPhysicalEducation2ShowHungerFullness, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-show-hunger-fullness","rubric-cards","help-cards"],
@@ -1225,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "Story card: After a long morning walk, Priya's tummy feels noticeably empty and low on energy. Which scale selection and meaning accurately read Priya's clue? Take your time; one step at a time with read-aloud available.",
     "Story card: After a long morning walk, Priya's tummy feels noticeably empty and low on energy. Which scale selection and meaning accurately read Priya's clue? Point, tap, or say one word to answer.",
-    "Story card: After a long morning walk, Priya's tummy feels noticeably empty and low on energy. Which scale selection and meaning accurately read Priya's clue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a simple 5-step hunger-fullness picture scale (empty to stuffed) plus a Not Sure card and fictional story cards on the table, story card: After a long morning walk, Priya's tummy feels noticeably empty and low on energy. Which scale selection and meaning accurately read Priya's clue? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-water-rules-instruction", title: "Match safety choices to water pictures: watch and learn",
     skillId: S_aivoPhysicalEducation2ShowWaterRules, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-show-water-rules","steps"],
@@ -1236,10 +1061,8 @@ const activities: Activity[] = [
   }, [
     "Water play at a pool, lake, or boat can be wonderful when we follow three big safety rules every single time. Rule one: only go near water when an active adult watcher or lifeguard has eyes on you—never swim alone. Rule two: enter shallow or beginner water safely feet-first (using stairs, a pool ramp, lift, or gentle seated slide-in where allowed)—never dive headfirst into shallow water. Rule three: always wear a properly fitted Coast Guard–approved life jacket whenever riding in a boat or kayak. One step at a time: we look at one example first, then review the key idea together.",
     "Water play at a pool, lake, or boat can be wonderful when we follow three big safety rules every single time. Rule one: only go near water when an active adult watcher or lifeguard has eyes on you—never swim alone. Rule two: enter shallow or beginner water safely feet-first (using stairs, a pool ramp, lift, or gentle seated slide-in where allowed)—never dive headfirst into shallow water. Rule three: always wear a properly fitted Coast Guard–approved life jacket whenever riding in a boat or kayak. Watch and listen; tap, point, or say one word when ready.",
-    "Water play at a pool, lake, or boat can be wonderful when we follow three big safety rules every single time. Rule one: only go near water when an active adult watcher or lifeguard has eyes on you—never swim alone. Rule two: enter shallow or beginner water safely feet-first (using stairs, a pool ramp, lift, or gentle seated slide-in where allowed)—never dive headfirst into shallow water. Rule three: always wear a properly fitted Coast Guard–approved life jacket whenever riding in a boat or kayak. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pool and boating picture scenes, water-safety rule cards (adult watcher, feet-first or ramp entry, fitted life jacket) mirroring the board while reading aloud one step at a time; no response required yet. Say: Water play at a pool, lake, or boat can be wonderful when we follow three big safety rules every single time. Rule one: only go near water when an active adult watcher or lifeguard has eyes on you—never swim alone. Rule two: enter shallow or beginner water safely feet-first (using stairs, a pool ramp, lift, or gentle seated slide-in where allowed)—never dive headfirst into shallow water. Rule three: always wear a properly fitted Coast Guard–approved life jacket whenever riding in a boat or kayak.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-water-rules-guided", title: "Match safety choices to water pictures: try it together",
     skillId: S_aivoPhysicalEducation2ShowWaterRules, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-show-water-rules","steps"],
@@ -1248,10 +1071,8 @@ const activities: Activity[] = [
   }, [
     "Look at two poolside pictures: in Picture A, an adult sits reading a text with their back turned; in Picture B, an adult faces the pool watching the swimmers actively. Which picture shows safe adult supervision? Take your time; one step at a time with read-aloud available.",
     "Look at two poolside pictures: in Picture A, an adult sits reading a text with their back turned; in Picture B, an adult faces the pool watching the swimmers actively. Which picture shows safe adult supervision? Point, tap, or say one word to answer.",
-    "Look at two poolside pictures: in Picture A, an adult sits reading a text with their back turned; in Picture B, an adult faces the pool watching the swimmers actively. Which picture shows safe adult supervision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pool and boating picture scenes, water-safety rule cards (adult watcher, feet-first or ramp entry, fitted life jacket) on the table, look at two poolside pictures: in Picture A, an adult sits reading a text with their back turned; in Picture B, an adult faces the pool watching the swimmers actively. Which picture shows safe adult supervision? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-water-rules-independent", title: "Match safety choices to water pictures: your turn",
     skillId: S_aivoPhysicalEducation2ShowWaterRules, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-show-water-rules"],
@@ -1261,10 +1082,8 @@ const activities: Activity[] = [
   }, [
     "At a shallow neighborhood pool with stairs and a sloped accessible ramp, how should Zoe enter the water safely? Take your time; one step at a time with read-aloud available.",
     "At a shallow neighborhood pool with stairs and a sloped accessible ramp, how should Zoe enter the water safely? Point, tap, or say one word to answer.",
-    "At a shallow neighborhood pool with stairs and a sloped accessible ramp, how should Zoe enter the water safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pool and boating picture scenes, water-safety rule cards (adult watcher, feet-first or ramp entry, fitted life jacket) on the table, at a shallow neighborhood pool with stairs and a sloped accessible ramp, how should Zoe enter the water safely? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-water-rules-match", title: "Match safety choices to water pictures: sort and match",
     skillId: S_aivoPhysicalEducation2ShowWaterRules, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-show-water-rules"],
@@ -1279,10 +1098,8 @@ const activities: Activity[] = [
   }, [
     "Match each water scene to the safety rule card that protects everyone. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each water scene to the safety rule card that protects everyone. Point, tap, or slide each card to its partner.",
-    "Match each water scene to the safety rule card that protects everyone. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real pool and boating picture scenes, water-safety rule cards (adult watcher, feet-first or ramp entry, fitted life jacket) on the table, match each water scene to the safety rule card that protects everyone. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-water-rules-check", title: "Match safety choices to water pictures: quick check",
     skillId: S_aivoPhysicalEducation2ShowWaterRules, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-show-water-rules","rubric-cards"],
@@ -1292,10 +1109,8 @@ const activities: Activity[] = [
   }, [
     "Before boarding a pontoon boat at the lake, Eli's cousin hands him a huge adult-sized life jacket that slips right over Eli's chin. What should Eli do? Take your time; one step at a time with read-aloud available.",
     "Before boarding a pontoon boat at the lake, Eli's cousin hands him a huge adult-sized life jacket that slips right over Eli's chin. What should Eli do? Point, tap, or say one word to answer.",
-    "Before boarding a pontoon boat at the lake, Eli's cousin hands him a huge adult-sized life jacket that slips right over Eli's chin. What should Eli do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pool and boating picture scenes, water-safety rule cards (adult watcher, feet-first or ramp entry, fitted life jacket) on the table, before boarding a pontoon boat at the lake, Eli's cousin hands him a huge adult-sized life jacket that slips right over Eli's chin. What should Eli do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-water-rules-reteach", title: "Match safety choices to water pictures: another way in",
     skillId: S_aivoPhysicalEducation2ShowWaterRules, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-show-water-rules","steps"],
@@ -1303,10 +1118,8 @@ const activities: Activity[] = [
   }, [
     "Remember our three water-safety helpers with three fingers: Watch, Feet-First, Jacket! Finger one—Watch: point to the active adult or lifeguard watching the water before going in. Finger two—Feet-First: point to stairs, a pool ramp, or a calm feet-first entry where allowed so heads stay safe. Finger three—Jacket: point to a snug, buckled life jacket for every boat ride, even for strong swimmers. One step at a time: we look at one example first, then review the key idea together.",
     "Remember our three water-safety helpers with three fingers: Watch, Feet-First, Jacket! Finger one—Watch: point to the active adult or lifeguard watching the water before going in. Finger two—Feet-First: point to stairs, a pool ramp, or a calm feet-first entry where allowed so heads stay safe. Finger three—Jacket: point to a snug, buckled life jacket for every boat ride, even for strong swimmers. Watch and listen; tap, point, or say one word when ready.",
-    "Remember our three water-safety helpers with three fingers: Watch, Feet-First, Jacket! Finger one—Watch: point to the active adult or lifeguard watching the water before going in. Finger two—Feet-First: point to stairs, a pool ramp, or a calm feet-first entry where allowed so heads stay safe. Finger three—Jacket: point to a snug, buckled life jacket for every boat ride, even for strong swimmers. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pool and boating picture scenes, water-safety rule cards (adult watcher, feet-first or ramp entry, fitted life jacket) mirroring the board while reading aloud one step at a time; no response required yet. Say: Remember our three water-safety helpers with three fingers: Watch, Feet-First, Jacket! Finger one—Watch: point to the active adult or lifeguard watching the water before going in. Finger two—Feet-First: point to stairs, a pool ramp, or a calm feet-first entry where allowed so heads stay safe. Finger three—Jacket: point to a snug, buckled life jacket for every boat ride, even for strong swimmers.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-water-rules-transfer", title: "Match safety choices to water pictures: visiting a cousin's backyard pool",
     skillId: S_aivoPhysicalEducation2ShowWaterRules, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -1317,10 +1130,8 @@ const activities: Activity[] = [
   }, [
     "When Benji arrives at his cousin's house, the sparkling backyard pool gate is open, and all the grown-ups are still inside unpacking groceries. What is Benji's safe water choice? Take your time; one step at a time with read-aloud available.",
     "When Benji arrives at his cousin's house, the sparkling backyard pool gate is open, and all the grown-ups are still inside unpacking groceries. What is Benji's safe water choice? Point, tap, or say one word to answer.",
-    "When Benji arrives at his cousin's house, the sparkling backyard pool gate is open, and all the grown-ups are still inside unpacking groceries. What is Benji's safe water choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pool and boating picture scenes, water-safety rule cards (adult watcher, feet-first or ramp entry, fitted life jacket) on the table, when Benji arrives at his cousin's house, the sparkling backyard pool gate is open, and all the grown-ups are still inside unpacking groceries. What is Benji's safe water choice? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-show-water-rules-show", title: "Match safety choices to water pictures: show what you know",
     skillId: S_aivoPhysicalEducation2ShowWaterRules, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-show-water-rules","rubric-cards","help-cards"],
@@ -1331,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Given pool and boating picture cards, which set of three safety choices matches all three water rules? Take your time; one step at a time with read-aloud available.",
     "Given pool and boating picture cards, which set of three safety choices matches all three water rules? Point, tap, or say one word to answer.",
-    "Given pool and boating picture cards, which set of three safety choices matches all three water rules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pool and boating picture scenes, water-safety rule cards (adult watcher, feet-first or ramp entry, fitted life jacket) on the table, given pool and boating picture cards, which set of three safety choices matches all three water rules? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-sort-easy-stressful-instruction", title: "Sort scenes by how they feel to me: watch and learn",
     skillId: S_aivoPhysicalEducation2SortEasyStressful, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-sort-easy-stressful","steps"],
@@ -1342,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Every single person experiences everyday moments in their own way—a loud birthday song might feel easy and exciting to one kid and stressful to another, and neither feeling is wrong! Sorting picture scenes into Feels Easy, Feels Stressful, and Depends or Not Sure helps us know ourselves better. Notice too that some scenes land in Depends because our feeling can shift depending on who is with us or how loud the room is. One step at a time: we look at one example first, then review the key idea together.",
     "Every single person experiences everyday moments in their own way—a loud birthday song might feel easy and exciting to one kid and stressful to another, and neither feeling is wrong! Sorting picture scenes into Feels Easy, Feels Stressful, and Depends or Not Sure helps us know ourselves better. Notice too that some scenes land in Depends because our feeling can shift depending on who is with us or how loud the room is. Watch and listen; tap, point, or say one word when ready.",
-    "Every single person experiences everyday moments in their own way—a loud birthday song might feel easy and exciting to one kid and stressful to another, and neither feeling is wrong! Sorting picture scenes into Feels Easy, Feels Stressful, and Depends or Not Sure helps us know ourselves better. Notice too that some scenes land in Depends because our feeling can shift depending on who is with us or how loud the room is. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real everyday scene picture cards and three sorting mats: Feels Easy, Feels Stressful, and Depends or Not Sure mirroring the board while reading aloud one step at a time; no response required yet. Say: Every single person experiences everyday moments in their own way—a loud birthday song might feel easy and exciting to one kid and stressful to another, and neither feeling is wrong! Sorting picture scenes into Feels Easy, Feels Stressful, and Depends or Not Sure helps us know ourselves better. Notice too that some scenes land in Depends because our feeling can shift depending on who is with us or how loud the room is.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-sort-easy-stressful-guided", title: "Sort scenes by how they feel to me: try it together",
     skillId: S_aivoPhysicalEducation2SortEasyStressful, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-sort-easy-stressful","steps"],
@@ -1354,10 +1161,8 @@ const activities: Activity[] = [
   }, [
     "Leo puts the picture of a busy cafeteria in his Feels Stressful pile, while his friend Kai puts the exact same picture in Feels Easy. What is true about their two charts? Take your time; one step at a time with read-aloud available.",
     "Leo puts the picture of a busy cafeteria in his Feels Stressful pile, while his friend Kai puts the exact same picture in Feels Easy. What is true about their two charts? Point, tap, or say one word to answer.",
-    "Leo puts the picture of a busy cafeteria in his Feels Stressful pile, while his friend Kai puts the exact same picture in Feels Easy. What is true about their two charts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real everyday scene picture cards and three sorting mats: Feels Easy, Feels Stressful, and Depends or Not Sure on the table, leo puts the picture of a busy cafeteria in his Feels Stressful pile, while his friend Kai puts the exact same picture in Feels Easy. What is true about their two charts? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-sort-easy-stressful-independent", title: "Sort scenes by how they feel to me: your turn",
     skillId: S_aivoPhysicalEducation2SortEasyStressful, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-sort-easy-stressful"],
@@ -1367,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "Elena holds up a card showing trying a brand-new gym game and thinks, 'If I get a picture demo first it feels easy, otherwise it feels stressful!' Which sorting mat fits her card best? Take your time; one step at a time with read-aloud available.",
     "Elena holds up a card showing trying a brand-new gym game and thinks, 'If I get a picture demo first it feels easy, otherwise it feels stressful!' Which sorting mat fits her card best? Point, tap, or say one word to answer.",
-    "Elena holds up a card showing trying a brand-new gym game and thinks, 'If I get a picture demo first it feels easy, otherwise it feels stressful!' Which sorting mat fits her card best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real everyday scene picture cards and three sorting mats: Feels Easy, Feels Stressful, and Depends or Not Sure on the table, elena holds up a card showing trying a brand-new gym game and thinks, 'If I get a picture demo first it feels easy, otherwise it feels stressful!' Which sorting mat fits her card best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-sort-easy-stressful-match", title: "Sort scenes by how they feel to me: sort and match",
     skillId: S_aivoPhysicalEducation2SortEasyStressful, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-sort-easy-stressful"],
@@ -1385,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Match each reflection about an everyday scene card to the sorting mat it explains. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each reflection about an everyday scene card to the sorting mat it explains. Point, tap, or slide each card to its partner.",
-    "Match each reflection about an everyday scene card to the sorting mat it explains. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real everyday scene picture cards and three sorting mats: Feels Easy, Feels Stressful, and Depends or Not Sure on the table, match each reflection about an everyday scene card to the sorting mat it explains. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-sort-easy-stressful-check", title: "Sort scenes by how they feel to me: quick check",
     skillId: S_aivoPhysicalEducation2SortEasyStressful, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-sort-easy-stressful","rubric-cards"],
@@ -1398,10 +1199,8 @@ const activities: Activity[] = [
   }, [
     "How does knowing which scenes land in your Feels Stressful pile help you during the school day? Take your time; one step at a time with read-aloud available.",
     "How does knowing which scenes land in your Feels Stressful pile help you during the school day? Point, tap, or say one word to answer.",
-    "How does knowing which scenes land in your Feels Stressful pile help you during the school day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real everyday scene picture cards and three sorting mats: Feels Easy, Feels Stressful, and Depends or Not Sure on the table, how does knowing which scenes land in your Feels Stressful pile help you during the school day? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-sort-easy-stressful-reteach", title: "Sort scenes by how they feel to me: another way in",
     skillId: S_aivoPhysicalEducation2SortEasyStressful, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-sort-easy-stressful","steps"],
@@ -1409,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "Place three colorful mats on your table: green for Feels Easy, yellow for Depends or Not Sure, and blue for Feels Stressful. Look at one everyday picture at a time—like reading aloud, lining up, riding a bus, or playing catch. Ask yourself quietly how your own tummy and shoulders feel in that picture, place the card on the mat that matches you, and pick one yellow card whose feeling could change depending on what happens. One step at a time: we look at one example first, then review the key idea together.",
     "Place three colorful mats on your table: green for Feels Easy, yellow for Depends or Not Sure, and blue for Feels Stressful. Look at one everyday picture at a time—like reading aloud, lining up, riding a bus, or playing catch. Ask yourself quietly how your own tummy and shoulders feel in that picture, place the card on the mat that matches you, and pick one yellow card whose feeling could change depending on what happens. Watch and listen; tap, point, or say one word when ready.",
-    "Place three colorful mats on your table: green for Feels Easy, yellow for Depends or Not Sure, and blue for Feels Stressful. Look at one everyday picture at a time—like reading aloud, lining up, riding a bus, or playing catch. Ask yourself quietly how your own tummy and shoulders feel in that picture, place the card on the mat that matches you, and pick one yellow card whose feeling could change depending on what happens. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real everyday scene picture cards and three sorting mats: Feels Easy, Feels Stressful, and Depends or Not Sure mirroring the board while reading aloud one step at a time; no response required yet. Say: Place three colorful mats on your table: green for Feels Easy, yellow for Depends or Not Sure, and blue for Feels Stressful. Look at one everyday picture at a time—like reading aloud, lining up, riding a bus, or playing catch. Ask yourself quietly how your own tummy and shoulders feel in that picture, place the card on the mat that matches you, and pick one yellow card whose feeling could change depending on what happens.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-sort-easy-stressful-transfer", title: "Sort scenes by how they feel to me: getting ready for a field trip",
     skillId: S_aivoPhysicalEducation2SortEasyStressful, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -1423,10 +1220,8 @@ const activities: Activity[] = [
   }, [
     "Before a museum trip, Marco tells his teacher that the bus ride lands in his Depends pile because loud singing bothers his ears. What helpful plan matches his self-check? Take your time; one step at a time with read-aloud available.",
     "Before a museum trip, Marco tells his teacher that the bus ride lands in his Depends pile because loud singing bothers his ears. What helpful plan matches his self-check? Point, tap, or say one word to answer.",
-    "Before a museum trip, Marco tells his teacher that the bus ride lands in his Depends pile because loud singing bothers his ears. What helpful plan matches his self-check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real everyday scene picture cards and three sorting mats: Feels Easy, Feels Stressful, and Depends or Not Sure on the table, before a museum trip, Marco tells his teacher that the bus ride lands in his Depends pile because loud singing bothers his ears. What helpful plan matches his self-check? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-sort-easy-stressful-show", title: "Sort scenes by how they feel to me: show what you know",
     skillId: S_aivoPhysicalEducation2SortEasyStressful, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-sort-easy-stressful","rubric-cards","help-cards"],
@@ -1437,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "After sorting six everyday school scenes into your own Easy, Stressful, and Depends piles, which follow-up shows strong personal reflection? Take your time; one step at a time with read-aloud available.",
     "After sorting six everyday school scenes into your own Easy, Stressful, and Depends piles, which follow-up shows strong personal reflection? Point, tap, or say one word to answer.",
-    "After sorting six everyday school scenes into your own Easy, Stressful, and Depends piles, which follow-up shows strong personal reflection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real everyday scene picture cards and three sorting mats: Feels Easy, Feels Stressful, and Depends or Not Sure on the table, after sorting six everyday school scenes into your own Easy, Stressful, and Depends piles, which follow-up shows strong personal reflection? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-track-active-week-instruction", title: "Make a week of movement marks: watch and learn",
     skillId: S_aivoPhysicalEducation2TrackActiveWeek, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-track-active-week","steps"],
@@ -1448,10 +1241,8 @@ const activities: Activity[] = [
   }, [
     "Tracking active play across a week helps us celebrate all the joyful ways our bodies move—whether we walk the dog, wheel around the park, stretch to music, dance seated, or shoot foam hoops. Each time you finish a block of active play, add one mark, sticker, or AAC stamp under that day of the week. There is no required score or total; your chart simply tells the story of your movement week. One step at a time: we look at one example first, then review the key idea together.",
     "Tracking active play across a week helps us celebrate all the joyful ways our bodies move—whether we walk the dog, wheel around the park, stretch to music, dance seated, or shoot foam hoops. Each time you finish a block of active play, add one mark, sticker, or AAC stamp under that day of the week. There is no required score or total; your chart simply tells the story of your movement week. Watch and listen; tap, point, or say one word when ready.",
-    "Tracking active play across a week helps us celebrate all the joyful ways our bodies move—whether we walk the dog, wheel around the park, stretch to music, dance seated, or shoot foam hoops. Each time you finish a block of active play, add one mark, sticker, or AAC stamp under that day of the week. There is no required score or total; your chart simply tells the story of your movement week. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a seven-day movement tracker chart, colorful crayons or star stickers, and accessible activity picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Tracking active play across a week helps us celebrate all the joyful ways our bodies move—whether we walk the dog, wheel around the park, stretch to music, dance seated, or shoot foam hoops. Each time you finish a block of active play, add one mark, sticker, or AAC stamp under that day of the week. There is no required score or total; your chart simply tells the story of your movement week.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-track-active-week-guided", title: "Make a week of movement marks: try it together",
     skillId: S_aivoPhysicalEducation2TrackActiveWeek, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-track-active-week","steps"],
@@ -1460,10 +1251,8 @@ const activities: Activity[] = [
   }, [
     "On Tuesday afternoon, Leo finishes twenty minutes of seated balloon volleyball with his sister. Where should he place his star sticker on the week tracker? Take your time; one step at a time with read-aloud available.",
     "On Tuesday afternoon, Leo finishes twenty minutes of seated balloon volleyball with his sister. Where should he place his star sticker on the week tracker? Point, tap, or say one word to answer.",
-    "On Tuesday afternoon, Leo finishes twenty minutes of seated balloon volleyball with his sister. Where should he place his star sticker on the week tracker? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a seven-day movement tracker chart, colorful crayons or star stickers, and accessible activity picture cards on the table, on Tuesday afternoon, Leo finishes twenty minutes of seated balloon volleyball with his sister. Where should he place his star sticker on the week tracker? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-track-active-week-independent", title: "Make a week of movement marks: your turn",
     skillId: S_aivoPhysicalEducation2TrackActiveWeek, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-track-active-week"],
@@ -1473,10 +1262,8 @@ const activities: Activity[] = [
   }, [
     "Priya looks at her finished week chart: Monday has 1 dot, Wednesday has 2 dots, and Friday has 1 dot. If a teacher asks her to point to a day when she moved her body, which choice is accurate? Take your time; one step at a time with read-aloud available.",
     "Priya looks at her finished week chart: Monday has 1 dot, Wednesday has 2 dots, and Friday has 1 dot. If a teacher asks her to point to a day when she moved her body, which choice is accurate? Point, tap, or say one word to answer.",
-    "Priya looks at her finished week chart: Monday has 1 dot, Wednesday has 2 dots, and Friday has 1 dot. If a teacher asks her to point to a day when she moved her body, which choice is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a seven-day movement tracker chart, colorful crayons or star stickers, and accessible activity picture cards on the table, priya looks at her finished week chart: Monday has 1 dot, Wednesday has 2 dots, and Friday has 1 dot. If a teacher asks her to point to a day when she moved her body, which choice is accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-track-active-week-match", title: "Make a week of movement marks: sort and match",
     skillId: S_aivoPhysicalEducation2TrackActiveWeek, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-track-active-week"],
@@ -1491,10 +1278,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday activity to whether it earns a mark on an active-play tracker or is a quiet rest time. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each everyday activity to whether it earns a mark on an active-play tracker or is a quiet rest time. Point, tap, or slide each card to its partner.",
-    "Match each everyday activity to whether it earns a mark on an active-play tracker or is a quiet rest time. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a seven-day movement tracker chart, colorful crayons or star stickers, and accessible activity picture cards on the table, match each everyday activity to whether it earns a mark on an active-play tracker or is a quiet rest time. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-track-active-week-check", title: "Make a week of movement marks: quick check",
     skillId: S_aivoPhysicalEducation2TrackActiveWeek, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-track-active-week","rubric-cards"],
@@ -1504,10 +1289,8 @@ const activities: Activity[] = [
   }, [
     "On Thursday it poured rain and Sam rested indoors with books, so his Thursday column stayed open. What does an open box on a personal movement tracker mean? Take your time; one step at a time with read-aloud available.",
     "On Thursday it poured rain and Sam rested indoors with books, so his Thursday column stayed open. What does an open box on a personal movement tracker mean? Point, tap, or say one word to answer.",
-    "On Thursday it poured rain and Sam rested indoors with books, so his Thursday column stayed open. What does an open box on a personal movement tracker mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a seven-day movement tracker chart, colorful crayons or star stickers, and accessible activity picture cards on the table, on Thursday it poured rain and Sam rested indoors with books, so his Thursday column stayed open. What does an open box on a personal movement tracker mean? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-track-active-week-reteach", title: "Make a week of movement marks: another way in",
     skillId: S_aivoPhysicalEducation2TrackActiveWeek, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-2-track-active-week","steps"],
@@ -1515,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Picture your seven-day movement chart like a friendly sticker calendar from Sunday to Saturday. Whenever you finish a fun block of moving—walking, wheeling, stretching, gardening, or gym play—find today's day name at the top and color one square or tap your AAC tracker icon. Later, slide your finger down a column with stickers to show a day you chose to be active. One step at a time: we look at one example first, then review the key idea together.",
     "Picture your seven-day movement chart like a friendly sticker calendar from Sunday to Saturday. Whenever you finish a fun block of moving—walking, wheeling, stretching, gardening, or gym play—find today's day name at the top and color one square or tap your AAC tracker icon. Later, slide your finger down a column with stickers to show a day you chose to be active. Watch and listen; tap, point, or say one word when ready.",
-    "Picture your seven-day movement chart like a friendly sticker calendar from Sunday to Saturday. Whenever you finish a fun block of moving—walking, wheeling, stretching, gardening, or gym play—find today's day name at the top and color one square or tap your AAC tracker icon. Later, slide your finger down a column with stickers to show a day you chose to be active. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a seven-day movement tracker chart, colorful crayons or star stickers, and accessible activity picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Picture your seven-day movement chart like a friendly sticker calendar from Sunday to Saturday. Whenever you finish a fun block of moving—walking, wheeling, stretching, gardening, or gym play—find today's day name at the top and color one square or tap your AAC tracker icon. Later, slide your finger down a column with stickers to show a day you chose to be active.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-track-active-week-transfer", title: "Make a week of movement marks: planning a weekend with family",
     skillId: S_aivoPhysicalEducation2TrackActiveWeek, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g2-transfer","band:1-2"],
@@ -1529,10 +1310,8 @@ const activities: Activity[] = [
   }, [
     "On Sunday evening, Zoe looks over her colored movement squares with her dad and notices she loved Friday's hallway obstacle path. How can her tracker help her plan next week? Take your time; one step at a time with read-aloud available.",
     "On Sunday evening, Zoe looks over her colored movement squares with her dad and notices she loved Friday's hallway obstacle path. How can her tracker help her plan next week? Point, tap, or say one word to answer.",
-    "On Sunday evening, Zoe looks over her colored movement squares with her dad and notices she loved Friday's hallway obstacle path. How can her tracker help her plan next week? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a seven-day movement tracker chart, colorful crayons or star stickers, and accessible activity picture cards on the table, on Sunday evening, Zoe looks over her colored movement squares with her dad and notices she loved Friday's hallway obstacle path. How can her tracker help her plan next week? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
-  remActivity({
+  ], "1-2", "pe-health-g2", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g2-aivo-physical-education-2-track-active-week-show", title: "Make a week of movement marks: show what you know",
     skillId: S_aivoPhysicalEducation2TrackActiveWeek, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-2-track-active-week","rubric-cards","help-cards"],
@@ -1543,9 +1322,7 @@ const activities: Activity[] = [
   }, [
     "At the end of the week, Jordan has placed stickers on Monday, Tuesday, and Thursday after accessible play blocks. Which action demonstrates using the active-week tracker well? Take your time; one step at a time with read-aloud available.",
     "At the end of the week, Jordan has placed stickers on Monday, Tuesday, and Thursday after accessible play blocks. Which action demonstrates using the active-week tracker well? Point, tap, or say one word to answer.",
-    "At the end of the week, Jordan has placed stickers on Monday, Tuesday, and Thursday after accessible play blocks. Which action demonstrates using the active-week tracker well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a seven-day movement tracker chart, colorful crayons or star stickers, and accessible activity picture cards on the table, at the end of the week, Jordan has placed stickers on Monday, Tuesday, and Thursday after accessible play blocks. Which action demonstrates using the active-week tracker well? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "pe-health-g2"),
+  ], "1-2", "pe-health-g2", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1565,7 +1342,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("PE and Health · Grade 2 · Skill Lessons · Fall 2026", "1-2", "divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels; soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards; hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner"),
+  levelAdaptations: remWaveLevelAdaptations("PE and Health · Grade 2 · Skill Lessons · Fall 2026", "1-2", "divided pretend plate mats, diverse cultural food cards (fruits, vegetables, grains, proteins, dairy/calcium), and group labels; soft foam balls or yarn balls, an adapted scoop or lap catch tray, and hand-pocket visual cards; hazard-spotter picture cards (wet floor, cracked cone, loose cord, stray ball), a help-signal card, and a staged gym corner", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

@@ -638,6 +638,7 @@ export function StageSceneNative({ step, revision, scene, learnerAgeBand, tutor,
                   <ScanTarget key={key} onActivate={pick} label={t("stage.a11yTheme", { name: themePack.name })} radius={11}>
                     <Pressable
                       onPress={pick}
+                      hitSlop={{ top: 11, bottom: 11, left: 11, right: 11 }}
                       accessibilityRole="button"
                       accessibilityLabel={t("stage.a11yTheme", { name: themePack.name })}
                       style={[n.themeDot, { backgroundColor: themePack.dot, borderColor: state.themeKey === key ? "#fff" : "transparent" }]}
@@ -653,7 +654,7 @@ export function StageSceneNative({ step, revision, scene, learnerAgeBand, tutor,
       {/* prompt + read-aloud (below the stage on small screens) */}
       {state.phase === "working" || state.phase === "celebration" ? (
         <View style={n.promptRow}>
-          <ScanTarget onActivate={readAloud} label={t("stage.a11yReadAloud")} radius={20}>
+          <ScanTarget onActivate={readAloud} label={t("stage.a11yReadAloud")} radius={22}>
             <Pressable onPress={readAloud} accessibilityRole="button" accessibilityLabel={t("stage.a11yReadAloud")} style={n.speakBtnLight}>
               <Text style={{ fontSize: 16 }}>🔊</Text>
             </Pressable>
@@ -802,7 +803,7 @@ const n = StyleSheet.create({
   instructionPrompt: { fontSize: 17, fontWeight: "700", color: C.slateInk, lineHeight: 24 },
   instructionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 14 },
   speakBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.primaryWashDeep, alignItems: "center", justifyContent: "center" },
-  speakBtnLight: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.primaryWashDeep, alignItems: "center", justifyContent: "center" },
+  speakBtnLight: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primaryWashDeep, alignItems: "center", justifyContent: "center" },
   goBtn: { height: 48, paddingHorizontal: 26, borderRadius: 999, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   goBtnText: { color: C.white, fontWeight: "800", fontSize: 16 },
   loading: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(11,16,38,.88)", gap: 8 },
@@ -814,7 +815,7 @@ const n = StyleSheet.create({
   coachRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   coachBubble: { flex: 1, backgroundColor: C.card, borderRadius: 14, borderTopLeftRadius: 4, padding: 10, fontSize: 13.5, fontWeight: "700", color: C.slateInk2, borderWidth: 1, borderColor: C.slateBorder },
   ladderRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
-  ladderChip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
+  ladderChip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
   ladderChipText: { fontWeight: "800", fontSize: 12.5 },
   dock: { backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.slateBorder, padding: 12, gap: 8 },
   dockHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },

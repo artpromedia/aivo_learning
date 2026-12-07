@@ -11,8 +11,8 @@
  * cross-checked, never trusted.
  */
 import type { FastifyInstance } from "fastify";
-import { eq } from "drizzle-orm";
-import { learners } from "@aivo/db";
+import { and, eq, gt, inArray, isNotNull, lte } from "drizzle-orm";
+import { adaptiveMasteryEvidence, learners, lessonSessions, type Database } from "@aivo/db";
 import {
   generateRecommendations,
   type GenerateCandidatesInput,
@@ -21,6 +21,7 @@ import {
   buildRebaselineCandidate,
   buildUpwardDeliveryCandidates,
   dedupeAgainstPending,
+  type CompletedProgressionEvidence,
 } from "../services/progression-candidates.js";
 import type { RecommendationStore } from "../services/recommendation-store.js";
 import { notifyCareTeamOfPending } from "../services/recommendation-notifier.js";
@@ -43,11 +44,12 @@ import { defaultStore } from "./recommendations.js";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import type { EvidenceSource } from "../services/types.js";
 import { recommendationRouteLog } from "../lib/route-log.js";
+import { INDEPENDENT_MAX_SUPPORT_LEVEL } from "../services/lesson-evidence-window.js";
 
 export interface CandidateRouteDeps {
   store?: RecommendationStore;
   /** Drizzle handle for learner validation + notification tasks. */
-  db?: { select: (...args: never[]) => unknown };
+  db?: Database;
   /**
    * Event-driven monitor hook: after evidence-bearing signals are
    * ingested, the Main Brain evaluates the learner (classification,
@@ -107,6 +109,41 @@ export function signalTimestampsWithinPolicy(
     }
   }
   return { ok: true };
+}
+
+async function loadCompletedProgressionEvidence(
+  db: Database,
+  learnerId: string,
+  tenantId: string,
+  signals: GenerateCandidatesInput["signals"],
+): Promise<CompletedProgressionEvidence[]> {
+  const skillIds = [...new Set(signals.flatMap((signal) => {
+    const skillId = signal.metadata?.skillId;
+    return signal.metric === "mastery_signal" && typeof skillId === "string" ? [skillId] : [];
+  }))];
+  if (skillIds.length === 0) return [];
+  return db.select({
+    subjectKey: adaptiveMasteryEvidence.subjectKey,
+    skillId: adaptiveMasteryEvidence.skillId,
+    sessionId: adaptiveMasteryEvidence.lessonSessionId,
+  }).from(adaptiveMasteryEvidence)
+    .innerJoin(lessonSessions, and(
+      eq(lessonSessions.id, adaptiveMasteryEvidence.lessonSessionId),
+      eq(lessonSessions.tenantId, adaptiveMasteryEvidence.tenantId),
+      eq(lessonSessions.learnerId, adaptiveMasteryEvidence.learnerId),
+    ))
+    .where(and(
+      eq(adaptiveMasteryEvidence.learnerId, learnerId),
+      eq(adaptiveMasteryEvidence.tenantId, tenantId),
+      inArray(adaptiveMasteryEvidence.skillId, skillIds),
+      eq(lessonSessions.status, "COMPLETED"),
+      isNotNull(lessonSessions.completedAt),
+      gt(adaptiveMasteryEvidence.attempted, 0),
+      gt(adaptiveMasteryEvidence.correct, 0),
+      inArray(adaptiveMasteryEvidence.outcome, ["mastered_independent", "emerging", "prerequisite_gap"]),
+      lte(adaptiveMasteryEvidence.supportLevel, INDEPENDENT_MAX_SUPPORT_LEVEL),
+      eq(adaptiveMasteryEvidence.hintsUsed, 0),
+    ));
 }
 
 export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRouteDeps = {}): void {
@@ -185,9 +222,12 @@ export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRou
       // Static support candidates + dynamic progression candidates, deduped
       // against open rows so per-lesson signal streams cannot spam parents.
       const rebaseline = buildRebaselineCandidate(body);
+      const completedEvidence = deps.db
+        ? await loadCompletedProgressionEvidence(deps.db, body.learnerId, tenantId, body.signals)
+        : [];
       const candidates = [
         ...generateRecommendations(body),
-        ...buildUpwardDeliveryCandidates(body),
+        ...buildUpwardDeliveryCandidates(body, completedEvidence),
         ...(rebaseline ? [rebaseline] : []),
       ].map((rec) => ({ ...rec, tenantId: tenantId! }));
       const existing = await store.listByLearner(body.learnerId);

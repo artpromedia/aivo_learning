@@ -18,7 +18,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const BEDROOM_MAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 120'><rect x='5' y='5' width='140' height='110' fill='#fdf8ef' stroke='#8a6d3b' stroke-width='3'/><rect x='15' y='15' width='55' height='35' fill='#7fb3e6' stroke='#3d6ea5' stroke-width='2'/><rect x='18' y='18' width='14' height='12' fill='#fff' stroke='#3d6ea5'/><text x='42' y='38' font-size='8' text-anchor='middle' fill='#1d3f61' font-family='sans-serif'>BED</text><ellipse cx='103' cy='68' rx='28' ry='17' fill='#e2a3c7' stroke='#a86b95' stroke-width='2'/><text x='103' y='71' font-size='8' text-anchor='middle' fill='#5e3a53' font-family='sans-serif'>RUG</text><rect x='15' y='85' width='26' height='20' fill='#f2c14e' stroke='#b5854a' stroke-width='2'/><text x='28' y='98' font-size='7' text-anchor='middle' fill='#6b4c1a' font-family='sans-serif'>TOYS</text><rect x='84' y='111' width='24' height='6' fill='#fdf8ef'/><path d='M84 114 a22 22 0 0 1 22 -22' fill='none' stroke='#8a6d3b' stroke-width='2'/><text x='96' y='109' font-size='7' text-anchor='middle' fill='#8a6d3b' font-family='sans-serif'>DOOR</text></svg>`;
 const MAP_KEY_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 112'><rect x='4' y='4' width='142' height='104' fill='#fff' stroke='#666' stroke-width='2'/><text x='75' y='20' font-size='11' text-anchor='middle' fill='#333' font-family='sans-serif'>MAP KEY</text><circle cx='25' cy='38' r='9' fill='#3f9d4f'/><rect x='23' y='45' width='4' height='9' fill='#7a4b21'/><text x='45' y='42' font-size='9' fill='#333' font-family='sans-serif'>= tree</text><path d='M14 68 q6 -6 12 0 q6 6 12 0' fill='none' stroke='#2a7de1' stroke-width='3'/><text x='45' y='71' font-size='9' fill='#333' font-family='sans-serif'>= water</text><polygon points='15,88 25,78 35,88' fill='#a1543a'/><rect x='18' y='88' width='14' height='11' fill='#d97f4a'/><text x='45' y='96' font-size='9' fill='#333' font-family='sans-serif'>= house</text></svg>`;
@@ -876,7 +876,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const geographyKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const geographyKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

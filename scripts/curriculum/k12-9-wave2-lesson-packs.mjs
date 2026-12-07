@@ -16,6 +16,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { reviewedWaveVariants, waveUnclaimedLevels } from "./level-variants/wave-variants.mjs";
 import { readBankV3 } from "./item-bank-v3.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -369,35 +370,29 @@ export function validateShard(shard, lessons, manifestEntries, bankBySkill) {
   return problems;
 }
 
-function buildCues(prompt, materials, kind) {
+function buildCues(prompt, kind) {
   const full = prompt.trim();
   if (kind === "narration") {
     return [
       `${full} Follow the worked example step by step; replay or pause any part before continuing.`,
       `${full} Listen or read along; use a key word, tap, or card when ready.`,
-      `${full} Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.`,
-      `present concrete, age-respectful ${materials} mirroring the lesson board while reading aloud; no response is required yet. Say: ${full}`,
     ];
   }
   if (kind === "match") {
     return [
       `${full} Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.`,
       `${full} Tap, slide, or name each matching pair.`,
-      `${full} Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.`,
-      `with age-respectful ${materials} on the desk, ${lower(full)} Placing, reaching, or switch-selecting a matching pair counts as the response.`,
     ];
   }
   return [
     `${full} Work one step at a time with read-aloud audio and the worked anchor visible.`,
     `${full} Answer with a single key word, number, tap, or card choice.`,
-    `${full} Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.`,
-    `with age-respectful ${materials} on the desk, ${lower(full)} Independent reach, placement, gaze, or switch choice counts as the response.`,
   ];
 }
 
-function emitActivity(activity, cues, bandGroup, ctx) {
+function emitActivity(activity, cues, bandGroup, ctx, variants) {
   const lines = [];
-  lines.push("  remActivity({");
+  lines.push("  remWaveActivity({");
   lines.push(`    id: ${q(activity.id)}, title: ${q(activity.title)},`);
   lines.push(
     `    skillId: ${activity.skillConst}, type: ${q(activity.type)}, phase: ${q(activity.phase)}, difficulty: ${q(activity.difficulty)},`,
@@ -432,7 +427,7 @@ function emitActivity(activity, cues, bandGroup, ctx) {
   }
   lines.push("  }, [");
   for (const c of cues) lines.push(`    ${q(c)},`);
-  lines.push(`  ], ${q(bandGroup)}, ${q(ctx)}),`);
+  lines.push(`  ], ${q(bandGroup)}, ${q(ctx)}, unclaimedLevels${variants ? `, ${q(variants)}` : ""}),`);
   return lines.join("\n");
 }
 
@@ -457,6 +452,10 @@ function buildPackFile(desc, items, shardFilesRel) {
     `  referenceCardsSvg("help-cards", "Independence cards", [{ label: "Independent", fill: "#d4edda" }, { label: "With one cue", fill: "#fff3b0" }, { label: "With modeling", fill: "#cfe3f5" }], "The three independence cards: independent, with one cue, with modeling."),`,
   ];
 
+  const unclaimedLevels = waveUnclaimedLevels(desc);
+  const emit = (activity, cues, bandGroup, context) => emitActivity(
+    activity, cues, bandGroup, context, reviewedWaveVariants(desc.packId, activity.id, assets),
+  );
   const acts = [];
   const sampleMaterials = [];
   for (const { entry, raw: L } of sorted) {
@@ -478,7 +477,7 @@ function buildPackFile(desc, items, shardFilesRel) {
       : undefined;
 
     acts.push(
-      emitActivity(
+      emit(
         {
           id: `${base}-instruction`,
           title: `${title}: worked example`,
@@ -491,14 +490,14 @@ function buildPackFile(desc, items, shardFilesRel) {
           targetPhonemes: phonemes,
           prompt: L.teach.trim(),
         },
-        buildCues(L.teach, mats, "narration"),
+        buildCues(L.teach, "narration"),
         desc.bandGroup,
         ctx,
       ),
     );
 
     acts.push(
-      emitActivity(
+      emit(
         {
           id: `${base}-guided`,
           title: `${title}: guided practice`,
@@ -513,14 +512,14 @@ function buildPackFile(desc, items, shardFilesRel) {
           choices: L.guided.choices,
           correct: L.guided.correct,
         },
-        buildCues(L.guided.prompt, mats, "task"),
+        buildCues(L.guided.prompt, "task"),
         desc.bandGroup,
         ctx,
       ),
     );
 
     acts.push(
-      emitActivity(
+      emit(
         {
           id: `${base}-independent`,
           title: `${title}: independent check`,
@@ -536,14 +535,14 @@ function buildPackFile(desc, items, shardFilesRel) {
           correct: L.practice.correct,
           evidenceClaim: claim,
         },
-        buildCues(L.practice.prompt, mats, "task"),
+        buildCues(L.practice.prompt, "task"),
         desc.bandGroup,
         ctx,
       ),
     );
 
     acts.push(
-      emitActivity(
+      emit(
         {
           id: `${base}-match`,
           title: `${title}: sort and match`,
@@ -559,14 +558,14 @@ function buildPackFile(desc, items, shardFilesRel) {
           pairId: `${slug}-pair`,
           evidenceClaim: claim,
         },
-        buildCues(L.sort.prompt, mats, "match"),
+        buildCues(L.sort.prompt, "match"),
         desc.bandGroup,
         ctx,
       ),
     );
 
     acts.push(
-      emitActivity(
+      emit(
         {
           id: `${base}-check`,
           title: `${title}: formative check`,
@@ -582,14 +581,14 @@ function buildPackFile(desc, items, shardFilesRel) {
           correct: L.check.correct,
           evidenceClaim: claim,
         },
-        buildCues(L.check.prompt, mats, "task"),
+        buildCues(L.check.prompt, "task"),
         desc.bandGroup,
         ctx,
       ),
     );
 
     acts.push(
-      emitActivity(
+      emit(
         {
           id: `${base}-reteach`,
           title: `${title}: another way in`,
@@ -602,14 +601,14 @@ function buildPackFile(desc, items, shardFilesRel) {
           targetPhonemes: phonemes,
           prompt: L.reteach.trim(),
         },
-        buildCues(L.reteach, mats, "narration"),
+        buildCues(L.reteach, "narration"),
         desc.bandGroup,
         ctx,
       ),
     );
 
     acts.push(
-      emitActivity(
+      emit(
         {
           id: `${base}-transfer`,
           title: `${title}: ${lower(L.transfer.setting.trim())}`,
@@ -626,14 +625,14 @@ function buildPackFile(desc, items, shardFilesRel) {
           correct: L.transfer.correct,
           evidenceClaim: claim,
         },
-        buildCues(L.transfer.prompt, mats, "task"),
+        buildCues(L.transfer.prompt, "task"),
         desc.bandGroup,
         ctx,
       ),
     );
 
     acts.push(
-      emitActivity(
+      emit(
         {
           id: `${base}-show`,
           title: `${title}: show what you know`,
@@ -655,7 +654,7 @@ function buildPackFile(desc, items, shardFilesRel) {
           },
           evidenceClaim: claim,
         },
-        buildCues(L.show.prompt, mats, "task"),
+        buildCues(L.show.prompt, "task"),
         desc.bandGroup,
         ctx,
       ),
@@ -672,20 +671,19 @@ function buildPackFile(desc, items, shardFilesRel) {
  * (\`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check\`).
  *
  * Covers ${sorted.length} skill(s) in ${graphIds.map((g) => `\`${g}\``).join(", ")}
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -696,6 +694,8 @@ ${consts.map(([c, id]) => `const ${c} = ${q(id)};`).join("\n")}
 const assets: Asset[] = [
 ${assets.join("\n")}
 ];
+
+const unclaimedLevels: ContentPack["unclaimedLevels"] = ${q(unclaimedLevels)};
 
 const activities: Activity[] = [
 ${acts.join("\n")}
@@ -718,8 +718,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations(${q(desc.title)}, ${q(desc.bandGroup)}, ${q(materialsSummary)}),
-  assets,
+  levelAdaptations: remWaveLevelAdaptations(${q(desc.title)}, ${q(desc.bandGroup)}, ${q(materialsSummary)}, unclaimedLevels),
+${Object.keys(unclaimedLevels).length > 0 ? "  unclaimedLevels,\n" : ""}  assets,
   activities,
 };
 

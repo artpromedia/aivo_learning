@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 13 skill(s) in `k12w2-executive-function-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -59,8 +58,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-executive-function-12-sustain-start-routines", "Repair a routine instead of abandoning it", "Executive Function · Grade 12 · Skill Lessons · Fall 2026 · Grade 12", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Repair a routine instead of abandoning it: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess a particular planning or regulation strategy. The pack lacks a separately authored concrete routine for observing the learner using that strategy with supports."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-describe-own-profile-instruction", title: "Present an evidence-based work profile: worked example",
     skillId: S_aivoExecutiveFunction12DescribeOwnProfile, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-describe-own-profile","steps"],
@@ -69,10 +70,8 @@ const activities: Activity[] = [
   }, [
     "Job panels, apprenticeship leads, and college advisors often ask how you work best and where snags occur. Claiming you have zero weaknesses sounds fake. Harsh self-criticism like 'I am awful at focus' hides your strengths and makes listeners unsure how you succeed. Use a calm, evidence-based profile instead. Share a real strength backed by results, name one recurring friction pattern neutrally, and explain the working support—like checklists, captions, or AAC notes—you already use. Follow the worked example step by step; replay or pause any part before continuing.",
     "Job panels, apprenticeship leads, and college advisors often ask how you work best and where snags occur. Claiming you have zero weaknesses sounds fake. Harsh self-criticism like 'I am awful at focus' hides your strengths and makes listeners unsure how you succeed. Use a calm, evidence-based profile instead. Share a real strength backed by results, name one recurring friction pattern neutrally, and explain the working support—like checklists, captions, or AAC notes—you already use. Listen or read along; use a key word, tap, or card when ready.",
-    "Job panels, apprenticeship leads, and college advisors often ask how you work best and where snags occur. Claiming you have zero weaknesses sounds fake. Harsh self-criticism like 'I am awful at focus' hides your strengths and makes listeners unsure how you succeed. Use a calm, evidence-based profile instead. Share a real strength backed by results, name one recurring friction pattern neutrally, and explain the working support—like checklists, captions, or AAC notes—you already use. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool mirroring the lesson board while reading aloud; no response is required yet. Say: Job panels, apprenticeship leads, and college advisors often ask how you work best and where snags occur. Claiming you have zero weaknesses sounds fake. Harsh self-criticism like 'I am awful at focus' hides your strengths and makes listeners unsure how you succeed. Use a calm, evidence-based profile instead. Share a real strength backed by results, name one recurring friction pattern neutrally, and explain the working support—like checklists, captions, or AAC notes—you already use.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-describe-own-profile-guided", title: "Present an evidence-based work profile: guided practice",
     skillId: S_aivoExecutiveFunction12DescribeOwnProfile, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-describe-own-profile","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "In an interview for a paid IT help-desk apprenticeship, the manager asks how you stay accurate across busy tickets. Using the Work Profile above, which answer lands best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In an interview for a paid IT help-desk apprenticeship, the manager asks how you stay accurate across busy tickets. Using the Work Profile above, which answer lands best? Answer with a single key word, number, tap, or card choice.",
-    "In an interview for a paid IT help-desk apprenticeship, the manager asks how you stay accurate across busy tickets. Using the Work Profile above, which answer lands best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool on the desk, in an interview for a paid IT help-desk apprenticeship, the manager asks how you stay accurate across busy tickets. Using the Work Profile above, which answer lands best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-describe-own-profile-independent", title: "Present an evidence-based work profile: independent check",
     skillId: S_aivoExecutiveFunction12DescribeOwnProfile, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-describe-own-profile"],
@@ -95,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "Before freshman registration, Elena reviews her high-school record. She excels in hands-on labs and seminars, yet underestimates reading load when taking three reading-heavy classes at once. How should she brief her advisor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before freshman registration, Elena reviews her high-school record. She excels in hands-on labs and seminars, yet underestimates reading load when taking three reading-heavy classes at once. How should she brief her advisor? Answer with a single key word, number, tap, or card choice.",
-    "Before freshman registration, Elena reviews her high-school record. She excels in hands-on labs and seminars, yet underestimates reading load when taking three reading-heavy classes at once. How should she brief her advisor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool on the desk, before freshman registration, Elena reviews her high-school record. She excels in hands-on labs and seminars, yet underestimates reading load when taking three reading-heavy classes at once. How should she brief her advisor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-describe-own-profile-match", title: "Present an evidence-based work profile: sort and match",
     skillId: S_aivoExecutiveFunction12DescribeOwnProfile, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-describe-own-profile"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Sort each work-profile line as honest and clear, overly harsh, or claiming perfection. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each work-profile line as honest and clear, overly harsh, or claiming perfection. Tap, slide, or name each matching pair.",
-    "Sort each work-profile line as honest and clear, overly harsh, or claiming perfection. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool on the desk, sort each work-profile line as honest and clear, overly harsh, or claiming perfection. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-describe-own-profile-check", title: "Present an evidence-based work profile: formative check",
     skillId: S_aivoExecutiveFunction12DescribeOwnProfile, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-describe-own-profile","rubric-cards"],
@@ -126,10 +119,8 @@ const activities: Activity[] = [
   }, [
     "Why does pairing an honest error pattern with your working support routine build trust with an employer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does pairing an honest error pattern with your working support routine build trust with an employer? Answer with a single key word, number, tap, or card choice.",
-    "Why does pairing an honest error pattern with your working support routine build trust with an employer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool on the desk, why does pairing an honest error pattern with your working support routine build trust with an employer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-describe-own-profile-reteach", title: "Present an evidence-based work profile: another way in",
     skillId: S_aivoExecutiveFunction12DescribeOwnProfile, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-describe-own-profile","steps"],
@@ -138,10 +129,8 @@ const activities: Activity[] = [
   }, [
     "Sharing your work profile is not a confession—it is a short user guide for getting your best work. Build three calm lines you can speak, type, share on a card, or play via AAC. First, name a strength backed by real work. Second, note one narrow condition where slips happen. Third, name the tool or routine you run to keep results strong. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sharing your work profile is not a confession—it is a short user guide for getting your best work. Build three calm lines you can speak, type, share on a card, or play via AAC. First, name a strength backed by real work. Second, note one narrow condition where slips happen. Third, name the tool or routine you run to keep results strong. Listen or read along; use a key word, tap, or card when ready.",
-    "Sharing your work profile is not a confession—it is a short user guide for getting your best work. Build three calm lines you can speak, type, share on a card, or play via AAC. First, name a strength backed by real work. Second, note one narrow condition where slips happen. Third, name the tool or routine you run to keep results strong. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool mirroring the lesson board while reading aloud; no response is required yet. Say: Sharing your work profile is not a confession—it is a short user guide for getting your best work. Build three calm lines you can speak, type, share on a card, or play via AAC. First, name a strength backed by real work. Second, note one narrow condition where slips happen. Third, name the tool or routine you run to keep results strong.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-describe-own-profile-transfer", title: "Present an evidence-based work profile: hospital dietary-aid onboarding",
     skillId: S_aivoExecutiveFunction12DescribeOwnProfile, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -152,10 +141,8 @@ const activities: Activity[] = [
   }, [
     "Starting a hospital dietary-aid job, Carlos stays sharp with printed tray tickets and allergy icons, while loud kitchen talk makes spoken swaps easy to miss. Which line tells his shift lead cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting a hospital dietary-aid job, Carlos stays sharp with printed tray tickets and allergy icons, while loud kitchen talk makes spoken swaps easy to miss. Which line tells his shift lead cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Starting a hospital dietary-aid job, Carlos stays sharp with printed tray tickets and allergy icons, while loud kitchen talk makes spoken swaps easy to miss. Which line tells his shift lead cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool on the desk, starting a hospital dietary-aid job, Carlos stays sharp with printed tray tickets and allergy icons, while loud kitchen talk makes spoken swaps easy to miss. Which line tells his shift lead cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-describe-own-profile-show", title: "Present an evidence-based work profile: show what you know",
     skillId: S_aivoExecutiveFunction12DescribeOwnProfile, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-describe-own-profile","rubric-cards","help-cards"],
@@ -166,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "Prepping for a scholarship panel with her speech-generating device, Maya reviews her profile: strong data modeling, occasional hyperfocus past breaks, and steady accuracy with vibration pacing cues. Which line works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Prepping for a scholarship panel with her speech-generating device, Maya reviews her profile: strong data modeling, occasional hyperfocus past breaks, and steady accuracy with vibration pacing cues. Which line works best? Answer with a single key word, number, tap, or card choice.",
-    "Prepping for a scholarship panel with her speech-generating device, Maya reviews her profile: strong data modeling, occasional hyperfocus past breaks, and steady accuracy with vibration pacing cues. Which line works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool on the desk, prepping for a scholarship panel with her speech-generating device, Maya reviews her profile: strong data modeling, occasional hyperfocus past breaks, and steady accuracy with vibration pacing cues. Which line works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-for-new-context-instruction", title: "Adapt organization to an unfamiliar setting: worked example",
     skillId: S_aivoExecutiveFunction12DesignForNewContext, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-design-for-new-context","steps"],
@@ -178,10 +163,8 @@ const activities: Activity[] = [
   }, [
     "High school builds in daily bells and teacher reminders that vanish once you start college, trade school, or a full-time job. Hoping an old binder fits a college portal or dispatch app leads to early overload. Start by putting two lists side by side. First, check how tasks and files enter the new space. Second, list the exact supports that kept you steady before. Linking those two lists lets you set up a clean, lightweight system during Week 1. Follow the worked example step by step; replay or pause any part before continuing.",
     "High school builds in daily bells and teacher reminders that vanish once you start college, trade school, or a full-time job. Hoping an old binder fits a college portal or dispatch app leads to early overload. Start by putting two lists side by side. First, check how tasks and files enter the new space. Second, list the exact supports that kept you steady before. Linking those two lists lets you set up a clean, lightweight system during Week 1. Listen or read along; use a key word, tap, or card when ready.",
-    "High school builds in daily bells and teacher reminders that vanish once you start college, trade school, or a full-time job. Hoping an old binder fits a college portal or dispatch app leads to early overload. Start by putting two lists side by side. First, check how tasks and files enter the new space. Second, list the exact supports that kept you steady before. Linking those two lists lets you set up a clean, lightweight system during Week 1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template mirroring the lesson board while reading aloud; no response is required yet. Say: High school builds in daily bells and teacher reminders that vanish once you start college, trade school, or a full-time job. Hoping an old binder fits a college portal or dispatch app leads to early overload. Start by putting two lists side by side. First, check how tasks and files enter the new space. Second, list the exact supports that kept you steady before. Linking those two lists lets you set up a clean, lightweight system during Week 1.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-for-new-context-guided", title: "Adapt organization to an unfamiliar setting: guided practice",
     skillId: S_aivoExecutiveFunction12DesignForNewContext, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-design-for-new-context","steps"],
@@ -191,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "Starting community college, Priya sees teachers post due dates across Canvas LMS, PDF syllabi, and emails. She knows split tools cause missed tasks unless dates live in one place. Using the Blueprint, what should she build in Week 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting community college, Priya sees teachers post due dates across Canvas LMS, PDF syllabi, and emails. She knows split tools cause missed tasks unless dates live in one place. Using the Blueprint, what should she build in Week 1? Answer with a single key word, number, tap, or card choice.",
-    "Starting community college, Priya sees teachers post due dates across Canvas LMS, PDF syllabi, and emails. She knows split tools cause missed tasks unless dates live in one place. Using the Blueprint, what should she build in Week 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template on the desk, starting community college, Priya sees teachers post due dates across Canvas LMS, PDF syllabi, and emails. She knows split tools cause missed tasks unless dates live in one place. Using the Blueprint, what should she build in Week 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-for-new-context-independent", title: "Adapt organization to an unfamiliar setting: independent check",
     skillId: S_aivoExecutiveFunction12DesignForNewContext, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-design-for-new-context"],
@@ -204,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "Devon starts an HVAC apprenticeship where orders arrive in a dispatch app, safety rules in team chat, and tool tips aloud. Knowing visual checklists and labeled photos help him thrive, what Week-1 setup fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon starts an HVAC apprenticeship where orders arrive in a dispatch app, safety rules in team chat, and tool tips aloud. Knowing visual checklists and labeled photos help him thrive, what Week-1 setup fits best? Answer with a single key word, number, tap, or card choice.",
-    "Devon starts an HVAC apprenticeship where orders arrive in a dispatch app, safety rules in team chat, and tool tips aloud. Knowing visual checklists and labeled photos help him thrive, what Week-1 setup fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template on the desk, devon starts an HVAC apprenticeship where orders arrive in a dispatch app, safety rules in team chat, and tool tips aloud. Knowing visual checklists and labeled photos help him thrive, what Week-1 setup fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-for-new-context-match", title: "Adapt organization to an unfamiliar setting: sort and match",
     skillId: S_aivoExecutiveFunction12DesignForNewContext, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-design-for-new-context"],
@@ -222,10 +201,8 @@ const activities: Activity[] = [
   }, [
     "Match each new post-high-school demand to the personal organizing setup that fits it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each new post-high-school demand to the personal organizing setup that fits it. Tap, slide, or name each matching pair.",
-    "Match each new post-high-school demand to the personal organizing setup that fits it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template on the desk, match each new post-high-school demand to the personal organizing setup that fits it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-for-new-context-check", title: "Adapt organization to an unfamiliar setting: formative check",
     skillId: S_aivoExecutiveFunction12DesignForNewContext, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-design-for-new-context","rubric-cards"],
@@ -235,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Why does Step 3 warn against building a complex five-app system during Week 1 in a new setting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Step 3 warn against building a complex five-app system during Week 1 in a new setting? Answer with a single key word, number, tap, or card choice.",
-    "Why does Step 3 warn against building a complex five-app system during Week 1 in a new setting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template on the desk, why does Step 3 warn against building a complex five-app system during Week 1 in a new setting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-for-new-context-reteach", title: "Adapt organization to an unfamiliar setting: another way in",
     skillId: S_aivoExecutiveFunction12DesignForNewContext, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-design-for-new-context","steps"],
@@ -247,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "Entering a new campus or workplace is like moving into an empty room: inspect the layout first, then place the tools you truly use. Ask two simple questions in Week 1. Where do deadlines and files arrive here? Which exact support—one calendar, visual checklist, voice note, or binder—worked well for me before? Pair those two answers cleanly and skip fancy extras. Follow the worked example step by step; replay or pause any part before continuing.",
     "Entering a new campus or workplace is like moving into an empty room: inspect the layout first, then place the tools you truly use. Ask two simple questions in Week 1. Where do deadlines and files arrive here? Which exact support—one calendar, visual checklist, voice note, or binder—worked well for me before? Pair those two answers cleanly and skip fancy extras. Listen or read along; use a key word, tap, or card when ready.",
-    "Entering a new campus or workplace is like moving into an empty room: inspect the layout first, then place the tools you truly use. Ask two simple questions in Week 1. Where do deadlines and files arrive here? Which exact support—one calendar, visual checklist, voice note, or binder—worked well for me before? Pair those two answers cleanly and skip fancy extras. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template mirroring the lesson board while reading aloud; no response is required yet. Say: Entering a new campus or workplace is like moving into an empty room: inspect the layout first, then place the tools you truly use. Ask two simple questions in Week 1. Where do deadlines and files arrive here? Which exact support—one calendar, visual checklist, voice note, or binder—worked well for me before? Pair those two answers cleanly and skip fancy extras.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-for-new-context-transfer", title: "Adapt organization to an unfamiliar setting: technical institute dorm transition",
     skillId: S_aivoExecutiveFunction12DesignForNewContext, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -261,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "Living away from home at a technical institute, Owen must juggle class portals, groceries, laundry, and aid emails. He knows visual boards and quiet weekly resets keep him steady. Which setup fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Living away from home at a technical institute, Owen must juggle class portals, groceries, laundry, and aid emails. He knows visual boards and quiet weekly resets keep him steady. Which setup fits best? Answer with a single key word, number, tap, or card choice.",
-    "Living away from home at a technical institute, Owen must juggle class portals, groceries, laundry, and aid emails. He knows visual boards and quiet weekly resets keep him steady. Which setup fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template on the desk, living away from home at a technical institute, Owen must juggle class portals, groceries, laundry, and aid emails. He knows visual boards and quiet weekly resets keep him steady. Which setup fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-for-new-context-show", title: "Adapt organization to an unfamiliar setting: show what you know",
     skillId: S_aivoExecutiveFunction12DesignForNewContext, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-design-for-new-context","rubric-cards","help-cards"],
@@ -275,10 +246,8 @@ const activities: Activity[] = [
   }, [
     "Starting a medical-records clerk job, Hannah handles portal forms, intranet guides, and brief verbal desk requests. She uses a screen reader and relies on written capture. Which custom setup fits her role? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting a medical-records clerk job, Hannah handles portal forms, intranet guides, and brief verbal desk requests. She uses a screen reader and relies on written capture. Which custom setup fits her role? Answer with a single key word, number, tap, or card choice.",
-    "Starting a medical-records clerk job, Hannah handles portal forms, intranet guides, and brief verbal desk requests. She uses a screen reader and relies on written capture. Which custom setup fits her role? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template on the desk, starting a medical-records clerk job, Hannah handles portal forms, intranet guides, and brief verbal desk requests. She uses a screen reader and relies on written capture. Which custom setup fits her role? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-start-protocol-instruction", title: "Create a portable way to begin work: worked example",
     skillId: S_aivoExecutiveFunction12DesignStartProtocol, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-design-start-protocol","steps"],
@@ -287,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "After high school, nobody taps your shoulder each morning to tell you which file to open first. Whether you sit in a college library, shop bay, or home office, the first ten minutes shape the whole session. A personal start-up protocol gives you a crisp four-step launch that travels anywhere. Clear noise, pick one queued priority, name a tiny first output, and begin. Trialing that protocol for two weeks right now lets you fix real snags before graduation. Follow the worked example step by step; replay or pause any part before continuing.",
     "After high school, nobody taps your shoulder each morning to tell you which file to open first. Whether you sit in a college library, shop bay, or home office, the first ten minutes shape the whole session. A personal start-up protocol gives you a crisp four-step launch that travels anywhere. Clear noise, pick one queued priority, name a tiny first output, and begin. Trialing that protocol for two weeks right now lets you fix real snags before graduation. Listen or read along; use a key word, tap, or card when ready.",
-    "After high school, nobody taps your shoulder each morning to tell you which file to open first. Whether you sit in a college library, shop bay, or home office, the first ten minutes shape the whole session. A personal start-up protocol gives you a crisp four-step launch that travels anywhere. Clear noise, pick one queued priority, name a tiny first output, and begin. Trialing that protocol for two weeks right now lets you fix real snags before graduation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes mirroring the lesson board while reading aloud; no response is required yet. Say: After high school, nobody taps your shoulder each morning to tell you which file to open first. Whether you sit in a college library, shop bay, or home office, the first ten minutes shape the whole session. A personal start-up protocol gives you a crisp four-step launch that travels anywhere. Clear noise, pick one queued priority, name a tiny first output, and begin. Trialing that protocol for two weeks right now lets you fix real snags before graduation.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-start-protocol-guided", title: "Create a portable way to begin work: guided practice",
     skillId: S_aivoExecutiveFunction12DesignStartProtocol, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-design-start-protocol","steps"],
@@ -300,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "In Week 1 of his 14-day trial, Marcus runs Steps 1–4 except he checks email before Step 2 and gets pulled into club replies for 35 minutes. What tweak repairs this snag for Week 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Week 1 of his 14-day trial, Marcus runs Steps 1–4 except he checks email before Step 2 and gets pulled into club replies for 35 minutes. What tweak repairs this snag for Week 2? Answer with a single key word, number, tap, or card choice.",
-    "In Week 1 of his 14-day trial, Marcus runs Steps 1–4 except he checks email before Step 2 and gets pulled into club replies for 35 minutes. What tweak repairs this snag for Week 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes on the desk, in Week 1 of his 14-day trial, Marcus runs Steps 1–4 except he checks email before Step 2 and gets pulled into club replies for 35 minutes. What tweak repairs this snag for Week 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-start-protocol-independent", title: "Create a portable way to begin work: independent check",
     skillId: S_aivoExecutiveFunction12DesignStartProtocol, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-design-start-protocol"],
@@ -313,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "Tessa wants a portable launch routine she can run in senior study hall now and in a college library next fall. Which design actually travels cleanly across settings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa wants a portable launch routine she can run in senior study hall now and in a college library next fall. Which design actually travels cleanly across settings? Answer with a single key word, number, tap, or card choice.",
-    "Tessa wants a portable launch routine she can run in senior study hall now and in a college library next fall. Which design actually travels cleanly across settings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes on the desk, tessa wants a portable launch routine she can run in senior study hall now and in a college library next fall. Which design actually travels cleanly across settings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-start-protocol-match", title: "Create a portable way to begin work: sort and match",
     skillId: S_aivoExecutiveFunction12DesignStartProtocol, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-design-start-protocol"],
@@ -331,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "Match each step of a portable start-up protocol to the startup snag it clears. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step of a portable start-up protocol to the startup snag it clears. Tap, slide, or name each matching pair.",
-    "Match each step of a portable start-up protocol to the startup snag it clears. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes on the desk, match each step of a portable start-up protocol to the startup snag it clears. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-start-protocol-check", title: "Create a portable way to begin work: formative check",
     skillId: S_aivoExecutiveFunction12DesignStartProtocol, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-design-start-protocol","rubric-cards"],
@@ -344,10 +305,8 @@ const activities: Activity[] = [
   }, [
     "Why does this skill ask you to test your start-up protocol for two weeks instead of just writing it down? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does this skill ask you to test your start-up protocol for two weeks instead of just writing it down? Answer with a single key word, number, tap, or card choice.",
-    "Why does this skill ask you to test your start-up protocol for two weeks instead of just writing it down? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes on the desk, why does this skill ask you to test your start-up protocol for two weeks instead of just writing it down? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-start-protocol-reteach", title: "Create a portable way to begin work: another way in",
     skillId: S_aivoExecutiveFunction12DesignStartProtocol, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-design-start-protocol","steps"],
@@ -356,10 +315,8 @@ const activities: Activity[] = [
   }, [
     "Treat your start-up protocol like a pilot's brief launch card: short, steady, and identical on any runway. Keep it to three or four concrete actions backed by a pocket card, shortcut, AAC button, or headset cue. Test it across fourteen real days—tired days and busy days alike—and trim any clunky step until launching feels smooth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat your start-up protocol like a pilot's brief launch card: short, steady, and identical on any runway. Keep it to three or four concrete actions backed by a pocket card, shortcut, AAC button, or headset cue. Test it across fourteen real days—tired days and busy days alike—and trim any clunky step until launching feels smooth. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat your start-up protocol like a pilot's brief launch card: short, steady, and identical on any runway. Keep it to three or four concrete actions backed by a pocket card, shortcut, AAC button, or headset cue. Test it across fourteen real days—tired days and busy days alike—and trim any clunky step until launching feels smooth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes mirroring the lesson board while reading aloud; no response is required yet. Say: Treat your start-up protocol like a pilot's brief launch card: short, steady, and identical on any runway. Keep it to three or four concrete actions backed by a pocket card, shortcut, AAC button, or headset cue. Test it across fourteen real days—tired days and busy days alike—and trim any clunky step until launching feels smooth.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-start-protocol-transfer", title: "Create a portable way to begin work: remote customer-support internship",
     skillId: S_aivoExecutiveFunction12DesignStartProtocol, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -370,10 +327,8 @@ const activities: Activity[] = [
   }, [
     "In a remote summer support internship, Amir stalls for 25 minutes after logging in because 40 open tickets crowd his screen beside a messy desk. How should he run his portable protocol? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a remote summer support internship, Amir stalls for 25 minutes after logging in because 40 open tickets crowd his screen beside a messy desk. How should he run his portable protocol? Answer with a single key word, number, tap, or card choice.",
-    "In a remote summer support internship, Amir stalls for 25 minutes after logging in because 40 open tickets crowd his screen beside a messy desk. How should he run his portable protocol? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes on the desk, in a remote summer support internship, Amir stalls for 25 minutes after logging in because 40 open tickets crowd his screen beside a messy desk. How should he run his portable protocol? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-design-start-protocol-show", title: "Create a portable way to begin work: show what you know",
     skillId: S_aivoExecutiveFunction12DesignStartProtocol, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-design-start-protocol","rubric-cards","help-cards"],
@@ -384,10 +339,8 @@ const activities: Activity[] = [
   }, [
     "After a 14-day trial of her post-graduation start routine, Brianna reviews her log: she launched smoothly 6 of 14 days. On the 8 missed days, hunting for portal logins drained 15 minutes before Step 3. What is her best fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a 14-day trial of her post-graduation start routine, Brianna reviews her log: she launched smoothly 6 of 14 days. On the 8 missed days, hunting for portal logins drained 15 minutes before Step 3. What is her best fix? Answer with a single key word, number, tap, or card choice.",
-    "After a 14-day trial of her post-graduation start routine, Brianna reviews her log: she launched smoothly 6 of 14 days. On the 8 missed days, hunting for portal logins drained 15 minutes before Step 3. What is her best fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes on the desk, after a 14-day trial of her post-graduation start routine, Brianna reviews her log: she launched smoothly 6 of 14 days. On the 8 missed days, hunting for portal logins drained 15 minutes before Step 3. What is her best fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-explain-memory-profile-instruction", title: "Describe memory needs without a deficit label: worked example",
     skillId: S_aivoExecutiveFunction12ExplainMemoryProfile, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-explain-memory-profile","steps"],
@@ -396,10 +349,8 @@ const activities: Activity[] = [
   }, [
     "Every adult brain holds information in its own way. Knowing your working-memory profile is a practical skill, not a flaw. Skip deficit labels like 'broken' or 'bad memory' and describe how you work in functional terms. Name where your retention shines, note which narrow conditions cause overload, and name the tools that keep your work accurate. At work, simple habits like written recaps rarely require medical disclosure, while college Disability Services can authorize formal ADA supports. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every adult brain holds information in its own way. Knowing your working-memory profile is a practical skill, not a flaw. Skip deficit labels like 'broken' or 'bad memory' and describe how you work in functional terms. Name where your retention shines, note which narrow conditions cause overload, and name the tools that keep your work accurate. At work, simple habits like written recaps rarely require medical disclosure, while college Disability Services can authorize formal ADA supports. Listen or read along; use a key word, tap, or card when ready.",
-    "Every adult brain holds information in its own way. Knowing your working-memory profile is a practical skill, not a flaw. Skip deficit labels like 'broken' or 'bad memory' and describe how you work in functional terms. Name where your retention shines, note which narrow conditions cause overload, and name the tools that keep your work accurate. At work, simple habits like written recaps rarely require medical disclosure, while college Disability Services can authorize formal ADA supports. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful strengths-based memory profile card, workplace/campus ADA request scripts, assistive-tech list, and AAC or text handout mirroring the lesson board while reading aloud; no response is required yet. Say: Every adult brain holds information in its own way. Knowing your working-memory profile is a practical skill, not a flaw. Skip deficit labels like 'broken' or 'bad memory' and describe how you work in functional terms. Name where your retention shines, note which narrow conditions cause overload, and name the tools that keep your work accurate. At work, simple habits like written recaps rarely require medical disclosure, while college Disability Services can authorize formal ADA supports.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-explain-memory-profile-guided", title: "Describe memory needs without a deficit label: guided practice",
     skillId: S_aivoExecutiveFunction12ExplainMemoryProfile, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-explain-memory-profile","steps"],
@@ -409,10 +360,8 @@ const activities: Activity[] = [
   }, [
     "During parks-office onboarding, a supervisor lists five opening steps aloud while walking down a hall. Using the Profile Guide, how should Jordan ask for support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During parks-office onboarding, a supervisor lists five opening steps aloud while walking down a hall. Using the Profile Guide, how should Jordan ask for support? Answer with a single key word, number, tap, or card choice.",
-    "During parks-office onboarding, a supervisor lists five opening steps aloud while walking down a hall. Using the Profile Guide, how should Jordan ask for support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful strengths-based memory profile card, workplace/campus ADA request scripts, assistive-tech list, and AAC or text handout on the desk, during parks-office onboarding, a supervisor lists five opening steps aloud while walking down a hall. Using the Profile Guide, how should Jordan ask for support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-explain-memory-profile-independent", title: "Describe memory needs without a deficit label: independent check",
     skillId: S_aivoExecutiveFunction12ExplainMemoryProfile, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-explain-memory-profile"],
@@ -422,10 +371,8 @@ const activities: Activity[] = [
   }, [
     "At a college Disability Services intake, Nadia wants to explain why recorded lectures with captions help her thrive in STEM classes. Which explanation stays functional and strengths-based? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a college Disability Services intake, Nadia wants to explain why recorded lectures with captions help her thrive in STEM classes. Which explanation stays functional and strengths-based? Answer with a single key word, number, tap, or card choice.",
-    "At a college Disability Services intake, Nadia wants to explain why recorded lectures with captions help her thrive in STEM classes. Which explanation stays functional and strengths-based? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful strengths-based memory profile card, workplace/campus ADA request scripts, assistive-tech list, and AAC or text handout on the desk, at a college Disability Services intake, Nadia wants to explain why recorded lectures with captions help her thrive in STEM classes. Which explanation stays functional and strengths-based? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-explain-memory-profile-match", title: "Describe memory needs without a deficit label: sort and match",
     skillId: S_aivoExecutiveFunction12ExplainMemoryProfile, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-explain-memory-profile"],
@@ -440,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "Sort each line as strengths-based support language or a harsh deficit label. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each line as strengths-based support language or a harsh deficit label. Tap, slide, or name each matching pair.",
-    "Sort each line as strengths-based support language or a harsh deficit label. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful strengths-based memory profile card, workplace/campus ADA request scripts, assistive-tech list, and AAC or text handout on the desk, sort each line as strengths-based support language or a harsh deficit label. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-explain-memory-profile-check", title: "Describe memory needs without a deficit label: formative check",
     skillId: S_aivoExecutiveFunction12ExplainMemoryProfile, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-explain-memory-profile","rubric-cards"],
@@ -453,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Why does knowing everyday job supports apart from formal ADA rules help young adults? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does knowing everyday job supports apart from formal ADA rules help young adults? Answer with a single key word, number, tap, or card choice.",
-    "Why does knowing everyday job supports apart from formal ADA rules help young adults? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful strengths-based memory profile card, workplace/campus ADA request scripts, assistive-tech list, and AAC or text handout on the desk, why does knowing everyday job supports apart from formal ADA rules help young adults? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-explain-memory-profile-reteach", title: "Describe memory needs without a deficit label: another way in",
     skillId: S_aivoExecutiveFunction12ExplainMemoryProfile, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-explain-memory-profile","steps"],
@@ -465,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Explaining your memory profile is like showing a teammate the cleanest pass so you can score. Harsh deficit labels help nobody. Share two clear facts instead—by voice, typing, printed card, or AAC. Name where your retention excels, then name the exact support (written ticket, captions, audio notes, or reference sheet) that removes short-term clutter. Follow the worked example step by step; replay or pause any part before continuing.",
     "Explaining your memory profile is like showing a teammate the cleanest pass so you can score. Harsh deficit labels help nobody. Share two clear facts instead—by voice, typing, printed card, or AAC. Name where your retention excels, then name the exact support (written ticket, captions, audio notes, or reference sheet) that removes short-term clutter. Listen or read along; use a key word, tap, or card when ready.",
-    "Explaining your memory profile is like showing a teammate the cleanest pass so you can score. Harsh deficit labels help nobody. Share two clear facts instead—by voice, typing, printed card, or AAC. Name where your retention excels, then name the exact support (written ticket, captions, audio notes, or reference sheet) that removes short-term clutter. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful strengths-based memory profile card, workplace/campus ADA request scripts, assistive-tech list, and AAC or text handout mirroring the lesson board while reading aloud; no response is required yet. Say: Explaining your memory profile is like showing a teammate the cleanest pass so you can score. Harsh deficit labels help nobody. Share two clear facts instead—by voice, typing, printed card, or AAC. Name where your retention excels, then name the exact support (written ticket, captions, audio notes, or reference sheet) that removes short-term clutter.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-explain-memory-profile-transfer", title: "Describe memory needs without a deficit label: electrical-supply warehouse internship",
     skillId: S_aivoExecutiveFunction12ExplainMemoryProfile, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -479,10 +420,8 @@ const activities: Activity[] = [
   }, [
     "In a warehouse internship, Sam spots stock errors sharply on handheld scanners, yet four bin codes shouted across an aisle transpose in memory. What is Sam's clearest advocacy line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a warehouse internship, Sam spots stock errors sharply on handheld scanners, yet four bin codes shouted across an aisle transpose in memory. What is Sam's clearest advocacy line? Answer with a single key word, number, tap, or card choice.",
-    "In a warehouse internship, Sam spots stock errors sharply on handheld scanners, yet four bin codes shouted across an aisle transpose in memory. What is Sam's clearest advocacy line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful strengths-based memory profile card, workplace/campus ADA request scripts, assistive-tech list, and AAC or text handout on the desk, in a warehouse internship, Sam spots stock errors sharply on handheld scanners, yet four bin codes shouted across an aisle transpose in memory. What is Sam's clearest advocacy line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-explain-memory-profile-show", title: "Describe memory needs without a deficit label: show what you know",
     skillId: S_aivoExecutiveFunction12ExplainMemoryProfile, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-explain-memory-profile","rubric-cards","help-cards"],
@@ -493,10 +432,8 @@ const activities: Activity[] = [
   }, [
     "Kayla meets a college lab teacher with an ADA letter backing written multi-step lab lists. Which short statement shares her memory profile well? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Kayla meets a college lab teacher with an ADA letter backing written multi-step lab lists. Which short statement shares her memory profile well? Answer with a single key word, number, tap, or card choice.",
-    "Kayla meets a college lab teacher with an ADA letter backing written multi-step lab lists. Which short statement shares her memory profile well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful strengths-based memory profile card, workplace/campus ADA request scripts, assistive-tech list, and AAC or text handout on the desk, kayla meets a college lab teacher with an ADA letter backing written multi-step lab lists. Which short statement shares her memory profile well? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-monthly-system-review-instruction", title: "Keep an organizing system maintained: worked example",
     skillId: S_aivoExecutiveFunction12MonthlySystemReview, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-monthly-system-review","steps"],
@@ -505,10 +442,8 @@ const activities: Activity[] = [
   }, [
     "Every tidy calendar or folder tree gets messy after thirty days of real life. Downloads stack up, finished tasks clog active lists, and old alerts get swiped away unread. Waiting for total chaos turns upkeep into a dreaded weekend slog. Run your own monthly system reset instead, like a routine oil change. On one fixed date each month, empty loose inboxes, archive finished files, check what drifted, and install one small repair. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every tidy calendar or folder tree gets messy after thirty days of real life. Downloads stack up, finished tasks clog active lists, and old alerts get swiped away unread. Waiting for total chaos turns upkeep into a dreaded weekend slog. Run your own monthly system reset instead, like a routine oil change. On one fixed date each month, empty loose inboxes, archive finished files, check what drifted, and install one small repair. Listen or read along; use a key word, tap, or card when ready.",
-    "Every tidy calendar or folder tree gets messy after thirty days of real life. Downloads stack up, finished tasks clog active lists, and old alerts get swiped away unread. Waiting for total chaos turns upkeep into a dreaded weekend slog. Run your own monthly system reset instead, like a routine oil change. On one fixed date each month, empty loose inboxes, archive finished files, check what drifted, and install one small repair. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful monthly reset checklist, recurring 1st-of-month calendar reminder, digital archive folder, and workflow repair log mirroring the lesson board while reading aloud; no response is required yet. Say: Every tidy calendar or folder tree gets messy after thirty days of real life. Downloads stack up, finished tasks clog active lists, and old alerts get swiped away unread. Waiting for total chaos turns upkeep into a dreaded weekend slog. Run your own monthly system reset instead, like a routine oil change. On one fixed date each month, empty loose inboxes, archive finished files, check what drifted, and install one small repair.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-monthly-system-review-guided", title: "Keep an organizing system maintained: guided practice",
     skillId: S_aivoExecutiveFunction12MonthlySystemReview, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-monthly-system-review","steps"],
@@ -518,10 +453,8 @@ const activities: Activity[] = [
   }, [
     "On the first Sunday of November, Leo opens his Monthly Reset checklist. He spots 47 loose PDFs in Downloads, three finished essays on his active list, and a 7:00 AM alert he keeps dismissing unread. Which move fits Steps 3 and 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On the first Sunday of November, Leo opens his Monthly Reset checklist. He spots 47 loose PDFs in Downloads, three finished essays on his active list, and a 7:00 AM alert he keeps dismissing unread. Which move fits Steps 3 and 4? Answer with a single key word, number, tap, or card choice.",
-    "On the first Sunday of November, Leo opens his Monthly Reset checklist. He spots 47 loose PDFs in Downloads, three finished essays on his active list, and a 7:00 AM alert he keeps dismissing unread. Which move fits Steps 3 and 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly reset checklist, recurring 1st-of-month calendar reminder, digital archive folder, and workflow repair log on the desk, on the first Sunday of November, Leo opens his Monthly Reset checklist. He spots 47 loose PDFs in Downloads, three finished essays on his active list, and a 7:00 AM alert he keeps dismissing unread. Which move fits Steps 3 and 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-monthly-system-review-independent", title: "Keep an organizing system maintained: independent check",
     skillId: S_aivoExecutiveFunction12MonthlySystemReview, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-monthly-system-review"],
@@ -531,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "Unprompted during her March reset, Maya sees paper clinic bills and pay stubs piling up inside her backpack because her filing tray sits across the room from her door. What targeted fix prevents April clutter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Unprompted during her March reset, Maya sees paper clinic bills and pay stubs piling up inside her backpack because her filing tray sits across the room from her door. What targeted fix prevents April clutter? Answer with a single key word, number, tap, or card choice.",
-    "Unprompted during her March reset, Maya sees paper clinic bills and pay stubs piling up inside her backpack because her filing tray sits across the room from her door. What targeted fix prevents April clutter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly reset checklist, recurring 1st-of-month calendar reminder, digital archive folder, and workflow repair log on the desk, unprompted during her March reset, Maya sees paper clinic bills and pay stubs piling up inside her backpack because her filing tray sits across the room from her door. What targeted fix prevents April clutter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-monthly-system-review-match", title: "Keep an organizing system maintained: sort and match",
     skillId: S_aivoExecutiveFunction12MonthlySystemReview, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-monthly-system-review"],
@@ -549,10 +480,8 @@ const activities: Activity[] = [
   }, [
     "Match each sign of monthly system drift to the reset action that repairs it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each sign of monthly system drift to the reset action that repairs it. Tap, slide, or name each matching pair.",
-    "Match each sign of monthly system drift to the reset action that repairs it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful monthly reset checklist, recurring 1st-of-month calendar reminder, digital archive folder, and workflow repair log on the desk, match each sign of monthly system drift to the reset action that repairs it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-monthly-system-review-check", title: "Keep an organizing system maintained: formative check",
     skillId: S_aivoExecutiveFunction12MonthlySystemReview, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-monthly-system-review","rubric-cards"],
@@ -562,10 +491,8 @@ const activities: Activity[] = [
   }, [
     "Why does the Monthly Reset advise fixing one drifting habit instead of downloading a brand-new app each time clutter grows? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the Monthly Reset advise fixing one drifting habit instead of downloading a brand-new app each time clutter grows? Answer with a single key word, number, tap, or card choice.",
-    "Why does the Monthly Reset advise fixing one drifting habit instead of downloading a brand-new app each time clutter grows? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly reset checklist, recurring 1st-of-month calendar reminder, digital archive folder, and workflow repair log on the desk, why does the Monthly Reset advise fixing one drifting habit instead of downloading a brand-new app each time clutter grows? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-monthly-system-review-reteach", title: "Keep an organizing system maintained: another way in",
     skillId: S_aivoExecutiveFunction12MonthlySystemReview, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-monthly-system-review","steps"],
@@ -574,10 +501,8 @@ const activities: Activity[] = [
   }, [
     "Every organizing system collects dust over a month—that is normal life, not a personal flaw. Book 45 quiet minutes on your own calendar on the first Sunday of each month, using read-aloud lists, screen-reader headings, or labeled trays. Clear catch-all piles, archive finished work, look 30 days ahead, and tune the one routine that started slipping. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every organizing system collects dust over a month—that is normal life, not a personal flaw. Book 45 quiet minutes on your own calendar on the first Sunday of each month, using read-aloud lists, screen-reader headings, or labeled trays. Clear catch-all piles, archive finished work, look 30 days ahead, and tune the one routine that started slipping. Listen or read along; use a key word, tap, or card when ready.",
-    "Every organizing system collects dust over a month—that is normal life, not a personal flaw. Book 45 quiet minutes on your own calendar on the first Sunday of each month, using read-aloud lists, screen-reader headings, or labeled trays. Clear catch-all piles, archive finished work, look 30 days ahead, and tune the one routine that started slipping. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful monthly reset checklist, recurring 1st-of-month calendar reminder, digital archive folder, and workflow repair log mirroring the lesson board while reading aloud; no response is required yet. Say: Every organizing system collects dust over a month—that is normal life, not a personal flaw. Book 45 quiet minutes on your own calendar on the first Sunday of each month, using read-aloud lists, screen-reader headings, or labeled trays. Clear catch-all piles, archive finished work, look 30 days ahead, and tune the one routine that started slipping.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-monthly-system-review-transfer", title: "Keep an organizing system maintained: first apartment independent living",
     skillId: S_aivoExecutiveFunction12MonthlySystemReview, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -588,10 +513,8 @@ const activities: Activity[] = [
   }, [
     "Three months into apartment life while attending trade school, Carlos almost misses a utility auto-pay notice buried under promo emails and loose mail flyers. How should he run his own monthly reset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three months into apartment life while attending trade school, Carlos almost misses a utility auto-pay notice buried under promo emails and loose mail flyers. How should he run his own monthly reset? Answer with a single key word, number, tap, or card choice.",
-    "Three months into apartment life while attending trade school, Carlos almost misses a utility auto-pay notice buried under promo emails and loose mail flyers. How should he run his own monthly reset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly reset checklist, recurring 1st-of-month calendar reminder, digital archive folder, and workflow repair log on the desk, three months into apartment life while attending trade school, Carlos almost misses a utility auto-pay notice buried under promo emails and loose mail flyers. How should he run his own monthly reset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-monthly-system-review-show", title: "Keep an organizing system maintained: show what you know",
     skillId: S_aivoExecutiveFunction12MonthlySystemReview, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-monthly-system-review","rubric-cards","help-cards"],
@@ -602,10 +525,8 @@ const activities: Activity[] = [
   }, [
     "On her own in April, Zoe runs her system reset: her class folders look clean, yet her work-shift app stopped syncing to her personal calendar two weeks ago, nearly colliding with a dentist visit. What completes a thorough reset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On her own in April, Zoe runs her system reset: her class folders look clean, yet her work-shift app stopped syncing to her personal calendar two weeks ago, nearly colliding with a dentist visit. What completes a thorough reset? Answer with a single key word, number, tap, or card choice.",
-    "On her own in April, Zoe runs her system reset: her class folders look clean, yet her work-shift app stopped syncing to her personal calendar two weeks ago, nearly colliding with a dentist visit. What completes a thorough reset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly reset checklist, recurring 1st-of-month calendar reminder, digital archive folder, and workflow repair log on the desk, on her own in April, Zoe runs her system reset: her class folders look clean, yet her work-shift app stopped syncing to her personal calendar two weeks ago, nearly colliding with a dentist visit. What completes a thorough reset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-own-the-calendar-instruction", title: "Manage a calendar as a complete system: worked example",
     skillId: S_aivoExecutiveFunction12OwnTheCalendar, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-own-the-calendar","steps"],
@@ -614,10 +535,8 @@ const activities: Activity[] = [
   }, [
     "Putting only an event start time on a calendar—like '3:00 PM Clinic'—hides the two slices that cause late arrivals: transit and prep. Owning your calendar end to end means treating it as one full operating system. Every major commitment gets explicit travel buffers before and after, key addresses or items inside the event note, and backward-scheduled prep blocks. Running your own Sunday seven-day audit catches overlaps before they collide. Follow the worked example step by step; replay or pause any part before continuing.",
     "Putting only an event start time on a calendar—like '3:00 PM Clinic'—hides the two slices that cause late arrivals: transit and prep. Owning your calendar end to end means treating it as one full operating system. Every major commitment gets explicit travel buffers before and after, key addresses or items inside the event note, and backward-scheduled prep blocks. Running your own Sunday seven-day audit catches overlaps before they collide. Listen or read along; use a key word, tap, or card when ready.",
-    "Putting only an event start time on a calendar—like '3:00 PM Clinic'—hides the two slices that cause late arrivals: transit and prep. Owning your calendar end to end means treating it as one full operating system. Every major commitment gets explicit travel buffers before and after, key addresses or items inside the event note, and backward-scheduled prep blocks. Running your own Sunday seven-day audit catches overlaps before they collide. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful end-to-end digital or visual term calendar, transit-buffer estimator, prep-block templates, and dual-alert notification settings mirroring the lesson board while reading aloud; no response is required yet. Say: Putting only an event start time on a calendar—like '3:00 PM Clinic'—hides the two slices that cause late arrivals: transit and prep. Owning your calendar end to end means treating it as one full operating system. Every major commitment gets explicit travel buffers before and after, key addresses or items inside the event note, and backward-scheduled prep blocks. Running your own Sunday seven-day audit catches overlaps before they collide.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-own-the-calendar-guided", title: "Manage a calendar as a complete system: guided practice",
     skillId: S_aivoExecutiveFunction12OwnTheCalendar, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-own-the-calendar","steps"],
@@ -627,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Using the Entry Standard, Malik has a college class ending at 2:30 PM and a pharmacy shift starting at 3:00 PM across town (35-minute bus ride plus 10 minutes to clock in). What does a complete calendar audit reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Entry Standard, Malik has a college class ending at 2:30 PM and a pharmacy shift starting at 3:00 PM across town (35-minute bus ride plus 10 minutes to clock in). What does a complete calendar audit reveal? Answer with a single key word, number, tap, or card choice.",
-    "Using the Entry Standard, Malik has a college class ending at 2:30 PM and a pharmacy shift starting at 3:00 PM across town (35-minute bus ride plus 10 minutes to clock in). What does a complete calendar audit reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful end-to-end digital or visual term calendar, transit-buffer estimator, prep-block templates, and dual-alert notification settings on the desk, using the Entry Standard, Malik has a college class ending at 2:30 PM and a pharmacy shift starting at 3:00 PM across town (35-minute bus ride plus 10 minutes to clock in). What does a complete calendar audit reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-own-the-calendar-independent", title: "Manage a calendar as a complete system: independent check",
     skillId: S_aivoExecutiveFunction12OwnTheCalendar, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-own-the-calendar"],
@@ -640,10 +557,8 @@ const activities: Activity[] = [
   }, [
     "Elena runs her full senior calendar alone. Thursday holds a 4:00 PM thesis defense with a 25-minute commute from her internship ending at 3:15 PM, plus she must print handouts the night before. Which entry setup is complete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena runs her full senior calendar alone. Thursday holds a 4:00 PM thesis defense with a 25-minute commute from her internship ending at 3:15 PM, plus she must print handouts the night before. Which entry setup is complete? Answer with a single key word, number, tap, or card choice.",
-    "Elena runs her full senior calendar alone. Thursday holds a 4:00 PM thesis defense with a 25-minute commute from her internship ending at 3:15 PM, plus she must print handouts the night before. Which entry setup is complete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful end-to-end digital or visual term calendar, transit-buffer estimator, prep-block templates, and dual-alert notification settings on the desk, elena runs her full senior calendar alone. Thursday holds a 4:00 PM thesis defense with a 25-minute commute from her internship ending at 3:15 PM, plus she must print handouts the night before. Which entry setup is complete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-own-the-calendar-match", title: "Manage a calendar as a complete system: sort and match",
     skillId: S_aivoExecutiveFunction12OwnTheCalendar, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-own-the-calendar"],
@@ -658,10 +573,8 @@ const activities: Activity[] = [
   }, [
     "Match each missing calendar piece to the real-world snag it stops. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each missing calendar piece to the real-world snag it stops. Tap, slide, or name each matching pair.",
-    "Match each missing calendar piece to the real-world snag it stops. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful end-to-end digital or visual term calendar, transit-buffer estimator, prep-block templates, and dual-alert notification settings on the desk, match each missing calendar piece to the real-world snag it stops. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-own-the-calendar-check", title: "Manage a calendar as a complete system: formative check",
     skillId: S_aivoExecutiveFunction12OwnTheCalendar, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-own-the-calendar","rubric-cards"],
@@ -671,10 +584,8 @@ const activities: Activity[] = [
   }, [
     "Why does an end-to-end calendar include return travel and a brief reset buffer after an intense clinic visit or interview? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does an end-to-end calendar include return travel and a brief reset buffer after an intense clinic visit or interview? Answer with a single key word, number, tap, or card choice.",
-    "Why does an end-to-end calendar include return travel and a brief reset buffer after an intense clinic visit or interview? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful end-to-end digital or visual term calendar, transit-buffer estimator, prep-block templates, and dual-alert notification settings on the desk, why does an end-to-end calendar include return travel and a brief reset buffer after an intense clinic visit or interview? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-own-the-calendar-reteach", title: "Manage a calendar as a complete system: another way in",
     skillId: S_aivoExecutiveFunction12OwnTheCalendar, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-own-the-calendar","steps"],
@@ -683,10 +594,8 @@ const activities: Activity[] = [
   }, [
     "Picture every calendar event with a front bumper and a back bumper. The front bumper holds prep and travel there; the back bumper holds the ride home and a brief reset. When you log only the middle block—in a phone app, screen-reader list, or visual board—days look falsely open until bumpers crash. Log prep, travel, and the event together, then scan seven days ahead every Sunday. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture every calendar event with a front bumper and a back bumper. The front bumper holds prep and travel there; the back bumper holds the ride home and a brief reset. When you log only the middle block—in a phone app, screen-reader list, or visual board—days look falsely open until bumpers crash. Log prep, travel, and the event together, then scan seven days ahead every Sunday. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture every calendar event with a front bumper and a back bumper. The front bumper holds prep and travel there; the back bumper holds the ride home and a brief reset. When you log only the middle block—in a phone app, screen-reader list, or visual board—days look falsely open until bumpers crash. Log prep, travel, and the event together, then scan seven days ahead every Sunday. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful end-to-end digital or visual term calendar, transit-buffer estimator, prep-block templates, and dual-alert notification settings mirroring the lesson board while reading aloud; no response is required yet. Say: Picture every calendar event with a front bumper and a back bumper. The front bumper holds prep and travel there; the back bumper holds the ride home and a brief reset. When you log only the middle block—in a phone app, screen-reader list, or visual board—days look falsely open until bumpers crash. Log prep, travel, and the event together, then scan seven days ahead every Sunday.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-own-the-calendar-transfer", title: "Manage a calendar as a complete system: trade-school downtown orientation",
     skillId: S_aivoExecutiveFunction12OwnTheCalendar, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -697,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "Going to a 9:00 AM Tuesday tool orientation downtown, Tariq uses paratransit with a 30-minute pickup window and needs his state ID and safety boots. How does he own this event end to end? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Going to a 9:00 AM Tuesday tool orientation downtown, Tariq uses paratransit with a 30-minute pickup window and needs his state ID and safety boots. How does he own this event end to end? Answer with a single key word, number, tap, or card choice.",
-    "Going to a 9:00 AM Tuesday tool orientation downtown, Tariq uses paratransit with a 30-minute pickup window and needs his state ID and safety boots. How does he own this event end to end? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful end-to-end digital or visual term calendar, transit-buffer estimator, prep-block templates, and dual-alert notification settings on the desk, going to a 9:00 AM Tuesday tool orientation downtown, Tariq uses paratransit with a 30-minute pickup window and needs his state ID and safety boots. How does he own this event end to end? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-own-the-calendar-show", title: "Manage a calendar as a complete system: show what you know",
     skillId: S_aivoExecutiveFunction12OwnTheCalendar, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-own-the-calendar","rubric-cards","help-cards"],
@@ -711,10 +618,8 @@ const activities: Activity[] = [
   }, [
     "During her Sunday sweep, Priya sees Wednesday lists a 3:30 PM aid call, a 4:00 PM dentist visit (20-minute drive away), and a 6:00 PM shift—with zero travel blocks entered. What is her strongest move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During her Sunday sweep, Priya sees Wednesday lists a 3:30 PM aid call, a 4:00 PM dentist visit (20-minute drive away), and a 6:00 PM shift—with zero travel blocks entered. What is her strongest move? Answer with a single key word, number, tap, or card choice.",
-    "During her Sunday sweep, Priya sees Wednesday lists a 3:30 PM aid call, a 4:00 PM dentist visit (20-minute drive away), and a 6:00 PM shift—with zero travel blocks entered. What is her strongest move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful end-to-end digital or visual term calendar, transit-buffer estimator, prep-block templates, and dual-alert notification settings on the desk, during her Sunday sweep, Priya sees Wednesday lists a 3:30 PM aid call, a 4:00 PM dentist visit (20-minute drive away), and a 6:00 PM shift—with zero travel blocks entered. What is her strongest move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-persist-or-pivot-instruction", title: "Decide whether a goal needs a new route: worked example",
     skillId: S_aivoExecutiveFunction12PersistOrPivot, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-persist-or-pivot","steps"],
@@ -723,10 +628,8 @@ const activities: Activity[] = [
   }, [
     "Big senior goals—like competitive programs, trade tracks, or scholarship plans—always hit rough stretches. Deciding in the middle of a bad day tempts you to quit too soon. Refusing to ever check real data traps you in sunk-cost grinding on a blocked path. Choose clear persist-or-pivot criteria BEFORE you start, while your head is cool. On your set review date, compare actual numbers against your rules: persist when evidence supports it, or pivot cleanly when thresholds signal a better route. Follow the worked example step by step; replay or pause any part before continuing.",
     "Big senior goals—like competitive programs, trade tracks, or scholarship plans—always hit rough stretches. Deciding in the middle of a bad day tempts you to quit too soon. Refusing to ever check real data traps you in sunk-cost grinding on a blocked path. Choose clear persist-or-pivot criteria BEFORE you start, while your head is cool. On your set review date, compare actual numbers against your rules: persist when evidence supports it, or pivot cleanly when thresholds signal a better route. Listen or read along; use a key word, tap, or card when ready.",
-    "Big senior goals—like competitive programs, trade tracks, or scholarship plans—always hit rough stretches. Deciding in the middle of a bad day tempts you to quit too soon. Refusing to ever check real data traps you in sunk-cost grinding on a blocked path. Choose clear persist-or-pivot criteria BEFORE you start, while your head is cool. On your set review date, compare actual numbers against your rules: persist when evidence supports it, or pivot cleanly when thresholds signal a better route. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pre-commitment decision criteria sheet, progress-evidence log, objective threshold card, and advisor discussion notes mirroring the lesson board while reading aloud; no response is required yet. Say: Big senior goals—like competitive programs, trade tracks, or scholarship plans—always hit rough stretches. Deciding in the middle of a bad day tempts you to quit too soon. Refusing to ever check real data traps you in sunk-cost grinding on a blocked path. Choose clear persist-or-pivot criteria BEFORE you start, while your head is cool. On your set review date, compare actual numbers against your rules: persist when evidence supports it, or pivot cleanly when thresholds signal a better route.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-persist-or-pivot-guided", title: "Decide whether a goal needs a new route: guided practice",
     skillId: S_aivoExecutiveFunction12PersistOrPivot, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-persist-or-pivot","steps"],
@@ -736,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "Check the March 1 Criteria above. On March 1, Devon's practice math rose from 61% to 75% and he logged 20 shadow hours, yet one tricky fractions quiz yesterday left him discouraged. What do his pre-set rules indicate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the March 1 Criteria above. On March 1, Devon's practice math rose from 61% to 75% and he logged 20 shadow hours, yet one tricky fractions quiz yesterday left him discouraged. What do his pre-set rules indicate? Answer with a single key word, number, tap, or card choice.",
-    "Check the March 1 Criteria above. On March 1, Devon's practice math rose from 61% to 75% and he logged 20 shadow hours, yet one tricky fractions quiz yesterday left him discouraged. What do his pre-set rules indicate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-commitment decision criteria sheet, progress-evidence log, objective threshold card, and advisor discussion notes on the desk, check the March 1 Criteria above. On March 1, Devon's practice math rose from 61% to 75% and he logged 20 shadow hours, yet one tricky fractions quiz yesterday left him discouraged. What do his pre-set rules indicate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-persist-or-pivot-independent", title: "Decide whether a goal needs a new route: independent check",
     skillId: S_aivoExecutiveFunction12PersistOrPivot, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-persist-or-pivot"],
@@ -749,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "Amina sets an advance March 20 rule for her out-of-state college goal: net yearly cost after grants must reach $12,000 or less, or she pivots to her debt-free in-state honors program. After aid appeals on March 20, out-of-state net cost stays $26,500. What shows strong execution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Amina sets an advance March 20 rule for her out-of-state college goal: net yearly cost after grants must reach $12,000 or less, or she pivots to her debt-free in-state honors program. After aid appeals on March 20, out-of-state net cost stays $26,500. What shows strong execution? Answer with a single key word, number, tap, or card choice.",
-    "Amina sets an advance March 20 rule for her out-of-state college goal: net yearly cost after grants must reach $12,000 or less, or she pivots to her debt-free in-state honors program. After aid appeals on March 20, out-of-state net cost stays $26,500. What shows strong execution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-commitment decision criteria sheet, progress-evidence log, objective threshold card, and advisor discussion notes on the desk, amina sets an advance March 20 rule for her out-of-state college goal: net yearly cost after grants must reach $12,000 or less, or she pivots to her debt-free in-state honors program. After aid appeals on March 20, out-of-state net cost stays $26,500. What shows strong execution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-persist-or-pivot-match", title: "Decide whether a goal needs a new route: sort and match",
     skillId: S_aivoExecutiveFunction12PersistOrPivot, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-persist-or-pivot"],
@@ -767,10 +666,8 @@ const activities: Activity[] = [
   }, [
     "Sort each decision habit as pre-set objective judgment, impulsive quitting, or sunk-cost grinding. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each decision habit as pre-set objective judgment, impulsive quitting, or sunk-cost grinding. Tap, slide, or name each matching pair.",
-    "Sort each decision habit as pre-set objective judgment, impulsive quitting, or sunk-cost grinding. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pre-commitment decision criteria sheet, progress-evidence log, objective threshold card, and advisor discussion notes on the desk, sort each decision habit as pre-set objective judgment, impulsive quitting, or sunk-cost grinding. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-persist-or-pivot-check", title: "Decide whether a goal needs a new route: formative check",
     skillId: S_aivoExecutiveFunction12PersistOrPivot, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-persist-or-pivot","rubric-cards"],
@@ -780,10 +677,8 @@ const activities: Activity[] = [
   }, [
     "Why is writing down persist-or-pivot rules BEFORE starting stronger than deciding purely by gut feel halfway through? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is writing down persist-or-pivot rules BEFORE starting stronger than deciding purely by gut feel halfway through? Answer with a single key word, number, tap, or card choice.",
-    "Why is writing down persist-or-pivot rules BEFORE starting stronger than deciding purely by gut feel halfway through? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-commitment decision criteria sheet, progress-evidence log, objective threshold card, and advisor discussion notes on the desk, why is writing down persist-or-pivot rules BEFORE starting stronger than deciding purely by gut feel halfway through? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-persist-or-pivot-reteach", title: "Decide whether a goal needs a new route: another way in",
     skillId: S_aivoExecutiveFunction12PersistOrPivot, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-persist-or-pivot","steps"],
@@ -792,10 +687,8 @@ const activities: Activity[] = [
   }, [
     "Climbers pick a turnaround time at base camp—never up on the ridge when clouds roll in and pride says 'push anyway.' Advance persist-or-pivot rules work the exact same way. Write two clear checkpoints—like score trend, hours logged, or real cost—and one calendar date. When that date arrives, read the evidence calmly and either keep climbing or take the smart side trail. Follow the worked example step by step; replay or pause any part before continuing.",
     "Climbers pick a turnaround time at base camp—never up on the ridge when clouds roll in and pride says 'push anyway.' Advance persist-or-pivot rules work the exact same way. Write two clear checkpoints—like score trend, hours logged, or real cost—and one calendar date. When that date arrives, read the evidence calmly and either keep climbing or take the smart side trail. Listen or read along; use a key word, tap, or card when ready.",
-    "Climbers pick a turnaround time at base camp—never up on the ridge when clouds roll in and pride says 'push anyway.' Advance persist-or-pivot rules work the exact same way. Write two clear checkpoints—like score trend, hours logged, or real cost—and one calendar date. When that date arrives, read the evidence calmly and either keep climbing or take the smart side trail. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pre-commitment decision criteria sheet, progress-evidence log, objective threshold card, and advisor discussion notes mirroring the lesson board while reading aloud; no response is required yet. Say: Climbers pick a turnaround time at base camp—never up on the ridge when clouds roll in and pride says 'push anyway.' Advance persist-or-pivot rules work the exact same way. Write two clear checkpoints—like score trend, hours logged, or real cost—and one calendar date. When that date arrives, read the evidence calmly and either keep climbing or take the smart side trail.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-persist-or-pivot-transfer", title: "Decide whether a goal needs a new route: senior capstone software build",
     skillId: S_aivoExecutiveFunction12PersistOrPivot, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -806,10 +699,8 @@ const activities: Activity[] = [
   }, [
     "Building an accessibility browser extension for his capstone, Javier sets a Week-4 gate: if core keyboard scripts pass on two sites, persist; if browser security blocks injection after two mentor consults, pivot to a standalone web app. At Week 4, injection stays blocked after both consults. What should Javier do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Building an accessibility browser extension for his capstone, Javier sets a Week-4 gate: if core keyboard scripts pass on two sites, persist; if browser security blocks injection after two mentor consults, pivot to a standalone web app. At Week 4, injection stays blocked after both consults. What should Javier do? Answer with a single key word, number, tap, or card choice.",
-    "Building an accessibility browser extension for his capstone, Javier sets a Week-4 gate: if core keyboard scripts pass on two sites, persist; if browser security blocks injection after two mentor consults, pivot to a standalone web app. At Week 4, injection stays blocked after both consults. What should Javier do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-commitment decision criteria sheet, progress-evidence log, objective threshold card, and advisor discussion notes on the desk, building an accessibility browser extension for his capstone, Javier sets a Week-4 gate: if core keyboard scripts pass on two sites, persist; if browser security blocks injection after two mentor consults, pivot to a standalone web app. At Week 4, injection stays blocked after both consults. What should Javier do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-persist-or-pivot-show", title: "Decide whether a goal needs a new route: show what you know",
     skillId: S_aivoExecutiveFunction12PersistOrPivot, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-persist-or-pivot","rubric-cards","help-cards"],
@@ -820,10 +711,8 @@ const activities: Activity[] = [
   }, [
     "Hunting for a summer design role, Maya sets a May 1 rule: apply to 12 tailored studios; if she earns at least 2 callbacks, persist with studio interviews; if 0 arrive, pivot to a paid print-shop apprenticeship. On May 1, she has 3 studio callbacks booked. What follows her criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Hunting for a summer design role, Maya sets a May 1 rule: apply to 12 tailored studios; if she earns at least 2 callbacks, persist with studio interviews; if 0 arrive, pivot to a paid print-shop apprenticeship. On May 1, she has 3 studio callbacks booked. What follows her criteria? Answer with a single key word, number, tap, or card choice.",
-    "Hunting for a summer design role, Maya sets a May 1 rule: apply to 12 tailored studios; if she earns at least 2 callbacks, persist with studio interviews; if 0 arrive, pivot to a paid print-shop apprenticeship. On May 1, she has 3 studio callbacks booked. What follows her criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-commitment decision criteria sheet, progress-evidence log, objective threshold card, and advisor discussion notes on the desk, hunting for a summer design role, Maya sets a May 1 rule: apply to 12 tailored studios; if she earns at least 2 callbacks, persist with studio interviews; if 0 arrive, pivot to a paid print-shop apprenticeship. On May 1, she has 3 studio callbacks booked. What follows her criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-plan-around-time-traps-instruction", title: "Anticipate recurring planning errors: worked example",
     skillId: S_aivoExecutiveFunction12PlanAroundTimeTraps, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-plan-around-time-traps","steps"],
@@ -832,10 +721,8 @@ const activities: Activity[] = [
   }, [
     "Time blindness and skewed time sense are normal executive traits, especially for neurodivergent learners. Lectures about willpower never fix an internal clock. The adult skill is naming your specific recurring traps and pairing each with an external safeguard before it hits. Maybe you underestimate writing time by half, fall into late-night hyperfocus, or drift during wide-open evenings. A 1.5x buffer rule, two-stage off-ramp chime, or parked-phone bridge keeps your schedule solid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Time blindness and skewed time sense are normal executive traits, especially for neurodivergent learners. Lectures about willpower never fix an internal clock. The adult skill is naming your specific recurring traps and pairing each with an external safeguard before it hits. Maybe you underestimate writing time by half, fall into late-night hyperfocus, or drift during wide-open evenings. A 1.5x buffer rule, two-stage off-ramp chime, or parked-phone bridge keeps your schedule solid. Listen or read along; use a key word, tap, or card when ready.",
-    "Time blindness and skewed time sense are normal executive traits, especially for neurodivergent learners. Lectures about willpower never fix an internal clock. The adult skill is naming your specific recurring traps and pairing each with an external safeguard before it hits. Maybe you underestimate writing time by half, fall into late-night hyperfocus, or drift during wide-open evenings. A 1.5x buffer rule, two-stage off-ramp chime, or parked-phone bridge keeps your schedule solid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful personal time-trap playbook, time-estimate calibration log, gentle off-ramp alerts, and visual transition cues mirroring the lesson board while reading aloud; no response is required yet. Say: Time blindness and skewed time sense are normal executive traits, especially for neurodivergent learners. Lectures about willpower never fix an internal clock. The adult skill is naming your specific recurring traps and pairing each with an external safeguard before it hits. Maybe you underestimate writing time by half, fall into late-night hyperfocus, or drift during wide-open evenings. A 1.5x buffer rule, two-stage off-ramp chime, or parked-phone bridge keeps your schedule solid.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-plan-around-time-traps-guided", title: "Anticipate recurring planning errors: guided practice",
     skillId: S_aivoExecutiveFunction12PlanAroundTimeTraps, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-plan-around-time-traps","steps"],
@@ -845,10 +732,8 @@ const activities: Activity[] = [
   }, [
     "Omar checks four past essay logs: he guessed 60 minutes each time, yet actual drafts took 90 minutes (1.5x). Now he must schedule a new 500-word draft that feels like a 60-minute job. Using Trap 1, what should he book? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Omar checks four past essay logs: he guessed 60 minutes each time, yet actual drafts took 90 minutes (1.5x). Now he must schedule a new 500-word draft that feels like a 60-minute job. Using Trap 1, what should he book? Answer with a single key word, number, tap, or card choice.",
-    "Omar checks four past essay logs: he guessed 60 minutes each time, yet actual drafts took 90 minutes (1.5x). Now he must schedule a new 500-word draft that feels like a 60-minute job. Using Trap 1, what should he book? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal time-trap playbook, time-estimate calibration log, gentle off-ramp alerts, and visual transition cues on the desk, omar checks four past essay logs: he guessed 60 minutes each time, yet actual drafts took 90 minutes (1.5x). Now he must schedule a new 500-word draft that feels like a 60-minute job. Using Trap 1, what should he book? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-plan-around-time-traps-independent", title: "Anticipate recurring planning errors: independent check",
     skillId: S_aivoExecutiveFunction12PlanAroundTimeTraps, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-plan-around-time-traps"],
@@ -858,10 +743,8 @@ const activities: Activity[] = [
   }, [
     "Editing photos for her portfolio at night, Layla often hits deep hyperfocus and looks up at 1:30 AM exhausted before her 7:30 AM shift. Which countermeasure handles hyperfocus respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Editing photos for her portfolio at night, Layla often hits deep hyperfocus and looks up at 1:30 AM exhausted before her 7:30 AM shift. Which countermeasure handles hyperfocus respectfully? Answer with a single key word, number, tap, or card choice.",
-    "Editing photos for her portfolio at night, Layla often hits deep hyperfocus and looks up at 1:30 AM exhausted before her 7:30 AM shift. Which countermeasure handles hyperfocus respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal time-trap playbook, time-estimate calibration log, gentle off-ramp alerts, and visual transition cues on the desk, editing photos for her portfolio at night, Layla often hits deep hyperfocus and looks up at 1:30 AM exhausted before her 7:30 AM shift. Which countermeasure handles hyperfocus respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-plan-around-time-traps-match", title: "Anticipate recurring planning errors: sort and match",
     skillId: S_aivoExecutiveFunction12PlanAroundTimeTraps, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-plan-around-time-traps"],
@@ -876,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "Match each recurring time trap to the external countermeasure that neutralizes it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each recurring time trap to the external countermeasure that neutralizes it. Tap, slide, or name each matching pair.",
-    "Match each recurring time trap to the external countermeasure that neutralizes it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful personal time-trap playbook, time-estimate calibration log, gentle off-ramp alerts, and visual transition cues on the desk, match each recurring time trap to the external countermeasure that neutralizes it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-plan-around-time-traps-check", title: "Anticipate recurring planning errors: formative check",
     skillId: S_aivoExecutiveFunction12PlanAroundTimeTraps, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-plan-around-time-traps","rubric-cards"],
@@ -889,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "Why does a two-stage off-ramp (10-minute warning plus hard stop) handle hyperfocus better than one abrupt alarm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a two-stage off-ramp (10-minute warning plus hard stop) handle hyperfocus better than one abrupt alarm? Answer with a single key word, number, tap, or card choice.",
-    "Why does a two-stage off-ramp (10-minute warning plus hard stop) handle hyperfocus better than one abrupt alarm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal time-trap playbook, time-estimate calibration log, gentle off-ramp alerts, and visual transition cues on the desk, why does a two-stage off-ramp (10-minute warning plus hard stop) handle hyperfocus better than one abrupt alarm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-plan-around-time-traps-reteach", title: "Anticipate recurring planning errors: another way in",
     skillId: S_aivoExecutiveFunction12PlanAroundTimeTraps, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-plan-around-time-traps","steps"],
@@ -901,10 +780,8 @@ const activities: Activity[] = [
   }, [
     "Treat an unreliable inner clock the same way a driver treats glasses: do not squint harder—wear the lens that fits. Scan your last two weeks and name your top two traps without guilt: underestimating time, hyperfocus tunnels, or open-evening drift. Pair each trap with one clear outside cue—historical multipliers, gentle two-stage chimes, or departure alarms. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat an unreliable inner clock the same way a driver treats glasses: do not squint harder—wear the lens that fits. Scan your last two weeks and name your top two traps without guilt: underestimating time, hyperfocus tunnels, or open-evening drift. Pair each trap with one clear outside cue—historical multipliers, gentle two-stage chimes, or departure alarms. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat an unreliable inner clock the same way a driver treats glasses: do not squint harder—wear the lens that fits. Scan your last two weeks and name your top two traps without guilt: underestimating time, hyperfocus tunnels, or open-evening drift. Pair each trap with one clear outside cue—historical multipliers, gentle two-stage chimes, or departure alarms. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful personal time-trap playbook, time-estimate calibration log, gentle off-ramp alerts, and visual transition cues mirroring the lesson board while reading aloud; no response is required yet. Say: Treat an unreliable inner clock the same way a driver treats glasses: do not squint harder—wear the lens that fits. Scan your last two weeks and name your top two traps without guilt: underestimating time, hyperfocus tunnels, or open-evening drift. Pair each trap with one clear outside cue—historical multipliers, gentle two-stage chimes, or departure alarms.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-plan-around-time-traps-transfer", title: "Anticipate recurring planning errors: evening community-college study schedule",
     skillId: S_aivoExecutiveFunction12PlanAroundTimeTraps, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -915,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "Home at 5:30 PM from a retail shift, Hannah thinks she has all night to review anatomy, then drifts on the couch until 9:00 PM too tired to start. Which safeguard fixes open-evening drift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Home at 5:30 PM from a retail shift, Hannah thinks she has all night to review anatomy, then drifts on the couch until 9:00 PM too tired to start. Which safeguard fixes open-evening drift? Answer with a single key word, number, tap, or card choice.",
-    "Home at 5:30 PM from a retail shift, Hannah thinks she has all night to review anatomy, then drifts on the couch until 9:00 PM too tired to start. Which safeguard fixes open-evening drift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal time-trap playbook, time-estimate calibration log, gentle off-ramp alerts, and visual transition cues on the desk, home at 5:30 PM from a retail shift, Hannah thinks she has all night to review anatomy, then drifts on the couch until 9:00 PM too tired to start. Which safeguard fixes open-evening drift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-plan-around-time-traps-show", title: "Anticipate recurring planning errors: show what you know",
     skillId: S_aivoExecutiveFunction12PlanAroundTimeTraps, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-plan-around-time-traps","rubric-cards","help-cards"],
@@ -929,10 +804,8 @@ const activities: Activity[] = [
   }, [
     "Prepping for college life, Noah spots two personal traps: he guesses 40 minutes for labs that take 60 minutes, and he loses track of leave time while gaming before shifts. Which paired plan prepares him best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Prepping for college life, Noah spots two personal traps: he guesses 40 minutes for labs that take 60 minutes, and he loses track of leave time while gaming before shifts. Which paired plan prepares him best? Answer with a single key word, number, tap, or card choice.",
-    "Prepping for college life, Noah spots two personal traps: he guesses 40 minutes for labs that take 60 minutes, and he loses track of leave time while gaming before shifts. Which paired plan prepares him best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal time-trap playbook, time-estimate calibration log, gentle off-ramp alerts, and visual transition cues on the desk, prepping for college life, Noah spots two personal traps: he guesses 40 minutes for labs that take 60 minutes, and he loses track of leave time while gaming before shifts. Which paired plan prepares him best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-produce-plan-b-instruction", title: "Prepare a credible alternative after a major change: worked example",
     skillId: S_aivoExecutiveFunction12ProducePlanB, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-produce-plan-b","steps"],
@@ -941,10 +814,8 @@ const activities: Activity[] = [
   }, [
     "Senior spring brings real plot twists—a college denial, waitlist, lost apprenticeship slot, or aid shortfall. Feeling stung for a day is totally human. The executive skill is keeping a setback from freezing you for weeks while other open doors close. Build a credible Plan B within days using three clear steps. Separate your core goal from the one lost option, scan two or three open routes with real costs and dates, and take one verified first action within 72 hours. Follow the worked example step by step; replay or pause any part before continuing.",
     "Senior spring brings real plot twists—a college denial, waitlist, lost apprenticeship slot, or aid shortfall. Feeling stung for a day is totally human. The executive skill is keeping a setback from freezing you for weeks while other open doors close. Build a credible Plan B within days using three clear steps. Separate your core goal from the one lost option, scan two or three open routes with real costs and dates, and take one verified first action within 72 hours. Listen or read along; use a key word, tap, or card when ready.",
-    "Senior spring brings real plot twists—a college denial, waitlist, lost apprenticeship slot, or aid shortfall. Feeling stung for a day is totally human. The executive skill is keeping a setback from freezing you for weeks while other open doors close. Build a credible Plan B within days using three clear steps. Separate your core goal from the one lost option, scan two or three open routes with real costs and dates, and take one verified first action within 72 hours. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 72-hour Plan B rapid builder, core-goal filter card, options inventory sheet, and advisor/mentor contact list mirroring the lesson board while reading aloud; no response is required yet. Say: Senior spring brings real plot twists—a college denial, waitlist, lost apprenticeship slot, or aid shortfall. Feeling stung for a day is totally human. The executive skill is keeping a setback from freezing you for weeks while other open doors close. Build a credible Plan B within days using three clear steps. Separate your core goal from the one lost option, scan two or three open routes with real costs and dates, and take one verified first action within 72 hours.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-produce-plan-b-guided", title: "Prepare a credible alternative after a major change: guided practice",
     skillId: S_aivoExecutiveFunction12ProducePlanB, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-produce-plan-b","steps"],
@@ -954,10 +825,8 @@ const activities: Activity[] = [
   }, [
     "Review the 72-Hour Plan B Protocol. After the April 2 denial, the core goal is becoming a licensed RN with low debt. Which move applies Days 1 through 3 cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the 72-Hour Plan B Protocol. After the April 2 denial, the core goal is becoming a licensed RN with low debt. Which move applies Days 1 through 3 cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Review the 72-Hour Plan B Protocol. After the April 2 denial, the core goal is becoming a licensed RN with low debt. Which move applies Days 1 through 3 cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 72-hour Plan B rapid builder, core-goal filter card, options inventory sheet, and advisor/mentor contact list on the desk, review the 72-Hour Plan B Protocol. After the April 2 denial, the core goal is becoming a licensed RN with low debt. Which move applies Days 1 through 3 cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-produce-plan-b-independent", title: "Prepare a credible alternative after a major change: independent check",
     skillId: S_aivoExecutiveFunction12ProducePlanB, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-produce-plan-b"],
@@ -967,10 +836,8 @@ const activities: Activity[] = [
   }, [
     "Two weeks before graduation, Darius learns the electrical shop backing his summer apprenticeship lost a contract and cut all trainee slots. Which move produces a real Plan B within days? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two weeks before graduation, Darius learns the electrical shop backing his summer apprenticeship lost a contract and cut all trainee slots. Which move produces a real Plan B within days? Answer with a single key word, number, tap, or card choice.",
-    "Two weeks before graduation, Darius learns the electrical shop backing his summer apprenticeship lost a contract and cut all trainee slots. Which move produces a real Plan B within days? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 72-hour Plan B rapid builder, core-goal filter card, options inventory sheet, and advisor/mentor contact list on the desk, two weeks before graduation, Darius learns the electrical shop backing his summer apprenticeship lost a contract and cut all trainee slots. Which move produces a real Plan B within days? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-produce-plan-b-match", title: "Prepare a credible alternative after a major change: sort and match",
     skillId: S_aivoExecutiveFunction12ProducePlanB, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-produce-plan-b"],
@@ -985,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "Match each major senior-year disruption to the Plan B move that keeps the core goal alive. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each major senior-year disruption to the Plan B move that keeps the core goal alive. Tap, slide, or name each matching pair.",
-    "Match each major senior-year disruption to the Plan B move that keeps the core goal alive. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 72-hour Plan B rapid builder, core-goal filter card, options inventory sheet, and advisor/mentor contact list on the desk, match each major senior-year disruption to the Plan B move that keeps the core goal alive. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-produce-plan-b-check", title: "Prepare a credible alternative after a major change: formative check",
     skillId: S_aivoExecutiveFunction12ProducePlanB, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-produce-plan-b","rubric-cards"],
@@ -998,10 +863,8 @@ const activities: Activity[] = [
   }, [
     "Why does Day 1 stress separating your 'core goal' from the 'single lost vehicle'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Day 1 stress separating your 'core goal' from the 'single lost vehicle'? Answer with a single key word, number, tap, or card choice.",
-    "Why does Day 1 stress separating your 'core goal' from the 'single lost vehicle'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 72-hour Plan B rapid builder, core-goal filter card, options inventory sheet, and advisor/mentor contact list on the desk, why does Day 1 stress separating your 'core goal' from the 'single lost vehicle'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-produce-plan-b-reteach", title: "Prepare a credible alternative after a major change: another way in",
     skillId: S_aivoExecutiveFunction12ProducePlanB, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-produce-plan-b","steps"],
@@ -1010,10 +873,8 @@ const activities: Activity[] = [
   }, [
     "When a bridge closes on your drive, you breathe, check open side roads leading to the same town, and turn before traffic traps you. A strong Plan B is never random settling—it is a real, open route with verified dates and costs that still serves your true goal. Take a short pause for disappointment, then spend two or three days listing open choices and sending the first form or message. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a bridge closes on your drive, you breathe, check open side roads leading to the same town, and turn before traffic traps you. A strong Plan B is never random settling—it is a real, open route with verified dates and costs that still serves your true goal. Take a short pause for disappointment, then spend two or three days listing open choices and sending the first form or message. Listen or read along; use a key word, tap, or card when ready.",
-    "When a bridge closes on your drive, you breathe, check open side roads leading to the same town, and turn before traffic traps you. A strong Plan B is never random settling—it is a real, open route with verified dates and costs that still serves your true goal. Take a short pause for disappointment, then spend two or three days listing open choices and sending the first form or message. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 72-hour Plan B rapid builder, core-goal filter card, options inventory sheet, and advisor/mentor contact list mirroring the lesson board while reading aloud; no response is required yet. Say: When a bridge closes on your drive, you breathe, check open side roads leading to the same town, and turn before traffic traps you. A strong Plan B is never random settling—it is a real, open route with verified dates and costs that still serves your true goal. Take a short pause for disappointment, then spend two or three days listing open choices and sending the first form or message.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-produce-plan-b-transfer", title: "Prepare a credible alternative after a major change: regional culinary scholarship loss",
     skillId: S_aivoExecutiveFunction12ProducePlanB, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -1024,10 +885,8 @@ const activities: Activity[] = [
   }, [
     "Sophia counted on a regional scholarship for a private culinary school, then learns April 10 she was not selected, leaving a $14,000 gap. She still wants kitchen training without heavy debt. What is her best 72-hour move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sophia counted on a regional scholarship for a private culinary school, then learns April 10 she was not selected, leaving a $14,000 gap. She still wants kitchen training without heavy debt. What is her best 72-hour move? Answer with a single key word, number, tap, or card choice.",
-    "Sophia counted on a regional scholarship for a private culinary school, then learns April 10 she was not selected, leaving a $14,000 gap. She still wants kitchen training without heavy debt. What is her best 72-hour move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 72-hour Plan B rapid builder, core-goal filter card, options inventory sheet, and advisor/mentor contact list on the desk, sophia counted on a regional scholarship for a private culinary school, then learns April 10 she was not selected, leaving a $14,000 gap. She still wants kitchen training without heavy debt. What is her best 72-hour move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-produce-plan-b-show", title: "Prepare a credible alternative after a major change: show what you know",
     skillId: S_aivoExecutiveFunction12ProducePlanB, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-produce-plan-b","rubric-cards","help-cards"],
@@ -1038,10 +897,8 @@ const activities: Activity[] = [
   }, [
     "On April 18, Ethan is waitlisted at his top college with no news until mid-June, while his accepted state school needs an enrollment deposit by May 1. Which move secures a credible Plan B? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On April 18, Ethan is waitlisted at his top college with no news until mid-June, while his accepted state school needs an enrollment deposit by May 1. Which move secures a credible Plan B? Answer with a single key word, number, tap, or card choice.",
-    "On April 18, Ethan is waitlisted at his top college with no news until mid-June, while his accepted state school needs an enrollment deposit by May 1. Which move secures a credible Plan B? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 72-hour Plan B rapid builder, core-goal filter card, options inventory sheet, and advisor/mentor contact list on the desk, on April 18, Ethan is waitlisted at his top college with no news until mid-June, while his accepted state school needs an enrollment deposit by May 1. Which move secures a credible Plan B? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-revise-after-review-instruction", title: "Record why a long-term plan changed: worked example",
     skillId: S_aivoExecutiveFunction12ReviseAfterReview, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-revise-after-review","steps"],
@@ -1050,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "Long plans rarely run untouched from Week 1 to Week 8. Supplies arrive late, partners reschedule, or one step takes extra days. Leaving an old calendar unchanged after slipping turns your plan into fiction you stop checking. After a milestone review, publish a clear Plan v2. Record what changed, state the factual reason why, and update downstream dates so the final cutoff still holds. Follow the worked example step by step; replay or pause any part before continuing.",
     "Long plans rarely run untouched from Week 1 to Week 8. Supplies arrive late, partners reschedule, or one step takes extra days. Leaving an old calendar unchanged after slipping turns your plan into fiction you stop checking. After a milestone review, publish a clear Plan v2. Record what changed, state the factual reason why, and update downstream dates so the final cutoff still holds. Listen or read along; use a key word, tap, or card when ready.",
-    "Long plans rarely run untouched from Week 1 to Week 8. Supplies arrive late, partners reschedule, or one step takes extra days. Leaving an old calendar unchanged after slipping turns your plan into fiction you stop checking. After a milestone review, publish a clear Plan v2. Record what changed, state the factual reason why, and update downstream dates so the final cutoff still holds. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful milestone change-log sheet, versioned timeline chart, downstream-impact checklist, and accessible project tracker mirroring the lesson board while reading aloud; no response is required yet. Say: Long plans rarely run untouched from Week 1 to Week 8. Supplies arrive late, partners reschedule, or one step takes extra days. Leaving an old calendar unchanged after slipping turns your plan into fiction you stop checking. After a milestone review, publish a clear Plan v2. Record what changed, state the factual reason why, and update downstream dates so the final cutoff still holds.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-revise-after-review-guided", title: "Record why a long-term plan changed: guided practice",
     skillId: S_aivoExecutiveFunction12ReviseAfterReview, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-revise-after-review","steps"],
@@ -1063,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Check the Milestone Change Log above. Why did the student pre-build chart templates on March 11 while moving data analysis back to March 16? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the Milestone Change Log above. Why did the student pre-build chart templates on March 11 while moving data analysis back to March 16? Answer with a single key word, number, tap, or card choice.",
-    "Check the Milestone Change Log above. Why did the student pre-build chart templates on March 11 while moving data analysis back to March 16? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful milestone change-log sheet, versioned timeline chart, downstream-impact checklist, and accessible project tracker on the desk, check the Milestone Change Log above. Why did the student pre-build chart templates on March 11 while moving data analysis back to March 16? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-revise-after-review-independent", title: "Record why a long-term plan changed: independent check",
     skillId: S_aivoExecutiveFunction12ReviseAfterReview, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-revise-after-review"],
@@ -1076,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "In Week 3 of a six-week welding project, Carmen learns her steel order will arrive five days late. Which Plan v2 change-log entry is clear, traceable, and actionable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Week 3 of a six-week welding project, Carmen learns her steel order will arrive five days late. Which Plan v2 change-log entry is clear, traceable, and actionable? Answer with a single key word, number, tap, or card choice.",
-    "In Week 3 of a six-week welding project, Carmen learns her steel order will arrive five days late. Which Plan v2 change-log entry is clear, traceable, and actionable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful milestone change-log sheet, versioned timeline chart, downstream-impact checklist, and accessible project tracker on the desk, in Week 3 of a six-week welding project, Carmen learns her steel order will arrive five days late. Which Plan v2 change-log entry is clear, traceable, and actionable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-revise-after-review-match", title: "Record why a long-term plan changed: sort and match",
     skillId: S_aivoExecutiveFunction12ReviseAfterReview, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-revise-after-review"],
@@ -1094,10 +945,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of a post-review plan revision to the job it performs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each part of a post-review plan revision to the job it performs. Tap, slide, or name each matching pair.",
-    "Match each part of a post-review plan revision to the job it performs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful milestone change-log sheet, versioned timeline chart, downstream-impact checklist, and accessible project tracker on the desk, match each part of a post-review plan revision to the job it performs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-revise-after-review-check", title: "Record why a long-term plan changed: formative check",
     skillId: S_aivoExecutiveFunction12ReviseAfterReview, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-revise-after-review","rubric-cards"],
@@ -1107,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Why is writing down 'what changed and why' useful even on a solo project where nobody grades your log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is writing down 'what changed and why' useful even on a solo project where nobody grades your log? Answer with a single key word, number, tap, or card choice.",
-    "Why is writing down 'what changed and why' useful even on a solo project where nobody grades your log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful milestone change-log sheet, versioned timeline chart, downstream-impact checklist, and accessible project tracker on the desk, why is writing down 'what changed and why' useful even on a solo project where nobody grades your log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-revise-after-review-reteach", title: "Record why a long-term plan changed: another way in",
     skillId: S_aivoExecutiveFunction12ReviseAfterReview, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-revise-after-review","steps"],
@@ -1119,10 +966,8 @@ const activities: Activity[] = [
   }, [
     "When road work closes an exit, you do not stare at the old arrival time—you reroute the map and check the new ETA. A milestone review works the same way. Record three brief lines by text, voice, or table: what shifted, why it shifted, and how later dates adjust so you still arrive steady. Follow the worked example step by step; replay or pause any part before continuing.",
     "When road work closes an exit, you do not stare at the old arrival time—you reroute the map and check the new ETA. A milestone review works the same way. Record three brief lines by text, voice, or table: what shifted, why it shifted, and how later dates adjust so you still arrive steady. Listen or read along; use a key word, tap, or card when ready.",
-    "When road work closes an exit, you do not stare at the old arrival time—you reroute the map and check the new ETA. A milestone review works the same way. Record three brief lines by text, voice, or table: what shifted, why it shifted, and how later dates adjust so you still arrive steady. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful milestone change-log sheet, versioned timeline chart, downstream-impact checklist, and accessible project tracker mirroring the lesson board while reading aloud; no response is required yet. Say: When road work closes an exit, you do not stare at the old arrival time—you reroute the map and check the new ETA. A milestone review works the same way. Record three brief lines by text, voice, or table: what shifted, why it shifted, and how later dates adjust so you still arrive steady.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-revise-after-review-transfer", title: "Record why a long-term plan changed: accessible career-fair committee",
     skillId: S_aivoExecutiveFunction12ReviseAfterReview, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -1133,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "Running a senior accessible career fair, Omar's Week-4 review shows two employers canceled twelve days before the event, leaving two empty panel slots. Which Plan v2 update handles the change cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Running a senior accessible career fair, Omar's Week-4 review shows two employers canceled twelve days before the event, leaving two empty panel slots. Which Plan v2 update handles the change cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Running a senior accessible career fair, Omar's Week-4 review shows two employers canceled twelve days before the event, leaving two empty panel slots. Which Plan v2 update handles the change cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful milestone change-log sheet, versioned timeline chart, downstream-impact checklist, and accessible project tracker on the desk, running a senior accessible career fair, Omar's Week-4 review shows two employers canceled twelve days before the event, leaving two empty panel slots. Which Plan v2 update handles the change cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-revise-after-review-show", title: "Record why a long-term plan changed: show what you know",
     skillId: S_aivoExecutiveFunction12ReviseAfterReview, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-revise-after-review","rubric-cards","help-cards"],
@@ -1147,10 +990,8 @@ const activities: Activity[] = [
   }, [
     "At Milestone 3 of her 8-week college and FAFSA plan, Priya learns FAFSA verification needs a mailed tax transcript taking 10 business days, pushing aid comparison back two weeks. What shows traceable revision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At Milestone 3 of her 8-week college and FAFSA plan, Priya learns FAFSA verification needs a mailed tax transcript taking 10 business days, pushing aid comparison back two weeks. What shows traceable revision? Answer with a single key word, number, tap, or card choice.",
-    "At Milestone 3 of her 8-week college and FAFSA plan, Priya learns FAFSA verification needs a mailed tax transcript taking 10 business days, pushing aid comparison back two weeks. What shows traceable revision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful milestone change-log sheet, versioned timeline chart, downstream-impact checklist, and accessible project tracker on the desk, at Milestone 3 of her 8-week college and FAFSA plan, Priya learns FAFSA verification needs a mailed tax transcript taking 10 business days, pushing aid comparison back two weeks. What shows traceable revision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-capstone-plan-instruction", title: "Direct a multi-week process from a self-built plan: worked example",
     skillId: S_aivoExecutiveFunction12RunCapstonePlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-run-capstone-plan","steps"],
@@ -1159,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "A senior capstone or multi-school application drive runs six to ten weeks with little daily policing. Staying on track means acting as both worker and project lead. Map weekly milestones backward from delivery day, set fixed check-ins, and rate status openly as Green, Yellow, or Red. When a Friday check flashes Yellow—say two field stops remain—you book a repair right away before Week 6 turns chaotic. Follow the worked example step by step; replay or pause any part before continuing.",
     "A senior capstone or multi-school application drive runs six to ten weeks with little daily policing. Staying on track means acting as both worker and project lead. Map weekly milestones backward from delivery day, set fixed check-ins, and rate status openly as Green, Yellow, or Red. When a Friday check flashes Yellow—say two field stops remain—you book a repair right away before Week 6 turns chaotic. Listen or read along; use a key word, tap, or card when ready.",
-    "A senior capstone or multi-school application drive runs six to ten weeks with little daily policing. Staying on track means acting as both worker and project lead. Map weekly milestones backward from delivery day, set fixed check-ins, and rate status openly as Green, Yellow, or Red. When a Friday check flashes Yellow—say two field stops remain—you book a repair right away before Week 6 turns chaotic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 6-week self-built capstone tracker, milestone check-in rubric, dependency map, and accessible progress dashboard mirroring the lesson board while reading aloud; no response is required yet. Say: A senior capstone or multi-school application drive runs six to ten weeks with little daily policing. Staying on track means acting as both worker and project lead. Map weekly milestones backward from delivery day, set fixed check-ins, and rate status openly as Green, Yellow, or Red. When a Friday check flashes Yellow—say two field stops remain—you book a repair right away before Week 6 turns chaotic.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-capstone-plan-guided", title: "Direct a multi-week process from a self-built plan: guided practice",
     skillId: S_aivoExecutiveFunction12RunCapstonePlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-run-capstone-plan","steps"],
@@ -1172,10 +1011,8 @@ const activities: Activity[] = [
   }, [
     "Look at the 6-Week Capstone Plan. At Friday Check-In 2 (Week 3), rain left 2 of 6 bus stops unphotographed. How does a strong project lead handle Check-In 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the 6-Week Capstone Plan. At Friday Check-In 2 (Week 3), rain left 2 of 6 bus stops unphotographed. How does a strong project lead handle Check-In 2? Answer with a single key word, number, tap, or card choice.",
-    "Look at the 6-Week Capstone Plan. At Friday Check-In 2 (Week 3), rain left 2 of 6 bus stops unphotographed. How does a strong project lead handle Check-In 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week self-built capstone tracker, milestone check-in rubric, dependency map, and accessible progress dashboard on the desk, look at the 6-Week Capstone Plan. At Friday Check-In 2 (Week 3), rain left 2 of 6 bus stops unphotographed. How does a strong project lead handle Check-In 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-capstone-plan-independent", title: "Direct a multi-week process from a self-built plan: independent check",
     skillId: S_aivoExecutiveFunction12RunCapstonePlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-run-capstone-plan"],
@@ -1185,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "Running her own 7-week nursing-portfolio plan, Tessa sees at Check-In 3 that two clinical forms still need a supervisor's signature, and her mentor takes Week 5 off. What shows strong multi-week control? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Running her own 7-week nursing-portfolio plan, Tessa sees at Check-In 3 that two clinical forms still need a supervisor's signature, and her mentor takes Week 5 off. What shows strong multi-week control? Answer with a single key word, number, tap, or card choice.",
-    "Running her own 7-week nursing-portfolio plan, Tessa sees at Check-In 3 that two clinical forms still need a supervisor's signature, and her mentor takes Week 5 off. What shows strong multi-week control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week self-built capstone tracker, milestone check-in rubric, dependency map, and accessible progress dashboard on the desk, running her own 7-week nursing-portfolio plan, Tessa sees at Check-In 3 that two clinical forms still need a supervisor's signature, and her mentor takes Week 5 off. What shows strong multi-week control? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-capstone-plan-match", title: "Direct a multi-week process from a self-built plan: sort and match",
     skillId: S_aivoExecutiveFunction12RunCapstonePlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-run-capstone-plan"],
@@ -1203,10 +1038,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-week capstone habit to the project risk it keeps under control. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-week capstone habit to the project risk it keeps under control. Tap, slide, or name each matching pair.",
-    "Match each multi-week capstone habit to the project risk it keeps under control. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 6-week self-built capstone tracker, milestone check-in rubric, dependency map, and accessible progress dashboard on the desk, match each multi-week capstone habit to the project risk it keeps under control. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-capstone-plan-check", title: "Direct a multi-week process from a self-built plan: formative check",
     skillId: S_aivoExecutiveFunction12RunCapstonePlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-run-capstone-plan","rubric-cards"],
@@ -1216,10 +1049,8 @@ const activities: Activity[] = [
   }, [
     "Why do fixed weekly check-ins beat writing one undated list of 25 capstone tasks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do fixed weekly check-ins beat writing one undated list of 25 capstone tasks? Answer with a single key word, number, tap, or card choice.",
-    "Why do fixed weekly check-ins beat writing one undated list of 25 capstone tasks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week self-built capstone tracker, milestone check-in rubric, dependency map, and accessible progress dashboard on the desk, why do fixed weekly check-ins beat writing one undated list of 25 capstone tasks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-capstone-plan-reteach", title: "Direct a multi-week process from a self-built plan: another way in",
     skillId: S_aivoExecutiveFunction12RunCapstonePlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-run-capstone-plan","steps"],
@@ -1228,10 +1059,8 @@ const activities: Activity[] = [
   }, [
     "Directing a six-week capstone is like producing a short film: you cannot shoot, edit captions, and host opening night all on one afternoon. Set five weekly gates backward from showcase day, pick one fixed check-in day, and rate each gate Green, Yellow, or Red. Making progress visible in a table, board, or screen-reader list keeps you firmly in charge. Follow the worked example step by step; replay or pause any part before continuing.",
     "Directing a six-week capstone is like producing a short film: you cannot shoot, edit captions, and host opening night all on one afternoon. Set five weekly gates backward from showcase day, pick one fixed check-in day, and rate each gate Green, Yellow, or Red. Making progress visible in a table, board, or screen-reader list keeps you firmly in charge. Listen or read along; use a key word, tap, or card when ready.",
-    "Directing a six-week capstone is like producing a short film: you cannot shoot, edit captions, and host opening night all on one afternoon. Set five weekly gates backward from showcase day, pick one fixed check-in day, and rate each gate Green, Yellow, or Red. Making progress visible in a table, board, or screen-reader list keeps you firmly in charge. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 6-week self-built capstone tracker, milestone check-in rubric, dependency map, and accessible progress dashboard mirroring the lesson board while reading aloud; no response is required yet. Say: Directing a six-week capstone is like producing a short film: you cannot shoot, edit captions, and host opening night all on one afternoon. Set five weekly gates backward from showcase day, pick one fixed check-in day, and rate each gate Green, Yellow, or Red. Making progress visible in a table, board, or screen-reader list keeps you firmly in charge.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-capstone-plan-transfer", title: "Direct a multi-week process from a self-built plan: automotive-shop senior build",
     skillId: S_aivoExecutiveFunction12RunCapstonePlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -1242,10 +1071,8 @@ const activities: Activity[] = [
   }, [
     "Directing an 8-week small-engine rebuild for his CTE capstone, Andre discovers a cracked gasket at Check-In 3 needing a 10-day parts order. What reflects strong self-directed planning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Directing an 8-week small-engine rebuild for his CTE capstone, Andre discovers a cracked gasket at Check-In 3 needing a 10-day parts order. What reflects strong self-directed planning? Answer with a single key word, number, tap, or card choice.",
-    "Directing an 8-week small-engine rebuild for his CTE capstone, Andre discovers a cracked gasket at Check-In 3 needing a 10-day parts order. What reflects strong self-directed planning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week self-built capstone tracker, milestone check-in rubric, dependency map, and accessible progress dashboard on the desk, directing an 8-week small-engine rebuild for his CTE capstone, Andre discovers a cracked gasket at Check-In 3 needing a 10-day parts order. What reflects strong self-directed planning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-capstone-plan-show", title: "Direct a multi-week process from a self-built plan: show what you know",
     skillId: S_aivoExecutiveFunction12RunCapstonePlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-run-capstone-plan","rubric-cards","help-cards"],
@@ -1256,10 +1083,8 @@ const activities: Activity[] = [
   }, [
     "Before Week 1 of her 6-week senior film and showcase, Elena designs her own tracker. Which plan gives her real control from start to showcase? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before Week 1 of her 6-week senior film and showcase, Elena designs her own tracker. Which plan gives her real control from start to showcase? Answer with a single key word, number, tap, or card choice.",
-    "Before Week 1 of her 6-week senior film and showcase, Elena designs her own tracker. Which plan gives her real control from start to showcase? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week self-built capstone tracker, milestone check-in rubric, dependency map, and accessible progress dashboard on the desk, before Week 1 of her 6-week senior film and showcase, Elena designs her own tracker. Which plan gives her real control from start to showcase? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-own-review-cycle-instruction", title: "Keep a self-directed improvement cycle going: worked example",
     skillId: S_aivoExecutiveFunction12RunOwnReviewCycle, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-run-own-review-cycle","steps"],
@@ -1268,10 +1093,8 @@ const activities: Activity[] = [
   }, [
     "Many young adults master half of self-management—either writing neat plans they never revisit, or pushing hard all week without stepping back. Running a full Plan–Do–Review–Adjust loop on your own closes that gap across school, shifts, bills, health, and rest. Spend thirty unprompted minutes each Sunday comparing what you planned with what happened. Feeding one clear tweak into Monday turns school habits into lasting adult independence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Many young adults master half of self-management—either writing neat plans they never revisit, or pushing hard all week without stepping back. Running a full Plan–Do–Review–Adjust loop on your own closes that gap across school, shifts, bills, health, and rest. Spend thirty unprompted minutes each Sunday comparing what you planned with what happened. Feeding one clear tweak into Monday turns school habits into lasting adult independence. Listen or read along; use a key word, tap, or card when ready.",
-    "Many young adults master half of self-management—either writing neat plans they never revisit, or pushing hard all week without stepping back. Running a full Plan–Do–Review–Adjust loop on your own closes that gap across school, shifts, bills, health, and rest. Spend thirty unprompted minutes each Sunday comparing what you planned with what happened. Feeding one clear tweak into Monday turns school habits into lasting adult independence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weekly Plan-Do-Review-Adjust dashboard, cross-commitment tracker (school, work, personal), and accessible reflection prompts mirroring the lesson board while reading aloud; no response is required yet. Say: Many young adults master half of self-management—either writing neat plans they never revisit, or pushing hard all week without stepping back. Running a full Plan–Do–Review–Adjust loop on your own closes that gap across school, shifts, bills, health, and rest. Spend thirty unprompted minutes each Sunday comparing what you planned with what happened. Feeding one clear tweak into Monday turns school habits into lasting adult independence.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-own-review-cycle-guided", title: "Keep a self-directed improvement cycle going: guided practice",
     skillId: S_aivoExecutiveFunction12RunOwnReviewCycle, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-run-own-review-cycle","steps"],
@@ -1281,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "Jordan writes clean Sunday plans for three weeks, yet every Thursday night ends exhausted with unfinished math because he works a 4-hour shift after his hardest lab day. Using the Cycle above, which step fixes this repeat clash? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Jordan writes clean Sunday plans for three weeks, yet every Thursday night ends exhausted with unfinished math because he works a 4-hour shift after his hardest lab day. Using the Cycle above, which step fixes this repeat clash? Answer with a single key word, number, tap, or card choice.",
-    "Jordan writes clean Sunday plans for three weeks, yet every Thursday night ends exhausted with unfinished math because he works a 4-hour shift after his hardest lab day. Using the Cycle above, which step fixes this repeat clash? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly Plan-Do-Review-Adjust dashboard, cross-commitment tracker (school, work, personal), and accessible reflection prompts on the desk, jordan writes clean Sunday plans for three weeks, yet every Thursday night ends exhausted with unfinished math because he works a 4-hour shift after his hardest lab day. Using the Cycle above, which step fixes this repeat clash? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-own-review-cycle-independent", title: "Keep a self-directed improvement cycle going: independent check",
     skillId: S_aivoExecutiveFunction12RunOwnReviewCycle, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-run-own-review-cycle"],
@@ -1294,10 +1115,8 @@ const activities: Activity[] = [
   }, [
     "In a post-high-school bridge program, Maya tracks classes in a planner but keeps shifts, laundry, and refills purely in memory. She keeps running out of clean uniforms on busy shift days. What completes her cycle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a post-high-school bridge program, Maya tracks classes in a planner but keeps shifts, laundry, and refills purely in memory. She keeps running out of clean uniforms on busy shift days. What completes her cycle? Answer with a single key word, number, tap, or card choice.",
-    "In a post-high-school bridge program, Maya tracks classes in a planner but keeps shifts, laundry, and refills purely in memory. She keeps running out of clean uniforms on busy shift days. What completes her cycle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly Plan-Do-Review-Adjust dashboard, cross-commitment tracker (school, work, personal), and accessible reflection prompts on the desk, in a post-high-school bridge program, Maya tracks classes in a planner but keeps shifts, laundry, and refills purely in memory. She keeps running out of clean uniforms on busy shift days. What completes her cycle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-own-review-cycle-match", title: "Keep a self-directed improvement cycle going: sort and match",
     skillId: S_aivoExecutiveFunction12RunOwnReviewCycle, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-run-own-review-cycle"],
@@ -1312,10 +1131,8 @@ const activities: Activity[] = [
   }, [
     "Match each weekly habit to its phase in the Plan–Do–Review–Adjust cycle. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each weekly habit to its phase in the Plan–Do–Review–Adjust cycle. Tap, slide, or name each matching pair.",
-    "Match each weekly habit to its phase in the Plan–Do–Review–Adjust cycle. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful weekly Plan-Do-Review-Adjust dashboard, cross-commitment tracker (school, work, personal), and accessible reflection prompts on the desk, match each weekly habit to its phase in the Plan–Do–Review–Adjust cycle. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-own-review-cycle-check", title: "Keep a self-directed improvement cycle going: formative check",
     skillId: S_aivoExecutiveFunction12RunOwnReviewCycle, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-run-own-review-cycle","rubric-cards"],
@@ -1325,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Why does Review log your energy rating and one concrete win beside snags instead of only listing misses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Review log your energy rating and one concrete win beside snags instead of only listing misses? Answer with a single key word, number, tap, or card choice.",
-    "Why does Review log your energy rating and one concrete win beside snags instead of only listing misses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly Plan-Do-Review-Adjust dashboard, cross-commitment tracker (school, work, personal), and accessible reflection prompts on the desk, why does Review log your energy rating and one concrete win beside snags instead of only listing misses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-own-review-cycle-reteach", title: "Keep a self-directed improvement cycle going: another way in",
     skillId: S_aivoExecutiveFunction12RunOwnReviewCycle, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-run-own-review-cycle","steps"],
@@ -1337,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "Treat Plan–Do–Review–Adjust as a four-part compass you check every Sunday without waiting for anyone to ask. Plan maps school, work, and personal needs. Do walks the week. Review checks honestly what flowed and what snagged. Adjust nudges next week's plan by one smart shift so small fixes build calm momentum. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat Plan–Do–Review–Adjust as a four-part compass you check every Sunday without waiting for anyone to ask. Plan maps school, work, and personal needs. Do walks the week. Review checks honestly what flowed and what snagged. Adjust nudges next week's plan by one smart shift so small fixes build calm momentum. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat Plan–Do–Review–Adjust as a four-part compass you check every Sunday without waiting for anyone to ask. Plan maps school, work, and personal needs. Do walks the week. Review checks honestly what flowed and what snagged. Adjust nudges next week's plan by one smart shift so small fixes build calm momentum. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weekly Plan-Do-Review-Adjust dashboard, cross-commitment tracker (school, work, personal), and accessible reflection prompts mirroring the lesson board while reading aloud; no response is required yet. Say: Treat Plan–Do–Review–Adjust as a four-part compass you check every Sunday without waiting for anyone to ask. Plan maps school, work, and personal needs. Do walks the week. Review checks honestly what flowed and what snagged. Adjust nudges next week's plan by one smart shift so small fixes build calm momentum.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-own-review-cycle-transfer", title: "Keep a self-directed improvement cycle going: bakery apprenticeship plus night class",
     skillId: S_aivoExecutiveFunction12RunOwnReviewCycle, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -1351,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "Balancing a 32-hour bakery apprenticeship with night business-math, Sam notices in his Sunday review that morning shifts went great (energy 4/5), yet 5:00 AM starts left him too wiped for 7:00 PM Wednesday reading. Which Adjust move closes the loop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Balancing a 32-hour bakery apprenticeship with night business-math, Sam notices in his Sunday review that morning shifts went great (energy 4/5), yet 5:00 AM starts left him too wiped for 7:00 PM Wednesday reading. Which Adjust move closes the loop? Answer with a single key word, number, tap, or card choice.",
-    "Balancing a 32-hour bakery apprenticeship with night business-math, Sam notices in his Sunday review that morning shifts went great (energy 4/5), yet 5:00 AM starts left him too wiped for 7:00 PM Wednesday reading. Which Adjust move closes the loop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly Plan-Do-Review-Adjust dashboard, cross-commitment tracker (school, work, personal), and accessible reflection prompts on the desk, balancing a 32-hour bakery apprenticeship with night business-math, Sam notices in his Sunday review that morning shifts went great (energy 4/5), yet 5:00 AM starts left him too wiped for 7:00 PM Wednesday reading. Which Adjust move closes the loop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-run-own-review-cycle-show", title: "Keep a self-directed improvement cycle going: show what you know",
     skillId: S_aivoExecutiveFunction12RunOwnReviewCycle, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-run-own-review-cycle","rubric-cards","help-cards"],
@@ -1365,10 +1176,8 @@ const activities: Activity[] = [
   }, [
     "In late senior year, Priya runs Plan and Do reliably for four weeks, yet skips Review twice and hits the exact same Sunday-night laundry-and-essay crunch both times. What shows full cycle mastery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In late senior year, Priya runs Plan and Do reliably for four weeks, yet skips Review twice and hits the exact same Sunday-night laundry-and-essay crunch both times. What shows full cycle mastery? Answer with a single key word, number, tap, or card choice.",
-    "In late senior year, Priya runs Plan and Do reliably for four weeks, yet skips Review twice and hits the exact same Sunday-night laundry-and-essay crunch both times. What shows full cycle mastery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly Plan-Do-Review-Adjust dashboard, cross-commitment tracker (school, work, personal), and accessible reflection prompts on the desk, in late senior year, Priya runs Plan and Do reliably for four weeks, yet skips Review twice and hits the exact same Sunday-night laundry-and-essay crunch both times. What shows full cycle mastery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-sustain-start-routines-instruction", title: "Repair a routine instead of abandoning it: worked example",
     skillId: S_aivoExecutiveFunction12SustainStartRoutines, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-sustain-start-routines","steps"],
@@ -1377,10 +1186,8 @@ const activities: Activity[] = [
   }, [
     "Starting a work habit for four excited days is easy. Sustaining it for a full month across colds, shift changes, and low-energy weeks takes real repair skill. All-or-nothing thinking is the main trap: missing three days tricks you into calling the habit dead and quitting. Plan for disruptions ahead of time instead. Once healthy, restart with a light ten-minute version, and relocate the anchor whenever work or class hours shift permanently. Follow the worked example step by step; replay or pause any part before continuing.",
     "Starting a work habit for four excited days is easy. Sustaining it for a full month across colds, shift changes, and low-energy weeks takes real repair skill. All-or-nothing thinking is the main trap: missing three days tricks you into calling the habit dead and quitting. Plan for disruptions ahead of time instead. Once healthy, restart with a light ten-minute version, and relocate the anchor whenever work or class hours shift permanently. Listen or read along; use a key word, tap, or card when ready.",
-    "Starting a work habit for four excited days is easy. Sustaining it for a full month across colds, shift changes, and low-energy weeks takes real repair skill. All-or-nothing thinking is the main trap: missing three days tricks you into calling the habit dead and quitting. Plan for disruptions ahead of time instead. Once healthy, restart with a light ten-minute version, and relocate the anchor whenever work or class hours shift permanently. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 30-day routine-continuity log, disruption-repair playbook, minimum-viable version card, and accessible cue reminders mirroring the lesson board while reading aloud; no response is required yet. Say: Starting a work habit for four excited days is easy. Sustaining it for a full month across colds, shift changes, and low-energy weeks takes real repair skill. All-or-nothing thinking is the main trap: missing three days tricks you into calling the habit dead and quitting. Plan for disruptions ahead of time instead. Once healthy, restart with a light ten-minute version, and relocate the anchor whenever work or class hours shift permanently.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-sustain-start-routines-guided", title: "Repair a routine instead of abandoning it: guided practice",
     skillId: S_aivoExecutiveFunction12SustainStartRoutines, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-sustain-start-routines","steps"],
@@ -1390,10 +1197,8 @@ const activities: Activity[] = [
   }, [
     "Check the 30-Day Repair Log. After recovering from a 3-day flu and learning his Thursday work shift moved to closing permanently, which repair keeps his routine alive in Week 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the 30-Day Repair Log. After recovering from a 3-day flu and learning his Thursday work shift moved to closing permanently, which repair keeps his routine alive in Week 4? Answer with a single key word, number, tap, or card choice.",
-    "Check the 30-Day Repair Log. After recovering from a 3-day flu and learning his Thursday work shift moved to closing permanently, which repair keeps his routine alive in Week 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day routine-continuity log, disruption-repair playbook, minimum-viable version card, and accessible cue reminders on the desk, check the 30-Day Repair Log. After recovering from a 3-day flu and learning his Thursday work shift moved to closing permanently, which repair keeps his routine alive in Week 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-sustain-start-routines-independent", title: "Repair a routine instead of abandoning it: independent check",
     skillId: S_aivoExecutiveFunction12SustainStartRoutines, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-sustain-start-routines"],
@@ -1403,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "Elena runs her 7:15 AM college-prep launch smoothly for two weeks. In Week 3, family travel shifts her schedule for five days and the routine pauses. Back home on Monday of Week 4, what keeps it alive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena runs her 7:15 AM college-prep launch smoothly for two weeks. In Week 3, family travel shifts her schedule for five days and the routine pauses. Back home on Monday of Week 4, what keeps it alive? Answer with a single key word, number, tap, or card choice.",
-    "Elena runs her 7:15 AM college-prep launch smoothly for two weeks. In Week 3, family travel shifts her schedule for five days and the routine pauses. Back home on Monday of Week 4, what keeps it alive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day routine-continuity log, disruption-repair playbook, minimum-viable version card, and accessible cue reminders on the desk, elena runs her 7:15 AM college-prep launch smoothly for two weeks. In Week 3, family travel shifts her schedule for five days and the routine pauses. Back home on Monday of Week 4, what keeps it alive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-sustain-start-routines-match", title: "Repair a routine instead of abandoning it: sort and match",
     skillId: S_aivoExecutiveFunction12SustainStartRoutines, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-sustain-start-routines"],
@@ -1421,10 +1224,8 @@ const activities: Activity[] = [
   }, [
     "Match each 30-day routine disruption to the repair move that restores it calmly. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each 30-day routine disruption to the repair move that restores it calmly. Tap, slide, or name each matching pair.",
-    "Match each 30-day routine disruption to the repair move that restores it calmly. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 30-day routine-continuity log, disruption-repair playbook, minimum-viable version card, and accessible cue reminders on the desk, match each 30-day routine disruption to the repair move that restores it calmly. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-sustain-start-routines-check", title: "Repair a routine instead of abandoning it: formative check",
     skillId: S_aivoExecutiveFunction12SustainStartRoutines, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-sustain-start-routines","rubric-cards"],
@@ -1434,10 +1235,8 @@ const activities: Activity[] = [
   }, [
     "Why does trying to 'make up' three missed routine days with one giant triple-length block usually backfire? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does trying to 'make up' three missed routine days with one giant triple-length block usually backfire? Answer with a single key word, number, tap, or card choice.",
-    "Why does trying to 'make up' three missed routine days with one giant triple-length block usually backfire? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day routine-continuity log, disruption-repair playbook, minimum-viable version card, and accessible cue reminders on the desk, why does trying to 'make up' three missed routine days with one giant triple-length block usually backfire? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-sustain-start-routines-reteach", title: "Repair a routine instead of abandoning it: another way in",
     skillId: S_aivoExecutiveFunction12SustainStartRoutines, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-12-sustain-start-routines","steps"],
@@ -1446,10 +1245,8 @@ const activities: Activity[] = [
   }, [
     "Think of a monthly routine like biking across town with stoplights. Pausing at a red light—an illness, shift swap, or trip—does not mean you leave the bike on the curb and walk home. Put your foot back on the pedal in a low gear (a 10-minute starter version) once the light turns green, or pick a new side street if your work hours changed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a monthly routine like biking across town with stoplights. Pausing at a red light—an illness, shift swap, or trip—does not mean you leave the bike on the curb and walk home. Put your foot back on the pedal in a low gear (a 10-minute starter version) once the light turns green, or pick a new side street if your work hours changed. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a monthly routine like biking across town with stoplights. Pausing at a red light—an illness, shift swap, or trip—does not mean you leave the bike on the curb and walk home. Put your foot back on the pedal in a low gear (a 10-minute starter version) once the light turns green, or pick a new side street if your work hours changed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 30-day routine-continuity log, disruption-repair playbook, minimum-viable version card, and accessible cue reminders mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a monthly routine like biking across town with stoplights. Pausing at a red light—an illness, shift swap, or trip—does not mean you leave the bike on the curb and walk home. Put your foot back on the pedal in a low gear (a 10-minute starter version) once the light turns green, or pick a new side street if your work hours changed.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-sustain-start-routines-transfer", title: "Repair a routine instead of abandoning it: first month in a full-time office role",
     skillId: S_aivoExecutiveFunction12SustainStartRoutines, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g12-transfer","band:9-12"],
@@ -1460,10 +1257,8 @@ const activities: Activity[] = [
   }, [
     "In month one as a billing assistant, Marcus builds a useful 8:30 AM ticket-triage routine. In Week 3, two morning trainings disrupt his schedule and he misses Thursday too. What shows resilient routine repair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In month one as a billing assistant, Marcus builds a useful 8:30 AM ticket-triage routine. In Week 3, two morning trainings disrupt his schedule and he misses Thursday too. What shows resilient routine repair? Answer with a single key word, number, tap, or card choice.",
-    "In month one as a billing assistant, Marcus builds a useful 8:30 AM ticket-triage routine. In Week 3, two morning trainings disrupt his schedule and he misses Thursday too. What shows resilient routine repair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day routine-continuity log, disruption-repair playbook, minimum-viable version card, and accessible cue reminders on the desk, in month one as a billing assistant, Marcus builds a useful 8:30 AM ticket-triage routine. In Week 3, two morning trainings disrupt his schedule and he misses Thursday too. What shows resilient routine repair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
-  remActivity({
+  ], "9-12", "executive-function-g12", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g12-aivo-executive-function-12-sustain-start-routines-show", title: "Repair a routine instead of abandoning it: show what you know",
     skillId: S_aivoExecutiveFunction12SustainStartRoutines, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-12-sustain-start-routines","rubric-cards","help-cards"],
@@ -1474,9 +1269,7 @@ const activities: Activity[] = [
   }, [
     "On a 30-day portfolio routine, Sofia runs 16 of 20 days until car repairs and family caregiving disrupt four afternoons in a row. What sustains her routine through Day 30 and beyond? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a 30-day portfolio routine, Sofia runs 16 of 20 days until car repairs and family caregiving disrupt four afternoons in a row. What sustains her routine through Day 30 and beyond? Answer with a single key word, number, tap, or card choice.",
-    "On a 30-day portfolio routine, Sofia runs 16 of 20 days until car repairs and family caregiving disrupt four afternoons in a row. What sustains her routine through Day 30 and beyond? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day routine-continuity log, disruption-repair playbook, minimum-viable version card, and accessible cue reminders on the desk, on a 30-day portfolio routine, Sofia runs 16 of 20 days until car repairs and family caregiving disrupt four afternoons in a row. What sustains her routine through Day 30 and beyond? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g12"),
+  ], "9-12", "executive-function-g12", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1496,7 +1289,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Executive Function · Grade 12 · Skill Lessons · Fall 2026", "9-12", "work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool; context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template; portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes"),
+  levelAdaptations: remWaveLevelAdaptations("Executive Function · Grade 12 · Skill Lessons · Fall 2026", "9-12", "work-profile evidence sheet, interview talking-points card, strengths-and-supports template, and AAC, text, or voice rehearsal tool; context-audit worksheet, known-needs inventory, digital LMS/workplace portal guide, and modular folder/calendar template; portable 4-step start-up protocol card, 14-day trial tracking log, sensory/AT readiness checklist, and revision notes", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

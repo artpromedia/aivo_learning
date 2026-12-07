@@ -24,6 +24,7 @@ import {
   type ScaffoldTier,
 } from "./types.js";
 import { hasSupportToken } from "./support-requirements.js";
+import { supportPresentationFor, type LearnerSupportProfile } from "./support-presentation.js";
 
 export interface ResolveAccessLevelInput {
   subjectKey: string;
@@ -34,7 +35,16 @@ export interface ResolveAccessLevelInput {
   /** Persisted access evidence (baseline + adult-entered), when present. */
   accessProfile?: Partial<AccessProfile> | null;
   cognitiveProfile?: Partial<CognitiveLearningProfile> | null;
-  /** Neurodiverse support tier (STANDARD..PRE_SYMBOLIC) — orthogonal axis. */
+  /**
+   * The stored support profile (`learners.support_profile`, CC5). When present
+   * it alone decides choice load, visual support and step size, through
+   * `presentationFor` and `academicTargetFor`.
+   */
+  supportProfile?: LearnerSupportProfile | null;
+  /**
+   * Legacy `functioning_level`, read only for rows with no support profile.
+   * It never caps choices (D1; CX1 made the same removal in brain-svc).
+   */
   functioningLevel?: string;
   /** Accommodation tokens currently active (IEP et al. — never faded here). */
   activeAccommodations?: readonly string[];
@@ -51,13 +61,8 @@ export interface ResolveAccessLevelInput {
   scaffoldRung?: number;
 }
 
-const FUNCTIONING_CHOICE_MAX: Record<string, number> = {
-  STANDARD: 4,
-  SUPPORTED: 3,
-  LOW_VERBAL: 2,
-  NON_VERBAL: 2,
-  PRE_SYMBOLIC: 2,
-};
+/** The most choices a plan presents when nothing reduces it. */
+const PLAN_CHOICE_CEILING = 4;
 
 const RUNG_TO_TIER: Record<number, ScaffoldTier> = {
   3: "high",
@@ -109,7 +114,12 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     at: now,
   });
 
-  const functioning = (input.functioningLevel ?? "STANDARD").toUpperCase();
+  const support = supportPresentationFor({
+    supportProfile: input.supportProfile ?? null,
+    subject: input.subjectKey,
+    adult: { accommodations: input.activeAccommodations ?? [] },
+    legacyFunctioningLevel: input.functioningLevel ?? null,
+  });
   const access = input.accessProfile ?? {};
   const cognitive = input.cognitiveProfile ?? {};
   const baseline = input.baseline ?? {};
@@ -162,7 +172,8 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     access.audioSupportRequired === true ||
     baseline.readingDifficulty === true ||
     readAloudAccommodation ||
-    audioBeatsReading;
+    audioBeatsReading ||
+    support.presentation.audioRequired;
   if (audioSupport) {
     explanations.push({
       decision: "read-aloud enabled",
@@ -180,8 +191,7 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
   // --- Visuals -------------------------------------------------------------
   const visualsStrong = modalityOrder[0] === "visual";
   const visualSupport: AccessPlan["visualSupport"] =
-    access.visualSupportLevel ??
-    (functioning !== "STANDARD" ? "high" : visualsStrong ? "moderate" : "light");
+    access.visualSupportLevel ?? (support.visualsFirst ? "high" : visualsStrong ? "moderate" : "light");
 
   // --- Response mode + choices ---------------------------------------------
   // Precedence (D-G). Every baseline revision carries a responseMode — the
@@ -206,9 +216,13 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
       : "aac"
     : profileMode ?? "touch";
   const requiresAAC = aacNeed || responseMode === "aac";
+  // Choice load comes from the subject's placement, an assessed early stage or
+  // an adult's choice (presentationFor). No communication mode, access route
+  // or legacy label lowers it.
   const choiceCount = Math.min(
     access.choiceCountMax ?? Number.POSITIVE_INFINITY,
-    FUNCTIONING_CHOICE_MAX[functioning] ?? 4,
+    support.presentation.choiceLoad,
+    PLAN_CHOICE_CEILING,
   );
 
   // --- Pace, chunking, breaks ----------------------------------------------
@@ -217,7 +231,7 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     rawFrustration && rawFrustration !== "not_assessed" ? rawFrustration : "high";
   const scaffoldRung = input.scaffoldRung ?? 1;
   const stepSize: AccessPlan["stepSize"] =
-    access.instructionChunkSize === "short" || scaffoldRung >= 3 || functioning !== "STANDARD"
+    access.instructionChunkSize === "short" || scaffoldRung >= 3 || support.chunked
       ? "micro"
       : scaffoldRung === 2 || frustration === "low"
         ? "small"
@@ -256,7 +270,7 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     visualSupport,
     audioSupport,
     responseMode,
-    choiceCount: Number.isFinite(choiceCount) ? choiceCount : 4,
+    choiceCount: Number.isFinite(choiceCount) ? choiceCount : PLAN_CHOICE_CEILING,
     stepSize,
     examplesRequired,
     hintPolicy,
@@ -265,6 +279,21 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     estimatedSessionLengthMinutes: Math.round(estimatedSessionLengthMinutes * processingTimeMultiplier),
     scaffoldLevel,
   };
+
+  if (support.presentation.choiceLoad < PLAN_CHOICE_CEILING && plan.choiceCount === support.presentation.choiceLoad) {
+    const early = support.academicTarget === "early_learning";
+    explanations.push({
+      decision: `choices limited to ${plan.choiceCount}`,
+      reason: early
+        ? "the learner's assessed early learning stage sets how many options they choose among"
+        : "an adult chose fewer choices for this learner",
+      evidenceSources: [ev(early ? "baseline" : "iep", `choiceLoad=${support.presentation.choiceLoad}`)],
+      confidence: 0.9,
+      learnerFacingSummary: "You choose from a few clear options at a time.",
+      parentFacingSummary: `Questions show ${plan.choiceCount} options at a time; the learning goal is unchanged.`,
+      teacherFacingSummary: `Choice load ${plan.choiceCount} from ${early ? "the early learning stage" : "an adult accommodation"}; not from communication mode.`,
+    });
+  }
 
   if (requiresAAC) {
     explanations.push({

@@ -19,7 +19,7 @@
  * responses.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const ONSET_GRAPH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 130'><line x1='20' y1='110' x2='220' y2='110' stroke='#666' stroke-width='2'/><line x1='20' y1='110' x2='20' y2='18' stroke='#666' stroke-width='2'/><text x='210' y='124' font-size='10' fill='#666'>time</text><text x='6' y='16' font-size='10' fill='#666'>voice</text><path d='M30 108 C 60 106 74 74 108 62' fill='none' stroke='#2e8b57' stroke-width='3'/><text x='60' y='52' font-size='11' fill='#2e8b57'>easy start</text><path d='M150 110 v-62 h44' fill='none' stroke='#d9534f' stroke-width='3'/><text x='158' y='36' font-size='11' fill='#d9534f'>hard start</text></svg>`;
 const IDIOM_PANELS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 130'><text x='130' y='16' font-size='12' text-anchor='middle' fill='#333'>HIT THE BOOKS</text><rect x='6' y='24' width='120' height='96' rx='6' fill='#fff' stroke='#d9534f' stroke-width='2'/><text x='66' y='40' font-size='10' text-anchor='middle' fill='#d9534f'>what it sounds like</text><rect x='30' y='78' width='44' height='28' fill='#7fb3d5' stroke='#34608a' stroke-width='2'/><line x1='30' y1='86' x2='74' y2='86' stroke='#34608a'/><circle cx='88' cy='64' r='12' fill='#e05252' stroke='#932222' stroke-width='2'/><rect x='94' y='52' width='12' height='9' rx='3' fill='#932222'/><polygon points='72,74 64,70 70,80 62,78 68,86' fill='#e0a800'/><rect x='106' y='24' width='0' height='0'/><rect x='134' y='24' width='120' height='96' rx='6' fill='#fff' stroke='#2e8b57' stroke-width='2'/><text x='194' y='40' font-size='10' text-anchor='middle' fill='#2e8b57'>what it means</text><line x1='146' y1='106' x2='242' y2='106' stroke='#8a5a3b' stroke-width='3'/><circle cx='170' cy='62' r='9' fill='#fcd7a1' stroke='#c8956c'/><path d='M162 84 q8 -12 16 0' fill='#7fb3d5' stroke='#34608a'/><path d='M188 92 l16 -8 l16 8 l-16 4 Z' fill='#fff' stroke='#555' stroke-width='2'/><line x1='204' y1='84' x2='204' y2='96' stroke='#555'/><path d='M228 66 l8 -10 h6 l-8 12 Z' fill='#f7d154' stroke='#a67c00'/><text x='194' y='118' font-size='9' text-anchor='middle' fill='#666'>studying hard</text></svg>`;
@@ -737,7 +737,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const speech6Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const speech6Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

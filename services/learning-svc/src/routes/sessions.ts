@@ -22,6 +22,7 @@ import {
   fetchPersonalizedTopics,
 } from "../services/content-generator.js";
 import { buildStagePlan, redactStagePlanForClient, servedSurfaceSpecsFrom } from "../services/stageplan-builder.js";
+import { readStoredSupportProfile, supportProfileOrNull } from "../services/learner-support-profile.js";
 import { projectLessonForClient, type Lesson } from "@aivo/lesson-shell";
 import { mergeBeatProgress, type BeatProgress } from "../services/beat-progress.js";
 import {
@@ -818,9 +819,22 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // learners.grade_level → 422. A wrong-grade lesson is worse than an
     // explicit error.
     const [learnerRow] = await db
-      .select({ gradeLevel: learners.gradeLevel })
+      .select({ gradeLevel: learners.gradeLevel, supportProfile: learners.supportProfile })
       .from(learners)
       .where(eq(learners.id, learnerId));
+    // CC5 (D1): the support profile decides text length and recall; the
+    // legacy level above is read only when the learner has no profile.
+    const storedSupportProfile = readStoredSupportProfile(learnerRow?.supportProfile, learnerId);
+    if (storedSupportProfile.state === "invalid") {
+      learningRouteLog.logger.warn(
+        { learnerId, reason: storedSupportProfile.reason },
+        "learners.support_profile does not validate; using the legacy presentation",
+      );
+    }
+    const supportProfile = supportProfileOrNull(storedSupportProfile);
+    const adultAccommodations = Array.isArray((brainContext as any).active_accommodations)
+      ? ((brainContext as any).active_accommodations as unknown[]).filter((a): a is string => typeof a === "string")
+      : [];
     const gradeResolution = resolveGradeTargets({
       alignment: (brainContext as any).curriculum_alignment,
       learnerGradeLevel: learnerRow?.gradeLevel ?? null,
@@ -1367,6 +1381,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         subject,
         topic: lessonTopic,
         functioningLevel,
+        supportProfile,
+        adultAccommodations,
       });
 
       // F1: a quarantined content version is never served to a NEW session.
@@ -2729,7 +2745,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       });
       const functioningLevel =
         ((brain as any).functioning_level_profile?.level as string) || "STANDARD";
-      const threshold = MASTERY_THRESHOLDS[functioningLevel] ?? MASTERY_THRESHOLDS.STANDARD;
+      const threshold = PATH_MASTERY_THRESHOLD;
 
       const gradebook = await db
         .select()
@@ -2959,13 +2975,12 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
   });
 }
 
-const MASTERY_THRESHOLDS: Record<string, number> = {
-  STANDARD: 0.7,
-  SUPPORTED: 0.6,
-  LOW_VERBAL: 0.5,
-  NON_VERBAL: 0.4,
-  PRE_SYMBOLIC: 0.3,
-};
+/**
+ * CC5 (D1): one mastery threshold for every learner. A communication mode,
+ * access method or legacy level never lowers the bar; supports change how a
+ * learner shows the skill, not how much of it counts as mastery.
+ */
+const PATH_MASTERY_THRESHOLD = 0.7;
 
 function computeMasteryDelta(
   before: Record<string, number>,

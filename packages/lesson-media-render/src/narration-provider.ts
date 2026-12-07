@@ -164,6 +164,39 @@ export interface OwnedTtsProviderOptions {
   fetchImpl?: typeof fetch;
 }
 
+export type NarrationFallbackReason =
+  | "owned_tts_unavailable"
+  | "owned_media_model_unconfigured"
+  | "owned_tts_http_503";
+
+class OwnedTtsUnavailable extends Error {
+  constructor(readonly reason: NarrationFallbackReason) {
+    super(reason);
+  }
+}
+
+async function ownedTtsHttpError(response: Response): Promise<Error> {
+  const body = (await response.json().catch(() => null)) as {
+    code?: string;
+    detail?: string | { code?: string; reason?: string };
+  } | null;
+  const detail = typeof body?.detail === "string" ? { code: body.detail } : body?.detail;
+  const codes = [detail?.reason, detail?.code, body?.code];
+  // ai-svc wraps both an unavailable model and a child-safety refusal in 503.
+  if (codes.includes("owned_media_safety_denied_or_unknown")) {
+    return new Error("owned_media_safety_denied_or_unknown");
+  }
+  if (codes.includes("owned_media_model_unconfigured")) {
+    return new OwnedTtsUnavailable("owned_media_model_unconfigured");
+  }
+  if (codes.includes("owned_tts_unavailable")) {
+    return new OwnedTtsUnavailable("owned_tts_unavailable");
+  }
+  return response.status === 503
+    ? new OwnedTtsUnavailable("owned_tts_http_503")
+    : new Error(`owned_tts_http_${response.status}`);
+}
+
 /**
  * Owned TTS narration provider calling the WS3 self-hosted `aivo-tts` route
  * through `ai-svc` (`POST /api/ai/v1/speech/synthesize`). Fail-closed: rejects
@@ -206,6 +239,7 @@ export class OwnedTtsNarrationProvider implements NarrationProvider {
   }
 
   async synthesizeToWav(req: NarrationSynthesisRequest): Promise<NarrationSynthesisResult> {
+    req.signal?.throwIfAborted();
     const lang = normalizeLanguageCode(req.locale);
     if (!this.supportsLanguage(lang)) {
       throw new Error(`OwnedTtsNarrationProvider does not support language: ${req.locale}`);
@@ -249,7 +283,7 @@ export class OwnedTtsNarrationProvider implements NarrationProvider {
       });
 
       if (!response.ok) {
-        throw new Error(`owned_tts_http_${response.status}`);
+        throw await ownedTtsHttpError(response);
       }
 
       const contentType = response.headers.get("content-type") ?? "";
@@ -343,6 +377,7 @@ export class LibfliteLocalFallbackProvider implements NarrationProvider {
         "lavfi",
         "-i",
         `flite=textfile=${textFile}:voice=${this.voice}`,
+        ...(req.slowTalk ? ["-af", "atempo=0.85"] : []),
         "-ar",
         "16000",
         "-ac",
@@ -450,6 +485,20 @@ class LocalFallbackNarrationProvider implements NarrationProvider {
 
   synthesizeToWav(req: NarrationSynthesisRequest): Promise<NarrationSynthesisResult> {
     return this.route(req.locale).synthesizeToWav(req);
+  }
+}
+
+/** Restart narration from the first cue so all cues use the same voice. */
+export async function withNarrationFallback<T>(
+  provider: NarrationProvider,
+  opts: { ffmpegPath?: string; espeakPath?: string; signal?: AbortSignal },
+  render: (provider: NarrationProvider, reason?: NarrationFallbackReason) => Promise<T>,
+): Promise<T> {
+  try {
+    return await render(provider);
+  } catch (error) {
+    if (opts.signal?.aborted || !(error instanceof OwnedTtsUnavailable)) throw error;
+    return render(new LocalFallbackNarrationProvider(opts), error.reason);
   }
 }
 

@@ -379,6 +379,32 @@ export {
   codingK2Fall2026,
 };
 
+// Draft-only authoring exports are excluded from the learner seed lookup.
+export {
+  ARTICULATION_PRACTICE_SETS,
+  SPANISH_ARTICULATION_OBSERVATION_NOTES,
+  INTERVENTION_DRAFT_PACKS,
+  getInterventionDraftPack,
+  getNumberSenseManipulatives,
+  numberSenseManipulativeSteps,
+  type ArticulationLocale,
+  type DraftIntervention,
+  type InterventionFlag,
+  type InterventionManipulatives,
+  type WordPosition,
+} from "./interventions/index.js";
+
+export {
+  EARLY_LEARNING_ACTIVITY_PACKS,
+  EARLY_LEARNING_REQUEST_KEYS,
+  getEarlyLearningActivityPack,
+  toEarlyLearningTrialRecord,
+  type EarlyLearningActivity,
+  type EarlyLearningActivityPack,
+  type EarlyLearningAgeRegister,
+  type EarlyLearningSequence,
+} from "./early-learning.js";
+
 /** Every seeded pack, keyed by pack id. Used by the validator script
  * and by tutor-runtime cold-start loaders. */
 export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {

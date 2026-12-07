@@ -2518,7 +2518,7 @@ export const lessons = {
       "Draw two lanes side by side on your action board: Lane 1 = SOLO ('What can ONE person do starting today?'), Lane 2 = TOGETHER ('What can a TEAM accomplish by pooling voices and hands?'). Under each lane, write a realistic 'Predicted Result' box—how big is the change, and how much coordination does it take? Finally, circle which lane you would start first (often Solo for instant momentum, or Group when only a shared rule or big crew can move the needle) and give one clear reason why.",
     transfer: {
       setting: "Neighborhood crosswalk safety",
-      prompt: "Drivers often block the painted crosswalk outside Oak Library at 3:00 PM. Individual strategy: wearing a bright vest and making eye contact with drivers every time you cross. Group strategy: gathering 60 parent and student signatures to ask City Traffic Engineering for a flashing pedestrian beacon. Why might you pick the GROUP strategy as your main fix while still practicing the solo habit?",
+      prompt: "Drivers often block the painted crosswalk outside Oak Library at 3:00 PM. Individual strategy: wearing a bright vest and waiting for each driver to stop every time you cross. Group strategy: gathering 60 parent and student signatures to ask City Traffic Engineering for a flashing pedestrian beacon. Why might you pick the GROUP strategy as your main fix while still practicing the solo habit?",
       choices: [
         "A solo bright vest immediately wires electricity into a flashing street beacon",
         "Gathering 60 signatures means pedestrians no longer need to look both ways before crossing",

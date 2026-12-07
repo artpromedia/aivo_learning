@@ -58,7 +58,8 @@ describe("guardrails screen() on crisis language", () => {
     expect(events).toHaveLength(1);
     const payload = events[0].payload as { reason?: string; reviewId?: string };
     expect(payload.reviewId).toBe(review.id);
-    expect(payload.reason).toBe("Crisis language detected");
+    expect(payload.reason).toBe("Crisis language detected (suicide)");
+    expect(payload.reason).not.toContain("everyone would be better off without me");
     expect(events[0].subjectId).toBe("liam");
   });
 

@@ -12,8 +12,11 @@ dependency that intermittently failed Docker image builds in CI.
 | jetbrains-mono.woff2 | JetBrains Mono v24 | 100–800 | fonts.gstatic.com/s/jetbrainsmono/v24/tDbV2o-flEEny0FZhsfKu5WU4xD7OwE.woff2 |
 | manrope.woff2 | Manrope | 200–800 | Fontsource npm `@fontsource-variable/manrope`, latin variable subset |
 | dm-sans.woff2 | DM Sans | 100–1000 | Fontsource npm `@fontsource-variable/dm-sans`, latin variable subset |
+| atkinson-hyperlegible-400.woff2 | Atkinson Hyperlegible | 400 | Fontsource npm `@fontsource/atkinson-hyperlegible` v5.3.0, latin 400 normal (SIL OFL 1.1 in `ATKINSON-HYPERLEGIBLE-OFL.txt`) |
+| atkinson-hyperlegible-700.woff2 | Atkinson Hyperlegible | 700 | Fontsource npm `@fontsource/atkinson-hyperlegible` v5.3.0, latin 700 normal (SIL OFL 1.1 in `ATKINSON-HYPERLEGIBLE-OFL.txt`) |
 
 All families are licensed under the SIL Open Font License 1.1
-(https://openfontlicense.org). Fredoka, Nunito, Quicksand and JetBrains Mono
-were retrieved from Google Fonts; Manrope and DM Sans are from Fontsource
-variable-font packages v5.3.0.
+(https://openfontlicense.org; full Atkinson Hyperlegible license in
+`ATKINSON-HYPERLEGIBLE-OFL.txt`). Fredoka, Nunito, Quicksand and JetBrains Mono
+were retrieved from Google Fonts; Manrope, DM Sans and Atkinson Hyperlegible
+are from Fontsource packages v5.3.0.

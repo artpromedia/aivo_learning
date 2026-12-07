@@ -493,7 +493,7 @@ export function ProfileReviewClient({
                 </button>
               </div>
             )}
-            {assertionCard({ title: "Regulation & effective supports", provKey: "synthesisProfile.regulationSupports", constructIds: ["REG-01", "REG-02", "REG-03"], items: sp.regulationSupports ?? [] })}
+            {assertionCard({ title: "Regulation & effective supports", provKey: "synthesisProfile.regulationSupports", constructIds: ["REG-01", "REG-02", "REG-03", "REG-04"], items: sp.regulationSupports ?? [] })}
             {assertionCard({ title: "Sensory access needs", provKey: "synthesisProfile.sensoryAccessNeeds", constructIds: ["SEN-01", "SEN-NOTES"], items: sp.sensoryAccessNeeds ?? [] })}
 
             {(revision.accommodations ?? []).length > 0 && (

@@ -18,7 +18,7 @@
  * variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const EVENT_BLOCKS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 115'><rect x='10' y='8' width='170' height='32' rx='8' fill='#f5b301' stroke='#8a6400' stroke-width='2'/><text x='95' y='29' font-size='13' text-anchor='middle' fill='#402f00'>WHEN space key pressed</text><line x1='95' y1='40' x2='95' y2='62' stroke='#555' stroke-width='3'/><polygon points='87,60 95,72 103,60' fill='#555'/><rect x='10' y='74' width='170' height='32' rx='6' fill='#3b7dd8' stroke='#173f78' stroke-width='2'/><text x='95' y='95' font-size='13' text-anchor='middle' fill='#fff'>character JUMPS up</text></svg>`;
 const IF_THEN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 115'><ellipse cx='45' cy='30' rx='28' ry='15' fill='#9aa7b8'/><line x1='32' y1='48' x2='28' y2='58' stroke='#4a7dbf' stroke-width='3'/><line x1='45' y1='48' x2='41' y2='58' stroke='#4a7dbf' stroke-width='3'/><line x1='58' y1='48' x2='54' y2='58' stroke='#4a7dbf' stroke-width='3'/><polygon points='150,15 195,50 150,85 105,50' fill='#ffd76e' stroke='#8a6400' stroke-width='2'/><text x='150' y='54' font-size='13' text-anchor='middle' fill='#402f00'>IF raining?</text><line x1='195' y1='50' x2='230' y2='30' stroke='#2e7d32' stroke-width='3'/><polygon points='226,24 238,26 230,36' fill='#2e7d32'/><text x='205' y='24' font-size='11' fill='#2e7d32'>YES</text><path d='M245 42 Q265 22 285 42 Z' fill='#c0392b'/><line x1='265' y1='42' x2='265' y2='62' stroke='#7b241c' stroke-width='3'/><line x1='195' y1='55' x2='230' y2='80' stroke='#b26a1b' stroke-width='3'/><polygon points='226,74 238,84 228,88' fill='#b26a1b'/><text x='203' y='83' font-size='11' fill='#b26a1b'>NO</text><circle cx='262' cy='95' r='11' fill='#ffcc33'/><line x1='262' y1='78' x2='262' y2='84' stroke='#ffcc33' stroke-width='3'/><line x1='246' y1='95' x2='252' y2='95' stroke='#ffcc33' stroke-width='3'/><line x1='272' y1='95' x2='278' y2='95' stroke='#ffcc33' stroke-width='3'/></svg>`;
@@ -878,7 +878,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const coding2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const coding2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

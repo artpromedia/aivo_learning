@@ -28,6 +28,7 @@ import { isSmsConfigured } from "../providers/sms-router.js";
 import { safetyModeratorEmail } from "../lib/safety-moderator.js";
 import { safetyQueueStore } from "../lib/safety-queue.js";
 import { moderatorPageDedupeKey, speechBuddySafetyMessage } from "../lib/safety-hard-flag.js";
+import { recordSafetyAlert, resolveSafetyContacts, routeSafetyFlag } from "../lib/safety-routing.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -1420,6 +1421,60 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     return { status: "created", id: row.id, emailStatus };
   });
 
+  app.post("/api/comms/internal/recommendation-notice", async (request, reply) => {
+    const caller = resolveCommsInternalCaller(request.headers);
+    if (caller?.kind !== "service" || caller.serviceName !== "recommendation-svc") {
+      return reply.code(401).send({ error: "Unauthorized" });
+    }
+    const { userId, email, learnerId, template, body, link, eventKey, push } =
+      (request.body ?? {}) as Record<string, unknown>;
+    const types = [
+      "recommendation_applied", "recommendation_declined", "recommendation_failed",
+      "recommendation_expired", "recommendation_reminder", "recommendation_pending",
+    ];
+    const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+    if (
+      typeof userId !== "string" || !uuid.test(userId) ||
+      typeof learnerId !== "string" || !uuid.test(learnerId) ||
+      typeof template !== "string" || !types.includes(template) ||
+      typeof body !== "string" || body.length === 0 || body.length > 500 ||
+      typeof link !== "string" || !/^\/(?:parent|teacher|caregiver|therapist)\/[\w/?=&.-]+$/.test(link) ||
+      typeof eventKey !== "string" || !/^[\w:.-]{1,200}$/.test(eventKey) ||
+      (push !== undefined && typeof push !== "boolean")
+    ) {
+      return reply.code(400).send({ error: "Invalid recommendation notice" });
+    }
+    const rendered = renderTemplate(template, { body, levelChange: body });
+    const { inserted } = await insertParentInAppNotificationOnce(db, {
+      parentId: userId, learnerId, category: "recommendations", template,
+      title: rendered.subject, body: rendered.text, link, eventKey, push: push === true,
+    });
+    const auditNotice = (status: string, emailStatus?: string) => emitCommsAudit({
+      db, request, eventType: "NOTIFICATION_SENT", tenantId: null, userId,
+      learnerId, resourceType: "parent_in_app_notification", resourceId: null,
+      details: { channel: "in_app", template, status, eventKey, ...(emailStatus ? { emailStatus } : {}), actor: "recommendation-svc" },
+    });
+    if (!inserted) {
+      await auditNotice("suppressed");
+      return { status: "suppressed", reason: "duplicate_notice" };
+    }
+    let emailStatus = "skipped";
+    if (typeof email === "string" && email && isConfigured()) {
+      try {
+        const result = await sendEmail({
+          to: email, subject: rendered.subject, htmlBody: rendered.html,
+          textBody: rendered.text, tag: template,
+        });
+        emailStatus = result.status;
+      } catch (err) {
+        logger.error({ err, userId, learnerId }, "recommendation notice email failed");
+        emailStatus = "failed";
+      }
+    }
+    await auditNotice("created", emailStatus);
+    return { status: "created", emailStatus };
+  });
+
   // Authenticated reads/writes for the signed-in parent on their own
   // notifications. We never let one user read another's inbox.
   app.get(
@@ -2295,7 +2350,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, name, schoolName, inviteUrl } = request.body as any;
+      const { to, name, schoolName, inviteUrl, role } = request.body as any;
       if (!to || !inviteUrl) {
         return reply.code(400).send({ error: "to and inviteUrl required" });
       }
@@ -2312,6 +2367,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         name: name || "there",
         schoolName: schoolName || "your school",
         inviteUrl,
+        role,
       });
       try {
         const result = await sendEmail({
@@ -2911,7 +2967,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, learnerIdHash, category, severity, correlationId, ageBand, raisedAt } =
+      const { to, learnerIdHash, category, severity, correlationId, ageBand, raisedAt, learnerId, tenantId, context, excerpt } =
         (request.body as any) || {};
       if (!category || !correlationId) {
         return reply.code(400).send({ error: "category and correlationId required" });
@@ -2931,16 +2987,23 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         correlationId,
         raisedAt,
       });
-      const recipients: string[] = [];
-      if (guardianAddr) recipients.push(guardianAddr);
-      // Hard flags always page the on-call safety moderator (self_harm /
-      // abuse_disclosure / any escalated soft-on-repeat). This guarantees
-      // a human is informed even if the guardian email lookup failed.
-      const pagesModerator =
-        severity === "hard" || category === "self_harm" || category === "abuse_disclosure";
+      // D14 routing (safety-routing.ts): an abuse disclosure never goes to
+      // the guardian by default; suicide and self-harm in a school context
+      // also reach the school's counselor and designated reporter. Hard
+      // flags always page the on-call safety moderator, so a human is told
+      // even if every other lookup failed.
+      const contacts = await resolveSafetyContacts(db, { learnerId, tenantId, context });
+      const routing = routeSafetyFlag({
+        category: String(category),
+        severity: severity == null ? null : String(severity),
+        guardianAddr,
+        moderatorAddr,
+        contacts,
+      });
+      const recipients: string[] = routing.recipients.map((r) => r.address);
+      const pagesModerator = routing.pagesModerator;
       const moderatorUnpaged = pagesModerator && !moderatorAddr;
-      if (pagesModerator && moderatorAddr) recipients.push(moderatorAddr);
-      else if (moderatorUnpaged) {
+      if (moderatorUnpaged) {
         logger.error(
           { category, correlationId },
           "SAFETY_MODERATOR_EMAIL is not configured — hard flag cannot page the moderator",
@@ -3048,6 +3111,27 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       const moderatorSendFailed = pagesModerator && !!moderatorAddr && !moderatorSendAccepted;
       if (moderatorSendFailed) moderatorQueued = await queueHardFlag("send_failed");
       const moderatorNotPaged = moderatorUnpaged || moderatorSendFailed;
+      const alertId = await recordSafetyAlert(db, {
+        learnerId: typeof learnerId === "string" ? learnerId : null,
+        tenantId: typeof tenantId === "string" ? tenantId : null,
+        correlationId: String(correlationId),
+        category: String(category),
+        contacts,
+        excerpt: typeof excerpt === "string" ? excerpt : null,
+        sourceSurface: "speech_buddy",
+        recipients: [
+          ...routing.recipients.map((r) => {
+            const sent = results.find((x) => x.to === r.address);
+            const status: "sent" | "queued" | "failed" =
+              sent && sent.status !== "failed" ? "sent" : r.role === "moderator" && moderatorQueued ? "queued" : "failed";
+            return { address: r.address, role: r.role, status, messageId: sent?.messageId ?? null };
+          }),
+          ...(moderatorUnpaged && moderatorQueued ? [{ address: "safety-queue", role: "moderator" as const, status: "queued" as const }] : []),
+        ],
+      });
+      if (alertId === null && typeof learnerId === "string") {
+        logger.warn({ category, correlationId }, "Speech Buddy safety flag delivered but no adult alert record was written");
+      }
       const auditWritten = await emitCommsAudit({
         db,
         request,
@@ -3064,6 +3148,10 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           failedCount,
           moderatorPaged: pagesModerator ? moderatorSendAccepted : null,
           moderatorQueued: moderatorNotPaged ? moderatorQueued : null,
+          context: contacts.context,
+          recipientRoles: routing.recipients.map((r) => r.role),
+          guardianWithheld: routing.guardianWithheld,
+          alertId,
         },
       });
       // X14: the audit append no longer fails silently. A delivery that
@@ -3606,4 +3694,3 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     }
   });
 }
-

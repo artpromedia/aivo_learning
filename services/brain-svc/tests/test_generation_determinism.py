@@ -163,7 +163,6 @@ def test_clone_pipeline_profile_synthesis_is_deterministic(no_generation):
             clone_pipeline.SEED_TEMPLATES[level[0]],
             _discovery(),
             _parent(),
-            level[0],
         )
     )
     _twice(lambda: clone_pipeline._compute_visual_identity(mastery, _discovery()))

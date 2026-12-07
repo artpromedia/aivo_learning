@@ -119,6 +119,7 @@ import * as s from "../../db/schema";
 import { people } from "../../db/schema";
 import { appendAudit } from "../../core/audit";
 import {
+  parseSafetyCategory,
   resolveSafetyAuthority,
   type RosterReadGate,
   type SafetyAuthority,
@@ -600,6 +601,7 @@ async function recomputeRecipients(
   // that would exclude the suppressed adult from a pre-change roster and
   // enqueue nobody.
   if (!row.reviewId) return;
+  const safetyCategory = parseSafetyCategory(row.reason);
   const replacements = await enqueueSafetyIntents(ctx.db, {
     tenantId: row.tenantId,
     learnerId: row.learnerId,
@@ -607,6 +609,7 @@ async function recomputeRecipients(
     reviewId: row.reviewId,
     actorId: "safety-delivery",
     replacingNotificationId: row.id,
+    ...(safetyCategory ? { safetyCategory } : {}),
     ...(opts.excludeRecipient ? { excludeRecipientIds: [row.recipientId] } : {}),
     ...(opts.guardianRoster ? { guardianRoster: opts.guardianRoster } : {}),
   });
@@ -833,12 +836,14 @@ async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow,
 
   // The external send is decided on a roster fetched for this decision
   // (authority.ts, NO PROCESS CACHE).
+  const safetyCategory = parseSafetyCategory(row.reason);
   const resolveAuthority = () =>
     resolveSafetyAuthority(db, {
       tenantId: row.tenantId,
       learnerId: row.learnerId,
       personId: row.recipientId,
       expectedRole: row.recipientRole,
+      ...(safetyCategory ? { safetyCategory } : {}),
     });
 
   // A takeover may already have been accepted by the provider: ask BEFORE
@@ -1144,9 +1149,10 @@ export async function acknowledgeSafetyNoticeForRecipient(
   opts: { rosterGate?: RosterReadGate } = {},
 ): Promise<AcknowledgeSafetyNoticeResult> {
   const own = and(eq(T.tenantId, input.tenantId), eq(T.reviewId, input.reviewId), eq(T.recipientId, input.recipientId));
-  const mine = await db.select({ learnerId: T.learnerId, recipientRole: T.recipientRole }).from(T).where(own).limit(1);
+  const mine = await db.select({ learnerId: T.learnerId, recipientRole: T.recipientRole, reason: T.reason }).from(T).where(own).limit(1);
   if (mine.length === 0) return { rows: [], changed: 0, acknowledgedAt: null, unavailable: false };
 
+  const safetyCategory = parseSafetyCategory(mine[0].reason);
   const authority = await resolveSafetyAuthority(
     db,
     {
@@ -1154,6 +1160,7 @@ export async function acknowledgeSafetyNoticeForRecipient(
       learnerId: mine[0].learnerId,
       personId: input.recipientId,
       expectedRole: mine[0].recipientRole,
+      ...(safetyCategory ? { safetyCategory } : {}),
     },
     { rosterGate: opts.rosterGate },
   );

@@ -2,7 +2,7 @@
  * Atlas high-school geography. All locations, networks and planning records
  * are fictional practice data. Curriculum-owner review is recorded in the PR.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const overlay = "aivo.geography.9.overlay-gis-layers";
@@ -618,7 +618,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const geography912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const geography912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: date,

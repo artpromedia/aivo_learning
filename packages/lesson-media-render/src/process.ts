@@ -22,8 +22,11 @@ export interface RunOptions {
   timeoutMs: number;
   /** Max bytes of stdout kept (stderr keeps a rolling tail). */
   maxStdoutBytes?: number;
+  /** Consume bounded streaming output without collecting it as text. */
+  onStdoutChunk?: (chunk: Buffer) => void;
   signal?: AbortSignal;
   cwd?: string;
+  env?: NodeJS.ProcessEnv;
 }
 
 export interface RunResult {
@@ -43,7 +46,7 @@ export function runProcess(command: string, args: readonly string[], opts: RunOp
     }
     let child;
     try {
-      child = spawn(command, args, { cwd: opts.cwd, stdio: ["ignore", "pipe", "pipe"], shell: false });
+      child = spawn(command, args, { cwd: opts.cwd, env: opts.env, stdio: ["ignore", "pipe", "pipe"], shell: false });
     } catch (err) {
       reject(new RenderProcessError("spawn_failed", `${command} could not start: ${String(err)}`, ""));
       return;
@@ -69,6 +72,16 @@ export function runProcess(command: string, args: readonly string[], opts: RunOp
     };
     opts.signal?.addEventListener("abort", onAbort, { once: true });
     child.stdout.on("data", (d: Buffer) => {
+      if (settled) return;
+      if (opts.onStdoutChunk) {
+        try {
+          opts.onStdoutChunk(d);
+        } catch (err) {
+          child.kill("SIGKILL");
+          finish(() => reject(err));
+        }
+        return;
+      }
       if (stdout.length < maxOut) stdout += d.toString("utf8");
     });
     child.stderr.on("data", (d: Buffer) => {

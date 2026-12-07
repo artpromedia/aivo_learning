@@ -29,3 +29,8 @@ credentials.json
 # truth is expo-module.config.future.json; the plugin MATERIALIZES this file at
 # prebuild only for a Focus-enabled profile, so it is build output, not source.
 /modules/aivo-focus/expo-module.config.json
+# Decision D8 (plugins/withLessonLock.js): the Lesson Lock module (device-admin
+# receiver, provisioning activity, lock task) ships only in the AIVO Pad build.
+# The committed config is expo-module.config.pad.json; the plugin writes this
+# file at prebuild only when AIVO_LESSON_LOCK_ANDROID=1.
+/modules/lesson-lock/expo-module.config.json

@@ -14,7 +14,7 @@ Rules enforced:
     * Geometry surfaces must include at least one shape.
     * Scratchpad / collect_drawing commands must enable ink capture.
     * Raw HTML, SVG, or script content is rejected outright.
-    * Speech-required commands are rejected for NON_VERBAL learners.
+    * Speech-required commands follow the governed presentation preference.
     * Long typed responses are rejected for LOW_VERBAL/PRE_SYMBOLIC learners.
 """
 
@@ -136,12 +136,16 @@ def _validate_profile(
     if profile is None:
         return
     command_type = command.get("commandType")
-    if (
-        command_type in SPEECH_REQUIRED_COMMAND_TYPES
-        and profile.get("functioningLevel") == "NON_VERBAL"
-        and profile.get("speechAvailable") is not True
-    ):
-        errors.append("speech_required_for_non_verbal")
+    if command_type in SPEECH_REQUIRED_COMMAND_TYPES:
+        speech_required = profile.get("speechRequired")
+        if speech_required is False:
+            errors.append("speech_required_when_speech_optional")
+        elif (
+            speech_required is not True
+            and profile.get("functioningLevel") == "NON_VERBAL"
+            and profile.get("speechAvailable") is not True
+        ):
+            errors.append("speech_required_for_non_verbal")
     long_expected = command.get("expectedLearnerAction") in {
         "type_long_response",
         "essay",

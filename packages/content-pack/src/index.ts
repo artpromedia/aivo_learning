@@ -43,7 +43,16 @@ export type {
   EvidenceClaim,
   EvidenceDemand,
 } from "./types.js";
-export { EVIDENCE_DEMANDS } from "./types.js";
+export {
+  CONTENT_TOPICS,
+  EVIDENCE_DEMANDS,
+  TEMPLATE_BY_DEFAULT_LEVELS,
+  VARIANT_AUTHORSHIPS,
+  VARIANT_SCORING_MODES,
+  variantAuthorship,
+  variantScoring,
+} from "./types.js";
+export type { AgentReview, ContentTopic, VariantAuthorship, VariantScoring } from "./types.js";
 
 export { validateContentPack, isContentPackValid } from "./validate.js";
 
@@ -62,9 +71,30 @@ export {
   meetsAuthoredPackFloor,
   validateAuthoredPackFloor,
   verifyAssetChecksums,
+  AGENT_BATCH_MAX_UNFIT,
+  AGENT_BATCH_SAMPLE_SIZE,
+  COUNTED_AUTHORSHIPS,
+  WITHDRAWN_AGENT_BATCHES,
+  agentReviewIssue,
+  levelVariantFindings,
+  LEVEL_CLAIM_CHECK_MODE,
+  LEVEL_CLAIM_LEVELS,
+  LEVEL_CLAIM_LIMITS,
+  MIN_COMPARED_STANDARD_WORDS,
+  isDecodingEncodingOrWritingSkill,
+  measureLevelClaims,
+  normaliseClaimText,
   type AssetByteResolver,
   type AuthoredPackFloorOptions,
   type FunctioningLevelName,
+  type LevelClaimCount,
+  type LevelClaimFinding,
+  type LevelClaimFindingCode,
+  type LevelClaimLevel,
+  type LevelClaimLimits,
+  type LevelClaimMeasure,
+  type CountedAuthorship,
+  type LevelVariantCheckOptions,
 } from "./validate-floor.js";
 
 export {
@@ -251,6 +281,25 @@ export {
 } from "./scene-client.js";
 
 export {
+  ARTICULATION_PRACTICE_SETS,
+  SPANISH_ARTICULATION_OBSERVATION_NOTES,
+  INTERVENTION_DRAFT_PACKS,
+  getInterventionDraftPack,
+  getNumberSenseManipulatives,
+  numberSenseManipulativeSteps,
+  type ArticulationLocale,
+  type DraftIntervention,
+  type InterventionFlag,
+  type InterventionManipulatives,
+  type WordPosition,
+  EARLY_LEARNING_ACTIVITY_PACKS,
+  EARLY_LEARNING_REQUEST_KEYS,
+  getEarlyLearningActivityPack,
+  toEarlyLearningTrialRecord,
+  type EarlyLearningActivity,
+  type EarlyLearningActivityPack,
+  type EarlyLearningAgeRegister,
+  type EarlyLearningSequence,
   SEEDED_PACKS,
   assertSeedRegistryValid,
   getSeededPack,
@@ -264,6 +313,8 @@ export {
 export { SUPERSEDED_SEEDED_PACKS, getSupersededSeededPack } from "./seeds/superseded/index.js";
 
 export { PATTERN_COVERAGE, type PatternCoverageEntry } from "./pattern-coverage.js";
+// CX11: eye-contact and masking content lint (also run by the publish floor).
+export * from "./content-lint.js";
 export * from "./math-workbench.js";
 export * from "./scenes/math-workbenches.js";
 export * from "./nova-math.js";

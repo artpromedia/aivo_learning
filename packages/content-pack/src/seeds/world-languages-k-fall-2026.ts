@@ -18,7 +18,7 @@
  * heart of the standard — through facilitated wave routines.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const HOLA_WAVE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 120'><circle cx='70' cy='50' r='16' fill='#fc9' stroke='#963' stroke-width='2'/><path d='M62 46 a3 3 0 1 0 4 0 M74 46 a3 3 0 1 0 4 0' fill='#963'/><path d='M62 58 a10 8 0 0 0 16 0' fill='none' stroke='#963' stroke-width='2'/><line x1='70' y1='66' x2='70' y2='100' stroke='#963' stroke-width='4'/><line x1='70' y1='76' x2='48' y2='58' stroke='#963' stroke-width='4'/><circle cx='150' cy='50' r='16' fill='#eb9' stroke='#852' stroke-width='2'/><path d='M142 46 a3 3 0 1 0 4 0 M154 46 a3 3 0 1 0 4 0' fill='#852'/><path d='M142 58 a10 8 0 0 0 16 0' fill='none' stroke='#852' stroke-width='2'/><line x1='150' y1='66' x2='150' y2='100' stroke='#852' stroke-width='4'/><line x1='150' y1='76' x2='172' y2='58' stroke='#852' stroke-width='4'/><rect x='84' y='6' width='58' height='24' rx='12' fill='#fff' stroke='#369' stroke-width='2'/><text x='113' y='23' font-size='13' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='#369'>¡Hola!</text><text x='110' y='114' font-size='9' text-anchor='middle' font-family='sans-serif'>Two friends wave hello</text></svg>`;
 const ADIOS_BUS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 120'><rect x='90' y='34' width='130' height='52' rx='10' fill='#fc3' stroke='#a70' stroke-width='3'/><rect x='102' y='44' width='24' height='18' fill='#cef' stroke='#a70'/><rect x='136' y='44' width='24' height='18' fill='#cef' stroke='#a70'/><rect x='170' y='44' width='24' height='18' fill='#cef' stroke='#a70'/><circle cx='120' cy='92' r='11' fill='#333'/><circle cx='186' cy='92' r='11' fill='#333'/><circle cx='40' cy='48' r='13' fill='#fc9' stroke='#963' stroke-width='2'/><line x1='40' y1='61' x2='40' y2='92' stroke='#963' stroke-width='4'/><line x1='40' y1='70' x2='22' y2='52' stroke='#963' stroke-width='4'/><rect x='6' y='6' width='72' height='24' rx='12' fill='#fff' stroke='#922' stroke-width='2'/><text x='42' y='23' font-size='13' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='#922'>¡Adiós!</text><text x='120' y='114' font-size='9' text-anchor='middle' font-family='sans-serif'>Waving goodbye to the school bus</text></svg>`;
@@ -835,7 +835,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const worldLanguagesKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const worldLanguagesKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

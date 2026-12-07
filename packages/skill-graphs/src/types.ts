@@ -12,6 +12,8 @@
 
 /** Standards-frameworks we anchor to. Extend as new domains come online. */
 export type FrameworkId =
+  | "AIVO-Early-Communication"
+  | "AIVO-Intervention"
   | "CCSS-Math"
   | "CCSS-ELA"
   | "NGSS"

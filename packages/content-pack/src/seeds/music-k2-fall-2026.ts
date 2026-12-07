@@ -16,7 +16,7 @@
  * drag-and-drop composition, so the pack stays fully self-contained.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 /** Four-beat rhythm card: ta, ta, ti-ti, ta (stick notation). */
 const CARD_TA_TA_TITI_TA_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 90'><rect x='2' y='2' width='236' height='86' rx='8' fill='#fffbe6' stroke='#b8860b' stroke-width='2'/><g stroke='#222' stroke-width='5' stroke-linecap='round'><line x1='35' y1='18' x2='35' y2='56'/><line x1='90' y1='18' x2='90' y2='56'/><line x1='138' y1='18' x2='138' y2='56'/><line x1='162' y1='18' x2='162' y2='56'/><line x1='210' y1='18' x2='210' y2='56'/></g><rect x='135' y='13' width='30' height='6' fill='#222'/><g font-size='15' fill='#333' text-anchor='middle' font-family='sans-serif'><text x='35' y='78'>ta</text><text x='90' y='78'>ta</text><text x='150' y='78'>ti-ti</text><text x='210' y='78'>ta</text></g></svg>`;
@@ -843,7 +843,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const musicK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const musicK2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

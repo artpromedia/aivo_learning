@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.7.0/TutorAgentProfile.schema.json",
-  "contractVersion": "1.7.0",
+  "$id": "https://contracts.aivolearning.com/1.8.0/TutorAgentProfile.schema.json",
+  "contractVersion": "1.8.0",
   "$ref": "#/definitions/TutorAgentProfile",
   "definitions": {
     "TutorAgentProfile": {
@@ -214,6 +214,7 @@
             "aivo-asr",
             "aivo-tts",
             "aivo-image",
+            "aivo-video",
             "aivo-math",
             "aivo-code",
             "aivo-tutor",

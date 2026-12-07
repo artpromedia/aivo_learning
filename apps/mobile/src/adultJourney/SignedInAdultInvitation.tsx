@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
-import { openBrowserAsync } from 'expo-web-browser';
+import { openExternal } from '../lib/openExternal';
 import { resolveInvitationByToken, type ResolvedInvitation } from '@/lib/api/wire/access';
 import { resolveAuthorityInvitationEntry } from '@aivo/adult-journeys';
 import { useApp } from '../AppContext';
@@ -182,7 +182,7 @@ export function SignedInAdultInvitation({
         variant="outline"
         onPress={() => {
           setBrowserFailed(false);
-          void openBrowserAsync(webHref).catch(() => setBrowserFailed(true));
+          void openExternal(webHref).catch(() => setBrowserFailed(true));
         }}
       />
       {browserFailed && (

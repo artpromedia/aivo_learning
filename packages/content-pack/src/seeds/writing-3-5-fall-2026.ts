@@ -11,7 +11,7 @@ import type {
   Rubric,
   RubricCriterion,
 } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const research = "ccss-writing.3.W.8";
 const informative = "ccss-writing.4.W.2";
@@ -577,7 +577,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const writing35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const writing35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: "2026-11-06T00:00:00Z",

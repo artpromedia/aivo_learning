@@ -155,6 +155,10 @@ export interface StepActivityProps {
   reducedMotion?: boolean;
   /** Uncommitted Learner Stage V1 draft carried over when stageEnabled flips mid-step. */
   preservedStageDraft?: WorkspaceDraft | null;
+  /** PX1 / AG15: select then confirm before submitting a choice. */
+  confirmBeforeSubmit?: boolean;
+  /** AT3 / AG15: eye-gaze dwell duration in ms for dwell-to-confirm. */
+  dwellMs?: number;
 }
 
 /**
@@ -201,6 +205,8 @@ export function StepActivity({
   evidenceFormTask,
   generatedTask,
   homeworkTask,
+  confirmBeforeSubmit,
+  dwellMs,
 }: StepActivityProps) {
   const initialChoiceIndex = React.useMemo(() => {
     if (preservedStageDraft?.kind !== "selection" || preservedStageDraft.surfaceId !== `${step.id}:choices`) {
@@ -377,6 +383,8 @@ export function StepActivity({
           reducedOn={false}
           unscored
           initialPicked={initialChoiceIndex}
+          confirmBeforeSubmit={confirmBeforeSubmit}
+          dwellMs={dwellMs}
           onPick={(choiceIndex) => void onAnswer({ choiceIndex }, pickMode)}
         />
       );
@@ -394,6 +402,8 @@ export function StepActivity({
           bigTargets={bigTargets}
           reducedOn={!!renderProfile?.reducedChoices}
           initialPicked={initialChoiceIndex}
+          confirmBeforeSubmit={confirmBeforeSubmit}
+          dwellMs={dwellMs}
           onPick={(choiceIndex) => void onAnswer({ choiceIndex }, pickMode)}
         />
       );

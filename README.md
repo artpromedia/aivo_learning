@@ -13,7 +13,7 @@ last_verified: 2026-11-27
 
 <h1 align="center">AIVO Learning</h1>
 
-<p align="center"><strong>Neurodiverse-first adaptive learning platform: multi-source assessment evidence, a governed per-learner learning brain, structured adaptive lessons in 14 specialized tutor shells, family and care-team collaboration, a Living IEP workflow, and enterprise administration — on web and mobile.</strong></p>
+<p align="center"><strong>Adaptive learning platform: multi-source assessment evidence, a governed per-learner learning brain, structured adaptive lessons in 14 specialized tutor shells, family and care-team collaboration, a Living IEP workflow, and enterprise administration — on web and mobile.</strong></p>
 
 <p align="center">
   <a href="https://github.com/artpromedia/aivo_learning/actions/workflows/ci.yml"><img src="https://github.com/artpromedia/aivo_learning/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI workflow status on main"></a>
@@ -22,7 +22,7 @@ last_verified: 2026-11-27
   <a href="https://github.com/artpromedia/aivo_learning/actions/workflows/security.yml"><img src="https://github.com/artpromedia/aivo_learning/actions/workflows/security.yml/badge.svg?branch=main" alt="Security and supply-chain workflow status on main"></a>
 </p>
 
-AIVO Learning builds an evidence-backed picture of how each learner actually learns — from an adaptive baseline plus parent, caregiver, teacher, and therapist input — and uses it to shape structured, sensory-aware lessons delivered by specialized AI tutors. Progress evidence flows back into the learner's profile and, where an IEP applies, into a governed review workflow.
+AIVO Learning builds an evidence-backed picture of how each learner actually learns — from an adaptive baseline plus parent, caregiver, teacher, and therapist input — and uses it to shape structured lessons delivered by specialized AI tutors. Lessons apply the presentation settings recorded for the learner, such as read-aloud, larger text, a dyslexia-friendly font and low stimulation. Progress evidence flows back into the learner's profile and, where an IEP applies, into a governed review workflow.
 
 **Responsible use.** AI in this platform provides decision support and instructional adaptation. Parents, educators, therapists, administrators, and formally authorized IEP teams retain human authority: AI never determines eligibility, diagnoses a learner, selects placement, or activates or amends an IEP on its own.
 
@@ -34,12 +34,12 @@ AIVO Learning builds an evidence-backed picture of how each learner actually lea
 
 ## Overview
 
-Most learning software assumes one kind of learner. AIVO starts from the opposite premise: neurodiverse learners need instruction adapted to how they communicate, process, and regulate — not a single difficulty slider.
+AIVO is designed on the premise that learners differ in how they communicate, process and regulate, so instruction should adapt on those axes and not only on difficulty. Which learner groups that design has been evaluated for, and which public claims stay withdrawn until it has, is recorded in [docs/release/launch-coverage-matrix.json](docs/release/launch-coverage-matrix.json).
 
 The pipeline works like this:
 
 1. **Assessments** — an adaptive baseline ("Discovery Adventure") plus structured input from parents, caregivers, teachers, and therapists — land in an append-only **evidence ledger** ([ADR 0009](docs/adr/0009-assessment-evidence-ledger-and-profile-synthesis.md)). Contradictions are retained as ranges, never averaged; adult reports can never alter a learner's directly measured performance.
-2. A deterministic synthesizer composes the versioned **learning brain** (the "Main Brain"): per-subject mastery, one of five functioning-level profiles, accommodations, and sensory and communication supports. Brains are **parent-governed** — only approved or amended brains admit a lesson ([docs/learning-brain-tutor-adaptation.md](docs/learning-brain-tutor-adaptation.md)).
+2. A deterministic synthesizer composes the versioned **learning brain** (the "Main Brain"): per-subject mastery, a functioning-level record (one of five levels), accommodations, and sensory and communication settings. The functioning level is meant to change presentation only, never what is taught; the [2026-12-05 special-needs red-team audit](docs/release/2026-12-05-special-needs-redteam-audit.md) (finding LM1) found that it still changes content, and no evaluation of learning per level exists. Brains are **parent-governed** — only approved or amended brains admit a lesson ([docs/learning-brain-tutor-adaptation.md](docs/learning-brain-tutor-adaptation.md)).
 3. The brain feeds a read-only adaptation profile into **structured adaptive lessons** rendered by one of **14 specialized tutor shells** (plus a homework mode) — not an open-ended chatbot ([docs/tutor-registry.md](docs/tutor-registry.md)).
 4. Mastery and progress evidence flows back into the brain and, for learners with an IEP, into the **Living IEP** lifecycle, where AI-drafted content and typed change proposals move only through human review, parent consent, and version-bound signatures ([ADR 0010](docs/adr/0010-automated-iep-lifecycle.md)).
 
@@ -69,9 +69,9 @@ Proposals never mutate an active IEP or learning profile directly; an approved c
 | Adaptive baseline and multi-informant assessments with an append-only evidence ledger | `services/assessment-svc`, [ADR 0009](docs/adr/0009-assessment-evidence-ledger-and-profile-synthesis.md) |
 | Versioned, parent-governed learning brain with provenance and rollback | `services/brain-svc`, [docs/brain-clone-state-machine.md](docs/brain-clone-state-machine.md), [docs/brain-profile-provenance.md](docs/brain-profile-provenance.md) |
 | 14 specialized tutor shells; homework is a mode, not a 15th tutor | [`packages/billing-entitlements`](packages/billing-entitlements) (identity), [`packages/lesson-shell`](packages/lesson-shell) (shells), [docs/tutor-registry.md](docs/tutor-registry.md) |
-| Structured lesson runtime and sensory-aware Stage experience | [`packages/lesson-shell`](packages/lesson-shell), [`packages/stage-engine`](packages/stage-engine), [docs/adaptive-tutor-lesson-shell.md](docs/adaptive-tutor-lesson-shell.md) |
+| Structured lesson runtime and Stage presentation layer | [`packages/lesson-shell`](packages/lesson-shell), [`packages/stage-engine`](packages/stage-engine), [docs/adaptive-tutor-lesson-shell.md](docs/adaptive-tutor-lesson-shell.md) |
 | Homework intake with deterministic subject routing and never-do-it-for-them guardrails | [docs/homework-tutor-flow.md](docs/homework-tutor-flow.md) |
-| Learning supports: scratch pad, handwriting/math recognition, AAC, speech, accessibility profile | [`packages/scratch-pad`](packages/scratch-pad), [`packages/aac-bridge`](packages/aac-bridge), [`packages/accessibility-contract`](packages/accessibility-contract), `services/math-recognizer-svc`, `services/speech-eval-svc` |
+| Learning supports: scratch pad with handwriting and math recognition, and the accessibility profile. AAC boards and speech practice exist in code but are not ready for learners: no AAC symbol images ship (audit AT1) and audio capture is off (audit AT4) | [`packages/scratch-pad`](packages/scratch-pad), [`packages/aac-bridge`](packages/aac-bridge), [`packages/accessibility-contract`](packages/accessibility-contract), `services/math-recognizer-svc`, `services/speech-eval-svc` |
 | Mastery and progress tracking feeding adaptation and recommendations | `services/mastery-svc`, `services/recommendation-svc` |
 | Living IEP lifecycle: evidence-gated drafting, review, consent, signatures, policy-gated activation | [ADR 0010](docs/adr/0010-automated-iep-lifecycle.md), IEP domain in `apps/web/src/server/services/iep` and `services/assessment-svc` |
 | Family and care-team collaboration for parents, caregivers, teachers, therapists | `services/family-svc`, role surfaces in `apps/web` |

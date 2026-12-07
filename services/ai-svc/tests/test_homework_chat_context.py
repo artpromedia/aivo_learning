@@ -14,6 +14,7 @@ deterministic safe line before display.
 
 from __future__ import annotations
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -68,6 +69,37 @@ def _eleven_problems() -> list[dict]:
         problems.append({"problem_number": n, "adapted": f"Problem body {n}."})
     problems.append({"problem_number": 11, "adapted": "ELEVENTHPROBLEM about fractions."})
     return problems
+
+
+@pytest.mark.parametrize(
+    ("support_context", "expected", "discarded"),
+    [
+        (None, "death and grief", "food and eating"),
+        ({"content_exclusions": ["food_and_eating", "UNVALIDATED_TOPIC"]}, "food and eating", "death and grief"),
+        ({"content_exclusions": []}, None, "death and grief"),
+    ],
+)
+def test_homework_chat_forwards_governed_topic_exclusions(monkeypatch, support_context, expected, discarded):
+    client, captured = _hw_client(monkeypatch)
+    response = client.post(
+        "/api/ai/homework/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "brain_context": {"support_context": {"content_exclusions": ["death_and_grief"]}},
+            "support_context": support_context,
+            "messages": [{"role": "user", "content": "Help me add these fractions"}],
+        },
+    )
+    assert response.status_code == 200, response.text
+    prompt = captured["system_prompt"]
+    if expected:
+        assert prompt.count("## Learner content exclusions") == 1
+        assert expected in prompt
+    else:
+        assert "## Learner content exclusions" not in prompt
+    assert discarded not in prompt
+    assert "UNVALIDATED_TOPIC" not in prompt
 
 
 def test_prior_work_hints_and_full_problem_context_reach_the_model(monkeypatch):

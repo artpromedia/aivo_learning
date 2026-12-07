@@ -144,9 +144,13 @@ export const learnerWholeLearnerExclusions = pgTable(
     learnerId: uuid("learner_id")
       .references(() => learners.id)
       .notNull(),
-    /** A whole-learner topic. */
+    /**
+     * A whole-learner topic (WHOLE_LEARNER_TOPICS) or a D16 content topic
+     * (CONTENT_TOPICS in @aivo/aivo-intelligence-contracts); the database
+     * refuses anything else (DB-14, 0485).
+     */
     topic: varchar("topic", { length: 48 }).notNull(),
-    /** iep_team | 504_team */
+    /** parent | iep_team | 504_team (CONTENT_EXCLUSION_SOURCES; parent added by DB-14, 0485) */
     source: varchar("source", { length: 16 }).notNull(),
     /** The plan / meeting the decision came from (a reference, never the plan's content). */
     planRef: text("plan_ref"),

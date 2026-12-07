@@ -174,3 +174,59 @@ describe("flushAdultNotifyQueue", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("AG4 deliveredTo honesty and extended AdultAlert reasons", () => {
+  it("returns parsed deliveredTo recipients and skips failed recipient entries", async () => {
+    fetchMock.mockResolvedValueOnce(
+      respond(201, {
+        requestId: "req-dv1",
+        accepted: true,
+        deliveredTo: [
+          { role: "teacher", name: "Ms. Alvarez", status: "sent" },
+          { role: "parent", name: "Maya", status: "failed" },
+          { role: "case_manager", name: "Mr. Okafor" },
+        ],
+      }),
+    );
+    const out = await notifyMyAdult({ learnerId: "l1", reason: "too_hard" });
+    expect(out.delivery).toBe("sent");
+    expect(out.requestId).toBe("req-dv1");
+    expect(out.deliveredTo).toEqual([
+      { role: "teacher", name: "Ms. Alvarez" },
+      { role: "case_manager", name: "Mr. Okafor" },
+    ]);
+  });
+
+  it("never claims sent when the server explicitly returns an empty deliveredTo list", async () => {
+    fetchMock.mockResolvedValueOnce(
+      respond(201, {
+        requestId: "req-empty",
+        accepted: true,
+        deliveredTo: [],
+      }),
+    );
+    const out = await notifyMyAdult({ learnerId: "l1", reason: "too_loud" });
+    expect(out.delivery).toBe("queued");
+    expect(out.requestId).toBeNull();
+    expect(out.deliveredTo).toEqual([]);
+  });
+
+  it("queues and replays low-urgency Calm and SupportTray reasons", async () => {
+    setOnline(false);
+    for (const reason of ["break", "quiet", "i_feel_bad", "too_hard", "too_loud"] as const) {
+      const out = await notifyMyAdult({ learnerId: "l1", reason });
+      expect(out.delivery).toBe("queued");
+    }
+    expect(pendingAdultNotifies().map((r) => r.reason)).toEqual([
+      "break",
+      "quiet",
+      "i_feel_bad",
+      "too_hard",
+      "too_loud",
+    ]);
+    setOnline(true);
+    const flushed = await flushAdultNotifyQueue();
+    expect(flushed.sent).toBe(5);
+    expect(pendingAdultNotifies()).toHaveLength(0);
+  });
+});

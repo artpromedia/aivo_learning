@@ -583,6 +583,10 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
           const id = crypto.randomUUID();
           const provenance = { ...scope, id, createdBy: claims.sub, source: "human_entry", sourceSystem: SOURCE, sourceTable: "iep_ingestion_items", sourceId: item.id };
           let row: Record<string, unknown>;
+          if (item.kind === "goal" && (await planIsSection504(tx, scope.planId))) {
+            reviewItems.push(view(item, { outcome: "not_imported", reason: "no_goals_on_504_plan" }));
+            continue;
+          }
           if (item.kind === "goal") {
             // Baseline and target are EMPTY unless the source stated them — submit names the gap.
             row = { ...provenance, statement: text, domain: "", baselineStatement: "", targetStatement: "" };
@@ -608,4 +612,10 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
       return reply.send({ importId: ingestion.id, state: "materialized", versionId: version.id, contentHash: outcome.contentHash, imported: outcome.wrote, idempotent: outcome.wrote === 0, reviewItems: outcome.reviewItems });
     },
   );
+}
+
+/** D9: a Section 504 plan carries accommodations, not annual goals. */
+async function planIsSection504(tx: any, planId: string): Promise<boolean> {
+  const [plan] = await tx.select({ planType: spedIepPlans.planType }).from(spedIepPlans).where(eq(spedIepPlans.id, planId)).limit(1);
+  return plan?.planType === "section_504";
 }

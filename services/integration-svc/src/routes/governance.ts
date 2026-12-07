@@ -9,6 +9,7 @@ import {
 import {
   aacSyncState,
   aacVocabulary,
+  aacVocabularyLocaleRepairs,
   externalLearnerAssignments,
   externalSubmissions,
   familySettings,
@@ -41,6 +42,7 @@ import type { Database } from "@aivo/db";
  * courses, and content alignments intact.
  */
 const EXPORT_FIELDS = {
+  aacVocabularyLocaleRepairs: ["id", "learnerId", "vocabularyId", "locale", "label", "symbolKey", "kind", "repairedAt"],
   familySettings: ["id", "userId", "coughdropUserId", "aacVendorPreference", "updatedAt"],
   aacSyncState: [
     "id",
@@ -210,6 +212,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
         instQueue,
         passbackAttempts,
         rosterLinks,
+        aacRepairs,
       ] = await Promise.all([
         db
           .delete(familySettings)
@@ -251,6 +254,11 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           .delete(rosterEntityLinks)
           .where(eq(rosterEntityLinks.userId, uid))
           .returning({ id: rosterEntityLinks.id }),
+        // 0479's backup of repaired AAC rows is the learner's data too.
+        db
+          .delete(aacVocabularyLocaleRepairs)
+          .where(eq(aacVocabularyLocaleRepairs.learnerId, uid))
+          .returning({ id: aacVocabularyLocaleRepairs.id }),
       ]);
 
       return {
@@ -265,6 +273,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           learner_instructional_queue: instQueue.length,
           lms_passback_attempts: passbackAttempts.length,
           roster_entity_links: rosterLinks.length,
+          aac_vocabulary_locale_repairs: aacRepairs.length,
         },
       };
     },
@@ -284,6 +293,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
         instQueue,
         passbackAttempts,
         rosterLinks,
+        aacRepairs,
       ] = await Promise.all([
         db
           .select(exportProjection(familySettings, EXPORT_FIELDS.familySettings))
@@ -334,6 +344,10 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           .select(exportProjection(rosterEntityLinks, EXPORT_FIELDS.rosterEntityLinks))
           .from(rosterEntityLinks)
           .where(eq(rosterEntityLinks.userId, uid)),
+        db
+          .select(exportProjection(aacVocabularyLocaleRepairs, EXPORT_FIELDS.aacVocabularyLocaleRepairs))
+          .from(aacVocabularyLocaleRepairs)
+          .where(eq(aacVocabularyLocaleRepairs.learnerId, uid)),
       ]);
 
       return {
@@ -348,6 +362,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           learner_instructional_queue: instQueue.length,
           lms_passback_attempts: passbackAttempts.length,
           roster_entity_links: rosterLinks.length,
+          aac_vocabulary_locale_repairs: aacRepairs.length,
         },
         bundle: {
           family_settings: famSettings,
@@ -360,6 +375,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           learner_instructional_queue: instQueue,
           lms_passback_attempts: passbackAttempts,
           roster_entity_links: rosterLinks,
+          aac_vocabulary_locale_repairs: aacRepairs,
         },
       };
     },

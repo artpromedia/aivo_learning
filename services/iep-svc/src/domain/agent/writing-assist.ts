@@ -20,6 +20,7 @@
  *    question when evidence (e.g. an independent baseline) is missing.
  */
 import type { AgentAudience, ModelTurnResult } from "@aivo/iep-contracts";
+import { BEHAVIOR_FUNCTION_RE, BEHAVIOR_SUGGESTION_RE } from "./policy.js";
 
 export const FAMILY_WRITING_PURPOSES = [
   "family_strength",
@@ -120,7 +121,7 @@ const FORBIDDEN_SUGGESTION_RE =
   /\b(i hereby consent|i give legal consent|signature:\s|electronically signed|officially diagnosed with|meets idea eligibility|is eligible for special education|is ineligible for special education|placement is hereby changed|approved and activated)\b/i;
 
 export function containsForbiddenDecisionClaim(text: string): boolean {
-  return FORBIDDEN_SUGGESTION_RE.test(text);
+  return FORBIDDEN_SUGGESTION_RE.test(text) || BEHAVIOR_SUGGESTION_RE.test(text) || BEHAVIOR_FUNCTION_RE.test(text);
 }
 
 /**

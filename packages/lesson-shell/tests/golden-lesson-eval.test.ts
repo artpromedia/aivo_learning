@@ -54,12 +54,15 @@ const FORBIDDEN =
 
 const T0 = new Date("2026-07-01T10:00:00.000Z");
 
-/** Access-profile learner: itemized accommodations + supported functioning floor. */
+/**
+ * Access-profile learner: itemized accommodations. The SUPPORTED label sets
+ * no flag since CX1 (D1), so chunking is itemized here too.
+ */
 const ACCESS_PROFILE_BRAIN: BrainSnapshotLike = {
   version: 7,
   mastery_levels: { math: 0.3, ela: 0.3 },
   functioning_level_profile: { level: "SUPPORTED" },
-  active_accommodations: ["read_aloud", "reduced_choices", "simplified_language", "large_text"],
+  active_accommodations: ["read_aloud", "reduced_choices", "simplified_language", "large_text", "chunking"],
 };
 
 /** Default (on-grade, no accommodations) learner for the same lessons. */

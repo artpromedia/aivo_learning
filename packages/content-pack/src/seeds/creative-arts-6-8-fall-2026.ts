@@ -40,7 +40,7 @@
  * critique card); every one is used by the prompts that reference it.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const VALUE_SCALE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100'><rect x='0' y='0' width='300' height='100' fill='#fafafa'/><g font-family='sans-serif' text-anchor='middle'><text x='150' y='12' font-size='10' font-weight='bold' fill='#222'>VALUE SCALE</text><g stroke='#333' stroke-width='1'><rect x='10' y='34' width='40' height='36' fill='#ffffff'/><rect x='50' y='34' width='40' height='36' fill='#d9d9d9'/><rect x='90' y='34' width='40' height='36' fill='#b3b3b3'/><rect x='130' y='34' width='40' height='36' fill='#8c8c8c'/><rect x='170' y='34' width='40' height='36' fill='#666666'/><rect x='210' y='34' width='40' height='36' fill='#404040'/><rect x='250' y='34' width='40' height='36' fill='#141414'/></g><g stroke='#555' stroke-width='1.5'><line x1='12' y1='29' x2='48' y2='29'/><line x1='212' y1='29' x2='288' y2='29'/></g><text x='30' y='25' font-size='8' fill='#333'>highlights</text><text x='250' y='25' font-size='8' fill='#333'>deep darks (6-7)</text><g font-size='10' fill='#222'><text x='30' y='83'>1</text><text x='70' y='83'>2</text><text x='110' y='83'>3</text><text x='150' y='83'>4</text><text x='190' y='83'>5</text><text x='230' y='83'>6</text><text x='270' y='83'>7</text></g><g font-size='8' fill='#555'><text x='30' y='95'>lightest</text><text x='150' y='95'>middle</text><text x='270' y='95'>darkest</text></g></g></svg>`;
 
@@ -1109,7 +1109,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const creativeArts68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const creativeArts68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

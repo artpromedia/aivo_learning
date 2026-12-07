@@ -42,6 +42,10 @@ export function exportToOBF(board: SymbolBoard): object {
       id: item.id,
       label: item.label,
     };
+    if (item.safetyGloss) {
+      btn.label = `${item.label} / ${item.safetyGloss}`;
+      btn.vocalization = item.label;
+    }
     const imgId = imageIdMap.get(item.id);
     if (imgId) btn.image_id = imgId;
     if (item.backgroundColor) btn.background_color = item.backgroundColor;

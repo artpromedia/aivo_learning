@@ -258,7 +258,7 @@ const s = StyleSheet.create({
   toolRow: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 10 },
   swatch: { width: 38, height: 38, borderRadius: 19, borderWidth: 2 },
   swatchOn: { borderWidth: 3 },
-  startOver: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 15, minHeight: 42, alignItems: "center", justifyContent: "center" },
+  startOver: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 15, minHeight: 44, alignItems: "center", justifyContent: "center" },
   startOverText: { fontSize: 12.5, fontWeight: "800", color: C.ink2 },
   canvas: { height: CANVAS_HEIGHT, backgroundColor: C.primaryWash9, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.banner, overflow: "hidden" },
   doneBtn: { marginTop: 12, borderRadius: RADIUS.pill, minHeight: 48, alignItems: "center", justifyContent: "center" },

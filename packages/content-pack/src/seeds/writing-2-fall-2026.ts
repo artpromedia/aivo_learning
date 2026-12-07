@@ -60,10 +60,19 @@
  * scored or counts as evidence of a grade-2 skill, and no loop exists at
  * that level.
  *
+ * NON_VERBAL variants were rewritten for that level on 2026-12-07 (D4: a
+ * template variant is no longer served). Each keyed task is a choice between
+ * two short cards; the grade-1 readiness composing probe is built from strips
+ * and single word cards or the learner's own AAC system. Every variant says
+ * in its evidence claim what it shows and what it does not. The opinion
+ * skill's three composing tasks still do not declare NON_VERBAL.
+ *
  * Agent-authored. See docs/curriculum/k12-7/review/writing-2-fall-2026.md.
+ * Review of the original material: owner-attested:2026-11-16.
+ * Adapted NON_VERBAL provenance is recorded on each LevelVariant.
  */
-import type { ContentPack, Rubric, RubricCriterion } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import type { AgentReview, ContentPack, LevelVariant, ResponseMode, Rubric, RubricCriterion } from "../types.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 type Level = "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC";
 
@@ -109,17 +118,9 @@ const ONE_OR_MANY_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32
 
 /** Shared support lists for the keyed variants. */
 const LV_CHOICES = ["each choice is read aloud one at a time before answering", "the prompt is repeated on request"];
-const NV_CHOICES = [
-  "each choice is read aloud one at a time; the learner touches, points to or looks at one",
-  "no spoken response required",
-];
 const LV_PRINT = [
   "the words are read aloud once; the cards differ only in their capital letters, so the learner looks at each card",
   "the prompt is repeated on request",
-];
-const NV_PRINT = [
-  "the words are read aloud once; the learner compares the capital letters and touches, points to or looks at one card",
-  "no spoken response required",
 ];
 const LV_SORT = ["each card is read aloud before it is placed", "the groups are named aloud before the learner starts"];
 /**
@@ -132,7 +133,107 @@ const COMPOSING_LV_SUPPORTS = [
   "four topic cards shown in the kit plus blank cards: an adult writes the learner's own spoken words or phrases exactly as said, and the learner places them on the strips",
   "the question is repeated on request; no ready-made reason card or ending card is offered",
 ];
-const NV_SORT = ["select-then-place: touch a card, then touch its group", "no spoken response required"];
+
+// ── NON_VERBAL variants ──
+// Each is written for this level, not cut down from the grade-level prompt:
+// a prompt of at most 20 words that never repeats the STANDARD prompt, at
+// most two cards of at most three words with the key authored on each, and
+// a response by touch, pointing, eye gaze, switch or AAC, or (on the grade-1
+// readiness composing probe) by building a piece from cards. A sort or tag
+// task becomes one keyed choice between two cards and says in its evidence
+// claim what it no longer covers. Every one declares `authoredBy:
+// "agent_checked"`; the record of the separate review run is added to each
+// before it is served (`levelVariantFindings`).
+const NV_SELECT_MODES: readonly ResponseMode[] = ["selection", "pointing", "aac_symbol", "eye_gaze", "switch_scan"];
+const NV_SHOW_MODES: readonly ResponseMode[] = ["pointing", "eye_gaze", "selection", "switch_scan"];
+const NV_COMPOSE_MODES: readonly ResponseMode[] = [
+  "manipulation",
+  "selection",
+  "pointing",
+  "aac_symbol",
+  "eye_gaze",
+  "switch_scan",
+  "drawing",
+];
+const NV_NO_SPEECH = "no spoken response required";
+const NV_CARDS = "the two cards are read aloud one at a time; the learner touches, points to, looks at or switch-selects one";
+const NV_PRINT_CARDS =
+  "the words are read aloud once; the two cards differ only in their capital letters, so the learner compares them and touches, points to, looks at or switch-selects one";
+
+interface NvCard {
+  id: string;
+  label: string;
+  correct: boolean;
+}
+
+/** A NON_VERBAL worked example or reteach: shown and read aloud; nothing is scored. */
+function nvShow(v: { prompt: string; assetRefs: string[]; supports: string[]; note: string }): LevelVariant {
+  return {
+    prompt: v.prompt,
+    type: "narration",
+    choices: [],
+    assetRefs: v.assetRefs,
+    responseMode: "pointing",
+    responseModes: [...NV_SHOW_MODES],
+    supports: v.supports,
+    scoring: "observational",
+    evidenceClaim: { demand: "unscored_expression", note: v.note },
+    authoredBy: "agent_checked",
+  };
+}
+
+/** A NON_VERBAL keyed choice between two cards, exactly one of them correct. */
+function nvChoose(v: {
+  prompt: string;
+  choices: [NvCard, NvCard];
+  supports: string[];
+  note: string;
+  assetRefs?: string[];
+}): LevelVariant {
+  return {
+    prompt: v.prompt,
+    type: "tap",
+    choices: v.choices.map((c) => ({ ...c })),
+    ...(v.assetRefs ? { assetRefs: v.assetRefs } : {}),
+    responseMode: "selection",
+    responseModes: [...NV_SELECT_MODES],
+    supports: v.supports,
+    scoring: "accuracy",
+    evidenceClaim: { demand: "recognition", note: v.note },
+    authoredBy: "agent_checked",
+  };
+}
+
+/**
+ * A NON_VERBAL composing task (the grade-1 readiness probe only): the
+ * learner builds the piece by selecting strips and single word cards, or
+ * with their own AAC system. No `scoring` is set: the activity's rubric
+ * scores it, as at every other level.
+ */
+function nvCompose(v: { prompt: string; supports: string[]; note: string; assetRefs?: string[] }): LevelVariant {
+  return {
+    prompt: v.prompt,
+    ...(v.assetRefs ? { assetRefs: v.assetRefs } : {}),
+    responseMode: "manipulation",
+    responseModes: [...NV_COMPOSE_MODES],
+    supports: v.supports,
+    evidenceClaim: { demand: "cued_formulation", note: v.note },
+    authoredBy: "agent_checked",
+  };
+}
+
+/** Separate review run for this pack's NON_VERBAL variants (D4 as amended 2026-12-06). */
+const NV_REVIEW: AgentReview = {
+  writer: "claude-code-nv-writer-writing-20261207",
+  reviewer: "claude-code-nv-review-writing-20261207",
+  reviewedAt: "2026-12-07T14:37:03Z",
+  batch: "cc-nv-k12-7-writing-2026-12-07",
+};
+/** Marks a variant this review passed. */
+const reviewed = (v: LevelVariant): LevelVariant => ({ ...v, agentReview: NV_REVIEW });
+/** The same review run's re-check of the variants rewritten after its first pass. */
+const NV_REVIEW_RECHECK: AgentReview = { ...NV_REVIEW, reviewedAt: "2026-12-07T14:48:01Z" };
+const rechecked = (v: LevelVariant): LevelVariant => ({ ...v, agentReview: NV_REVIEW_RECHECK });
 
 /** Capitalization skill: the learner's own choice is the construct. */
 const CONVENTIONS_INDEPENDENCE: RubricCriterion = {
@@ -310,13 +411,13 @@ const draft: Omit<ContentPack, "review"> = {
     },
     NON_VERBAL: {
       description:
-        "Only the capitalization skill is claimed at this level: special-name capitals are shown by touching, pointing to, looking at or placing a card, and every capitalization activity has a speech-free variant. The opinion skill (reasons and an ending) is NOT claimed at this level. Its evidence statements ask for the learner's own reasons and concluding sentence 'by writing, typing, or dictating' and, unlike the grade-1 opinion skill, do not name assembling or a speech device; picking reason cards an adult wrote is recognition, not the learner's own reasons. Its three composing tasks (independent, transfer, summative) therefore do not declare this level and no loop binds. Its teaching and recognition activities (instruction, guided practice, the reason sort, both checks and the reteach) keep speech-free variants so a learner who does not speak can take part in them; the keyed ones show recognition only and say so in their evidence claims. Whether composing with a learner's own AAC system should count as dictating is a decision for a human reviewer and the skill graph.",
+        "Of the two grade-2 skills, only the capitalization skill is claimed at this level: special-name capitals are shown by choosing one of two cards by touch, pointing, eye gaze, switch or AAC, and every capitalization activity has its own speech-free variant written for this level, with a short prompt; a sort or tag task becomes one keyed choice, and its evidence claim says what it no longer covers. The skill's instruction and reteach variants are unscored worked examples. The five grade-1 readiness probes also declare this level, each with its own speech-free variant. Three are for the grade-1 opinion skill (ccss-writing.1.W.1): two are two-card choices (a reason, a closing), and w2-probe-opin-form-03 is composed on four starter strips with single picture-word cards and blank cards for the learner's own AAC words or drawings, or with the learner's own AAC system, which the grade-1 opinion evidence statement names as assembling. Two are two-card choices for grade-1 capitals (ccss-writing.1.L.2a). The grade-2 opinion skill (reasons and an ending) is NOT claimed at this level. Its evidence statements ask for the learner's own reasons and concluding sentence 'by writing, typing, or dictating' and, unlike the grade-1 opinion skill, do not name assembling or a speech device; picking reason cards an adult wrote is recognition, not the learner's own reasons. Its three composing tasks (independent, transfer, summative) therefore do not declare this level and no loop binds. Its teaching and recognition activities (instruction, guided practice, the reason sort, both checks and the reteach) keep speech-free variants so a learner who does not speak can take part in them; the keyed ones show recognition only and say so in their evidence claims, and the reteach's two-card try is noted, not scored. Whether composing with a learner's own AAC system should count as dictating is a decision for a human reviewer and the skill graph.",
       supports: [
-        "choices read aloud one at a time; touch, point or look to answer",
-        "select-then-place for every sort and tag task",
+        "on keyed tasks, two cards at a time, each read aloud; touch, point, look or switch-select to answer",
+        "on the grade-1 readiness composing probe, four starter strips, single picture-word cards and blank cards for the learner's own AAC words or drawings, or the learner's own AAC system",
         "no spoken response required",
       ],
-      responseModes: ["selection", "pointing", "manipulation"],
+      responseModes: ["selection", "pointing", "eye_gaze", "switch_scan", "aac_symbol", "manipulation", "drawing"],
     },
     PRE_SYMBOLIC: {
       description:
@@ -414,12 +515,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["strips read aloud one at a time with a pause", "pointing along is the only response and nothing is scored"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Look at the letter plan. The opinion: a blanket fort is the best thing to build. Two reasons tell why: it is a cozy place to read, and you can build it a new way every time. Touch or look at each strip when I read it.",
-            responseMode: "pointing",
-            supports: ["one strip read aloud at a time with a pause", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvShow({
+            prompt: "Second-grade writers back an opinion with two different reasons that tell why. Look at each strip.",
+            assetRefs: ["img-letter-plan-model"],
+            supports: [
+              "each strip is read aloud with a pause: 'A blanket fort is the best.' 'A fort is a cozy place to read.' 'You can build it a new way every time.'",
+              "the adult reads one true sentence that is not a reason, 'Blankets are made of cloth.', and says it does not tell why",
+              "the learner looks at, touches or switch-selects each strip; no spoken response required",
+            ],
+            note: "Worked example of an opinion backed by two different reasons. No response is scored.",
+          })),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: this is a shared choosing routine. Nothing is scored and it is not evidence of the grade-2 skill; note only that the learner took part. Offer two real, safe objects the learner enjoys, such as a textured ball and a soft brush, one in each hand at the learner's eye level. Wait for a reach, a held look or a lean, and give the chosen object. Name the choice, then name two things you see the learner do with it: 'You squeeze it. You roll it.' Offer the pair again on swapped sides and name what you see in the same way.",
@@ -449,12 +554,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["the letter plan stays in view with its four strips", "pointing along is the only response and nothing is scored"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Look at the last strip of the letter plan: the ending. An ending sentence says what you think one more time and shows you are done: 'That is why a blanket fort is my favorite.' Touch or look at the ending strip when I read it.",
-            responseMode: "pointing",
-            supports: ["one strip read aloud at a time with a pause", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvShow({
+            prompt: "An ending says what you think one more time and shows you are done. Look at the ending strip.",
+            assetRefs: ["img-letter-plan-model"],
+            supports: [
+              "the ending strip is read aloud: 'That is why a blanket fort is my favorite.'",
+              "the adult reads two sentences that are not endings: 'Also, forts are fun to share.' adds a reason, and 'I have a red umbrella.' changes the subject",
+              "the learner looks at, touches or switch-selects the strips; no spoken response required",
+            ],
+            note: "Worked example of an ending sentence. No response is scored.",
+          })),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: this is a shared finishing routine. Nothing is scored and it is not evidence of the grade-2 skill; note only that the learner took part. After a short favorite activity, such as rolling a ball back and forth five times, mark the end the same way every time: say 'Finished', make the finished sign, and place the object in a finished box together. On later turns, pause before the last step and wait. Watch for a look at the box, a reach toward it, or the learner's own finished signal.",
@@ -500,12 +609,18 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_CHOICES,
           },
-          NON_VERBAL: {
-            prompt:
-              "A warm-up. Imani thinks the monkey bars are the best part of the playground. Touch the sentence that gives a reason for her opinion.",
-            responseMode: "selection",
-            supports: NV_CHOICES,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Warm-up. Imani thinks the monkey bars are the best part of the playground. Which card gives a reason?",
+            choices: [
+              { id: "fact", label: "Made of metal", correct: false },
+              { id: "reason", label: "I swing across", correct: true },
+            ],
+            supports: [
+              "each card is read aloud as the sentence it stands for: 'They are made of metal.' and 'I can swing all the way across.'; the learner touches, points to, looks at or switch-selects one",
+              NV_NO_SPEECH,
+            ],
+            note: "Readiness probe for the grade-1 opinion skill: two cards read aloud, a reason and a plain fact. Recognition only; the restated-opinion misconception is not probed, and this is not evidence of composing.",
+          })),
         },
       },
     },
@@ -542,12 +657,18 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_CHOICES,
           },
-          NON_VERBAL: {
-            prompt:
-              "Ravi thinks grapes are the best fruit because they are sweet. Touch the sentence that would make a closing for his piece.",
-            responseMode: "selection",
-            supports: NV_CHOICES,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Ravi thinks grapes are the best fruit because they are sweet. Which card closes his piece?",
+            choices: [
+              { id: "closing", label: "I pick grapes.", correct: true },
+              { id: "fact", label: "Vines grow grapes.", correct: false },
+            ],
+            supports: [
+              "each card is read aloud as the sentence it stands for: 'Now you know why I pick grapes.' and 'Grapes grow on vines.'; the learner touches, points to, looks at or switch-selects one",
+              NV_NO_SPEECH,
+            ],
+            note: "Readiness probe for the grade-1 opinion skill: two cards read aloud, a closing and a new fact about the topic. Recognition only; the new-topic misconception is not probed, and this is not evidence of composing.",
+          })),
         },
       },
     },
@@ -651,20 +772,16 @@ const draft: Omit<ContentPack, "review"> = {
               note: "Readiness probe for the grade-1 opinion skill built with starter strips, single-word picture cards and the learner's own words on blank cards. The strips are a partial cue; the opinion and reason are the learner's own. Scored on the same rubric.",
             },
           },
-          NON_VERBAL: {
-            prompt:
-              "Warm-up: music time or gym time? Choose what you think, then build a short opinion piece with the strips and single word cards or your talker: the topic, what you think, a reason why in your own words, and a closing.",
-            responseMode: "manipulation",
+          NON_VERBAL: reviewed(nvCompose({
+            prompt: "Warm-up: music time or gym time? Build a short opinion piece on the four strips with your own reason.",
+            assetRefs: ["img-opinion-strips-blank", "img-opinion-kit-specials"],
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "four single picture-word cards (music, gym, sing, run), or the learner's own AAC system, plus two blank cards ('your word') for drawings or scribed AAC words; no ready-made reason or closing card",
-              "no spoken response required; an adult reads the built piece back but never chooses a card",
+              "four single picture-word cards (music, gym, sing, run) or the learner's own AAC system, and two blank cards for the learner's own scribed AAC words or drawings; no ready-made reason or closing card",
+              "the learner selects each strip and card by touch, eye gaze or switch; an adult reads the built piece back but never chooses a card; no spoken response required",
             ],
-            evidenceClaim: {
-              demand: "cued_formulation",
-              note: "Readiness probe for the grade-1 opinion skill assembled from starter strips and single-word picture cards or the learner's own AAC vocabulary, as named in the grade-1 evidence statement. The strips are a partial cue; the opinion and reason are the learner's own. Scored on the same rubric.",
-            },
-          },
+            note: "Readiness probe for the grade-1 opinion skill. Composition by selection: built from starter strips and single picture-word cards or the learner's own AAC vocabulary, which the grade-1 evidence statement names as assembling. It shows the topic, opinion, reason and closing the learner chose, not handwriting or spelling. The strips are a partial cue. Scored on the same rubric.",
+          })),
         },
       },
     },
@@ -698,12 +815,19 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time before answering", "the one hint is repeated on request"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Amara thinks calendar helper is the best class job. Her first reason: you get to put the new number on the calendar. A second reason must tell why and must be different. Touch the card that is her second reason.",
-            responseMode: "selection",
-            supports: NV_CHOICES,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Amara thinks calendar helper is the best job: you put up the new number. Which card is a different reason?",
+            choices: [
+              { id: "same-again", label: "Stick the number", correct: false },
+              { id: "reason", label: "Tell the day", correct: true },
+            ],
+            supports: [
+              "each card is read aloud as the sentence it stands for: 'You get to stick the number on the calendar.' and 'You get to tell the class what day it is.'; the learner touches, points to, looks at or switch-selects one",
+              "the hint 'A second reason tells why and does not say the first one again' is repeated on request",
+              NV_NO_SPEECH,
+            ],
+            note: "Two cards read aloud: the learner tells a second, different reason from the first reason said again. Recognition only; not evidence of composing reasons.",
+          })),
         },
       },
     },
@@ -735,12 +859,19 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time before answering", "the one hint is repeated on request"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Amara's letter says calendar helper is the best class job and gives two reasons. An ending sentence says what she thinks one more time and adds nothing new. Touch the card that lands the ending.",
-            responseMode: "selection",
-            supports: NV_CHOICES,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Amara's letter gives her opinion and two reasons, then stops. Which card lands the ending?",
+            choices: [
+              { id: "ending", label: "My favorite job", correct: true },
+              { id: "new-reason", label: "Weather card too", correct: false },
+            ],
+            supports: [
+              "Amara's letter is read aloud first: 'I think calendar helper is the best class job. You get to put the new number on the calendar. You get to tell the class what day it is.'",
+              "each card is read aloud as the sentence it stands for: 'That is why calendar helper is the job I like best.' and 'You also get to change the weather card.'; the learner touches, points to, looks at or switch-selects one",
+              NV_NO_SPEECH,
+            ],
+            note: "Two cards read aloud: an ending sentence and one more reason. The learner recognizes the sentence that closes the letter; the new-subject misconception is not probed. Recognition only; not evidence of composing an ending.",
+          })),
         },
       },
     },
@@ -807,12 +938,18 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_SORT,
           },
-          NON_VERBAL: {
-            prompt:
-              "Yusuf thinks a jump rope is the best recess toy. Touch a card, then touch its group: a reason that tells why, or not a reason.",
-            responseMode: "selection",
-            supports: ["each card is read aloud on touch; select-then-place", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Yusuf thinks a jump rope is the best recess toy. Which card is a reason that tells why?",
+            choices: [
+              { id: "carry", label: "Easy to carry", correct: true },
+              { id: "best-again", label: "They are best", correct: false },
+            ],
+            supports: [
+              "each card is read aloud as the sentence it stands for: 'It is easy to carry outside.' and 'Jump ropes are the best.'; the learner touches, points to, looks at or switch-selects one",
+              NV_NO_SPEECH,
+            ],
+            note: "One choice between two cards instead of sorting four. It shows the learner can tell a reason from the opinion said again; the plain-fact card is not offered. Recognition only; not evidence of composing reasons.",
+          })),
         },
       },
     },
@@ -849,12 +986,18 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_CHOICES,
           },
-          NON_VERBAL: {
-            prompt:
-              "Lena thinks soup is the best lunch. Her first reason: soup warms you up. Touch the sentence that gives a second, different reason that tells why.",
-            responseMode: "selection",
-            supports: NV_CHOICES,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Lena thinks soup is the best lunch because it warms you up. Which card is a second, different reason?",
+            choices: [
+              { id: "same-again", label: "Makes you warm", correct: false },
+              { id: "reason", label: "You dip bread", correct: true },
+            ],
+            supports: [
+              "each card is read aloud as the sentence it stands for: 'Soup makes you warm inside.' and 'You can dip bread in it.'; the learner touches, points to, looks at or switch-selects one",
+              NV_NO_SPEECH,
+            ],
+            note: "Two cards read aloud; the distractor is the first reason in new words. The plain-fact misconception is not probed in this form. Recognition only; not evidence of composing reasons.",
+          })),
         },
       },
     },
@@ -890,12 +1033,18 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_CHOICES,
           },
-          NON_VERBAL: {
-            prompt:
-              "Theo thinks Saturday is the best day of the week. He gave two reasons: he can sleep late, and he can play outside all day. Touch the sentence that lands the ending of his letter.",
-            responseMode: "selection",
-            supports: NV_CHOICES,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Theo thinks Saturday is the best day: he sleeps late and plays outside. Which card lands the ending?",
+            choices: [
+              { id: "the-end", label: "The end.", correct: false },
+              { id: "ending", label: "Saturday is best.", correct: true },
+            ],
+            supports: [
+              "each card is read aloud as the sentence it stands for: 'The end.' and 'So Saturday is the day I like best.'; the learner touches, points to, looks at or switch-selects one",
+              NV_NO_SPEECH,
+            ],
+            note: "Two cards read aloud: a concluding sentence that points back to the opinion, and the words 'The end'. The one-more-reason misconception is not probed in this form. Recognition only; not evidence of composing an ending.",
+          })),
         },
       },
     },
@@ -920,12 +1069,29 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["the sandwich picture stays in view with its four labeled parts", "each part is named aloud with a pause"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Look at the sandwich. Top slice: what I think. Two fillings: two reasons that tell why. Bottom slice: the ending that holds it together. Your turn: touch the part of the sandwich where the ending goes.",
-            responseMode: "pointing",
-            supports: ["the sandwich picture stays in view with its four labeled parts", "no spoken response required"],
-          },
+          NON_VERBAL: rechecked({
+            prompt: "Your turn: the top slice says the swings are the best. Which card is a filling that tells why?",
+            type: "tap",
+            choices: [
+              { id: "fact", label: "Hang on chains", correct: false },
+              { id: "reason", label: "Fly up high", correct: true },
+            ],
+            assetRefs: ["img-opinion-sandwich"],
+            responseMode: "selection",
+            responseModes: [...NV_SELECT_MODES],
+            supports: [
+              "with the sandwich picture in view, the pancake model is read aloud part by part: 'I think pancakes are the best breakfast.' 'They are soft and warm.' 'You can put fruit on top.' 'That is why pancakes are my favorite breakfast.' Then the check: 'Pancakes are round' is true, but it does not tell why, so it is left out.",
+              "the top slice for the try is read aloud: 'I think the swings are the best part of the playground.'",
+              "each card is read aloud as the sentence it stands for: 'The swings hang on chains.' and 'You can fly up high.'; the learner touches, points to, looks at or switch-selects one",
+              NV_NO_SPEECH,
+            ],
+            scoring: "observational",
+            evidenceClaim: {
+              demand: "unscored_expression",
+              note: "Reteach of an opinion, two reasons and an ending as a sandwich, then one try: the learner picks the card that tells why the swings are the best over a true fact about swings that does not. The try is noted, not scored; picking a reason an adult wrote is not evidence of giving a reason of one's own.",
+            },
+            authoredBy: "agent_checked",
+          }),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: this is a shared stacking-and-finishing routine with real objects. Nothing is scored and it is not evidence of the grade-2 skill; note only that the learner took part. Build a stack of three or four large soft blocks together, naming each one as it goes on: 'One. Another one.' Hold out the last block and wait for a look, a reach or a touch. Place it together, then mark the end the same way every time: say 'Finished', make the finished sign, and pause before anything new starts.",
@@ -1035,12 +1201,15 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_PRINT,
           },
-          NON_VERBAL: {
-            prompt:
-              "A warm-up. Three cards say the same words with different capital letters. Touch the card with its capital letters in the right places.",
-            responseMode: "selection",
-            supports: NV_PRINT,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Warm-up. Two cards differ only in capital letters. Which card has every capital in the right place?",
+            choices: [
+              { id: "names-day", label: "Tara and Jamal", correct: true },
+              { id: "first-only", label: "Tara and jamal", correct: false },
+            ],
+            supports: [NV_PRINT_CARDS, NV_NO_SPEECH],
+            note: "Readiness probe for grade-1 capitals: two short cards that differ in one capital; the distractor is the first-only misconception. It covers a person's name only; the day name and the every-word misconception are not probed.",
+          })),
         },
       },
     },
@@ -1073,12 +1242,15 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_PRINT,
           },
-          NON_VERBAL: {
-            prompt:
-              "Three cards show the same date for the top of a letter with different capital letters. Touch the date that is written the right way.",
-            responseMode: "selection",
-            supports: NV_PRINT,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "One more warm-up. Which date for the top of a letter is written the right way?",
+            choices: [
+              { id: "small-day", label: "wednesday, August 19", correct: false },
+              { id: "both-capitals", label: "Wednesday, August 19", correct: true },
+            ],
+            supports: [NV_PRINT_CARDS, NV_NO_SPEECH],
+            note: "Readiness probe for grade-1 capitals: two date cards that differ only in the day's capital. The small-month misconception is not probed in this form.",
+          })),
         },
       },
     },
@@ -1106,12 +1278,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["cards named one at a time with a pause", "pointing along is the only response and nothing is scored"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Look at the three cards. A holiday name, a product name and a place name each start with a capital letter: Earth Day, Plembo, Ohio. Touch or look at each card when I name it.",
-            responseMode: "pointing",
-            supports: ["one card named at a time with a pause", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvShow({
+            prompt: "Holiday names, product names and place names start with capital letters: Earth Day, Plembo, Ohio.",
+            assetRefs: ["img-three-special-names"],
+            supports: [
+              "each card is named in turn with a pause; the learner looks at, touches or switch-selects it",
+              "the adult shows the fixed line 'On Earth Day we took Plembo bricks to a park in Ohio.' and that plain words like bricks and park stay small",
+              NV_NO_SPEECH,
+            ],
+            note: "Worked example: names of holidays, products and places take capital letters. No response is scored.",
+          })),
         },
       },
     },
@@ -1140,12 +1316,15 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time before answering", "the one hint is repeated on request"],
           },
-          NON_VERBAL: {
-            prompt:
-              "'We had a picnic by the lake on memorial day.' One part of this line is the name of a holiday and needs capital letters. Touch it: picnic, memorial day, or lake.",
-            responseMode: "selection",
-            supports: NV_CHOICES,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "'We had a picnic by the lake on memorial day.' Hint: find the holiday. Which words need capitals?",
+            choices: [
+              { id: "lake", label: "lake", correct: false },
+              { id: "memorial-day", label: "memorial day", correct: true },
+            ],
+            supports: ["the line is read aloud once and the hint is repeated on request", NV_CARDS, NV_NO_SPEECH],
+            note: "With the holiday hint, the learner picks the holiday name over a plain place word from the line. One choice between two cards; it does not show writing the capitals.",
+          })),
         },
       },
     },
@@ -1174,12 +1353,15 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: ["each card is read aloud before it is placed", "the one hint is repeated on request"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Sort four words from Mei's letter. Ask: is it the name of one special holiday, product or place? Touch a word, then touch its group: special name, needs a capital; or plain word, stays small.",
-            responseMode: "selection",
-            supports: NV_SORT,
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Think: is it the name of one special holiday, product or place? Which word needs a capital?",
+            choices: [
+              { id: "country", label: "country", correct: false },
+              { id: "japan", label: "japan", correct: true },
+            ],
+            supports: ["the hint question is repeated on request", NV_CARDS, NV_NO_SPEECH],
+            note: "With the one-special-name hint, the learner picks a place name over the plain word for its kind. One choice instead of sorting four words; the product name is not covered.",
+          })),
         },
       },
     },
@@ -1209,12 +1391,15 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: ["the line is read aloud once, then each word card is named", "the prompt is repeated on request"],
           },
-          NON_VERBAL: {
-            prompt:
-              "'Last thanksgiving we visited a farm in texas.' Touch every word that needs a capital letter. Touch Done when you have them all.",
-            responseMode: "selection",
-            supports: ["the line is read aloud once; the learner touches, points to or looks at each word to pick it", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Jun's letter: 'Last thanksgiving we visited a farm in texas.' Which place word needs a capital?",
+            choices: [
+              { id: "farm", label: "farm", correct: false },
+              { id: "texas", label: "texas", correct: true },
+            ],
+            supports: ["the line is read aloud once", NV_CARDS, NV_NO_SPEECH],
+            note: "One choice between a place name and a plain place word. It does not show finding every capital in the line; the holiday is not asked.",
+          })),
         },
       },
     },
@@ -1245,12 +1430,15 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_SORT,
           },
-          NON_VERBAL: {
-            prompt:
-              "Sort six mailbag words. Touch a word, then touch its group: holiday name, product name, place name, or plain word with no capital.",
-            responseMode: "selection",
-            supports: NV_SORT,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Mailbag words: birthday and arbor day. Which one is a holiday name that needs capitals?",
+            choices: [
+              { id: "arbor-day", label: "arbor day", correct: true },
+              { id: "birthday", label: "birthday", correct: false },
+            ],
+            supports: [NV_CARDS, NV_NO_SPEECH],
+            note: "One choice between a holiday name and a plain word for a kind of day. It does not cover sorting six words or naming the kind of every special name.",
+          })),
         },
       },
     },
@@ -1283,12 +1471,15 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_PRINT,
           },
-          NON_VERBAL: {
-            prompt:
-              "Three cards show Kofi's line to his pen pal with different capital letters. Touch the card that is written the right way.",
-            responseMode: "selection",
-            supports: NV_PRINT,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Two cards from Kofi's line differ only in capital letters. Which card is written the right way?",
+            choices: [
+              { id: "first-word-only", label: "at Lake erie", correct: false },
+              { id: "names-capitalized", label: "at Lake Erie", correct: true },
+            ],
+            supports: [NV_PRINT_CARDS, NV_NO_SPEECH],
+            note: "Two short cards that differ in one capital: shows the learner capitalizes every word of a two-word place name. The holiday name and the all-small misconception from the full item are not probed in this form.",
+          })),
         },
       },
     },
@@ -1320,12 +1511,15 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_CHOICES,
           },
-          NON_VERBAL: {
-            prompt:
-              "Three mailbag words are written small: holiday, juneteenth, winter. Touch the one that is a special name and needs a capital letter.",
-            responseMode: "selection",
-            supports: NV_CHOICES,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Two mailbag words are written small. Which one is a special name that needs a capital?",
+            choices: [
+              { id: "winter", label: "winter", correct: false },
+              { id: "juneteenth", label: "juneteenth", correct: true },
+            ],
+            supports: [NV_CARDS, NV_NO_SPEECH],
+            note: "Two words written small: the learner picks the holiday name over a season word that stays small. The plain-word 'holiday' misconception is not probed in this form.",
+          })),
         },
       },
     },
@@ -1350,12 +1544,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["the two-column chart stays in view: plain word, many; special name, just one", "each pair is read aloud with a pause"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Look at the chart. The left side has plain words that can be many things. They stay small. The right side has special names of just one thing. They get capitals. Your turn: 'city'. Touch the MANY side or the JUST ONE side.",
-            responseMode: "pointing",
-            supports: ["the two-column chart stays in view: plain word, many; special name, just one", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvShow({
+            prompt: "Plain words can be many things and stay small. Special names are just one and get capitals. Your turn: 'city'.",
+            assetRefs: ["img-one-or-many"],
+            supports: [
+              "the adult reads the pairs on the chart: holiday and Thanksgiving, toy and Plembo, state and Texas, lake and Lake Erie",
+              "for 'city' the learner touches, looks at or switch-selects the MANY side or the JUST ONE side of the chart",
+              NV_NO_SPEECH,
+            ],
+            note: "Reteach with the one-or-many test. The learner's try is noted, not scored.",
+          })),
         },
       },
     },
@@ -1386,12 +1584,19 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: ["the caption is read aloud once, then each card is named", "the prompt is repeated on request"],
           },
-          NON_VERBAL: {
-            prompt:
-              "A scrapbook caption says: 'On independence day we rode a bus to denver and saw the rocky mountains.' Touch every card that needs capital letters, then touch Done.",
-            responseMode: "selection",
-            supports: ["the caption is read aloud once; the learner touches, points to or looks at each card to pick it", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Elena's scrapbook caption: 'we rode a bus to denver and saw the rocky mountains.' Which card needs capitals?",
+            choices: [
+              { id: "rocky-mountains", label: "rocky mountains", correct: true },
+              { id: "bus", label: "bus", correct: false },
+            ],
+            supports: [
+              "the whole caption is read aloud once: 'On independence day we rode a bus to denver and saw the rocky mountains.'",
+              NV_CARDS,
+              NV_NO_SPEECH,
+            ],
+            note: "In a new setting (a scrapbook caption), one choice between a two-word place name and a plain word. It does not show finding every capital in the caption.",
+          })),
         },
       },
     },
@@ -1470,12 +1675,19 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: ["each card is read aloud before it is tagged", "the two tags are named aloud before the learner starts"],
           },
-          NON_VERBAL: {
-            prompt:
-              "'On groundhog day we mailed a krenzo puzzle to our pen pals in canada.' One word is the name on the puzzle's box. Touch a card, then touch its tag: CAPITAL for a special name, SMALL for a word that stays small.",
-            responseMode: "manipulation",
-            supports: ["select-then-place: touch a card, then touch its tag", "no spoken response required"],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "One word is the name on the puzzle's box: 'we mailed a krenzo puzzle.' Which card needs a capital?",
+            choices: [
+              { id: "puzzle", label: "puzzle", correct: false },
+              { id: "krenzo", label: "krenzo", correct: true },
+            ],
+            supports: [
+              "the whole line is read aloud once: 'On groundhog day we mailed a krenzo puzzle to our pen pals in canada.'",
+              NV_CARDS,
+              NV_NO_SPEECH,
+            ],
+            note: "A single keyed choice between a product name and the plain word for the product. It does not cover the holiday, the place or the plain words the rubric scores, so it is weaker evidence than the full tag set.",
+          })),
         },
       },
     },
@@ -1553,19 +1765,22 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: LV_SORT,
           },
-          NON_VERBAL: {
-            prompt:
-              "Show what you know. Touch a mailbag word, then touch its group: holiday name, product name, place name, or plain word.",
-            responseMode: "selection",
-            supports: NV_SORT,
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Show what you know. Which mailbag word needs capital letters?",
+            choices: [
+              { id: "spring", label: "spring", correct: false },
+              { id: "veterans-day", label: "veterans day", correct: true },
+            ],
+            supports: [NV_CARDS, NV_NO_SPEECH],
+            note: "A single keyed choice between a holiday name and a season word that stays small. It does not cover sorting six words into their kinds, which the rubric scores, so it is weaker evidence than the full sort.",
+          })),
         },
       },
     },
   ],
 };
 
-export const writing2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const writing2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-16T00:00:00Z",

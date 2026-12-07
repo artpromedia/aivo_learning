@@ -122,7 +122,8 @@ function startPython(name: string, svcDir: string, module: string, port: number,
   if (!existsSync(py)) {
     throw new Error(
       `${svcDir}/.venv is missing — create it with ` +
-        `\`cd ${svcDir} && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt\` ` +
+        `\`python3 -m venv ${svcDir}/.venv && ${svcDir}/.venv/bin/pip install -r ${svcDir}/requirements.txt\` ` +
+        "from the repo root " +
         "(e2e/ix03/scripts/run.sh provisions it).",
     );
   }
