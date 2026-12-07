@@ -1,0 +1,1372 @@
+{
+  "kind": "aivo.special-needs.agent-batch-sample/1",
+  "batch": "cc-nv-k12-7-math-2026-12-07",
+  "batchSize": 115,
+  "seed": "cc-nv-k12-7-math-2026-12-07",
+  "rule": "The batch stays when at most 2 of the 50 sampled variants are unfit for their level; otherwise it is withdrawn and rewritten.",
+  "howToReview": "For each item set verdict to \"fit\" or \"unfit\"; for unfit, say why in reason. Fill reviewerRole (for example \"special educator\" or \"SLP\") and reviewedOn. Use a role, not a name or contact. Then run --record with this batch.",
+  "reviewerRole": "",
+  "reviewedOn": "",
+  "items": [
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-tens-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.NBT.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "At the ticket booth, ride tickets come in strips of 10. Dani has 6 full strips and 4 single tickets. How many tickets does Dani have?",
+      "variantPrompt": "Tickets come in strips of 10. Dani has 6 strips and 4 single tickets. How many tickets?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "64 tickets",
+          "correct": true
+        },
+        {
+          "label": "46 tickets",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows reading tens and ones; the wrong answer swaps the tens and the ones. Building or writing the number is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-meas-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.MD.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "On your own. The comb starts at 0, and its end lands between two marks. Use the ruler in the picture to measure it to the nearest centimetre. About how long is the comb?",
+      "variantPrompt": "The comb starts at 0 and ends between two marks. About how long is it, to the nearest centimetre?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "About 9 centimetres",
+          "correct": false
+        },
+        {
+          "label": "About 10 centimetres",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two lengths shows measuring to the nearest centimetre; the wrong length is the mark just before the end. Saying the length is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-geo-ind-03",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.G.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Count the angles of each shape. Sort all four shapes into the two bins: 5 angles or Not 5 angles.",
+      "variantPrompt": "Count the angles. Which shape has 5 angles: Shape C or Shape D?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Shape C",
+          "correct": false
+        },
+        {
+          "label": "Shape D",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between Shape D (5 angles, uneven sides) and Shape C (6 angles) shows counting angles. Sorting the cards and Shapes A and B are not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-addsub-trans-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.B.5",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "At the neighborhood bakery, Nora makes 94 bread rolls in the morning. By noon, customers buy 36 rolls. How many bread rolls are left?",
+      "variantPrompt": "Nora makes 94 bread rolls. Customers buy 36. How many rolls are left?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "62 rolls",
+          "correct": false
+        },
+        {
+          "label": "58 rolls",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows adding or subtracting within 100; the wrong answer skips or misuses the trade between tens and ones. Writing the steps is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-prereq-tens-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.NBT.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Ready check. Which number has 9 tens and 3 ones?",
+      "variantPrompt": "Which number is 9 tens and 3 ones?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "39",
+          "correct": false
+        },
+        {
+          "label": "93",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows reading tens and ones; the wrong answer swaps the tens and the ones. Building or writing the number is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-geo-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.G.A.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Check: a square and a triangle are put together to make a house shape. Look at the three pictures. Which picture shows the two pieces joined the right way, with no gap and no overlap?",
+      "variantPrompt": "A square and a triangle make a house. Which picture joins them with no gap and no overlap?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Picture B",
+          "correct": false
+        },
+        {
+          "label": "Picture C",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between Picture C and Picture B (the triangle overlaps the square) shows telling a join with no overlap. Picture A (a gap) is not offered, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-facts-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.OA.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "On your own, at your own pace: what is 9 + 9?",
+      "variantPrompt": "Find 9 + 9. Take your time.",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "18",
+          "correct": true
+        },
+        {
+          "label": "17",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows finding this fact within 20; the wrong answer is one off or uses the other operation. It does not show quick recall, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.B.5",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "When ones pile up past 9, we trade! Let's add 38 + 25 slowly with blocks. Join the ones first: 8 + 5 = 13 ones. Thirteen ones is too many for the ones place, so trade 10 of them for one new rod. Now count the rods: 3 + 2 + 1 traded = 6 rods, with 3 ones left over. So 38 + 25 = 63. Trading is all regrouping means.",
+      "variantPrompt": "38 + 25. 8 + 5 = 13 ones. Trade 10 ones for a rod: 6 rods and 3 ones. 63.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of trading 10 ones for a ten to add 38 + 25. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-oa-ind-03",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.OA.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Ben has 13 cards and Priya has 6 cards. How many fewer cards does Priya have than Ben?",
+      "variantPrompt": "Ben has 13 cards. Priya has 6. How many fewer cards does Priya have?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "19 fewer",
+          "correct": false
+        },
+        {
+          "label": "7 fewer",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows solving this story; the wrong answer comes from using the other operation. Saying or writing the answer is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-meas-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.MD.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "On your own. Use the centimetre ruler in the picture. How long is the purple ribbon?",
+      "variantPrompt": "The ribbon starts at 0 on a centimetre ruler. How long is the ribbon?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "9 centimetres",
+          "correct": true
+        },
+        {
+          "label": "10 centimetres",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two lengths in the same unit shows reading a ruler or tape from 0; the wrong length counts the marks instead of the spaces. Choosing the unit is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-prereq-oa-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.OA.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Ready check. A baker has 12 muffins on a tray. She sells 4 of them. How many muffins are left on the tray?",
+      "variantPrompt": "A baker has 12 muffins. She sells 4. How many muffins are left?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "8",
+          "correct": true
+        },
+        {
+          "label": "16",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows solving this story; the wrong answer comes from using the other operation. Saying or writing the answer is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.OA.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Today we learn an adding strategy called counting on. Maya has 8 red counters and finds 5 blue ones. Instead of counting everything from one, we hold the bigger number in our head — EIGHT — and count on the blue counters: nine, ten, eleven, twelve, thirteen. So 8 plus 5 is 13!",
+      "variantPrompt": "8 red counters. Start at 8 and count on the 5 blue ones: 9, 10, 11, 12, 13.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of counting on from 8 to find 8 + 5 = 13. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-meas-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.MD.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Show what you know. Three things are lined up with 0 on one centimetre ruler: A is a string of beads, B is a straw and C is a ribbon. Drag each length card to the thing it measures.",
+      "variantPrompt": "The beads, straw and ribbon all start at 0. How long is the straw?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "4 centimetres",
+          "correct": false
+        },
+        {
+          "label": "7 centimetres",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing 7 centimetres for the straw shows reading a length from 0 on a ruler. Placing the cards and the beads and ribbon lengths are not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-pv-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "On your own. Look at the flats, the rods and the cubes — check every place. Which number do these blocks show?",
+      "variantPrompt": "Count the flats, rods and cubes. Check every place. What number is it?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "420",
+          "correct": true
+        },
+        {
+          "label": "42",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows reading hundreds, tens and ones; the wrong answer drops a zero or puts a digit in the wrong place. Building or writing the number is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-geo-inst-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.G.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Flat shapes sit on a page. A cube is a solid 3D shape, like a wooden block. Every flat outside part of a cube is called a face. A cube has 6 flat faces, and every face is a square of the same size: 1 on top, 1 on the bottom, and 4 around the sides — 6 equal square faces in all.",
+      "variantPrompt": "A cube has 6 square faces: 1 on top, 1 on the bottom, 4 around the sides.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example counting the 6 square faces of a cube. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-time-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.MD.B.3",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "A clock has two hands. The SHORT hand tells the hour. The LONG hand tells us if it is o'clock or half past. Look at the first clock: the long hand points straight up at 12, so it is an o'clock time, and the short hand points at 10 — it is 10 o'clock. Now look at the second clock: the long hand has gone halfway around, down to the 6. That means half past. The short hand has moved too — it sits between 10 and 11. I check which number the short hand has already passed: it passed 10, so the time is half past 10. On a digital clock these two times look like 10:00 and 10:30.",
+      "variantPrompt": "The short hand shows the hour. Long hand at 12: 10 o'clock. Long hand at 6: half past 10.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of reading 10 o'clock and half past 10 from the two hands. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-time-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.MD.B.3",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Your turn, with no hints. Look at both hands on this clock. Which digital time does the clock show?",
+      "variantPrompt": "Look at both hands. Which digital time matches this clock?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "5:30",
+          "correct": false
+        },
+        {
+          "label": "5:00",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two times shows reading the hour and minute hands; the wrong time is a common misreading. Saying, writing or setting the time is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-reteach-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.NBT.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Here is a slower way to see tens. One rod is a train of exactly 10 cubes stuck together. Touch each rod and count by tens: 10... 20... 30. Now, how many TENS are inside the number 34?",
+      "variantPrompt": "Each rod is 10 cubes. Count the rods by tens. How many tens are in 34?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "4 tens",
+          "correct": false
+        },
+        {
+          "label": "3 tens",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows reading tens and ones; the wrong answer swaps the tens and the ones. Building or writing the number is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-geo-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.G.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "On a nature walk, Priya looks closely at a piece of honeycomb. Every cell has the same shape. Count the sides of one cell. What shape is a honeycomb cell?",
+      "variantPrompt": "Count the sides of one honeycomb cell. What shape is it?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "A hexagon",
+          "correct": true
+        },
+        {
+          "label": "A pentagon",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows naming a shape by counting its sides; the wrong answer is one side off. Drawing or building the shape is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-addsub-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.B.5",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Show what you know — work at your own pace. What is 84 − 57?",
+      "variantPrompt": "Find 84 − 57. Work at your own pace.",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "27",
+          "correct": true
+        },
+        {
+          "label": "33",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows adding or subtracting within 100; the wrong answer skips or misuses the trade between tens and ones. Writing the steps is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-pv-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "In the school supply room, pencils come in crates of 100, boxes of 10 and loose single pencils. On the shelf there are 4 loose pencils, 6 boxes and 2 crates. How many pencils are on the shelf?",
+      "variantPrompt": "On the shelf: 4 loose pencils, 6 boxes of 10, 2 crates of 100. How many pencils?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "462 pencils",
+          "correct": false
+        },
+        {
+          "label": "264 pencils",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows reading hundreds, tens and ones; the wrong answer drops a zero or puts a digit in the wrong place. Building or writing the number is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-facts-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.OA.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Let's try it another way, one hop at a time on a number line. For 8 + 6, start at 8. First hop to the friendly number 10 — that uses 2 of the 6. There are 4 left, so hop 4 more: 10 and 4 lands on 14. So 8 + 6 = 14. Now you try the first hop for 9 + 4. Start at 9. How many do you hop to land on 10?",
+      "variantPrompt": "The line shows 8 + 6 = 14. Now 9 + 4: how far is it from 9 to 10?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1",
+          "correct": true
+        },
+        {
+          "label": "4",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between 1 and 4 shows the first hop to 10 when making a ten for 9 + 4; 4 is hopping the whole number at once. The rest of the fact is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-reteach-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.MD.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Careful — this crayon does NOT start at 0! It starts at the 2 mark and ends at the 9 mark. Length is the number of spaces it covers, so count up from 2 to 9: that is 7 spaces. How long is the crayon?",
+      "variantPrompt": "The crayon starts at 2 and ends at 9. Count the spaces it covers. How long is it?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "9 centimetres",
+          "correct": false
+        },
+        {
+          "label": "7 centimetres",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between 7 and 9 centimetres shows counting the spaces when a thing does not start at 0; 9 is the end mark. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.MD.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "At the classroom book shelf, Sam lines a wooden bookmark up with the 0 mark of a centimetre ruler. Read the mark where the right end stops. How long is the bookmark?",
+      "variantPrompt": "Sam lines up a bookmark with 0 on a centimetre ruler. Where does its end stop? How long?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "6 centimetres",
+          "correct": true
+        },
+        {
+          "label": "7 centimetres",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two lengths in the same unit shows reading a ruler or tape from 0; the wrong length counts the marks instead of the spaces. Choosing the unit is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-tens-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.NBT.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Think about the number 71. How many tens and how many ones is it made of?",
+      "variantPrompt": "How many tens are in the number 71?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1 ten",
+          "correct": false
+        },
+        {
+          "label": "7 tens",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between 7 tens and 1 ten shows reading the tens digit of 71; the wrong answer swaps the digits. Naming the ones is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-geo-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.G.A.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Build it on your own. Fill the dashed hexagon outline with no gaps and no overlaps: drag the red trapezoid, the blue rhombus — the diamond shape — and the green triangle to the spaces where they fit.",
+      "variantPrompt": "The trapezoid fills the top of the hexagon. Which piece fits the bottom-left space?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Blue rhombus",
+          "correct": true
+        },
+        {
+          "label": "Green triangle",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing the piece for the bottom-left space shows fitting the rhombus into the hexagon. Placing the pieces and filling the other spaces are not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-add-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.NBT.C.4",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "In the school garden, Omar has planted 27 seeds. Then he plants 5 more rows, with 10 seeds in each row. How many seeds has Omar planted now?",
+      "variantPrompt": "Omar planted 27 seeds. Then he plants 5 rows of 10 seeds. How many seeds now?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "32 seeds",
+          "correct": false
+        },
+        {
+          "label": "77 seeds",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two sums shows adding tens to a two-digit number; the wrong sum adds the tens as ones. Writing the sum is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-addsub-ind-03",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.B.5",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Write or draw a jotting to solve 39 + 25. Show how you split or regroup the tens and ones, and show your final sum.",
+      "variantPrompt": "Show 39 + 25 with rod and cube stamps, then show the total.",
+      "type": "draw",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "cued_formulation",
+        "note": "The learner models 39 + 25 with rod and cube stamps and points to the total; an adult records what was shown against the rubric. The stamps cue a tens-and-ones split, and a written jotting is not asked."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-geo-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.G.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Let's count sides a slower way. Put a finger on the red dot of the orange shape. Walk along one straight side to the next corner and say one. Keep going, corner to corner, until you are back at the dot: one, two, three, four, five, six. This shape looks like the letter L, but we do not name a shape by its look. Six sides means it is a hexagon. Now you try with the green shape: start at its red dot and walk all the way around. Which card fits the green shape?",
+      "variantPrompt": "Start at the red dot on the green shape. Count each side as you go around. Which card fits?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "5 sides: pentagon",
+          "correct": false
+        },
+        {
+          "label": "4 sides: quadrilateral",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows naming a shape by counting its sides; the wrong answer is one side off. Drawing or building the shape is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-summ-03",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.G.A.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Design a rocket picture made from shapes: use one rectangle for the body, one triangle for the nose, and two smaller triangles for fins. Join them so your rocket looks ready to fly!",
+      "variantPrompt": "Build a rocket: a rectangle body, a triangle nose and two small triangle fins. Join the shapes.",
+      "type": "draw",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "reconstruction",
+        "note": "Placing given shape pieces shows joining shapes into a rocket. Drawing the shapes is not asked; an adult records the build against the rubric."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-facts-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.OA.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Show what you know — take the time you need. What is 12 − 9?",
+      "variantPrompt": "Find 12 − 9. Take the time you need.",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "3",
+          "correct": true
+        },
+        {
+          "label": "4",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows finding this fact within 20; the wrong answer is one off or uses the other operation. It does not show quick recall, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-facts-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.OA.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "At the school fair, Kai tosses two beanbags at a number mat. One lands on the 7 and the other lands on the 9. Kai's score is the two numbers added together. What is Kai's score?",
+      "variantPrompt": "Kai's beanbags land on 7 and 9. His score is the two numbers added. What is his score?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "16",
+          "correct": true
+        },
+        {
+          "label": "15",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows finding this fact within 20; the wrong answer is one off or uses the other operation. It does not show quick recall, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-geo-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.G.A.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Let's build a new shape together. Slide the two green triangles together so one whole side of each is touching — no gap and no overlap. Trace around the outside of the new shape with me and count its sides: one, two, three, four. Which outline shows the shape the two triangles make?",
+      "variantPrompt": "Slide the two triangles together, a whole side touching. The new shape has 4 sides. Which outline?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Shape A, triangle",
+          "correct": false
+        },
+        {
+          "label": "Shape C, rhombus",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows telling how shapes fit together with no gap or overlap. Moving the pieces by hand is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-oa-inst-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.OA.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "We can also use a box □ to show a missing number in a story. Look at the first picture: 12 dots are in a box — 5 are blue and the rest are yellow. We write 5 + □ = 12, then count on from 5 to 12: seven yellow dots! Now look at the second picture to compare two groups: 11 green dots and 7 orange dots. Match each orange dot to a green partner — 7 match, and 4 extra green dots have no partner. So 11 − 7 = 4: there are 4 more green dots than orange dots.",
+      "variantPrompt": "5 + □ = 12. Count on from 5 to 12: □ is 7. Then 11 green, 7 orange: 4 extra green.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of finding a missing part (5 + □ = 12) and comparing 11 with 7. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-facts-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.OA.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Check — take the time you need. What is 11 − 7?",
+      "variantPrompt": "Find 11 − 7. Take the time you need.",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "18",
+          "correct": false
+        },
+        {
+          "label": "4",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows finding this fact within 20; the wrong answer is one off or uses the other operation. It does not show quick recall, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-ind-03",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.MD.B.3",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Read this clock on your own. Look at both hands and tap the time it shows.",
+      "variantPrompt": "Look at both clock hands. What time is it?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Half past 8",
+          "correct": true
+        },
+        {
+          "label": "8 o'clock",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two times shows reading the hour and minute hands; the wrong time is a common misreading. Saying, writing or setting the time is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-time-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.MD.B.3",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Set the clock to match the 4:30 sign. Drag the short hour hand, the long minute hand, and the o'clock marker to their right spots, or to Leave in tray if a piece is not used.",
+      "variantPrompt": "The clock must show 4:30. Which hand points straight down at 6?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Long minute hand",
+          "correct": true
+        },
+        {
+          "label": "Short hour hand",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing the long hand for the 6 shows knowing the long hand shows half past. Placing the hour hand between 4 and 5 is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-add-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.NBT.C.4",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Build 25 + 40 on the tens-and-ones mat. Drag the blocks that show 25 + 40 onto Tens mat and Ones mat, and drag any unused blocks to Leave in tray.",
+      "variantPrompt": "25 is on the mat. To add 40, which blocks do you add?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "4 ten-rods",
+          "correct": true
+        },
+        {
+          "label": "4 ones cubes",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing 4 ten-rods over 4 ones cubes shows adding 40 as 4 tens; 4 ones cubes is the error of reading 40 as 4. Building 25 and placing the blocks are not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-add-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.NBT.C.4",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "You already know that 34 is 3 tens and 4 ones. Now we use that to add! To find 34 + 20, think of 20 as 2 more rods of ten. Slide the 2 new rods next to the 3 rods: 3 tens and 2 tens make 5 tens. I check the ones cubes: no new cubes came, so the ones stay at 4. 5 tens and 4 ones is 54. So 34 + 20 = 54 — only the tens place changed, because we only added tens.",
+      "variantPrompt": "34 is 3 tens and 4 ones. Add 2 tens: 5 tens and 4 ones. 34 + 20 = 54.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example: adding 2 tens to 34 changes only the tens. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-addsub-inst-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.B.5",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Sometimes there are not enough ones to take away. Watch how a trade fixes that. To find 52 − 17, I look at the ones first: 52 has only 2 ones, and I need to take away 7. So I trade 1 rod of ten for 10 ones cubes. Now 52 is 4 tens and 12 ones — the same amount, just in different blocks. Take away 7 ones: 12 − 7 = 5 ones. Take away 1 ten: 4 tens − 1 ten = 3 tens. 3 tens and 5 ones is 35. So 52 − 17 = 35.",
+      "variantPrompt": "52 − 17. Trade 1 ten for 10 ones: 4 tens, 12 ones. Take away 7 ones and 1 ten: 35.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of trading a ten to subtract 52 − 17. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-addsub-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.B.5",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Let's add 45 + 28 together. Tens first: 4 tens and 2 tens make 6 tens — that is 60. Now the ones: 5 + 8 = 13. Thirteen ones is 1 ten and 3 ones, so one more ten joins the 60. What is 45 + 28?",
+      "variantPrompt": "45 + 28. Tens: 60. Ones: 5 + 8 = 13, which is 1 ten and 3 ones. What is 45 + 28?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "73",
+          "correct": true
+        },
+        {
+          "label": "63",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows adding or subtracting within 100; the wrong answer skips or misuses the trade between tens and ones. Writing the steps is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-geo-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.G.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Look at the unfolded cube. A cube is a solid box shape made of flat square faces. Start with the four square faces in the middle strip and count the rest together. How many square faces does a cube have in all?",
+      "variantPrompt": "The cube is unfolded. Count the 4 middle faces, then the rest. How many square faces?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "6 square faces",
+          "correct": true
+        },
+        {
+          "label": "4 square faces",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between 6 and 4 faces shows counting every face of a cube, not only the middle strip. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-time-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.MD.B.3",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Show what you know. Three clocks show three different times. Drag each time card onto the clock that shows that time.",
+      "variantPrompt": "Clock A shows 9 o'clock. What time does Clock C show?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Half past 2",
+          "correct": true
+        },
+        {
+          "label": "Half past 12",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing the time for Clock C shows telling half past 2 from half past 12 by the short hand. Matching all three clocks and placing cards are not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-addsub-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.B.5",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "A class is collecting cans for a recycling drive. On Monday they bring 27 cans. On Tuesday they bring 48 cans. How many cans did the class bring on the two days?",
+      "variantPrompt": "The class brings 27 cans on Monday and 48 on Tuesday. How many cans in all?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "75 cans",
+          "correct": true
+        },
+        {
+          "label": "65 cans",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows adding or subtracting within 100; the wrong answer skips or misuses the trade between tens and ones. Writing the steps is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-meas-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.MD.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Check. The feather is lined up with 0 on a centimetre ruler. How long is the feather?",
+      "variantPrompt": "The feather starts at 0 on a centimetre ruler. How long is the feather?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "8 centimetres",
+          "correct": false
+        },
+        {
+          "label": "7 centimetres",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two lengths in the same unit shows reading a ruler or tape from 0; the wrong length counts the marks instead of the spaces. Choosing the unit is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.NBT.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Count these base-ten blocks with me: two flats — 100, 200; four rods — 210, 220, 230, 240; seven cubes — 241 up to 247. Which number do the blocks show?",
+      "variantPrompt": "2 flats, 4 rods, 7 cubes. Count hundreds, tens and ones. What number is it?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "247",
+          "correct": true
+        },
+        {
+          "label": "427",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows reading hundreds, tens and ones; the wrong answer drops a zero or puts a digit in the wrong place. Building or writing the number is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-oa-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.OA.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "In a board game, Zoe has 5 points. On her next turn she scores 9 more points. How many points does Zoe have now?",
+      "variantPrompt": "Zoe has 5 points. She scores 9 more. How many points does she have now?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "4 points",
+          "correct": false
+        },
+        {
+          "label": "14 points",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows solving this story; the wrong answer comes from using the other operation. Saying or writing the answer is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-2-fall-2026",
+      "activityId": "math-2-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.2.OA.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Making a ten is a helpful strategy for adding. For 9 + 6, look at the ten frame with 9 — it has exactly one empty space. Slide 1 counter over from the 6 to fill it. Now you have a full ten and 5 left over: 10 + 5 = 15. So 9 + 6 = 15, without having to count on one by one.",
+      "variantPrompt": "9 + 6: move 1 counter to fill the ten. 10 + 5 = 15, so 9 + 6 = 15.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of making a ten to add 9 + 6. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-tens-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.NBT.B.2",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "Your turn, on your own. Look at the rods and the loose cubes. Which number do these blocks show?",
+      "variantPrompt": "Count the rods by tens and the cubes by ones. What number do the blocks show?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "58",
+          "correct": true
+        },
+        {
+          "label": "85",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two answers shows reading tens and ones; the wrong answer swaps the tens and the ones. Building or writing the number is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-1-fall-2026",
+      "activityId": "math-1-oa-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.1.OA.A.1",
+      "batch": "cc-nv-k12-7-math-2026-12-07",
+      "standardPrompt": "A basket holds 12 apples. 4 apples are green, and the rest are red. Which equation with □ shows how many red apples are in the basket?",
+      "variantPrompt": "12 apples: 4 green, the rest red. Which box equation finds the red apples?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "4 + □ = 12",
+          "correct": true
+        },
+        {
+          "label": "12 + 4 = □",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two box equations shows telling which one matches the story; the wrong one adds the two numbers given. Writing an equation is not asked, and a guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-math-20261207",
+      "reviewer": "claude-code-nv-review-math-20261207",
+      "verdict": "",
+      "reason": ""
+    }
+  ]
+}

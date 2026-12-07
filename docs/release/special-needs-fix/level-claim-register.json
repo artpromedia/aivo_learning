@@ -8381,17 +8381,17 @@
       "activities": 36390,
       "NON_VERBAL": {
         "claimed": 35834,
-        "counted": 24,
+        "counted": 333,
         "countedBy": {
           "human": 0,
           "generated_reviewed": 0,
-          "agent_checked": 24
+          "agent_checked": 333
         },
         "findings": {
-          "level_variant_authorship_undeclared": 6866,
-          "level_variant_choice_count": 4855,
-          "level_variant_label_length": 3830,
-          "level_variant_reading_load": 5502,
+          "level_variant_authorship_undeclared": 6557,
+          "level_variant_choice_count": 4617,
+          "level_variant_label_length": 3718,
+          "level_variant_reading_load": 5282,
           "level_variant_repeats_standard_prompt": 3209,
           "level_variant_template": 28944
         }
@@ -8415,6 +8415,22 @@
       }
     },
     "batches": {
+      "cc-nv-k12-7-ela-foundations-2026-12-07": {
+        "variants": 72,
+        "audit": "not audited"
+      },
+      "cc-nv-k12-7-math-2026-12-07": {
+        "variants": 115,
+        "audit": "not audited"
+      },
+      "cc-nv-k12-7-social-studies-2026-12-07": {
+        "variants": 59,
+        "audit": "not audited"
+      },
+      "cc-nv-k12-7-writing-2026-12-07": {
+        "variants": 63,
+        "audit": "not audited"
+      },
       "cx4-kindergarten-math-operations-2026-12-06": {
         "variants": 48,
         "audit": "not audited"
@@ -9586,18 +9602,13 @@
         "activities": 47,
         "NON_VERBAL": {
           "claimed": 44,
-          "counted": 0,
+          "counted": 44,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 44
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 44,
-            "level_variant_choice_count": 32,
-            "level_variant_label_length": 24,
-            "level_variant_reading_load": 43
-          }
+          "findings": {}
         },
         "PRE_SYMBOLIC": {
           "claimed": 0,
@@ -9647,18 +9658,13 @@
         "activities": 30,
         "NON_VERBAL": {
           "claimed": 28,
-          "counted": 0,
+          "counted": 28,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 28
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 28,
-            "level_variant_choice_count": 22,
-            "level_variant_label_length": 9,
-            "level_variant_reading_load": 28
-          }
+          "findings": {}
         },
         "PRE_SYMBOLIC": {
           "claimed": 0,
@@ -12070,18 +12076,13 @@
         "activities": 62,
         "NON_VERBAL": {
           "claimed": 53,
-          "counted": 0,
+          "counted": 53,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 53
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 53,
-            "level_variant_choice_count": 43,
-            "level_variant_label_length": 7,
-            "level_variant_reading_load": 11
-          }
+          "findings": {}
         },
         "PRE_SYMBOLIC": {
           "claimed": 5,
@@ -12101,18 +12102,13 @@
         "activities": 70,
         "NON_VERBAL": {
           "claimed": 62,
-          "counted": 0,
+          "counted": 62,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 62
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 62,
-            "level_variant_choice_count": 50,
-            "level_variant_label_length": 6,
-            "level_variant_reading_load": 17
-          }
+          "findings": {}
         },
         "PRE_SYMBOLIC": {
           "claimed": 4,
@@ -15277,18 +15273,13 @@
         "activities": 33,
         "NON_VERBAL": {
           "claimed": 33,
-          "counted": 0,
+          "counted": 33,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 33
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 33,
-            "level_variant_choice_count": 25,
-            "level_variant_label_length": 16,
-            "level_variant_reading_load": 33
-          }
+          "findings": {}
         },
         "PRE_SYMBOLIC": {
           "claimed": 4,
@@ -15310,18 +15301,13 @@
         "activities": 26,
         "NON_VERBAL": {
           "claimed": 26,
-          "counted": 0,
+          "counted": 26,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 26
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 26,
-            "level_variant_choice_count": 22,
-            "level_variant_label_length": 21,
-            "level_variant_reading_load": 26
-          }
+          "findings": {}
         },
         "PRE_SYMBOLIC": {
           "claimed": 4,
@@ -17744,18 +17730,13 @@
         "activities": 39,
         "NON_VERBAL": {
           "claimed": 39,
-          "counted": 0,
+          "counted": 39,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 39
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 39,
-            "level_variant_choice_count": 26,
-            "level_variant_label_length": 17,
-            "level_variant_reading_load": 38
-          }
+          "findings": {}
         },
         "PRE_SYMBOLIC": {
           "claimed": 0,
@@ -17772,18 +17753,13 @@
         "activities": 27,
         "NON_VERBAL": {
           "claimed": 24,
-          "counted": 0,
+          "counted": 24,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 24
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 24,
-            "level_variant_choice_count": 18,
-            "level_variant_label_length": 12,
-            "level_variant_reading_load": 24
-          }
+          "findings": {}
         },
         "PRE_SYMBOLIC": {
           "claimed": 0,

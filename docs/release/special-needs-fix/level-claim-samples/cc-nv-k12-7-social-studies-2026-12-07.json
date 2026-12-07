@@ -1,0 +1,1363 @@
+{
+  "kind": "aivo.special-needs.agent-batch-sample/1",
+  "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+  "batchSize": 59,
+  "seed": "cc-nv-k12-7-social-studies-2026-12-07",
+  "rule": "The batch stays when at most 2 of the 50 sampled variants are unfit for their level; otherwise it is withdrawn and rewritten.",
+  "howToReview": "For each item set verdict to \"fit\" or \"unfit\"; for unfit, say why in reason. Fill reviewerRole (for example \"special educator\" or \"SLP\") and reviewedOn. Use a role, not a name or contact. Then run --record with this batch.",
+  "reviewerRole": "",
+  "reviewedOn": "",
+  "items": [
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-instruction-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "When we compare long ago with today, we look for two things: something that is different, and something that has stayed the same. Watch me do it with the two school bells. First, different. I ask, what changed? Long ago a person rang the bell by hand. Today the bell rings with electricity. That is a difference. Next, same. I ask, what is still true? Long ago and today, a bell tells children that school is starting. That has stayed the same. So I can say both: the way the bell rings is different, but what the bell is for is the same. Many things about school, travel and sharing news have changed, and many have stayed the same. Some people still do things the older way today, too.",
+      "variantPrompt": "Different: the old bell rang by hand, the new one by electricity. Same: both tell children school is starting.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of naming one difference and one thing that stayed the same. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Look at two ways to send news to a friend far away. Long ago, a rider on a horse carried a letter, and it took many days to arrive. Today, a message sent on a phone arrives in seconds. Which sentence tells one thing that is different? Clue: think about how long the news takes to get there.",
+      "variantPrompt": "Long ago a rider carried a letter for days. Today a phone message takes seconds. Which is a difference?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Both send news",
+          "correct": false
+        },
+        {
+          "label": "Days, now seconds",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Telling a difference from something that stayed the same, in two short labels. It does not show the learner naming a difference."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-his-independent-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Listen to what happened in the Sunflower Room. The class showed their puppet play to families. Before the show, the class practiced with the puppets. Before they could practice, the class made the puppets. Which event came last?",
+      "variantPrompt": "The class showed a puppet play. Before that, they practiced. Before that, they made puppets. Which came last?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Showed the play",
+          "correct": true
+        },
+        {
+          "label": "Made the puppets",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The story is told last event first; choosing made the puppets is the order-told error. Two of the three events are offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-eco-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Eco.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "It is story time in the Sunflower Room. Five children want to sit on a big cushion, but there are only three cushions. Which plan lets every child get to sit on a cushion? Clue: count the cushions, then count the children.",
+      "variantPrompt": "Five children, three cushions. Which plan lets every child sit on a cushion?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Take turns",
+          "correct": true
+        },
+        {
+          "label": "First three keep",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between taking turns and the first three keeping the cushions shows whether the learner picks a plan that includes every child. Two short labels stand in for three sentences, and the put-them-away plan is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-instruction-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Welcome to Willow Street School. A school and a town have people who are in charge, so that everyone stays safe, is treated fairly and can get things done. A person in charge is a helper with a job, and each one is responsible for something different. Look at the pictures. The teacher is in charge of one class and helps that class learn. The principal is in charge of the whole school and helps all the classes and teachers. The crossing guard is in charge of the street crossing and tells walkers when it is safe to cross. The mayor is the leader of a town or city and works with other people to look after things everyone shares, like parks and streets.",
+      "variantPrompt": "People in charge are helpers. Teacher: one class. Principal: the whole school. Crossing guard: the crossing. Mayor: the town.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of four people in charge and what each is responsible for. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-eco-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Eco.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "It is a cold, rainy morning. Priya's school bag has room for only one more thing. She can take her raincoat or her toy robot, but not both. Which one should Priya choose first, and why? Clue: ask which one helps her stay healthy and safe.",
+      "variantPrompt": "Cold rain. Priya's bag has room for one more thing. Which goes in, and why?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Robot, more fun",
+          "correct": false
+        },
+        {
+          "label": "Raincoat, a need",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing the raincoat as a need over the toy shows needs-first choosing. Each label carries its reason, so the learner recognizes a reason rather than giving one, and the take-both choice is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-geo-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Geo.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Let's make a map a new way, with our hands. Lay a sheet of paper on the table. The paper is your place. Put three small things on it, like a cup, a block and a crayon box. Now trace around each thing with a pencil, one at a time. Lift the things off. Look: each outline is in the same spot where the real thing was. That is all a map is: a mark for each thing, in the place where the thing really is. Now you try one step. Look at the picture. When the cup is lifted off the paper, where is the cup's outline?",
+      "variantPrompt": "Trace a cup on paper, then lift the cup off. Where is its outline?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Where it was",
+          "correct": true
+        },
+        {
+          "label": "Anywhere at all",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Tracing real things reteaches that a map mark sits where the thing is. The choice checks that idea only; it does not show making a map."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-geo-summative-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Geo.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Show what you know. Make a map of a place you know well. You choose the place: it could be where you eat, where you play or where you read. Pick a place you can look at today. Draw the shape of the place from above. Then add at least three things that are really there. Give each thing a little picture or a word, and put each one where it really is.",
+      "variantPrompt": "Map a place you can see today. Draw or place three things, each in its real spot.",
+      "type": "draw",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "cued_formulation",
+        "note": "The learner chooses a place and puts three things in their real spots, by drawing or by placing cards or blocks on an outline an adult may draw. The rubric's three-things and real-places criteria apply; word labels and drawing the outline are not required at this level."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-independent-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Here are six cards from the Willow Street album, all mixed up. Two are about school, two are about travel, and two are about sharing news. Put each card where it fits best: in the 'Long ago' box or the 'Today' box.",
+      "variantPrompt": "Two ways to light a classroom. Which one is from today?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Lamp with flame",
+          "correct": false
+        },
+        {
+          "label": "Electric lights",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A tap between two school cards: the lamp with a flame (long ago) and electric lights (today). It shows recognizing which belongs to today for one school example. It no longer shows sorting six cards about school, travel and news into the two boxes. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-check-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Think about how people get from place to place. Long ago, people walked, paddled wooden canoes and pulled handcarts. Today, people walk, ride motorbikes and fly in airplanes. Which of these has stayed the same from long ago to today?",
+      "variantPrompt": "Long ago: walking, canoes, handcarts. Today: walking, motorbikes, airplanes. What has stayed the same?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Walking to places",
+          "correct": true
+        },
+        {
+          "label": "Flying in airplanes",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Checks the today's-things-were-there-long-ago misconception (b). The everything-changed misconception (c) is not offered at this level."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-his-instruction-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Sometimes a story does not tell things in the order they happened. Then the words before and after help us. Listen. Jun ate lunch. Before lunch, Jun painted a picture. After lunch, Jun played outside. Watch how I build the timeline. Before lunch means painting came earlier, so painting goes first. Lunch goes next. After lunch means playing outside came later, so playing goes last. Now I can read my timeline. The first event is at the start of the line: painting. The last event is at the end of the line: playing outside. First and last are the two ends of a timeline.",
+      "variantPrompt": "Before lunch, Jun painted. After lunch, Jun played outside. Painting is first. Playing is last.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of before and after building a timeline, with first and last at its two ends. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-summative-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Show what you know. Think about how food travels to a town. Long ago, most farmers brought food to the town market in carts pulled by animals. Today, in most places, trucks bring food from farms to shops and markets. Which answer gives one thing that is different and one thing that has stayed the same?",
+      "variantPrompt": "Long ago, animal carts brought food from farms to town. Today, trucks do. Which one is different today?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Food by truck",
+          "correct": true
+        },
+        {
+          "label": "Food from farms",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Asks for the difference only: food comes by truck today, while food comes from farms both long ago and today. Picking food from farms is the difference half of base choice c, the swap; base choice b is not offered. A correct first pick shows the difference half of the rubric's top level, not the learner finding what stayed the same."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-check-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Look at two pictures of getting a drink at school. Long ago, at many schools, children pumped water from a well in the yard. Today, at many schools, children drink from a water fountain inside the school. Which sentence names a real difference between long ago and today?",
+      "variantPrompt": "Long ago, many children pumped water outside. Today, many drink at a fountain inside. Which is a difference?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Both get thirsty",
+          "correct": false
+        },
+        {
+          "label": "Pump, now fountain",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Checks the names-a-same-for-a-difference misconception (b). The went-without misconception (a) is not offered at this level."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-eco-transfer-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Eco.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "It is Saturday at the neighborhood library. Five children want to hear the story at the listening corner, but there are only two sets of headphones. The librarian asks the children for a plan. Which plan works for all five children?",
+      "variantPrompt": "At the library: five children, two sets of headphones. Which plan works for all five?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "First two keep",
+          "correct": false
+        },
+        {
+          "label": "Listen, then pass",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A new place: choosing turns over first-come-keeps-it shows the turn plan carried to the library. With two choices it shows recognition of a plan, not a plan the learner makes up; the nobody-listens choice is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his1-probe-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Before we look at long ago, let's check time order. Listen. Ines splashed in a puddle. Before that, she pulled on her rain boots. After the walk, she left her wet boots by the door to dry. Which event happened first?",
+      "variantPrompt": "Ines splashed in a puddle. Before that, she put on rain boots. Later, the boots dried. Which came first?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Splashed in puddle",
+          "correct": false
+        },
+        {
+          "label": "Put on boots",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two of the three events are offered; it checks the first-told-taken-as-first error only."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-his-summative-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Show what you know. Tomás went to visit his grandpa. Look at the pictures. One shows Tomás and Grandpa eating dinner. One shows Tomás packing his bag at home. One shows Grandpa meeting Tomás at the train station. One shows the train Tomás rode. Which strip shows the four events in the order they happened: strip 1, strip 2 or strip 3?",
+      "variantPrompt": "Tomás visited his grandpa. Which strip shows the four events in the order they happened?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Strip 1",
+          "correct": false
+        },
+        {
+          "label": "Strip 2",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two strips, not three; strip 1 has the first two events swapped and the backwards strip 3 is not offered. The rubric's first-choice levels apply to these two strips."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-geo-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Geo.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Priya is making a map of the lunchroom. Her map has three empty spots: a red circle, a blue square and a green triangle. In the real lunchroom, the recycling bin stands right beside the door. On which spot should Priya put the recycling bin picture? Clue: find the brown door on the map first.",
+      "variantPrompt": "The real recycling bin is right beside the door. Find the door. Which spot is for the bin?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Red circle",
+          "correct": true
+        },
+        {
+          "label": "Green triangle",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between the spot by the door and the spot by the window shows the learner places a thing by its real landmark. It does not show the learner making a map, and the spot in the middle is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-geo-summative-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Geo.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Show what you know. Here is the real gym. The ball bin is right beside the door. The mats are right by the window. The bench is in the corner far away from the door. Three children drew maps of the gym from above. On every map, the little brown door shows the door and the blue stripe shows the window. The blue circle is the ball bin, the red box is the mats, and the green bar is the bench. Which map shows the things where they really are: map 1, map 2 or map 3?",
+      "variantPrompt": "Real gym: ball bin by the door, mats by the window, bench in the far corner. Which map matches?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Map 2",
+          "correct": false
+        },
+        {
+          "label": "Map 3",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two maps, not three; map 2 has two things in each other's places. The rubric's first-choice levels apply to these two maps."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-transfer-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Now try comparing something new: how children play. Long ago, children flew kites, jumped rope and rolled hoops along the ground. Today, children still fly kites and jump rope, and many also play games on screens. Which answer gives one thing that is different and one thing that has stayed the same?",
+      "variantPrompt": "Long ago: kites, jump ropes, hoops. Today: kites, jump ropes, screen games. Which one is different today?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Flying kites",
+          "correct": false
+        },
+        {
+          "label": "Screen games",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Asks for the difference only: screen games are new today, while kites are in both boxes. Picking kites is the difference half of base choice b, the swap, which is false on both halves; base choice a is not offered. It does not show the learner finding what stayed the same, and the learner recognizes the difference rather than naming it."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-independent-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Children in many classes at Willow Street School want a quiet reading garden that every class can use. Who is the right person to ask, and why?",
+      "variantPrompt": "Many classes want a reading garden every class can use. Who is the right person to ask?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Principal: whole school",
+          "correct": true
+        },
+        {
+          "label": "Teacher: one class",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Picks the principal over one teacher for a whole-school request. Each label carries its reason; the crossing-guard choice is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his1-probe-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Here is one more time-order check. Omar's kite flew high in the sky. Before it could fly, Omar tied on the string. When the wind stopped, Omar carried the kite home. Which answer puts the three events in the order they happened?",
+      "variantPrompt": "Omar's kite flew. Before that, he tied on string. When the wind stopped, he went home. Which order?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Fly, tie, home",
+          "correct": false
+        },
+        {
+          "label": "Tie, fly, home",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Each choice lists the three events in three words; it checks the order-told error. The reversed order is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-his-summative-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Show what you know. Listen to the story. Bao took his book back to the library. Before he took it back, he read it at home. Before he read it, he chose it from the library shelf. Which answer tells the first event and the last event?",
+      "variantPrompt": "Bao returned his book. Before that, he read it. Before that, he chose it. Which shows first, then last?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Returned, then chose",
+          "correct": false
+        },
+        {
+          "label": "Chose, then returned",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Each choice names a first event, then a last event; the swapped pair is the order-told error. The middle-as-last choice is not offered. The rubric's first-choice levels apply to these two choices."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-check-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "School is over. At the corner by Willow Street School, a ball rolls into the road right next to the crossing. Who should the children tell, and why?",
+      "variantPrompt": "After school, a ball rolls into the road by the crossing. Who should the children tell?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Principal: everywhere",
+          "correct": false
+        },
+        {
+          "label": "Guard: the crossing",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Checks the one-boss-for-everything misconception (a). The run-and-get-it choice (c) is not offered here; the reteach step covers road safety."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-geo-independent-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Geo.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Make a map of the table you are working at. Look straight down at it from above, like a bird. Draw the shape of the table top. Then draw three things that are on the table. If the table is empty, put three things on it first. Give each thing a little picture or a word, and put each one where it really is on the table.",
+      "variantPrompt": "Make a map of your table. Draw or place three things on the outline, each where it really is.",
+      "type": "draw",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "cued_formulation",
+        "note": "The learner puts three things where they sit on the real table, by drawing or by placing blocks or picture cards on a given outline. The rubric's three-things and real-places criteria apply; drawing the outline and word labels are not required at this level."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-instruction-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "When you have a problem, go to the person whose job covers it. Watch how I work it out. At our table in Room 12, the paint has run out. I ask one question: where does this problem belong? It belongs to our class. Who is in charge of our class? The teacher. So I go to my teacher, and I can say why: the teacher is responsible for our class. Here is another one. Children in every class want a longer lunch break. That belongs to the whole school, so the principal is the one who decides. If you are not sure who to ask, tell your teacher first. That is why we give people these jobs: so everyone knows who to ask.",
+      "variantPrompt": "Find where the problem belongs. One class: go to the teacher. The whole school: the principal decides.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of matching where a problem belongs to the person whose job covers it. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-instruction-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "You already know how to put events in order on a timeline: first, next, last. Now let's stretch the timeline out as far as it will go. At the start is long ago. Long ago means many, many years before you were born, before the oldest people you know were children. At the end is today. Look at the two bells from the Willow Street School album. Long ago, at many schools, a teacher rang a bell by hand to start the school day, so the hand bell goes at the long-ago end. Today, at many schools, an electric bell rings by itself, so it goes at the today end. Putting pictures at long ago or at today is time order too, just on a very long timeline.",
+      "variantPrompt": "Long ago: many years before you were born. Hand bell at long ago, electric bell at today.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of placing pictures at the long-ago and today ends of a timeline. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-his-independent-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "The Sunflower Room sent a letter to a friend who moved away. Look at the pictures. One picture shows the letter going into the mailbox. One shows the friend's opened letter. One shows the class writing the letter. Which strip puts these events in the order they happened: the star strip, the heart strip or the circle strip?",
+      "variantPrompt": "A letter to a friend. Which strip shows the order it really happened?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Star strip",
+          "correct": false
+        },
+        {
+          "label": "Heart strip",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two strips, not three: the star strip has the first two events swapped; the reversed circle strip is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-eco-instruction-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Eco.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Here is a big idea. Nobody can have everything, because there is only so much food, room, time and things. So people choose. Some things are needs. A need is something people must have to live and stay healthy, like food, water, clothes and a safe place to live. Other things are wants. A want is nice to have, like a toy or a balloon. Watch me choose. The class is packing a basket for a walk, and there is room for one more thing: water bottles or a bag of balloons. I ask, which one do people need? Water. So the water goes in. When we cannot have everything, we choose, and needs come first.",
+      "variantPrompt": "Nobody can have everything, so we choose. One basket spot: water or balloons? Water is a need. Needs come first.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example: the adult shows that nobody can have everything, so people choose, and chooses water (a need) over balloons (a want) when the basket fits one more thing. The learner is not asked to pick and no response is scored, so it shows nothing about what the learner understands."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-summative-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Show what you know. Willow Street School needs a plan for where every class lines up on rainy days. Who is the right person to make this plan, and why?",
+      "variantPrompt": "The school needs a plan for where every class lines up on rainy days. Who should make it?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Teacher: Room 12",
+          "correct": false
+        },
+        {
+          "label": "Principal: whole school",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Picks the principal over a one-class teacher for a whole-school plan; each label carries its reason. The mayor choice is not offered. The rubric's first-choice levels apply to these two choices."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-his-transfer-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Now try a timeline about a town. The town built a footbridge over the stream. Look at the pictures. One shows a person walking across the finished bridge. One shows the stream with no bridge. One shows the bridge half built. One shows a pile of wood by the stream, ready for building. Which strip shows all four events in the order they happened: the top strip, the middle strip or the bottom strip?",
+      "variantPrompt": "The town built a footbridge over a stream. Which strip shows the order it happened?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Top strip",
+          "correct": true
+        },
+        {
+          "label": "Middle strip",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A new setting with four events: the middle strip swaps two steps. The reversed bottom strip is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-geo-check-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Geo.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Here is the real art room. The paint shelf is right beside the door. The big table is in the middle of the room. The drying rack is under the window. Three children drew maps of the art room from above. On every map, the little brown door shows the door and the blue stripe shows the window. The purple box is the paint shelf, the green circle is the big table, and the orange triangle is the drying rack. Which map shows the things where they really are: map A, map B or map C?",
+      "variantPrompt": "Real art room: shelf by the door, table in the middle, rack under the window. Which map matches?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Map A",
+          "correct": false
+        },
+        {
+          "label": "Map B",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two maps, not three: it checks the error of two things in each other's places (map A). The things-in-a-row error (map C) is not checked at this level."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-geo-instruction-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Geo.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Watch me make a map of a place I know well, the reading corner. Step one: I draw the shape of the place, a square, and I leave a gap where you walk in. Step two: I add three things, one at a time, with a little picture for each. The beanbag is in the back corner, so I draw it in the back corner. The book bin is against the side wall, so I draw it there. The lamp is right next to the way in, so I draw it next to the gap. Step three: I check. I stand in the real corner and point to each thing. Each one is in the same spot on my map. A map needs at least three things, each with a picture or a word, each in its real place.",
+      "variantPrompt": "Making a map: draw the shape, add three things in their real places, then check each one.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of the three map-making steps. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-his-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Let's try time order with our bodies, just two events at a time. Pretend to put on a sock. Now pretend to put on a shoe. The sock goes on before the shoe, because a sock cannot go on over a shoe. So on a timeline, the sock comes first and the shoe comes after. When you have three events, start the same way. Pick two and ask, which one came before? Then fit in the third. Now you try one step. Think about washing your hands. Which comes before: drying your hands with a towel, or wetting your hands with water?",
+      "variantPrompt": "Sock on, then shoe. Now washing hands: which comes before?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Drying with towel",
+          "correct": false
+        },
+        {
+          "label": "Wetting with water",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two events at a time, acted out with real things, reteach which comes before. It checks one pair, not ordering three events."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-summative-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Show what you know. Six new cards from the album are mixed up: two about school, two about travel and two about sharing news. Put each card where it fits best: in the 'Long ago' box or the 'Today' box.",
+      "variantPrompt": "Two ways to send news far away. Which one is from long ago?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "A video call",
+          "correct": false
+        },
+        {
+          "label": "Letter by ship",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A tap between two news cards: a letter carried by sailing ship (long ago) and a video call (today). It no longer shows sorting six cards about school, travel and news into the two boxes; the rubric counts six placed cards, so one tap cannot show its levels. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-eco-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Eco.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Let's check if there is enough in a new way: match one to one. Look at the snack table picture. Each line joins one stool to one child. Stool, child. Stool, child. Stool, child. One child has no line. So there are not enough stools, and the children need a plan, like taking turns. Now you try it with your hands. Hold up three fingers for three children. On your other hand, hold up two fingers for two cups. Touch one cup finger to one child finger. Is one child left without a cup?",
+      "variantPrompt": "Three toy people, two cups. Give one cup to each. Is one person left without a cup?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "No, enough cups",
+          "correct": false
+        },
+        {
+          "label": "Yes, not enough",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Matching one to one with real objects, then a yes-or-no answer, reteaches checking whether there is enough. It does not show choosing a plan."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-eco-independent-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Eco.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "At the water table, six children want to pour water through a funnel. The class has two funnels. The teacher says, 'We need a turn plan.' Why does the class need a turn plan?",
+      "variantPrompt": "Six children, two funnels. Why does the class need a turn plan?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Someone did wrong",
+          "correct": false
+        },
+        {
+          "label": "Too few funnels",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Picking too few funnels over a blame reason shows the learner links the turn plan to there being fewer funnels than children. The learner recognizes the reason; it does not show them stating it."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Let's match job cards to the person in charge. There are three people: the teacher, the principal and the crossing guard. Listen to each job card and put it with the person who is responsible for it. Clue: ask yourself where the job happens: in one class, across the whole school, or at the street.",
+      "variantPrompt": "Job card: helps every class in the school. Whose job? Think: one class, or the whole school?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Teacher",
+          "correct": false
+        },
+        {
+          "label": "Principal",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A tap between the teacher and the principal for one job card (helps every class in the school). It shows recognizing a whole-school job as the principal's. It no longer shows matching cards to people, and the teacher's one-class jobs and the crossing guard are not checked. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-eco-instruction-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Eco.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "This is the Sunflower Room. It is music time, and four children want to play a drum. Count the children with me: one, two, three, four. Now count the drums: one, two. Two is fewer than four. There are not enough drums for every child to have one at the same time. When there is not enough of something for everyone, we say it is scarce, and people have to make a choice. Watch how I think. I check: does every child have a drum? No. So I pick a plan. Two children play first. Then they pass the drums to the other two. That is taking turns. Now all four children get to play. Here is another good plan: two children play each drum together. That is sharing. Taking turns and sharing both let every child play.",
+      "variantPrompt": "Four children, two drums: not enough. Two play, then pass the drums. Or two children share each drum.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example: too few drums for four children, solved by taking turns or by sharing. Touching or looking along with the count is participation; no response is scored."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-geo-independent-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Geo.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Malik is making a map of the school library. His map has three empty spots: a yellow star, a purple heart and an orange diamond. In the real library, the reading bench stands under the window. On which spot should Malik put the reading bench picture?",
+      "variantPrompt": "The real reading bench stands under the window. Which spot on the map is for the bench?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Purple heart",
+          "correct": false
+        },
+        {
+          "label": "Yellow star",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between the spot under the window and the spot by the door shows the learner places a thing by its real landmark. It does not show the learner making a map, and the corner spot is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Let's sort out same and different with two small questions. Question one: did children do this long ago? Question two: do children do this today? Try it with eating lunch at school. Long ago? Yes. Today? Yes. Two yeses mean it has stayed the same. Now try it with carrying lunch in a tin pail. Long ago? Yes, many children did. Today? Not really; children use lunch boxes and bags. One yes and one no mean it is different. Now you try one step. Think about listening to the teacher read a story. Long ago? Yes. Today? Yes. Is that the same or different?",
+      "variantPrompt": "A teacher reading a story: long ago, yes. Today, yes. Two yeses. Same or different?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "It is different",
+          "correct": false
+        },
+        {
+          "label": "Stayed the same",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The two-question routine reteaches same and different; the answer is a choice between the two."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-geo-instruction-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Geo.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "A map is a drawing of a place from above, as if you were a bird looking down. This is a map of the Sunflower Room. The little brown door at the bottom shows the real door. The blue stripe at the top shows the real window. Now look at three things. In the real room, the coat hooks are on the wall right beside the door, so on the map they are beside the door. The round table is in the middle of the room, so on the map it is in the middle. The reading tent is in the corner by the window, so on the map it is in that corner too. A map uses a little picture or a word for each thing, and each one sits where the real thing is.",
+      "variantPrompt": "A map shows a room from above. Each thing on the map sits where the real thing is.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example of a map that keeps each thing in its real place. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-check-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Room 12 wants to move its story time from the afternoon to the morning. Who decides, and why?",
+      "variantPrompt": "Room 12 wants to move story time to the morning. Who decides?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Mayor: whole town",
+          "correct": false
+        },
+        {
+          "label": "Teacher: Room 12",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Checks the bigger-leader-decides-everything misconception (a). The vest misconception (b) is not offered at this level."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-summative-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Show what you know. Six new job cards are mixed up. Match each card to the person in charge whose job it is: the teacher, the principal, the crossing guard or the mayor.",
+      "variantPrompt": "Job card: teaches the children in Room 12 a new counting game. Whose job is it?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Principal",
+          "correct": false
+        },
+        {
+          "label": "Teacher",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A tap between the principal and the teacher for one new job card (a counting game for Room 12). It shows recognizing a one-class job as the teacher's. It no longer shows matching six cards to four people, and the crossing-guard and mayor jobs are not checked. The rubric counts six matched cards, so one tap cannot show its levels. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-transfer-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Now meet some people in charge around town. At the town pool, a lifeguard is in charge of keeping swimmers safe. At the town library, a librarian is in charge of the books. On the town bus, the driver is in charge of the bus and its riders. Listen to this problem. Leila is riding the town bus. She sees a bag that someone has left behind on a seat. Who should Leila tell, and why?",
+      "variantPrompt": "Leila is on the town bus. Someone left a bag on a seat. Who should Leila tell?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Librarian she knows",
+          "correct": false
+        },
+        {
+          "label": "Driver: the bus",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A new place: picks the person in charge of the bus over a familiar helper whose job does not cover it. The lifeguard choice is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-his2-independent-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.His.2",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Look at two trains from the album. Long ago, a steam train puffed smoke as it pulled people from one town to the next. Today, an electric train carries people from one town to the next. Which sentence tells one thing that has stayed the same?",
+      "variantPrompt": "Long ago, steam trains carried people between towns. Today, electric trains do. What has stayed the same?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Riding between towns",
+          "correct": true
+        },
+        {
+          "label": "Smoke, now none",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Telling what stayed the same from a difference; the always-electric choice is not offered. It does not show the learner naming a sameness."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-his-independent-03",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Put the four paper-boat cards in the order the events happened. Match each card to its timeline spot: 1 First, 2 Next, 3 Then, or 4 Last.",
+      "variantPrompt": "Four mixed-up paper-boat cards. Which one happened first?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Fold the paper",
+          "correct": true
+        },
+        {
+          "label": "Dry on towel",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A tap between the first and last events of the paper-boat routine: choosing folding over drying shows the learner recognizes which event came first. It no longer shows placing cards on the timeline or ordering the float and sail steps in the middle. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-independent-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Here are six job cards and four people in charge: the teacher, the principal, the crossing guard and the mayor. Put each job card with the person who is responsible for it.",
+      "variantPrompt": "Job card: chooses the day for the whole-school fire drill. Whose job is it?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Principal",
+          "correct": true
+        },
+        {
+          "label": "Mayor",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A tap between the principal and the mayor for one job card (the day of the whole-school fire drill). It shows recognizing a whole-school job as the principal's rather than the town's. It no longer shows matching six cards to four people, and the teacher, crossing-guard and mayor jobs are not checked. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-2-fall-2026",
+      "activityId": "ss2-civ-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.2.Civ.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Two children in Room 12 both want to be line leader today. They cannot agree. Who should they go to? Clue: ask yourself where this problem belongs: in one class, in the whole school, or at the street.",
+      "variantPrompt": "Two children in Room 12 both want to be line leader. Who should they go to?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Principal: whole school",
+          "correct": false
+        },
+        {
+          "label": "Teacher: Room 12",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Picks the teacher over the principal for a one-class problem. Each label carries its reason, so the learner recognizes a reason rather than giving one; the crossing guard is not offered."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-his-check-01",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.His.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Listen to the story. Hana built a tall block tower. After that, she put the blocks back in the box. Before she built the tower, she tipped the blocks out onto the rug. Now look at the three picture strips. Which strip shows the events in the order they really happened: strip A, strip B or strip C?",
+      "variantPrompt": "Hana built a tower, then put the blocks away. Before the tower, she tipped them out. Which strip fits?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Strip A",
+          "correct": false
+        },
+        {
+          "label": "Strip C",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two strips: checks the order-told error (strip A). The reversed-order error (strip B) is not offered at this level."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "social-studies-1-fall-2026",
+      "activityId": "ss1-eco-independent-03",
+      "level": "NON_VERBAL",
+      "skillId": "c3.depth.1.Eco.1",
+      "batch": "cc-nv-k12-7-social-studies-2026-12-07",
+      "standardPrompt": "Act out what to do at the science table. You can act it out with puppets or toy figures, too. Four friends — Frog, Bear, Duck and Owl — want to use two toy cameras. Match each action card to the turn box where it belongs so everyone gets a turn, and put the unfair card into '4 Leave Out'.",
+      "variantPrompt": "Four friends, two toy cameras. Which one is a fair first turn, so everyone gets a turn?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Two go first",
+          "correct": true
+        },
+        {
+          "label": "Keep until home",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A tap between two of the four action cards: two friends use the cameras first while two wait, or two friends keep both cameras until home time. It shows recognizing which plan starts fair turns. It no longer shows matching cards to the turn boxes or ordering the pass and next-turn steps. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-social-studies-20261207",
+      "reviewer": "claude-code-nv-review-social-studies-20261207",
+      "verdict": "",
+      "reason": ""
+    }
+  ]
+}

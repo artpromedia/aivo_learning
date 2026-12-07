@@ -1,0 +1,1372 @@
+{
+  "kind": "aivo.special-needs.agent-batch-sample/1",
+  "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+  "batchSize": 72,
+  "seed": "cc-nv-k12-7-ela-foundations-2026-12-07",
+  "rule": "The batch stays when at most 2 of the 50 sampled variants are unfit for their level; otherwise it is withdrawn and rewritten.",
+  "howToReview": "For each item set verdict to \"fit\" or \"unfit\"; for unfit, say why in reason. Fill reviewerRole (for example \"special educator\" or \"SLP\") and reviewedOn. Use a role, not a name or contact. Then run --record with this batch.",
+  "reviewerRole": "",
+  "reviewedOn": "",
+  "items": [
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf2b-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.2b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Your turn, with no hint. The pictures are a clock, a sock and a lock. Listen to the sound cars: /k/ … /l/ … /o/ … /k/. Push the sounds together in your head. I will not say the whole word. Which picture is it?",
+      "variantPrompt": "No hint. Pictures 1 and 3: a clock, a lock. Listen: /k/ … /l/ … /o/ … /k/. Which one?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: a clock",
+          "correct": true
+        },
+        {
+          "label": "3: a lock",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The lock has every sound of the clock except the first /k/, so choosing the clock over the lock shows the learner kept the first of the two starting sounds. The sock, dropped here, shared only the ending, and choosing it showed the learner went on the ending alone and missed both starting sounds; that can no longer be seen. It does not show the learner saying the word. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3b-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more together, with a longer word. Look at the word card. Here is one hint: it has four letters, so it has four sounds. Touch under every letter and keep all four. Which picture matches the word? I will not read it for you.",
+      "variantPrompt": "Read the word card in your head. Hint: four letters, four sounds. Which picture matches, 1 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: holds pants",
+          "correct": true
+        },
+        {
+          "label": "3: it rings",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The bell has the same first three letters, so choosing the holds-pants picture over the bell shows the learner read the fourth letter, as the hint asks. The bed, dropped here, had only the first two letters in common; choosing it showed the learner stopped after two letters, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-ind-05",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more with no hint. Read the new word card with the team oy by yourself and find the picture that matches. No one will read the card for you.",
+      "variantPrompt": "One more, no hint. Read the card in your head. Which picture matches, 2 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: for playing",
+          "correct": true
+        },
+        {
+          "label": "3: after one",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Both names start with t, so choosing the for-playing picture over the after-one picture shows the learner read past the first letter to the team oy. The prompt no longer names the team, so knowing how the other picture's name is spelled does not decide. The hat, dropped here, could be ruled out from the first letter; choosing it showed the learner did not use even the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Last stops for the two new cars. Show what you know. Read the word on the card by yourself; no one will read it or sound it out for you. Then choose its picture.",
+      "variantPrompt": "Read this word card in your head. An adult points to each picture, 1 to 3. Is it the word?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Yes",
+          "correct": false
+        },
+        {
+          "label": "No",
+          "correct": false
+        }
+      ],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "For the adult; not read to the learner. Scoring follows the base rubric: a single Yes to the picture of what a dog chews (2) is Secure, to the seed picture (3) Developing, and to the bread-roll picture (1), or no single Yes, Not yet. Every rubric level can occur. By chance, a Yes to the key alone on the first pass happens 1 time in 8; counting the one extra pass after more than one Yes, a learner answering at random ends on the key 13 times in 64, about 1 in 5. It shows matching a word card read silently to its picture; it is not oral reading or spelling."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3a-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Your turn, with no hint. Four word cards are in the case file: card A, card B, card C and card D. Read each one by yourself and sort it: does it have a short vowel sound or a long vowel sound? No one will read the cards for you.",
+      "variantPrompt": "No hint. Read cards A and C in your head. Which has a long vowel sound?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Card A",
+          "correct": false
+        },
+        {
+          "label": "Card C",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing which of two printed cards has the long or short vowel sound shows the learner read both spellings silently and recognized the vowel sounds. It is one pair, not the full sort, it is not oral reading, and one choice between two can be a guess."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Another word card, still with no hint. Look at every letter and read the word by yourself. Which picture matches it? No one will say the word for you.",
+      "variantPrompt": "No hint. Look at every letter and read the word in your head. Picture 2 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: orange marker",
+          "correct": false
+        },
+        {
+          "label": "3: winter wear",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The cone shares the first two letters and the long o, so choosing the winter-wear picture over the cone shows the learner read the vowel team, not a silent e. The cat, dropped here, had every letter of the word but one vowel; choosing it showed the learner skipped a vowel letter and read a short a, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3b-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "New place: the craft table. A word card is taped to the wall, and it is a longer word with five letters. Read the card by yourself; no one will read it for you. Which picture matches the word?",
+      "variantPrompt": "Craft table: a five-letter word card. Read it in your head. Which picture matches, 1 or 2?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: tree base",
+          "correct": false
+        },
+        {
+          "label": "2: for printing",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The stump differs from the word card only in the vowel, so choosing the for-printing picture over the stump shows the learner read the vowel inside a five-letter word. Neither label holds a word that starts with s. The lamp, dropped here, had the word's ending but not its starting blend; choosing it showed the learner skipped the first two letters, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-probe-rf2a-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.2a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Detective warm-up with pictures only. Say the name of each numbered picture and listen to its vowel sound: 1, drum; 2, bike; 3, net. Which picture's name has a LONG vowel sound?",
+      "variantPrompt": "Warm-up. Pictures 1 and 2: drum, bike. Which name has a long vowel sound?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: drum",
+          "correct": false
+        },
+        {
+          "label": "2: bike",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Both names are said aloud, so choosing the bike over the drum shows the learner heard the long vowel in a spoken word; it is a listening check, not reading (misconception 'picks-a-word-with-a-short-u-sound'). The net, dropped here, would have shown the misconception 'picks-a-word-with-a-short-e-sound', and that can no longer be seen. It does not show the learner saying the words. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf2b-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.2b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more Sound Train check. The pictures are a snail, a nail and a sail on a boat. Listen: /s/ … /n/ … /ay/ … /l/. Which picture is the word the sounds make?",
+      "variantPrompt": "Check. Pictures 1 and 2: a snail, a nail. Listen: /s/ … /n/ … /ay/ … /l/. Which one?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: a snail",
+          "correct": true
+        },
+        {
+          "label": "2: a nail",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The nail has every sound of the snail except the first /s/, so choosing the snail over the nail shows the learner kept the first sound of the starting blend (misconception 'drops-the-first-sound-of-a-starting-blend'). The sail, dropped here, kept /s/ but not /n/, so the misconception 'drops-the-second-sound-of-a-starting-blend' can no longer be seen. It does not show the learner saying the word. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-probe-rf2a-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.2a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more detective warm-up with pictures only. Say the name of each numbered picture and listen to its vowel sound: 1, cup; 2, cake; 3, cone; 4, hat. Sort each picture: does its name have a SHORT vowel sound, or a LONG vowel sound?",
+      "variantPrompt": "Warm-up. Pictures 2 and 4: cake, hat. Which name has a long vowel sound?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: cake",
+          "correct": true
+        },
+        {
+          "label": "4: hat",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing which of two named pictures has a long vowel sound shows the learner heard the vowel sounds in spoken words. It does not show the learner saying the words, and one choice between two can be a guess. It is one pair, not the four-picture sort."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf4a-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.4a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "The Sound Train stops at a story card. Reading a whole card is more than saying the words: I read to find something out. Here is how. First, I pick what I want to find out. Next, I read every line on both pages at my own speed, and if a word is new, I sound it out. Last, I check: did the card tell me what I wanted to know? I look back at the lines to be sure. Pick, read, check.",
+      "variantPrompt": "Three steps: pick what to find out, read every line, check back. Touch the card at each step.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled step to follow by touch, gaze, a switch or the hands. No response is scored, and following the model does not show the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3b-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Letter train check. Read the word on the card by yourself. Which picture matches the word?",
+      "variantPrompt": "Check. Read the word card in your head. Which picture matches, 2 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: squirrel food",
+          "correct": false
+        },
+        {
+          "label": "3: catches fish",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The nut differs from the word card only in the middle letter, so choosing the catches-fish picture over the nut shows the learner read the vowel (misconception 'says-the-wrong-vowel-sound-for-the-middle-letter'). The number ten, dropped here, has the word card's letters in reverse order, so the misconception 'reads-the-letters-in-the-wrong-order' can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Let's do one together. Look at the picture and think of its name. Now look at the two word cards. Here is one hint: one card has a silent e at the end, and the picture's name has a long a, the a that says its name. Which card is the word for the picture? I will not read the cards for you.",
+      "variantPrompt": "Name the picture in your head. Hint: listen for its vowel sound. Card A or B?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Card A",
+          "correct": true
+        },
+        {
+          "label": "Card B",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The two cards differ only in the final e, so choosing Card A over Card B shows the learner linked the long a in the picture's name to the spelling with a silent e; the hint asks only for the vowel sound, not which spelling makes it. The base offers these two cards, so nothing is dropped. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Another case with no hint: the two sounds of oo. Five word cards are mixed up: card A to card E. Read each one by yourself and sort it by its oo sound: the sound in 'zoo', or the sound in 'hook'.",
+      "variantPrompt": "No hint. Read cards A and B in your head. Which has the oo sound of 'zoo'?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Card A",
+          "correct": false
+        },
+        {
+          "label": "Card B",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing which of two look-alike printed cards has the named team sound shows the learner read both words silently and recognized the sound. It is one pair, not the full sort, it is not oral reading, and one choice between two can be a guess."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more together. Look at the word card. Here is one hint: two vowels ride side by side in the middle of this word, so they make ONE sound, the name of the first one. Read the word. Which picture matches? I will not read the word for you.",
+      "variantPrompt": "Read the word card in your head. Hint: the two middle vowels make one sound. Picture 1 or 2?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: catches fish",
+          "correct": false
+        },
+        {
+          "label": "2: for hammering",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The net shares the first letter, so choosing the for-hammering picture over the net shows the learner read the two middle vowels as one team, with the hint saying they make one sound. The sail, dropped here, shared the team and the ending; choosing it showed the learner read the team but not the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf4a-inst-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.4a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Watch me do it with this card. The title is 'The Stop', so I wonder: who gets on the tram? That is what I want to find out. Now I read. 'The tram is at the stop. Raj gets on. He has a red bag. The tram can run!' Did the card tell me? Yes. Line two says Raj gets on. I can find more, too. What does Raj have with him? I look back at the card: a red bag. I picked, I read, and I checked.",
+      "variantPrompt": "Who gets on the tram? Watch each line being read, then touch the line that tells.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled step to follow by touch, gaze, a switch or the hands. No response is scored, and following the model does not show the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf2b-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.2b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Last stop for the Sound Train. Show what you know. The pictures are a train track, a duck and a truck. Listen: /t/ … /r/ … /u/ … /k/. Blend the sounds by yourself and choose the picture.",
+      "variantPrompt": "Listen: /t/ … /r/ … /u/ … /k/. Blend. An adult points to each picture, 1 to 3. Is it the word?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Yes",
+          "correct": false
+        },
+        {
+          "label": "No",
+          "correct": false
+        }
+      ],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "For the adult; not read to the learner. Scoring follows the base rubric: a single Yes to the truck (picture 3) is Secure, to the train track (picture 1) Developing, and to the duck (picture 2), or no single Yes, Not yet. Every rubric level can occur. By chance, a Yes to the key alone on the first pass happens 1 time in 8; counting the one extra pass after more than one Yes, a learner answering at random ends on the key 13 times in 64, about 1 in 5. It shows blending sounds heard one at a time and matching the word to its picture; it is not oral reading, and it does not show the learner saying the word."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf4a-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.4a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Let's read a new way: one line at a time. Put a strip of paper, or your finger, under the first line. Read that line, then stop and ask two things: who is it about, and what happened? Line one: 'Gus has a drum.' Who? Gus. What? He has a drum. Slide the strip down one line: 'The drum sits on a mat.' Where? On a mat. Reading a line and then stopping to think keeps the story in your head. If a line does not make sense, read it one more time before you go on. Readers do that all the time. Now you try one step. Slide the strip to line three, the first line on page 2, read it by yourself, and tell or show who taps the drum.",
+      "variantPrompt": "Slide a strip under one line at a time. At line three, point to who taps the drum.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled routine with one try for the learner, done by hand, touch or gaze. The try is observed, not scored: it shows taking part in the routine, not the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf2b-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.2b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Let's blend one together. The pictures are a cup, a cat and a can. Listen to the three sound cars: /k/ … /a/ … /t/. Here is one hint: say the sounds again, a little closer together each time, until they touch. Which picture is the word? I will not say the whole word.",
+      "variantPrompt": "Pictures 2 and 3: a cat, a can. Listen: /k/ … /a/ … /t/. Hint: slide the sounds together. Which one?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: a cat",
+          "correct": true
+        },
+        {
+          "label": "3: a can",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The two names differ only in the last sound, so choosing the cat over the can shows the learner kept the sounds in order through to the last one, /t/; it does not show more of the blend than that. The cup, dropped here, shared only the first sound, and choosing it showed the learner went on the first sound alone; that can no longer be seen. It does not show the learner saying the word. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-probe-rf3c-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Detective warm-up. Look at the picture and think of its name. Three word cards are next to it: card 1, card 2 and card 3. Which card is the word for the picture? No one will read the cards for you.",
+      "variantPrompt": "Warm-up. Name the picture in your head. Which card is its word, 1 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Card 1",
+          "correct": false
+        },
+        {
+          "label": "Card 3",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The two cards offered differ only in the final e, so choosing Card 3 over Card 1 shows the learner used the silent e for the long o in the picture's name (misconception 'does-not-use-the-final-e'). Card 2 (gold), dropped here, has the g, l and o in another order, so the misconception 'mixes-up-the-order-of-the-letters' can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3b-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more letter train check, with a four-letter word. Read the card by yourself. Which picture matches it?",
+      "variantPrompt": "Check. Read the word card in your head. Which picture matches, 1 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: holds papers",
+          "correct": true
+        },
+        {
+          "label": "3: for drinking",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The cup has the same first and last letters as the word card, so choosing the holds-papers picture over the cup shows the learner read the letters in between (misconception 'looks-only-at-the-first-and-last-letters'). The lip, dropped here, has every letter but the first, so the misconception 'skips-the-first-letter-of-a-starting-blend' can no longer be seen; it was not kept because a learner who read only the first letter could rule it out. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-ind-03",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "No hint this time. Look at the new word card with the team ou. Read it by yourself and find the picture that matches. No one will read the card for you.",
+      "variantPrompt": "No hint. Read this word card in your head. Which picture matches, 1 or 2?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: funny person",
+          "correct": false
+        },
+        {
+          "label": "2: brings rain",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The clown shares the first two letters and the same vowel sound, spelled ow, so choosing the brings-rain picture over the clown shows the learner read the team ou and the letter after it. The prompt no longer names the team, so knowing how the other picture's name is spelled does not decide. The crow, dropped here, could be ruled out from the second letter; choosing it showed the learner read only the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "A new case for the Vowel Detectives: the teams that do not say a letter's name. You know the teams ai, ea and oa. Today's six teams make brand-new sounds. Look at the key card. The team oo usually says /oo/, as in zoo; sometimes it says the shorter sound in hook. The team ou says /ow/, as in cloud. The team ow says /ow/, as in town, or it says the long o, as in grow. The team oy says /oy/, as in joy. The team au says /aw/, as in sauce. The team aw says /aw/, as in paw. Six teams, and two of them have two sounds.",
+      "variantPrompt": "Key card: oo, zoo, hook. ou, cloud. ow, town, grow. oy, joy. au, sauce. aw, paw. Touch each team.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled step to follow by touch, gaze, a switch or the hands. No response is scored, and following the model does not show the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Detective check on the new teams. Read the word on the card by yourself. Which picture matches the word?",
+      "variantPrompt": "Check. Read the word card in your head. Which picture matches, 1 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: breakfast bread",
+          "correct": false
+        },
+        {
+          "label": "3: needs brushing",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The toast shares the first two letters, so choosing the needs-brushing picture over the toast shows the learner read the team rather than guessing from the first two letters (misconception 'guesses-from-the-first-two-letters-without-reading-the-team'). The number two, dropped here, would have shown the misconception 'reads-the-team-but-not-the-two-letters-after-it', and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Let's make the silent e something you can move. Write the word 'hid' on paper, and write a letter e on a small sticky note. Read the word: h, i, d … hid. Now stick the e on the end. The e is silent, but it reaches back over one letter and tells the i to say its name: hide. Take the e off: hid. Put it on: hide. For vowel teams, use ONE note for two letters: write o and a together on a note, because they stay stuck together and say one sound, /oh/. Put the note between s and p: soap. Now you try one step. Here is the word 'rip'. Put the e note on the end and tell or show what the i says now.",
+      "variantPrompt": "The e note turns hid into hide. One oa note says /oh/: soap. Put e on 'rip'; touch its vowel.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled routine with one try for the learner, done by hand, touch or gaze. The try is observed, not scored: it shows taking part in the routine, not the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Your turn, with no hint. The train has stopped at a new word card. Read the word by yourself, then find the picture that matches it. No one will read it for you.",
+      "variantPrompt": "No hint. A new word card. Read it in your head. Which picture matches, 1 or 2?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: birthday treat",
+          "correct": true
+        },
+        {
+          "label": "2: says meow",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The cat shares the first two letters, so choosing the birthday-treat picture over the cat shows the learner read on to the silent e and its long vowel. The cup, dropped here, shared only the first letter; choosing it showed the learner read only the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-ind-04",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more with no hint. Read the new word card with the team au by yourself and find the picture that matches. No one will read the card for you.",
+      "variantPrompt": "One more, no hint. Read the word card in your head. Picture 2 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: red topping",
+          "correct": true
+        },
+        {
+          "label": "3: cuts boards",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The saw has the same first two letters and the same vowel sound, spelled aw, so choosing the red-topping picture over the saw shows the learner read the team au and the letters after it. The prompt no longer names the team, so knowing how the other picture's name is spelled does not decide. The sun, dropped here, could be ruled out from the second letter; choosing it showed the learner read only the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3a-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more detective check. Five word cards are mixed up: card A to card E. Four of them are two pairs of look-alike words. Read each card by yourself and sort it: short vowel sound, or long vowel sound?",
+      "variantPrompt": "Check. Cards A and B look alike. Read them in your head. Which has a long vowel sound?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Card A",
+          "correct": false
+        },
+        {
+          "label": "Card B",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing which of two printed cards has the long or short vowel sound shows the learner read both spellings silently and recognized the vowel sounds. It is one pair, not the full sort, it is not oral reading, and one choice between two can be a guess."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf2b-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.2b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Let's try blending a new way, with your hands. Put four big buttons or blocks in a row, each too big to swallow, one for each sound: /s/ … /w/ … /i/ … /m/. We will not jump to the whole word. We build it up. Push the first two buttons together and say just those two sounds as one: sw. Push the next button in: swi. Push the last one in: swim. Swim! Building up a bit at a time keeps every sound in its place, even when two sounds sit side by side. Now you try one step. Here are two buttons: /d/ … /r/. Push them together. What do they say together?",
+      "variantPrompt": "Push the buttons together as the sounds join: /s/ … /w/ … /i/ … /m/, swim. Now push /d/ … /r/ together.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled routine with one try for the learner, done by hand, touch or gaze. The try is observed, not scored: it shows taking part in the routine, not the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf4a-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.4a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Let's get ready to read a new card together. So far the card shows only its title. Read the title by yourself. Here is one hint: a good thing to find out is something the title makes you wonder about. Listen to the three ideas: where Lin goes on the tram, what the cat does, or how to plant a bean. Which is a good thing to find out by reading THIS card?",
+      "variantPrompt": "Read the title in your head. Hint: what does it make you wonder? Pick what to find out about.",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "The cat",
+          "correct": true
+        },
+        {
+          "label": "Lin's tram",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Lin's tram shares the title's first word, Lin, and only the cat comes from the rest of the title, so choosing the cat shows the learner read the whole title and picked a goal it supports. How to plant a bean, dropped here, had nothing to do with the title; choosing it showed the title was not used at all, and that can no longer be seen. It is not oral reading. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf4a-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.4a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "New kind of reading: a how-to card. It is not a story; it tells you what to do, one step at a time. Read both pages of the card by yourself, at your own speed. What goes into the bag right after the mat? The three answers are: a net, a pan, or a map.",
+      "variantPrompt": "A how-to card. Read both pages in your head. What goes in the bag right after the mat?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "A net",
+          "correct": false
+        },
+        {
+          "label": "A pan",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The net is on the card too, as step 4, so choosing the pan over the net shows the learner read the steps in order and found the one right after the mat. A map, dropped here, is not on this card at all; choosing it showed an answer not taken from the card, and that can no longer be seen. It does not show oral reading or a retell in the learner's own words. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3a-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Another case, still with no hint. Look at the picture and think of its name. Three cards look alike, but only one is spelled with the right vowel sound. Which card is the word for the picture? No one will read the cards for you.",
+      "variantPrompt": "No hint. Name the picture in your head. Which card is its word, B or C?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Card B",
+          "correct": true
+        },
+        {
+          "label": "Card C",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The two cards offered differ only in the final e, so choosing Card B over Card C shows the learner matched the vowel sound in the picture's name to the spelling with no silent e. Card A (pain), dropped here, spells a long a with the team ai; choosing it showed the learner did not read ai as a long vowel, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "A new car joins the train today: the silent e. Read this word with me: c, a, n … can. Now a letter e hooks on at the end. This e is a quiet car. It makes no sound. Its job is to tell the vowel before it to say its own name. So the a says /ay/, and the word is cane, like a candy cane. Short a in can, long a in cane. When you read a word, look right to the end. If a silent e is waiting there, the vowel before it says its name.",
+      "variantPrompt": "Watch: can. Add a silent e: cane. The a now says its name. Touch the e, then the a.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled step to follow by touch, gaze, a switch or the hands. No response is scored, and following the model does not show the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Let's use paper keys for the teams with two sounds. Make two keys for oo: write 'zoo' on one and 'hook' on the other. Make two keys for ow: 'town' and 'grow'. When you meet oo or ow in a word, hold up the first key and try its sound. Ask: is that a word I know? If not, flip to the second key. Try it with me. The letters are b, l, ow. Town key first: it rhymes with 'now', and that is not a word I know. Grow key: blow. Yes, like blowing out a candle. Now you try one step. The letters are t, oo, l. Hold up the zoo key and say the word with that sound. Is it a word you know?",
+      "variantPrompt": "Keys: zoo, hook; town, grow. B, l, ow: town key, no word; grow key, blow. T, oo, l: which key?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled routine with one try for the learner, done by hand, touch or gaze. The try is observed, not scored: it shows taking part in the routine, not the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Case closed? Show what you know about the new teams. Read the word on the card by yourself; no one will read it or sound it out for you. Then choose its picture.",
+      "variantPrompt": "Read the word card in your head. An adult points to each picture, 1 to 3. Is it the word?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Yes",
+          "correct": false
+        },
+        {
+          "label": "No",
+          "correct": false
+        }
+      ],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "For the adult; not read to the learner. Scoring follows the base rubric: a single Yes to the picture of what you drink through (2) is Secure, to the cutting-tool picture (3) Developing, and to the night-sky picture (1), or no single Yes, Not yet. Every rubric level can occur. By chance, a Yes to the key alone on the first pass happens 1 time in 8; counting the one extra pass after more than one Yes, a learner answering at random ends on the key 13 times in 64, about 1 in 5. It shows matching a word card read silently to its picture; it is not oral reading or spelling."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3b-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Let's read one together. Look at the word card. Touch under each letter and say its sound. Here is one hint: the middle letter is u, and u says /u/, like the start of 'up'. Slide the sounds together. Which picture matches the word? I will not read the word for you.",
+      "variantPrompt": "Read the word card in your head. Hint: the middle letter says /u/. Which picture matches, 2 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: crawling insect",
+          "correct": true
+        },
+        {
+          "label": "3: school ride",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The bus has the same first two letters and the /u/ the hint gives, so the hint does not decide; choosing the crawling-insect picture over the bus shows the learner read the last letter. The bag, dropped here, has a different middle sound, so with the hint it could be ruled out without reading; choosing it showed the middle letter was not read, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3a-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "New place: the lunch table. A packing list has four words on it: card A, card B, card C and card D. Be a vowel detective at lunch. Read each word by yourself and sort it: short vowel sound, or long vowel sound?",
+      "variantPrompt": "Lunch list. Read cards A and B in your head. Which has a short vowel sound?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Card A",
+          "correct": false
+        },
+        {
+          "label": "Card B",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing which of two printed cards has the long or short vowel sound shows the learner read both spellings silently and recognized the vowel sounds. It is one pair, not the full sort, it is not oral reading, and one choice between two can be a guess."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3b-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Your turn, with no hint. The letter train has stopped at a word card. Read the word by yourself; no one will say it for you. Which picture matches the word?",
+      "variantPrompt": "No hint. Read the word card in your head. Which picture matches, 2 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: for frying",
+          "correct": false
+        },
+        {
+          "label": "3: for writing",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The pan differs from the word card only in the middle letter, so choosing the for-writing picture over the pan shows the learner read the vowel. The pig, dropped here, shared only the first letter; choosing it showed the learner read only the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf2b-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.2b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Sound Train check. The pictures are a net, the number ten and a tent. Listen: /t/ … /e/ … /n/ … /t/. Which picture is the word the sounds make?",
+      "variantPrompt": "Check. Pictures 2 and 3: the number ten, a tent. Listen: /t/ … /e/ … /n/ … /t/. Which one?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: number ten",
+          "correct": false
+        },
+        {
+          "label": "3: a tent",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The number ten has every sound of the tent except the last /t/, so choosing the tent over the ten shows the learner kept the last sound of the ending blend (misconception 'drops-the-last-sound-of-an-ending-blend'). The net, dropped here, has three of the sounds in a different order, so the misconception 'mixes-up-the-order-of-the-sounds' can no longer be seen. It does not show the learner saying the word. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3b-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Another word card for the driver. This word starts with two consonants side by side. Read every letter by yourself, then find the picture that matches. No one will sound it out for you.",
+      "variantPrompt": "Read the word card in your head. It starts with two consonants. Which picture matches, 2 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "2: purple fruit",
+          "correct": true
+        },
+        {
+          "label": "3: wall power",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The plug differs from the word card only in the last letter, so choosing the purple-fruit picture over the plug shows the learner read the word to its end. Both labels hold a word that starts with p, so a label's first letter does not point to the answer. The plant, dropped here, has the same starting blend with a different vowel and ending; choosing it showed the learner read the blend and guessed the rest, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf2b-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.2b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "New place: the toy shelf in the classroom. It is tidy-up time. The pictures are a box, some blocks and two locks. Listen to what goes back on the shelf: /b/ … /l/ … /o/ … /k/ … /s/. Which picture is it?",
+      "variantPrompt": "Toy shelf. Pictures 1 and 2: a box, some blocks. Listen: /b/ … /l/ … /o/ … /k/ … /s/. Which goes back?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: a box",
+          "correct": false
+        },
+        {
+          "label": "2: some blocks",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The box has every sound of the blocks except /l/, so choosing the blocks over the box shows the learner kept the second sound of the starting blend. The locks, dropped here, had every sound except the first /b/, and choosing them showed the learner dropped the first sound; that can no longer be seen. It does not show the learner saying the word. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf4a-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.4a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Last stop: the story card. Show what you know. Read both pages of the story card by yourself, at your own speed; no one will read them to you. Then sort four sentences, one at a time. Does the story card say this, or does it not say this? Sentence one: Raj has a plum. Sentence two: The van stops at a pond. Sentence three: Lin has the plum. Sentence four: Lin has the map.",
+      "variantPrompt": "Read both pages in your head. An adult reads four sentences, one at a time. Does the card say it?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Yes",
+          "correct": false
+        },
+        {
+          "label": "No",
+          "correct": false
+        }
+      ],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The adult records the learner's Yes or No for each of the four sentences and scores the rubric from them, as the sort is scored: the card says 'Raj has a plum' and 'Lin has the map', and does not say 'The van stops at a pond' or 'Lin has the plum'. Every rubric level can occur. It shows checking sentences heard aloud against a story card read silently; it does not show oral reading or a retell. Each answer is one of two, so a guess is right one time in two; all four right by guessing alone happens one time in sixteen."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3a-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Case closed? Show what you know. Five word cards are in the last case file: card A to card E. Read each card by yourself; no one will read them for you. Sort every card: short vowel sound, or long vowel sound?",
+      "variantPrompt": "Read each card in your head as an adult points to it, A to E. Short or long vowel sound?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Short vowel sound",
+          "correct": false
+        },
+        {
+          "label": "Long vowel sound",
+          "correct": false
+        }
+      ],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The adult records the learner's Short or Long for each of the five cards and scores the rubric from them, as the sort is scored: cards A, B and D have a long vowel sound and cards C and E a short one, and the shortcut criterion reads cards E, A and D. Every rubric level can occur. It shows sorting printed words by vowel sound after reading them silently; it is not oral reading. Each answer is one of two, so a guess is right one time in two; all five right by guessing alone happens one time in thirty-two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "New place: a page of a picture dictionary. One word is printed under an empty box. Read the word by yourself; no one will read it for you. Which picture belongs in the box?",
+      "variantPrompt": "Picture dictionary: one word under an empty box. Read it in your head. Which picture belongs, 1 or 2?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: makes meals",
+          "correct": true
+        },
+        {
+          "label": "2: winter wear",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The coat shares the first two letters and has another vowel team, oa, so choosing the makes-meals picture over the coat shows the learner read the team oo. The cone, dropped here, also shared the first two letters but has a silent e; choosing it showed the learner did not read the team, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf4a-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.4a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more story card check. Before reading, Raj picks what he wants to find out: what does a frog grab? Read both pages of the card by yourself. Then decide: did the card tell Raj what a frog grabs? The three answers are: no, it does not say what a frog grabs; yes, it says a frog grabs an ant; or yes, it says a frog grabs a bug.",
+      "variantPrompt": "Check. Raj wants to know what a frog grabs. Read both pages in your head. Does the card say?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "No",
+          "correct": false
+        },
+        {
+          "label": "Yes, a bug",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing Yes, a bug over No shows the learner read on to the line that says what a frog grabs (misconception 'stops-reading-before-the-line-with-the-answer'). Yes, it says a frog grabs an ant, dropped here, would have shown the misconception 'answers-from-own-ideas-instead-of-the-card', and that can no longer be seen. It does not show oral reading or a retell in the learner's own words. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-2-foundations-fall-2026",
+      "activityId": "e2f-rf3b-inst-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.2.RF.3b",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "What does a detective do when a team has two sounds? Try one sound, and check for a real word. Watch me. The letters are s, c, oo, p. I try the zoo sound first: scoop. That is a word I know, so I stop. Next: s, t, oo, d. With the zoo sound it does not sound like a word I know. So I try the hook sound: stood. That fits. It works the same way for ow: try the town sound, then the grow sound. Spot the team, try a sound, and check that you get a real word.",
+      "variantPrompt": "Try one sound and check for a real word; if not, try the other. Scoop: zoo. Stood: hook. Touch each.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled step to follow by touch, gaze, a switch or the hands. No response is scored, and following the model does not show the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf4a-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.4a",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Story card check. Read both pages of the card by yourself, at your own speed. Then answer: who put the nut in the can? The three answers are: Zak, Min, or Min and Zak together.",
+      "variantPrompt": "Check. Read both pages in your head. Who put the nut in the can?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Zak",
+          "correct": true
+        },
+        {
+          "label": "Min",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Min is the first name on the card, so choosing Zak over Min shows the learner read who put the nut in the can (misconception 'answers-with-the-first-name-in-the-story'). Min and Zak together, dropped here, would have shown the misconception 'does-not-track-who-does-each-action', and that can no longer be seen. It does not show oral reading or a retell in the learner's own words. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "Vowel check. Look at the picture and think of its name. Three word cards are next to it. Which card is the word for the picture?",
+      "variantPrompt": "Vowel check. Name the picture in your head. Which card is its word, A or C?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "Card A",
+          "correct": false
+        },
+        {
+          "label": "Card C",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The two cards offered differ only in the final e, so choosing Card C over Card A shows the learner used the silent e for the long o in the picture's name (misconception 'does-not-use-the-final-e'). Card B (cane), dropped here, has a final e with the wrong vowel letter, so the misconception 'uses-the-final-e-but-reads-the-wrong-vowel-letter' can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-inst-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "One more new car: the vowel team. Sometimes two vowels ride in one car and make ONE sound. In the teams ai, ea and oa, you most often hear the name of the first letter. Look at the cards. t, r, ai, n: the ai says /ay/, so the word is train. In seat, the ea says /ee/. In toast, the oa says /oh/. So now you have two things to look for when you read a word: a silent e at the end, or two vowels riding together. Either one is a clue that the vowel says its name.",
+      "variantPrompt": "Two vowels, one sound, most often the first letter's name: ai, train; ea, seat; oa, toast. Touch each team.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A modeled step to follow by touch, gaze, a switch or the hands. No response is scored, and following the model does not show the skill on the learner's own."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "ela-1-foundations-fall-2026",
+      "activityId": "e1f-rf3c-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-ela.1.RF.3c",
+      "batch": "cc-nv-k12-7-ela-foundations-2026-12-07",
+      "standardPrompt": "New place: the book corner. A picture book has a title that is just one word. Read the title by yourself; no one will read it for you. Which picture should go on the cover to match the title?",
+      "variantPrompt": "Book corner: a one-word book title. Read it in your head. Which picture matches, 1 or 3?",
+      "type": "multiple_choice",
+      "choices": [
+        {
+          "label": "1: winter ride",
+          "correct": false
+        },
+        {
+          "label": "3: playground ride",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The sled shares the first two letters, so choosing the playground-ride picture over the sled shows the learner read the i and the silent e after the blend. Neither label holds a word that starts with s. The smile, dropped here, shared the silent-e pattern but not the second letter; choosing it showed the learner read the vowel pattern but not the whole blend, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two."
+      },
+      "writer": "claude-code-nv-writer-ela-foundations-20261207",
+      "reviewer": "claude-code-nv-review-ela-foundations-20261207",
+      "verdict": "",
+      "reason": ""
+    }
+  ]
+}

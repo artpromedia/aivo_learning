@@ -1,0 +1,1336 @@
+{
+  "kind": "aivo.special-needs.agent-batch-sample/1",
+  "batch": "cc-nv-k12-7-writing-2026-12-07",
+  "batchSize": 63,
+  "seed": "cc-nv-k12-7-writing-2026-12-07",
+  "rule": "The batch stays when at most 2 of the 50 sampled variants are unfit for their level; otherwise it is withdrawn and rewritten.",
+  "howToReview": "For each item set verdict to \"fit\" or \"unfit\"; for unfit, say why in reason. Fill reviewerRole (for example \"special educator\" or \"SLP\") and reviewedOn. Use a role, not a name or contact. Then run --record with this batch.",
+  "reviewerRole": "",
+  "reviewedOn": "",
+  "items": [
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's build an opinion on our fingers instead of on paper. Use your own hand, or the hand in the picture. Finger one is the topic: 'Zoo animals.' Finger two is what I think: 'Elephants are the best zoo animal.' Finger three is why. Before this finger I say the bridge word BECAUSE: 'because they spray water with their trunks.' Finger four is the closing: 'So I pick elephants.' Touch each finger with me: zoo animals; elephants are the best; because they spray water with their trunks; so I pick elephants. If finger three has nothing to say, ask yourself, 'Why do I think that?' If finger four has nothing to say, tell what you think one more time. Now you try one part. Touch finger two, then show me or tell me which zoo animal YOU think is best. Any animal is a fine answer.",
+      "variantPrompt": "Four fingers: topic, what I think, why, closing. Your turn: which zoo animal do you think is best?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Reteach of the four parts on four fingers. The learner's pick for finger two is noted, never scored or corrected."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-rc-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.W.1.reasons-closure",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "The mailbag is here! This year our class has pen pals: a second-grade class that lives far away. This week they ask, 'What is the best thing to build?' In first grade you learned to give an opinion with a reason. Second-grade writers back an opinion with at least TWO reasons, and each reason must tell WHY. Watch me plan my letter. My opinion: 'I think a blanket fort is the best thing to build.' Now I ask myself, 'Why do I think that?' and I count my reasons on two fingers. Reason one: 'A fort is a cozy place to read.' Does it tell why I like forts? Yes. Reason two: 'You can build it a new way every time.' Does it tell why? Yes, and it is a different reason from the first. Here is a sentence I will NOT use: 'Blankets are made of cloth.' It is true, but it does not tell why a fort is the best thing to build, so it is not a reason for my opinion. Two different reasons that tell why: now my opinion has strong backing.",
+      "variantPrompt": "Second-grade writers back an opinion with two different reasons that tell why. Look at each strip.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Worked example of an opinion backed by two different reasons. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Mateo is starting a piece about bugs for the What We Think column. Which sentence tells what Mateo THINKS?",
+      "variantPrompt": "Mateo is writing about bugs. Which card tells what Mateo thinks?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Ladybugs are prettiest",
+          "correct": true
+        },
+        {
+          "label": "Ladybugs have spots",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two parallel cards: the learner tells an opinion from a fact. The topic-label misconception is not probed in this form. Recognition only; not evidence of composing."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-rc-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.W.1.reasons-closure",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's answer a pen-pal letter together. The pen pals asked which class job is the best. Amara wrote: 'I think calendar helper is the best class job. You get to put the new number on the calendar.' She needs a second reason. Here is one hint: a second reason must tell why SHE thinks calendar helper is the best, and it must not say her first reason again. Which card is Amara's second reason?",
+      "variantPrompt": "Amara thinks calendar helper is the best job: you put up the new number. Which card is a different reason?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Stick the number",
+          "correct": false
+        },
+        {
+          "label": "Tell the day",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two cards read aloud: the learner tells a second, different reason from the first reason said again. Recognition only; not evidence of composing reasons."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-topic-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.5.topic-focus",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's try it with a basket instead of sentences. Pretend we are packing a basket for a picnic. The picnic is our topic. I hold up one thing at a time and ask, 'Does this go in the picnic basket?' A sandwich: yes, in it goes. A cup: yes. A snow boot: no! A snow boot is not for a picnic, so it stays out. Sentences work the same way. The topic is the basket. Each sentence is one thing. If the sentence is about the topic, it goes in. If it is about something else, it stays out. Try two with me. The topic is 'Our Picnic.' The sentence is 'We ate sandwiches on a blanket.' In the basket! The next sentence is 'My tooth is loose.' That is not about the picnic, so it stays out. Now you try one. The topic is 'Our Picnic.' The sentence is 'We drank cold lemonade.' Show me or tell me: in the basket, or out?",
+      "variantPrompt": "Picnic things go in the basket; the snow boot stays out. Your turn: 'We drank cold lemonade.' In or out?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Reteach with the picnic basket. The learner's try is noted, not scored."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Leo wrote for the What We Think column: 'I am writing about lunch. I think noodles are the best lunch. That is what I think.' One of the four parts of an opinion piece is missing. Which part does Leo still need to add?",
+      "variantPrompt": "Leo wrote: 'I am writing about lunch. I think noodles are best. That is what I think.' What is missing?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "A closing",
+          "correct": false
+        },
+        {
+          "label": "A reason why",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Choosing between two part cards shows the learner can find the missing reason in a piece that has a closing; the topic card is not offered. Recognition only; not evidence of composing."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-caps-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Now let's sort four words from Mei's letter. Here is one hint: ask of each word, 'Is this the name of ONE special holiday, product or place, or is it a plain word for a kind of thing?' Sort each word: SPECIAL NAME, so it needs a capital, or PLAIN WORD, so it stays small.",
+      "variantPrompt": "Think: is it the name of one special holiday, product or place? Which word needs a capital?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "country",
+          "correct": false
+        },
+        {
+          "label": "japan",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "With the one-special-name hint, the learner picks a place name over the plain word for its kind. One choice instead of sorting four words; the product name is not covered."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-rc-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.W.1.reasons-closure",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Theo's letter to his pen pal says: 'I think Saturday is the best day of the week. I can sleep late. I can play outside all day.' Which sentence should Theo add to land the ending?",
+      "variantPrompt": "Theo thinks Saturday is the best day: he sleeps late and plays outside. Which card lands the ending?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "The end.",
+          "correct": false
+        },
+        {
+          "label": "Saturday is best.",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two cards read aloud: a concluding sentence that points back to the opinion, and the words 'The end'. The one-more-reason misconception is not probed in this form. Recognition only; not evidence of composing an ending."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-probe-opin-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "A short warm-up before we open the mailbag. Imani wrote: 'I think the monkey bars are the best part of the playground.' Which sentence gives a reason for Imani's opinion?",
+      "variantPrompt": "Warm-up. Imani thinks the monkey bars are the best part of the playground. Which card gives a reason?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Made of metal",
+          "correct": false
+        },
+        {
+          "label": "I swing across",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Readiness probe for the grade-1 opinion skill: two cards read aloud, a reason and a plain fact. Recognition only; the restated-opinion misconception is not probed, and this is not evidence of composing."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-caps-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Welcome to Our Class News, the newspaper we are making together! Every page needs reporters' names and a date, so first we learn which words always start with a capital letter. Three kinds of words are special names: the name of a person, the name of a day of the week, and the name of a month. Watch me fix a line for the front page: 'Our reporters amina and leo sold muffins on friday in october.' The first word, 'Our', already has its capital. You know that rule. Now I check each word and ask: is this the name of a person, a day or a month? 'reporters' tells what they are, but it is not anyone's name, so it stays small. 'amina' is a person's name, so it gets a capital A. 'leo' is a person's name: capital L. 'muffins' is not a name: small. 'friday' is the name of a day: capital F. 'october' is the name of a month: capital O. Now it reads: 'Our reporters Amina and Leo sold muffins on Friday in October.' Names of people, days and months always start with a capital letter, wherever they are in the sentence.",
+      "variantPrompt": "Names of people, days and months start with a capital letter: Amina, Friday, October.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Worked example: names of people, days and months take a capital letter. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-caps-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Show what you know. Here is the thank-you line for the back page: 'Thank you, ibrahim and lucy, for the photos you took on monday morning in september.' Six of its words are on cards. Give each card a tag: CAPITAL if the word must start with a capital letter, or SMALL if it stays small.",
+      "variantPrompt": "Back-page line: 'photos you took on monday morning.' Which word must start with a capital?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "monday",
+          "correct": true
+        },
+        {
+          "label": "morning",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A single keyed choice between a day name and a time word that stays small. It does not cover the two people's names, the month or the other plain words the rubric scores, so it is weaker evidence than the full tag set."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-topic-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.5.topic-focus",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Before Our Class News is printed, the editor checks every story. A story should stay about ONE topic. Sometimes a sentence wanders off and talks about something else. Watch me check a story. Its topic is in the title: 'Our Bake Sale.' I read one part at a time, and for each part I ask: is this about the bake sale? Part one: 'We sold muffins.' Yes, that is about the bake sale. Part two: 'My bike is blue.' Hmm. A bike is not part of the bake sale. This sentence wandered off. Part three: 'We made ten dollars.' Yes, that is about the bake sale. Now I fix the part that wandered off. I can take it out. Or I can change it into something that IS about the topic, like 'We sold cookies too.' Now every part is about the bake sale. Good writers check with a friend or a grown-up: one reads, and together they ask the topic question for each part.",
+      "variantPrompt": "A story stays about one topic. Look at each part of 'Our Bake Sale'. The bike part wandered off.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Worked example of checking each part of a story against its topic. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-caps-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's try it with pairs. Every special name has a plain word that goes with it. Look at the chart. Plain word: holiday. Special name: Thanksgiving. Plain word: toy. Special name: Plembo. Plain word: state. Special name: Texas. Plain word: lake. Special name: Lake Erie. Here is the one-or-many test. Say the word and ask, 'Could this be many different ones, or is it the name of just ONE?' Try 'lake': there are many lakes, so it is a plain word and stays small. Try 'lake erie': there is just one, so it is a special name, and both of its words get capitals. Try 'holiday': many, so small. Try 'thanksgiving': just one, so capital T. Now you try one. The word is 'city'. Show me or tell me: many, or just one?",
+      "variantPrompt": "Plain words can be many things and stay small. Special names are just one and get capitals. Your turn: 'city'.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Reteach with the one-or-many test. The learner's try is noted, not scored."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-caps-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Your turn. Here is a line from Jun's letter to his pen pal: 'Last thanksgiving we visited a farm in texas.' Tap EVERY word that needs a capital letter.",
+      "variantPrompt": "Jun's letter: 'Last thanksgiving we visited a farm in texas.' Which place word needs a capital?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "farm",
+          "correct": false
+        },
+        {
+          "label": "texas",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "One choice between a place name and a plain place word. It does not show finding every capital in the line; the holiday is not asked."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-caps-summ-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Show what you know. Build the date line for the last page of Our Class News. Put one tile in the day spot, one in the month spot and one in the number spot. Some tiles start with a capital letter and some do not. Leave the tiles a date line does not need in the tray.",
+      "variantPrompt": "Last date line: which tile goes in the month spot?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "December",
+          "correct": true
+        },
+        {
+          "label": "december",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A single keyed choice between the month with and without its capital. It does not cover the day tile or putting the date in order, which the rubric also scores, so it is weaker evidence than the full task."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-marks-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2b",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "New place: a comic strip for the back page. The three speech bubbles have no stop marks. Look at the pictures to see how each one is said. In panel 1, a child with one shoe missing looks all around: 'Where is my shoe' In panel 2, a friend calmly points to the door: 'It is by the door' In panel 3, the child holds the shoe up high and jumps for joy: 'Thank you, I found it' Give each bubble the stop mark it needs.",
+      "variantPrompt": "Look at comic panel 3. Which stop mark ends 'Thank you, I found it'?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "A period ( . )",
+          "correct": false
+        },
+        {
+          "label": "An exclamation point ( ! )",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "In a new setting, the learner uses the picture to pick the end mark for one speech bubble. One choice between two marks; it does not cover the other two bubbles."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-probe-caps-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "A short warm-up before our new capitals. Three cards say the same words, but their capital letters are different. Which card has every capital letter in the right place?",
+      "variantPrompt": "Warm-up. Two cards differ only in capital letters. Which card has every capital in the right place?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Tara and Jamal",
+          "correct": true
+        },
+        {
+          "label": "Tara and jamal",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Readiness probe for grade-1 capitals: two short cards that differ in one capital; the distractor is the first-only misconception. It covers a person's name only; the day name and the every-word misconception are not probed."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-caps-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's try it a different way, with a name tag and a calendar. Look at the name tag. It shows one special person: Mateo. A word that could go on a person's name tag starts with a capital letter. Now look at the calendar. The word at the top is the month: April. The words over the columns are the days: Sunday, Monday, Tuesday. The calendar's words for days and months start with a capital letter too. So here are two quick checks for any word. Could it go on a person's name tag? Is it a day or a month from the calendar? If the answer is yes, it starts with a capital. If the answer is no, it stays small. Try 'girl': it is not a name on a name tag and it is not on the calendar, so it stays small. Try 'sunday': it is on the calendar, so capital S. Now you try one. The word is 'zara'. It is the name of a girl in our class. Show me or tell me: capital or small?",
+      "variantPrompt": "Name-tag words and calendar words get capitals. Your turn: 'zara' is a girl's name. Capital or small?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Reteach with the name-tag and calendar checks. The learner's try on 'zara' is noted, not scored."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-topic-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.5.topic-focus",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "New place: the hallway wall. Kenji made a poster called 'Rules for the Reading Corner.' A poster has to stay about one topic too, and so do its drawings. A reading buddy or a grown-up can read each part to you and ask the topic question, and you decide. Sort each part: is it ABOUT THE READING CORNER RULES, or did it WANDER OFF?",
+      "variantPrompt": "Kenji's poster is about rules for the reading corner. Which drawing wandered off the topic?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "The book drawing",
+          "correct": false
+        },
+        {
+          "label": "The rocket drawing",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "In a new setting (a poster), one choice between two drawings shows the learner judges a picture against the topic. It does not cover sorting every line and drawing on the poster."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-caps-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Show what you know. Here is the last line of our class letter to the pen pals: 'On groundhog day we mailed a krenzo puzzle to our pen pals in canada.' One word in the line is the name printed on the puzzle's box. Six parts of the line are on cards. Give each card a tag: CAPITAL if it is a special name that needs capital letters, or SMALL if it stays small.",
+      "variantPrompt": "One word is the name on the puzzle's box: 'we mailed a krenzo puzzle.' Which card needs a capital?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "puzzle",
+          "correct": false
+        },
+        {
+          "label": "krenzo",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A single keyed choice between a product name and the plain word for the product. It does not cover the holiday, the place or the plain words the rubric scores, so it is weaker evidence than the full tag set."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Zara's piece is almost done: 'I am writing about class snacks. I think apple slices are the best because they are sweet and crunchy.' It stops too soon. Here is one hint: a closing lets the reader know you are finished, and it can say what you think one more time. Which card is a closing for Zara's piece?",
+      "variantPrompt": "Zara thinks apple slices are best because they are sweet and crunchy. Which card closes her piece?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "So apples win.",
+          "correct": true
+        },
+        {
+          "label": "They taste sweet.",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two cards: a closing and the reason said again. The learner recognizes the card that finishes the piece; the new-idea misconception is not probed. Recognition only; not evidence of composing a closing."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-caps-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "New place: the town library. The helpers made a poster, but its capital letters are missing. It says: 'Come and hear kenji and sofia read stories on saturday, february 7, in the library.' Tap EVERY word that needs a capital letter.",
+      "variantPrompt": "Library poster: 'read stories on saturday, february 7, in the library.' Which word needs a capital?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "library",
+          "correct": false
+        },
+        {
+          "label": "february",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "In a new setting, the learner picks the month name over the plain word for a place, which stays small. One choice between two words; it does not show finding every capital on the poster."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "The best-loved part of Our Class News is the What We Think column. In it, reporters write opinions. An opinion is what YOU think or like. It is not right or wrong, and two friends can have different opinions. A good opinion piece has four parts. One: name your topic, so readers know what you are writing about. Two: say what you think. Three: give a reason that tells why. Four: wrap it up with a closing. Watch me write one. First I name my topic: 'I am writing about recess games.' Next I say what I think: 'I think tag is the best game.' Now I ask myself: why do I think that? Here is my reason: 'because everyone can play at once.' Last, I wrap it up so my reader knows I am done: 'That is why I pick tag.' Listen to the whole piece: 'I am writing about recess games. I think tag is the best game because everyone can play at once. That is why I pick tag.' Topic, what I think, why, closing. You might pick a different game, and that is fine. Your opinion is yours.",
+      "variantPrompt": "An opinion piece has four parts: the topic, what I think, why, and a closing.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Worked example of the four parts of an opinion piece. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-topic-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.5.topic-focus",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Lucy's story is called 'Our Class Party.' She and her reading buddy found one part that wandered off: 'Sharks have many teeth.' What is the best way to fix Lucy's story?",
+      "variantPrompt": "Lucy's class party story has a part that wandered off: 'Sharks have many teeth.' How should she fix it?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Add more sharks",
+          "correct": false
+        },
+        {
+          "label": "Take it out",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two fix cards: the learner chooses taking the wandering part out over adding more about it. The recopy misconception is not probed. Recognition only; not evidence of revising a piece."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-rc-inst-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.W.1.reasons-closure",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "My letter has an opinion and two reasons. If I stop right after the second reason, my reader is left hanging, like a song that stops in the middle. So I land the ending with one more sentence. An ending sentence does two jobs: it reminds the reader what I think, and it shows that I am finished. It does not add a new reason, and it does not change the subject. Watch me test three sentences. 'Also, forts are fun to share.' That is one more reason, not an ending. 'I have a red umbrella.' That changes the subject. 'That is why a blanket fort is my favorite.' That one reminds my reader what I think, and it sounds finished. It is my ending. Here is my whole letter: 'I think a blanket fort is the best thing to build. A fort is a cozy place to read. You can build it a new way every time. That is why a blanket fort is my favorite.' Opinion, two reasons, ending.",
+      "variantPrompt": "An ending says what you think one more time and shows you are done. Look at the ending strip.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Worked example of an ending sentence. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-caps-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "The weather page needs a date line. Three cards show the same date, but their capital letters are different. Which date line is written the right way?",
+      "variantPrompt": "Weather page date line: which card has every capital letter where it belongs?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Thursday, March 12",
+          "correct": true
+        },
+        {
+          "label": "Thursday, march 12",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two date cards that differ only in the month's capital: shows the learner capitalizes the month name. The small-day misconception from the full item is not probed in this form."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Show what you know. Write your own piece for the What We Think column. The topic is the best time of the school day. It could be story time, recess, lunch, art, or another time you choose. There is no right or wrong answer. Use all four parts: name the topic, say what you think, give a reason why, and add a closing. Write it, type it, or say it to a grown-up who writes down your exact words.",
+      "variantPrompt": "Which school-day time is best? Build your piece on the four strips, with your own reason and closing.",
+      "type": "draw",
+      "choices": [],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "cued_formulation",
+        "note": "Composition by selection: the learner builds the piece from starter strips and single picture-word cards or their own AAC vocabulary, which the grade-1 opinion evidence statement names as assembling. It shows the topic, opinion, reason and closing the learner chose, not handwriting or spelling. The strips are a partial cue. A reason or closing an adult supplies, or a card an adult chooses, is scored With help. Scored on the same rubric."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-topic-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.5.topic-focus",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's check one together. Dev wrote a story called 'Picture Day.' It says: 'We wore our best shirts. My dog likes to dig. The photographer took our photo.' Here is one hint: the title tells you the topic, so ask of each part, 'Is this about picture day?' Which part wandered off the topic?",
+      "variantPrompt": "Dev's story is about picture day. Think: is this about picture day? Which part wandered off?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Our best shirts",
+          "correct": false
+        },
+        {
+          "label": "My dog digs",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "With the topic question as a hint, the learner picks the wandering part over a part that fits the topic without saying its words. Recognition only; not evidence of revising a piece."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-caps-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Every front page needs a date line. Look at the frame: a day spot, a comma, a month spot and a number spot. Here are five tiles. Some start with a capital letter and some do not. Sort each tile: put the tiles a date line needs into their spots, and put the tiles it does not need in the tray.",
+      "variantPrompt": "Build the date line. Which tile goes in the day spot?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "tuesday",
+          "correct": false
+        },
+        {
+          "label": "Tuesday",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "One choice between the same day written with and without its capital: shows the learner picks the capitalized day name. It does not cover the month tile or placing every tile."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-ind-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Your turn to write for the What We Think column. The topic is choice time. Which do you think is better at choice time: building with blocks, or drawing? You may pick another choice-time activity if you like it more. There is no right or wrong answer. Make your opinion piece with all four parts: name the topic, say what you think, give a reason why, and add a closing. Write it on your page, type it, or say it to a grown-up who writes down your exact words.",
+      "variantPrompt": "Choice time: blocks or drawing? Use the four strips and word cards to build your opinion, reason and closing.",
+      "type": "draw",
+      "choices": [],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "cued_formulation",
+        "note": "Composition by selection: the learner builds the piece from starter strips and single picture-word cards or their own AAC vocabulary, which the grade-1 opinion evidence statement names as assembling. It shows the topic, opinion, reason and closing the learner chose, not handwriting or spelling. The strips are a partial cue. A reason or closing an adult supplies, or a card an adult chooses, is scored With help. Scored on the same rubric."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-caps-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Three words from the mailbag are written small. Only one of them is a special name that needs a capital letter. Which one?",
+      "variantPrompt": "Two mailbag words are written small. Which one is a special name that needs a capital?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "winter",
+          "correct": false
+        },
+        {
+          "label": "juneteenth",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two words written small: the learner picks the holiday name over a season word that stays small. The plain-word 'holiday' misconception is not probed in this form."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-marks-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2b",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Here is a line for the lunch page. Tunde says it to his friend: 'Do you like pizza' Three cards show the line with different stop marks. Which card is written the right way?",
+      "variantPrompt": "Lunch page: Tunde says to his friend, 'Do you like pizza' Which stop mark ends it?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "A question mark ( ? )",
+          "correct": true
+        },
+        {
+          "label": "A period ( . )",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The learner picks the end mark from two mark cards instead of comparing three written lines. It shows matching an asking line to a question mark over a period; the exclamation-point misconception is not probed in this form."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-rc-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.W.1.reasons-closure",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "The pen pals asked about the best lunch. Lena wrote: 'I think soup is the best lunch. Soup warms you up.' She needs one more reason. Which sentence gives Lena a second, different reason that tells why?",
+      "variantPrompt": "Lena thinks soup is the best lunch because it warms you up. Which card is a second, different reason?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Makes you warm",
+          "correct": false
+        },
+        {
+          "label": "You dip bread",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two cards read aloud; the distractor is the first reason in new words. The plain-fact misconception is not probed in this form. Recognition only; not evidence of composing reasons."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-topic-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.5.topic-focus",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Show what you know, editor. The last story is called 'How We Made Our Newspaper.' Check every part. Give each part a tag: KEEP if it is about how we made our newspaper, or TAKE OUT if it wandered off the topic.",
+      "variantPrompt": "The story is about how we made our newspaper. Which part should be taken out?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "The printing part",
+          "correct": false
+        },
+        {
+          "label": "The counting part",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A single keyed choice between two parts read aloud. It does not cover tagging all five parts, which the rubric scores, so it is weaker evidence than the full task."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-rc-guided-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.W.1.reasons-closure",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Amara's letter now says: 'I think calendar helper is the best class job. You get to put the new number on the calendar. You get to tell the class what day it is.' It stops right after the last reason. Here is one hint: an ending sentence says what she thinks one more time and adds nothing new. Which card lands the ending?",
+      "variantPrompt": "Amara's letter gives her opinion and two reasons, then stops. Which card lands the ending?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "My favorite job",
+          "correct": true
+        },
+        {
+          "label": "Weather card too",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two cards read aloud: an ending sentence and one more reason. The learner recognizes the sentence that closes the letter; the new-subject misconception is not probed. Recognition only; not evidence of composing an ending."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-caps-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "The lunch page needs one more line. Three cards say the same words, but their capital letters are different. Which card is written the right way?",
+      "variantPrompt": "Two cards for the lunch page differ only in their capital letters. Which card is written the right way?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Hana and omar",
+          "correct": false
+        },
+        {
+          "label": "Hana and Omar",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two short cards that differ in one capital; the distractor is the first-only misconception. It shows the learner sees that a person's name needs a capital. The every-word misconception and the month from the full item are not probed in this form."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-marks-inst-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2b",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Every sentence in Our Class News needs a stop mark at the end. A stop mark tells readers that the sentence is done and how to say it. There are three stop marks, and you already know their names. A period ends a telling sentence. A question mark ends an asking sentence. An exclamation point ends a sentence said with a big feeling, like a cheer or a surprise. Watch me choose the marks for the pet page. First line: 'Our hamster sleeps all day' I ask myself: am I telling, asking, or showing a big feeling? I am telling a fact in a calm voice, so I put a period. Second line: 'Where does he hide his seeds' I want to find something out, and my voice goes up at the end. That is asking, so I put a question mark. Third line: 'Hooray, he learned a new trick' I say that one like a cheer. That is a big feeling, so I put an exclamation point. Now the pet page reads: 'Our hamster sleeps all day. Where does he hide his seeds? Hooray, he learned a new trick!' Telling: period. Asking: question mark. Big feeling: exclamation point.",
+      "variantPrompt": "Period for telling. Question mark for asking. Exclamation point for a big feeling.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Worked example: telling, asking and big-feeling sentences and their stop marks. No response is scored."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Hana wrote for the What We Think column: 'I think the slide is the best thing on the playground.' Which sentence gives a reason for Hana's opinion?",
+      "variantPrompt": "Hana thinks the slide is the best thing on the playground. Which card gives a reason?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Next to swings",
+          "correct": false
+        },
+        {
+          "label": "Fast and fun",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two cards read aloud: the learner tells a reason from a plain fact about the slide. The restated-opinion misconception is not probed in this form. Recognition only; not evidence of composing."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-caps-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's fix a line from Mei's letter together: 'We had a picnic by the lake on memorial day.' One special name in this line still needs its capital letters. Here is one hint: look for the name of a holiday. Which words need capitals?",
+      "variantPrompt": "'We had a picnic by the lake on memorial day.' Hint: find the holiday. Which words need capitals?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "lake",
+          "correct": false
+        },
+        {
+          "label": "memorial day",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "With the holiday hint, the learner picks the holiday name over a plain place word from the line. One choice between two cards; it does not show writing the capitals."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-topic-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.5.topic-focus",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Omar is fixing his story, 'The Big Puddle.' It says: 'It rained all night. There was a big puddle by the door. I got a new backpack. We jumped over the puddle.' Omar and his reading buddy found the sentence that wandered off: 'I got a new backpack.' Omar wants to change it so it IS about the puddle. Which sentence should he put in its place?",
+      "variantPrompt": "Omar's story is about a big puddle. Which part should replace 'I got a new backpack'?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Splashed our boots",
+          "correct": true
+        },
+        {
+          "label": "Backpack is green",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Picking one of two replacement cards shows the learner can choose a part about the topic over one that keeps the wandering idea. Recognition only; not evidence of writing the new part."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-caps-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Kofi wrote a line to his pen pal. Three cards say the same words, but their capital letters are different. Which card is written the right way?",
+      "variantPrompt": "Two cards from Kofi's line differ only in capital letters. Which card is written the right way?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "at Lake erie",
+          "correct": false
+        },
+        {
+          "label": "at Lake Erie",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two short cards that differ in one capital: shows the learner capitalizes every word of a two-word place name. The holiday name and the all-small misconception from the full item are not probed in this form."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-caps-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2a",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's fix one together for the sports page. The line says: 'Our class ran a race on wednesday.' One word in this line is a special name that still needs its capital letter. Here is one hint: look for the name of a day of the week. Which word needs a capital?",
+      "variantPrompt": "'Our class ran a race on wednesday.' Hint: find the day. Which word needs a capital?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "class",
+          "correct": false
+        },
+        {
+          "label": "wednesday",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "With the day hint, the learner picks the day name that needs a capital over a plain word from the same line. One choice between two words; it does not show writing the capital."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-marks-summ-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2b",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Show what you know, reporter. Think about a rainy day. Make three sentences of your own about a rainy day: one that tells, one that asks, and one that shows a big feeling. Write them on your page, or say them to a grown-up who writes your words. Then put the stop mark at the end of each sentence yourself.",
+      "variantPrompt": "Rainy day: build three sentences from cards that tell, ask and show a big feeling. Add each stop mark.",
+      "type": "draw",
+      "choices": [],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "cued_formulation",
+        "note": "Composition by selection: the learner builds a telling, an asking and a big-feeling sentence from single word cards or their own AAC system and picks each stop-mark card. It shows sentence building and the learner's own stop-mark choices, not handwriting or spelling. The word cards are a partial cue, so this is not unprompted generation. Scored on the same rubric."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-guided-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's write one together for the What We Think column. Zara's topic is class snacks. She wrote: 'I think apple slices are the best class snack.' Now she needs a reason. Here is one hint: a reason answers the question 'Why do you think that?' Which card is a reason for Zara's opinion?",
+      "variantPrompt": "Zara thinks apple slices are the best class snack. Which card tells why she thinks so?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "The best snack",
+          "correct": false
+        },
+        {
+          "label": "Sweet and crunchy",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Two short cards read aloud: the learner tells a reason from the opinion said again. Recognition only; not evidence of composing an opinion piece."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-rc-reteach-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.2.W.1.reasons-closure",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Let's build a letter like a sandwich. The top slice of bread is what you think: 'I think pancakes are the best breakfast.' The fillings are your reasons, and a good sandwich has at least two: 'They are soft and warm.' 'You can put fruit on top.' The bottom slice is the ending. Without a bottom slice, the fillings fall out! The ending holds it all together: 'That is why pancakes are my favorite breakfast.' Check each filling by asking, 'Does it tell WHY?' 'Pancakes are round' is true, but it does not tell why they are the best, so I leave it out. Check the bottom slice by asking, 'Does it say what I think one more time?' Now you try one piece. The top slice says: 'I think the swings are the best part of the playground.' Show me or tell me one filling: one reason that tells why someone might think that.",
+      "variantPrompt": "Your turn: the top slice says the swings are the best. Which card is a filling that tells why?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "Hang on chains",
+          "correct": false
+        },
+        {
+          "label": "Fly up high",
+          "correct": true
+        }
+      ],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Reteach of an opinion, two reasons and an ending as a sandwich, then one try: the learner picks the card that tells why the swings are the best over a true fact about swings that does not. The try is noted, not scored; picking a reason an adult wrote is not evidence of giving a reason of one's own."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-2-fall-2026",
+      "activityId": "w2-probe-opin-form-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "One more warm-up. Ravi wrote: 'I am writing about fruit. I think grapes are the best fruit because they are sweet.' Which sentence would make a closing for Ravi's piece?",
+      "variantPrompt": "Ravi thinks grapes are the best fruit because they are sweet. Which card closes his piece?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "I pick grapes.",
+          "correct": true
+        },
+        {
+          "label": "Vines grow grapes.",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Readiness probe for the grade-1 opinion skill: two cards read aloud, a closing and a new fact about the topic. Recognition only; the new-topic misconception is not probed, and this is not evidence of composing."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-marks-summ-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2b",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Show what you know. Four lines are ready for the front page of Our Class News, but their stop marks are missing. Listen to how each line is said. Give each line the stop mark it needs.",
+      "variantPrompt": "Front-page line: 'Wow, everyone loves it' Listen to how it is said. Which stop mark ends it?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "An exclamation point ( ! )",
+          "correct": true
+        },
+        {
+          "label": "A period ( . )",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "A single keyed choice between two stop marks for one line. It does not cover the four lines the rubric scores, so it is weaker evidence than the full sort."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-opin-trans-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.1",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "New place: the school library has a suggestion box. The librarian wants to know which kind of book the library should get more of: books about animals or books about space. There is no right or wrong answer. Make a suggestion card with all four parts: name the topic, say what you think, give a reason why, and add a closing. Write it, type it, or say it to a grown-up who writes down your exact words.",
+      "variantPrompt": "Library suggestion box: more animal books or space books? Build your card with strips and cards: opinion, reason, closing.",
+      "type": "draw",
+      "choices": [],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "cued_formulation",
+        "note": "Composition by selection in a new context (a suggestion to the librarian): built from starter strips and single picture-word cards or the learner's own AAC vocabulary, which the grade-1 opinion evidence statement names as assembling. It shows the opinion, reason and closing the learner chose, not handwriting or spelling. The strips are a partial cue. A reason or closing an adult supplies, or a card an adult chooses, is scored With help. Scored on the same rubric."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-marks-ind-02",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.L.2b",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Four lines are going on the sports page, and none has a stop mark yet. Listen to how each line is said. Sort each line onto the stop mark it needs.",
+      "variantPrompt": "Sports page: 'Did you see the last lap' Which stop mark does this line need?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "A period ( . )",
+          "correct": false
+        },
+        {
+          "label": "A question mark ( ? )",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "One line and two stop-mark cards: shows the learner matches an asking line with no question word at the start to a question mark. It does not cover sorting all four lines or the exclamation point."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "writing-1-fall-2026",
+      "activityId": "w1-topic-form-01",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-writing.1.W.5.topic-focus",
+      "batch": "cc-nv-k12-7-writing-2026-12-07",
+      "standardPrompt": "Rosa wrote a story called 'The Lost Mitten' for Our Class News: 'I lost my red mitten at recess. I looked under the bench. Whales live in the sea. A friend found it by the gate.' Which part wandered off the topic?",
+      "variantPrompt": "Rosa's story is about her lost mitten. Which part wandered off the topic?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "The friend part",
+          "correct": false
+        },
+        {
+          "label": "The whale part",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "The learner picks the wandering part over a part that brings in a new person and place. The bench misconception is not probed in this form."
+      },
+      "writer": "claude-code-nv-writer-writing-20261207",
+      "reviewer": "claude-code-nv-review-writing-20261207",
+      "verdict": "",
+      "reason": ""
+    }
+  ]
+}
