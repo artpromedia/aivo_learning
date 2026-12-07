@@ -5301,6 +5301,20 @@
         "notifyingAdult": "大人に知らせています...",
         "adultNotified": "様子を見に来てもらうよう、大人に知らせました。",
         "adultNotifiedNames": "様子を見に来てもらうよう、{names} に知らせました。"
+      },
+      "wordPrediction": {
+        "label": "ことばの候補"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "メモの入力方法",
+        "drawTab": "描く",
+        "keyboardTab": "入力する",
+        "aacTab": "AAC ボード",
+        "keyboardLabel": "取り組んだ内容を書く",
+        "keyboardPlaceholder": "提出する内容を入力してください...",
+        "submit": "提出する",
+        "turnedIn": "提出が送信されました。",
+        "drawingFallback": "メモの図"
       }
     },
     "scratchPad": {

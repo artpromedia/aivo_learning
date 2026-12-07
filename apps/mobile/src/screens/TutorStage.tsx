@@ -1741,7 +1741,23 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const scratchSheet =
     stageEnabled && inLesson && session.sessionId ? <StageScratchpadNative key={JSON.stringify([currentUser?.userId, currentUser?.tenantId, learnerId, session.sessionId, session.step?.id])} open={scratchOpen} onClose={() => setScratchOpen(false)} preferences={stagePreferences} returnFocus={stageHelpRef} /> : scratchOpen && inLesson && session.sessionId ? (
       <HomeworkScratchpadSheet
+        learnerId={learnerId}
         assignmentId={session.sessionId}
+        contextText={session.step?.prompt ?? null}
+        onTurnIn={(payload) => {
+          setScratchOpen(false);
+          if (session.step?.kind === "speak" || session.step?.kind === "intake" || session.step?.kind === "ink") {
+            void session.answer(
+              {
+                text: payload.text,
+                ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+              },
+              payload.inputMode,
+            );
+          } else {
+            session.openChat(true);
+          }
+        }}
         onClose={() => setScratchOpen(false)}
         hitTarget={shellPresentation.vars.hitTarget}
       />
@@ -1843,7 +1859,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         checkWhenUnresponsive={effectiveCheckWhenUnresponsive}
         onYes={() => {
           setIdleCheckInOpen(false);
-          session.engagement.meaningfulInteraction("idle_check_in_yes");
+          session.engagement.meaningfulInteraction("navigation");
         }}
         onBreak={() => {
           setIdleCheckInOpen(false);

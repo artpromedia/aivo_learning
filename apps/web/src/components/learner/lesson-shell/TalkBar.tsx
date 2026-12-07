@@ -7,6 +7,8 @@ import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { useSpeechRecognition } from "@/lib/useSpeech";
 import { FOCUS_RING, ringStyle } from "./identity";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
+import { WordPredictionBar } from "@/components/learner/access/WordPredictionBar";
 
 export interface TalkBarProps {
   tutor: TutorShellIdentity;
@@ -17,13 +19,16 @@ export interface TalkBarProps {
   captureEnabled?: boolean;
   answerVerdictKey?: string | null;
   interpretationRetryKey?: string | null;
+  /** Optional current step prompt for context-aware word prediction (AT7 / AG5). */
+  contextText?: string | null;
   onAnswerText: (text: string) => void;
   onChatText: (text: string) => void;
 }
 
 /**
- * The always-present voice-first talk bar. Mic dictates into the input;
- * send routes to the step answer (speak steps) or opens the chat drawer.
+ * The voice-first talk bar with typed fallback and word prediction (AT7 / AG5).
+ * Mic dictates into the input when capture is eligible; send routes to the step
+ * answer (speak steps) or opens the chat drawer.
  */
 export function TalkBar({
   tutor,
@@ -33,6 +38,7 @@ export function TalkBar({
   captureEnabled,
   answerVerdictKey,
   interpretationRetryKey,
+  contextText,
   onAnswerText,
   onChatText,
 }: TalkBarProps) {
@@ -75,7 +81,7 @@ export function TalkBar({
     previousVerdictKeyRef.current = answerVerdictKey;
   }, [answerVerdictKey, interpretationRetryKey, isSpeakStep, turnId]);
 
-  const send = () => {
+  const send = React.useCallback(() => {
     if (listening || captureState === "requesting_permission" || captureState === "finishing") return;
     const value = text.trim();
     if (!value) return;
@@ -87,10 +93,25 @@ export function TalkBar({
       onChatText(value);
     }
     setText("");
-  };
+  }, [captureState, isSpeakStep, listening, onAnswerText, onChatText, text]);
+
+  const sendTarget = useLearnerAccessTarget("talkbar-send", t("send"), send, text.trim().length > 0);
 
   return (
-    <div className="sticky bottom-3 z-30 mt-5">
+    <div className="sticky bottom-3 z-30 mt-5" data-testid="lesson-talk-bar">
+      {text.trim().length > 0 && (
+        <div className="mx-auto mb-2 max-w-[760px]">
+          <WordPredictionBar
+            value={text}
+            onChange={(next) => {
+              setText(next);
+              inputRef.current?.focus();
+            }}
+            contextText={contextText}
+            idPrefix="talkbar-wp"
+          />
+        </div>
+      )}
       <div className="mx-auto flex max-w-[760px] items-center gap-2 rounded-pill border border-subtle bg-white py-1.5 pl-2 pr-1.5 shadow-card">
         {supported && eligible && (
           <button
@@ -123,10 +144,16 @@ export function TalkBar({
           className="h-[42px] min-w-0 flex-1 border-none bg-transparent font-rounded text-base text-ink outline-none placeholder:text-muted-faint"
         />
         <button
+          ref={sendTarget.ref}
           type="button"
           onClick={send}
           aria-label={t("send")}
-          className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-gradient-primary text-white", FOCUS_RING)}
+          data-aac-highlighted={sendTarget.isHighlighted ? "true" : undefined}
+          className={cn(
+            "grid size-11 shrink-0 place-items-center rounded-full bg-gradient-primary text-white",
+            FOCUS_RING,
+            sendTarget.isHighlighted && "ring-[3px] ring-primary ring-offset-2",
+          )}
           style={ringStyle(tutor.color)}
         >
           <Send className="size-[18px]" aria-hidden />

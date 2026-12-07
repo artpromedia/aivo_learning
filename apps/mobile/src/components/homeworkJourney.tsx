@@ -35,10 +35,12 @@ import Svg, { Path } from "react-native-svg";
 import type { HomeworkHintStepSpec, HomeworkItemState } from "@aivo/lesson-shell/client";
 import type { HomeworkChatMessage } from "@/lib/contracts/types";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
-import { ScanControlBar } from "@mobile/components/SwitchScan";
+import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { formatMessage } from "@mobile/i18n-format";
 import type { HomeworkChatFailure, HomeworkHelperNextStep } from "@mobile/lib/homeworkHelper";
+import { StudioSymbolField } from "../../../../packages/studio-slices/src/native/StudioSymbolField";
+import { applyWordPrediction, predictWords } from "@/lib/a11y/wordPrediction";
 
 /* ------------------------------------------------------------------ */
 /* Copy helper — web useHomeworkCopy parity                            */
@@ -587,11 +589,19 @@ export async function purgeMobileHomeworkScratchpads(learnerId?: string | null):
   }
 }
 
+export interface MobileScratchpadTurnInPayload {
+  text: string;
+  inputMode: "type" | "switch" | "aac";
+  aacSymbols?: Array<{ id: string; label: string }>;
+}
+
 export function HomeworkScratchpadSheet({
   learnerId,
   assignmentId,
   assignmentVersion = 1,
   questionNumber = 1,
+  contextText,
+  onTurnIn,
   onClose,
   hitTarget,
 }: {
@@ -599,13 +609,21 @@ export function HomeworkScratchpadSheet({
   assignmentId: string;
   assignmentVersion?: number;
   questionNumber?: number;
+  contextText?: string | null;
+  onTurnIn?: (payload: MobileScratchpadTurnInPayload) => void;
   onClose: () => void;
   hitTarget: number;
 }) {
   const { t, msg } = useHomeworkMsg("homeworkHelper.scratch");
+  const tLesson = useTranslations("learner.lesson");
   const [strokes, setStrokes] = React.useState<Stroke[]>([]);
   const [live, setLive] = React.useState<string | null>(null);
   const [size, setSize] = React.useState({ w: 1, h: 1 });
+  const [mode, setMode] = React.useState<"draw" | "keyboard" | "aac">("draw");
+  const [typedWork, setTypedWork] = React.useState("");
+  const [aacSymbols, setAacSymbols] = React.useState<Array<{ id: string; label: string }>>([]);
+  const [aacText, setAacText] = React.useState("");
+  const [submittedNotice, setSubmittedNotice] = React.useState(false);
   const minH = Math.max(44, hitTarget);
   const fileKey = mobileScratchpadFilename({
     learnerId,
@@ -658,8 +676,28 @@ export function HomeworkScratchpadSheet({
     return `${Math.round(locationX)} ${Math.round(locationY)}`;
   };
 
+  const composedText = mode === "aac" ? aacText.trim() : typedWork.trim();
+  const canTurnIn = Boolean(onTurnIn) && (composedText.length > 0 || strokes.length > 0);
+  const predictions = React.useMemo(
+    () => (mode === "keyboard" ? predictWords(typedWork, { contextText, limit: 5 }) : []),
+    [mode, typedWork, contextText],
+  );
+
+  const submitTurnIn = (viaSwitch = false) => {
+    if (!onTurnIn || !canTurnIn) return;
+    const inputMode: MobileScratchpadTurnInPayload["inputMode"] =
+      mode === "aac" ? "aac" : viaSwitch ? "switch" : "type";
+    onTurnIn({
+      text: composedText || tLesson("scratchpadTurnIn.drawingFallback"),
+      inputMode,
+      ...(aacSymbols.length > 0 ? { aacSymbols } : {}),
+    });
+    setSubmittedNotice(true);
+  };
+
   return (
     <Modal transparent animationType="none" visible onRequestClose={onClose}>
+      <ScanModalScope visible>
       <View style={s.sheetScrim}>
         <View style={s.scratchSheet} testID="homework-scratchpad" accessibilityValue={{ text: fileKey }}>
           <View style={s.scratchHead}>
@@ -668,61 +706,189 @@ export function HomeworkScratchpadSheet({
               <Text style={s.scratchHint}>{t("hint")}</Text>
               <Text style={s.scratchNote} testID="homework-ink-device-only">{t("deviceOnly")}</Text>
             </View>
-            <Pressable
-              onPress={() => {
+            <ScanTarget
+              onActivate={() => {
                 setStrokes([]);
                 persist([]);
               }}
-              accessibilityRole="button"
-              style={[s.scratchClear, { minHeight: minH }]}
+              label={msg("clear", "Start fresh")}
             >
-              <Text style={s.scratchClearText}>{msg("clear", "Start fresh")}</Text>
-            </Pressable>
+              <Pressable
+                onPress={() => {
+                  setStrokes([]);
+                  persist([]);
+                }}
+                accessibilityRole="button"
+                style={[s.scratchClear, { minHeight: minH }]}
+              >
+                <Text style={s.scratchClearText}>{msg("clear", "Start fresh")}</Text>
+              </Pressable>
+            </ScanTarget>
           </View>
-          <View
-            style={s.scratchCanvas}
-            onLayout={(e: LayoutChangeEvent) =>
-              setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })
-            }
-            onStartShouldSetResponder={() => true}
-            onMoveShouldSetResponder={() => true}
-            onResponderGrant={(e) => setLive(`M ${point(e)}`)}
-            onResponderMove={(e) => setLive((d) => (d ? `${d} L ${point(e)}` : d))}
-            onResponderRelease={() => {
-              setLive((d) => {
-                if (d && d.includes("L")) {
-                  setStrokes((prev) => {
-                    const next = [...prev, { d }];
-                    persist(next);
-                    return next;
-                  });
-                }
-                return null;
-              });
-            }}
-            accessibilityLabel={t("title")}
-          >
-            <Svg width={size.w} height={size.h}>
-              {strokes.map((st, i) => (
-                <Path key={i} d={st.d} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              ))}
-              {live ? (
-                <Path d={live} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+            {(
+              [
+                ["draw", tLesson("scratchpadTurnIn.drawTab")],
+                ["keyboard", tLesson("scratchpadTurnIn.keyboardTab")],
+                ["aac", tLesson("scratchpadTurnIn.aacTab")],
+              ] as const
+            ).map(([tabId, label]) => (
+              <ScanTarget key={tabId} onActivate={() => setMode(tabId)} label={label}>
+                <Pressable
+                  onPress={() => setMode(tabId)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: mode === tabId }}
+                  testID={`scratchpad-mode-${tabId}`}
+                  style={[
+                    s.scratchClear,
+                    { minHeight: minH },
+                    mode === tabId && { borderColor: C.primary, backgroundColor: C.primaryWash },
+                  ]}
+                >
+                  <Text style={s.scratchClearText}>{label}</Text>
+                </Pressable>
+              </ScanTarget>
+            ))}
+          </View>
+
+          {mode === "draw" ? (
+            <View
+              style={s.scratchCanvas}
+              onLayout={(e: LayoutChangeEvent) =>
+                setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })
+              }
+              onStartShouldSetResponder={() => true}
+              onMoveShouldSetResponder={() => true}
+              onResponderGrant={(e) => setLive(`M ${point(e)}`)}
+              onResponderMove={(e) => setLive((d) => (d ? `${d} L ${point(e)}` : d))}
+              onResponderRelease={() => {
+                setLive((d) => {
+                  if (d && d.includes("L")) {
+                    setStrokes((prev) => {
+                      const next = [...prev, { d }];
+                      persist(next);
+                      return next;
+                    });
+                  }
+                  return null;
+                });
+              }}
+              accessibilityLabel={t("title")}
+            >
+              <Svg width={size.w} height={size.h}>
+                {strokes.map((st, i) => (
+                  <Path key={i} d={st.d} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                ))}
+                {live ? (
+                  <Path d={live} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                ) : null}
+              </Svg>
+            </View>
+          ) : mode === "keyboard" ? (
+            <View style={{ gap: 10, marginVertical: 8 }} testID="scratchpad-keyboard-panel">
+              <TextInput
+                multiline
+                value={typedWork}
+                onChangeText={(next) => {
+                  setTypedWork(next);
+                  setSubmittedNotice(false);
+                }}
+                placeholder={tLesson("scratchpadTurnIn.keyboardPlaceholder")}
+                accessibilityLabel={tLesson("scratchpadTurnIn.keyboardLabel")}
+                testID="scratchpad-keyboard-input"
+                style={{
+                  minHeight: 110,
+                  borderWidth: 1,
+                  borderColor: C.border,
+                  borderRadius: RADIUS.md,
+                  padding: 12,
+                  color: C.ink,
+                  backgroundColor: "#fff",
+                  textAlignVertical: "top",
+                }}
+              />
+              {predictions.length > 0 ? (
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }} testID="mobile-word-prediction-bar">
+                  {predictions.map((word) => (
+                    <ScanTarget
+                      key={word}
+                      onActivate={() => setTypedWork((prev) => applyWordPrediction(prev, word))}
+                      label={word}
+                    >
+                      <Pressable
+                        onPress={() => setTypedWork((prev) => applyWordPrediction(prev, word))}
+                        accessibilityRole="button"
+                        testID={`mobile-word-prediction-${word.toLowerCase()}`}
+                        style={[s.scratchClear, { minHeight: 44 }]}
+                      >
+                        <Text style={s.scratchClearText}>{word}</Text>
+                      </Pressable>
+                    </ScanTarget>
+                  ))}
+                </View>
               ) : null}
-            </Svg>
-          </View>
+            </View>
+          ) : (
+            <ScrollView style={{ maxHeight: 260, marginVertical: 8 }} testID="scratchpad-aac-panel">
+              <StudioSymbolField
+                label={tLesson("scratchpadTurnIn.aacTab")}
+                value={aacText}
+                selected={aacSymbols}
+                options={[]}
+                allowTyping={false}
+                onChange={(nextText, nextSymbols) => {
+                  setAacText(nextText);
+                  setAacSymbols(nextSymbols);
+                  setSubmittedNotice(false);
+                }}
+              />
+            </ScrollView>
+          )}
+
+          {submittedNotice ? (
+            <Text style={s.scratchNote} testID="scratchpad-turn-in-status" accessibilityLiveRegion="polite">
+              {tLesson("scratchpadTurnIn.turnedIn")}
+            </Text>
+          ) : null}
+
           <Text style={s.scratchNote}>{t("note")}</Text>
-          <Pressable
-            onPress={onClose}
-            accessibilityRole="button"
-            testID="homework-scratchpad-done"
-            style={[s.scratchDone, { minHeight: Math.max(48, hitTarget) }]}
-          >
-            <Text style={s.scratchDoneText}>{t("done")}</Text>
-          </Pressable>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+            {onTurnIn ? (
+              <ScanTarget
+                onActivate={() => submitTurnIn(true)}
+                label={tLesson("scratchpadTurnIn.submit")}
+                enabled={canTurnIn}
+              >
+                <Pressable
+                  onPress={() => submitTurnIn(false)}
+                  disabled={!canTurnIn}
+                  accessibilityRole="button"
+                  testID="scratchpad-turn-in-button"
+                  style={[
+                    s.scratchDone,
+                    { minHeight: Math.max(48, hitTarget), opacity: canTurnIn ? 1 : 0.5 },
+                  ]}
+                >
+                  <Text style={s.scratchDoneText}>{tLesson("scratchpadTurnIn.submit")}</Text>
+                </Pressable>
+              </ScanTarget>
+            ) : null}
+            <ScanTarget onActivate={onClose} label={t("done")}>
+              <Pressable
+                onPress={onClose}
+                accessibilityRole="button"
+                testID="homework-scratchpad-done"
+                style={[s.scratchDone, { minHeight: Math.max(48, hitTarget) }]}
+              >
+                <Text style={s.scratchDoneText}>{t("done")}</Text>
+              </Pressable>
+            </ScanTarget>
+          </View>
           <ScanControlBar inline />
         </View>
       </View>
+      </ScanModalScope>
     </Modal>
   );
 }

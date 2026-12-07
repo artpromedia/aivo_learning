@@ -3,8 +3,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check, RotateCcw } from "lucide-react";
-import { useAACTarget } from "@aivo/aac-bridge";
 import type { AnswerReveal, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 import { cn } from "@/lib/cn";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import {
@@ -155,13 +155,13 @@ export function ChoiceGrid({
     }, dwellMs);
   }, [confirmBeforeSubmit, pendingChoice, disabled, dwellMs, clearDwell, commitPick]);
 
-  const confirmTarget = useAACTarget(
+  const confirmTarget = useLearnerAccessTarget(
     `lesson-choice-confirm-${step.id}`,
     t("confirmSubmit.confirmAction"),
     confirmPending,
     confirmBeforeSubmit && pendingChoice !== null && !disabled,
   );
-  const cancelTarget = useAACTarget(
+  const cancelTarget = useLearnerAccessTarget(
     `lesson-choice-cancel-${step.id}`,
     t("confirmSubmit.changeChoice"),
     cancelPending,
@@ -245,7 +245,7 @@ export function ChoiceGrid({
       onActivate,
       children,
     }: ChoiceShellOptionDecoratorProps) {
-      const aac = useAACTarget(
+      const aac = useLearnerAccessTarget(
         `lesson-choice-${stepId}-${option.id}`,
         option.label,
         onActivate,

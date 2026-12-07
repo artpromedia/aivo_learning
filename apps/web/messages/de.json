@@ -5301,6 +5301,20 @@
         "notifyingAdult": "Deine Bezugsperson wird benachrichtigt...",
         "adultNotified": "Wir haben deiner Bezugsperson Bescheid gegeben, damit jemand nach dir schaut.",
         "adultNotifiedNames": "Wir haben {names} Bescheid gegeben, damit jemand nach dir schaut."
+      },
+      "wordPrediction": {
+        "label": "Wortvorschläge"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "Eingabemodus für das Notizfeld",
+        "drawTab": "Zeichnen",
+        "keyboardTab": "Tippen",
+        "aacTab": "AAC-Tafel",
+        "keyboardLabel": "Schreibe deine Arbeit",
+        "keyboardPlaceholder": "Tippe deine Arbeit zum Abgeben...",
+        "submit": "Arbeit abgeben",
+        "turnedIn": "Deine Arbeit wurde gesendet.",
+        "drawingFallback": "Zeichnung aus dem Notizfeld"
       }
     },
     "scratchPad": {

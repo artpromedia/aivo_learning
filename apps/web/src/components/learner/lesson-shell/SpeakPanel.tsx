@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { useSpeechRecognition } from "@/lib/useSpeech";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import { FOCUS_RING, ringStyle, tutorInk } from "./identity";
+import { WordPredictionBar } from "@/components/learner/access/WordPredictionBar";
 
 export interface SpeakPanelProps {
   step: ClientStep;
@@ -510,6 +511,20 @@ export function SpeakPanel({
           <Send className="size-[18px]" aria-hidden />
         </button>
       </form>
+      {!awaitingNext && typed.trim().length > 0 && (
+        <WordPredictionBar
+          value={typed}
+          onChange={(next) => {
+            setTyped(next);
+            setDictated(false);
+            typeInputRef.current?.focus();
+          }}
+          contextText={[step.prompt, step.micSeed].filter(Boolean).join(" ")}
+          disabled={awaitingNext}
+          idPrefix={`speak-wp-${step.id}`}
+          className="w-full"
+        />
+      )}
 
       {/* True of this panel: there is no timer anywhere in it, and no attempt
           is ever counted. Only shown where the learner is actually trying. */}

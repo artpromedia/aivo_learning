@@ -29,7 +29,6 @@ import { LiteracyLanguageLessonNote } from "@/components/i18n/LiteracyLanguageNo
 import { readsAnotherLanguage, showsLiteracyLanguageInLesson } from "@/lib/literacy/literacy-language";
 import { X } from "lucide-react";
 import { StudioLearnerAccess } from "../studio/StudioLearnerAccess";
-import { useAACTarget } from "@aivo/aac-bridge";
 import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
@@ -100,7 +99,12 @@ import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { StageScratchpad } from "../stage/DeferredScratchpad";
 import { SupportTray } from "./SupportTray";
 import { IdleCheckInPrompt } from "./IdleCheckInPrompt";
+import { TalkBar } from "./TalkBar";
 import { RepresentationControls } from "./RepresentationControls";
+import {
+  LearnerAccessInputProvider,
+  useLearnerAccessTarget,
+} from "@/components/learner/access/LearnerAccessInputProvider";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
 import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
 import { TutorPromptBubble } from "./TutorPromptBubble";
@@ -163,13 +167,38 @@ const MODALITY_NAME_KEYS = {
  * wrappers are `display: contents`, so the DOM gains the hooks without any
  * layout change; the ids are invisible semantic anchors, never copy.
  */
-function ShellStateRoot({ uiState, children, access }: { uiState: LessonShellUiState; children: React.ReactNode; access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children"> }) {
+function ShellStateRoot({
+  uiState,
+  children,
+  access,
+  inputMethod,
+  dwellMs,
+}: {
+  uiState: LessonShellUiState;
+  children: React.ReactNode;
+  access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children">;
+  inputMethod?: import("@aivo/aac-bridge").AACInputMethod;
+  dwellMs?: number;
+}) {
+  const pointerOrSwitch =
+    inputMethod === "eye_gaze" ||
+    inputMethod === "head_pointer" ||
+    inputMethod === "switch_1" ||
+    inputMethod === "switch_2";
   return (
     <div data-testid={LESSON_IDS.root} data-state={uiState} className="contents">
       {/* The surface's single write-only live region (doc 06). */}
       <div id="lesson-live" data-testid={LESSON_IDS.live} role="status" aria-live="polite" className="sr-only" />
       <div data-testid={`lesson-root-${uiState}`} className="contents">
-        <StudioLearnerAccess {...access}>{children}</StudioLearnerAccess>
+        <LearnerAccessInputProvider
+          learnerId={access.learnerId}
+          inputMethodOverride={pointerOrSwitch ? inputMethod : undefined}
+          dwellMsOverride={dwellMs}
+          scanDelayMsOverride={access.delay}
+          enabledOverride={pointerOrSwitch ? true : undefined}
+        >
+          <StudioLearnerAccess {...access}>{children}</StudioLearnerAccess>
+        </LearnerAccessInputProvider>
       </div>
     </div>
   );
@@ -1798,8 +1827,22 @@ export function LessonShellClient({
               />
   ) : null;
 
+  const lessonInputMethod: import("@aivo/aac-bridge").AACInputMethod | undefined =
+    aacMethod === "eye_gaze" || aacMethod === "head_pointer"
+      ? aacMethod
+      : aacScanEnabled
+        ? aacMethod === "switch_2"
+          ? "switch_2"
+          : "switch_1"
+        : undefined;
+
   return (
-    <ShellStateRoot uiState={uiState} access={access}>
+    <ShellStateRoot
+      uiState={uiState}
+      access={access}
+      inputMethod={lessonInputMethod}
+      dwellMs={effectiveDwellMs > 0 ? effectiveDwellMs : accessSupport.dwellMs}
+    >
     <div
       data-learner-lesson-shell=""
       data-stage-interest={effectiveTeachingInterest ?? "plain"}
@@ -2034,7 +2077,36 @@ export function LessonShellClient({
         <ScratchpadOverlay
           sessionId={view.sessionId}
           reducedMotion={reducedMotion}
+          contextText={promptText || null}
+          onTurnIn={(payload) => {
+            setScratchOpen(false);
+            if (step.kind === "speak" || step.kind === "intake" || step.kind === "ink") {
+              void view.answer(
+                {
+                  text: payload.text,
+                  ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                },
+                payload.inputMode,
+              );
+            } else {
+              openChatWith(payload.text);
+            }
+          }}
           onClose={() => setScratchOpen(false)}
+        />
+      )}
+
+      {/* AT7 / AG5: wire the voice-first TalkBar when the learner chooses voice response. */}
+      {view.responseMethod === "voice" && !view.onBreak && !view.chatOpen && (
+        <TalkBar
+          tutor={tutor}
+          isSpeakStep={step.kind === "speak"}
+          sessionId={view.sessionId}
+          turnId={step.id}
+          captureEnabled={realSpeechCapture}
+          contextText={promptText || null}
+          onAnswerText={(text) => void view.answer({ text }, "type")}
+          onChatText={(text) => openChatWith(text)}
         />
       )}
 
@@ -2075,7 +2147,7 @@ export function LessonShellClient({
         checkWhenUnresponsive={effectiveCheckWhenUnresponsive}
         onYes={() => {
           setIdleCheckInOpen(false);
-          view.engagement.meaningfulInteraction("idle_check_in_yes");
+          view.engagement.meaningfulInteraction("navigation");
         }}
         onBreak={() => {
           setIdleCheckInOpen(false);
@@ -2157,7 +2229,7 @@ function ShellNextButton({
   tutorColor: string;
   onNext: () => void;
 }) {
-  const aac = useAACTarget("lesson-next", label, onNext);
+  const aac = useLearnerAccessTarget("lesson-next", label, onNext);
   return (
     <button
       ref={aac.ref}

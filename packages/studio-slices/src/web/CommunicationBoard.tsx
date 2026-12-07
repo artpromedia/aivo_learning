@@ -31,7 +31,7 @@ export function CommunicationBoard({ fringe, sequence, onChange }: {
     () => studioCommunicationSymbols(saved, fringe, locale) as CommunicationBoardSymbol[],
     [saved, fringe, locale],
   );
-  return <div role="group" aria-label="Communication symbols" className="aivo-communication-board">
+  return <div role="group" aria-label="Communication symbols" lang={locale} data-aac-board-locale={locale} className="aivo-communication-board">
     <output aria-label="Symbol sequence" aria-live="polite">{sequence.map(item => item.label).join(' ')}</output>
     <div className="aivo-communication-tiles">
       {symbols.map((symbol) => {

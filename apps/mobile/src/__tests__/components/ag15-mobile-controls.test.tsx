@@ -28,7 +28,7 @@ import {
 import type { ClientLesson, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 
 const tutor: TutorShellIdentity = {
-  slug: "math",
+  slug: "homework",
   name: "Astra",
   emoji: "🚀",
   subject: "Math",

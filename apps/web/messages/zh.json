@@ -5301,6 +5301,20 @@
         "notifyingAdult": "正在通知你的大人……",
         "adultNotified": "我们已经通知你的大人来查看你的情况。",
         "adultNotifiedNames": "我们已经通知 {names} 来查看你的情况。"
+      },
+      "wordPrediction": {
+        "label": "词语建议"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "草稿本输入方式",
+        "drawTab": "手绘",
+        "keyboardTab": "打字",
+        "aacTab": "AAC 面板",
+        "keyboardLabel": "写下你的作答",
+        "keyboardPlaceholder": "输入要提交的内容……",
+        "submit": "提交作答",
+        "turnedIn": "你的作答已发送。",
+        "drawingFallback": "草稿本绘图"
       }
     },
     "scratchPad": {

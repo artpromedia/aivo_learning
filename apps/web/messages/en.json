@@ -9397,6 +9397,20 @@
         "notifyingAdult": "Letting your adult know...",
         "adultNotified": "We let your adult know so they can check on you.",
         "adultNotifiedNames": "We let {names} know so they can check on you."
+      },
+      "wordPrediction": {
+        "label": "Word suggestions"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "Scratchpad input mode",
+        "drawTab": "Draw",
+        "keyboardTab": "Type",
+        "aacTab": "AAC board",
+        "keyboardLabel": "Write your work",
+        "keyboardPlaceholder": "Type your work to turn in...",
+        "submit": "Turn in work",
+        "turnedIn": "Your work was sent.",
+        "drawingFallback": "Scratchpad drawing"
       }
     },
     "scratchPad": {

@@ -30,6 +30,7 @@ import { CalmAudio } from "./tools/CalmAudio";
 import { LowStim } from "./tools/LowStim";
 import { AacNeedBoard } from "./tools/AacNeedBoard";
 import { GetMyAdult } from "./tools/GetMyAdult";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 
 /**
  * The Calm Space regulation hub (design handoff D5, board 3b).
@@ -232,20 +233,14 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
         {active === null ? (
           <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 sm:grid-cols-3" role="group" aria-label={t("hub.toolsAria")}>
             {tools.map((entry) => (
-              <button
+              <CalmToolCard
                 key={entry.id}
-                type="button"
-                data-tool={entry.id}
-                aria-pressed={entry.id === "low_stim" ? lowStim : undefined}
-                onClick={() => openTool(entry.id)}
-                className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-lg border border-subtle bg-white px-2.5 py-3 text-center hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-[128px]"
-              >
-                <LearnerUiIcon name={entry.icon} className="size-6" />
-                <span className="text-base font-bold text-ink">{t(entry.labelKey)}</span>
-                <span className="text-xs font-semibold leading-snug text-muted">
-                  {t(entry.subKey)}
-                </span>
-              </button>
+                entry={entry}
+                label={t(entry.labelKey)}
+                subLabel={t(entry.subKey)}
+                lowStim={lowStim}
+                onSelect={() => openTool(entry.id)}
+              />
             ))}
           </div>
         ) : (
@@ -274,6 +269,40 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
         </Link>
       </footer>
     </main>
+  );
+}
+
+function CalmToolCard({
+  entry,
+  label,
+  subLabel,
+  lowStim,
+  onSelect,
+}: {
+  entry: RegulationTool;
+  label: string;
+  subLabel: string;
+  lowStim: boolean;
+  onSelect: () => void;
+}) {
+  const access = useLearnerAccessTarget(`calm-tool-${entry.id}`, label, onSelect, true);
+  return (
+    <button
+      ref={access.ref}
+      type="button"
+      data-tool={entry.id}
+      data-aac-highlighted={access.isHighlighted ? "true" : undefined}
+      data-dwell-active={access.isDwelling ? "true" : undefined}
+      aria-pressed={entry.id === "low_stim" ? lowStim : undefined}
+      onClick={onSelect}
+      className={`flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-lg border border-subtle bg-white px-2.5 py-3 text-center hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-[128px]${
+        access.isHighlighted ? " ring-[3px] ring-primary ring-offset-2" : ""
+      }`}
+    >
+      <LearnerUiIcon name={entry.icon} className="size-6" />
+      <span className="text-base font-bold text-ink">{label}</span>
+      <span className="text-xs font-semibold leading-snug text-muted">{subLabel}</span>
+    </button>
   );
 }
 

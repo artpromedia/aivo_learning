@@ -5301,6 +5301,20 @@
         "notifyingAdult": "보호자에게 알리는 중...",
         "adultNotified": "살펴볼 수 있도록 보호자에게 알렸어요.",
         "adultNotifiedNames": "살펴볼 수 있도록 {names}에게 알렸어요."
+      },
+      "wordPrediction": {
+        "label": "단어 추천"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "연습장 입력 방식",
+        "drawTab": "그리기",
+        "keyboardTab": "입력하기",
+        "aacTab": "AAC 보드",
+        "keyboardLabel": "풀이 적기",
+        "keyboardPlaceholder": "제출할 내용을 입력하세요...",
+        "submit": "제출하기",
+        "turnedIn": "풀이가 전송되었어요.",
+        "drawingFallback": "연습장 그림"
       }
     },
     "scratchPad": {

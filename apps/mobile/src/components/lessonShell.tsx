@@ -2360,7 +2360,7 @@ const s = StyleSheet.create({
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: C.border,
-    backgroundColor: C.surface,
+    backgroundColor: C.bg,
     gap: 10,
   },
   confirmPrompt: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink },

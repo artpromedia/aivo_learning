@@ -5301,6 +5301,20 @@
         "notifyingAdult": "आपके बड़े को सूचना भेजी जा रही है...",
         "adultNotified": "हमने आपके बड़े को सूचित कर दिया है ताकि वे आकर आपका हाल देख सकें।",
         "adultNotifiedNames": "हमने {names} को सूचित कर दिया है ताकि वे आकर आपका हाल देख सकें।"
+      },
+      "wordPrediction": {
+        "label": "शब्द सुझाव"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "स्क्रैचपैड इनपुट मोड",
+        "drawTab": "ड्रॉ करें",
+        "keyboardTab": "टाइप करें",
+        "aacTab": "AAC बोर्ड",
+        "keyboardLabel": "अपना कार्य लिखें",
+        "keyboardPlaceholder": "जमा करने के लिए अपना कार्य टाइप करें...",
+        "submit": "कार्य जमा करें",
+        "turnedIn": "आपका कार्य भेज दिया गया है।",
+        "drawingFallback": "स्क्रैचपैड चित्र"
       }
     },
     "scratchPad": {

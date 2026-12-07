@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/learner-notify";
 import { ToolPanel } from "./ToolPanel";
 import { GetMyAdult } from "./GetMyAdult";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 
 /**
  * The "I need…" board (design handoff D5, board 3f).
@@ -162,19 +163,16 @@ export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
               ? `${cellBase} border-violet-200 bg-brand-wash text-violet-900 focus-visible:ring-primary`
               : `${cellBase} border-subtle bg-white text-ink hover:bg-surface focus-visible:ring-primary`;
           return (
-            <button
+            <AacNeedCell
               key={id}
-              type="button"
-              data-need={id}
-              aria-pressed={urgent ? undefined : selected}
-              onClick={() => choose(id)}
+              id={id}
+              label={labelFor(id)}
+              emoji={NEED_EMOJI[id]}
+              urgent={urgent}
+              selected={selected}
               className={className}
-            >
-              <span aria-hidden className="text-2xl leading-none">
-                {NEED_EMOJI[id]}
-              </span>
-              {labelFor(id)}
-            </button>
+              onChoose={() => choose(id)}
+            />
           );
         })}
       </div>
@@ -228,5 +226,42 @@ export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
         {t("aac.footer")}
       </p>
     </ToolPanel>
+  );
+}
+
+function AacNeedCell({
+  id,
+  label,
+  emoji,
+  urgent,
+  selected,
+  className,
+  onChoose,
+}: {
+  id: NeedId;
+  label: string;
+  emoji: string;
+  urgent: boolean;
+  selected: boolean;
+  className: string;
+  onChoose: () => void;
+}) {
+  const access = useLearnerAccessTarget(`calm-need-${id}`, label, onChoose, true);
+  return (
+    <button
+      ref={access.ref}
+      type="button"
+      data-need={id}
+      data-aac-highlighted={access.isHighlighted ? "true" : undefined}
+      data-dwell-active={access.isDwelling ? "true" : undefined}
+      aria-pressed={urgent ? undefined : selected}
+      onClick={onChoose}
+      className={`${className}${access.isHighlighted ? " ring-[3px] ring-primary ring-offset-2" : ""}`}
+    >
+      <span aria-hidden className="text-2xl leading-none">
+        {emoji}
+      </span>
+      {label}
+    </button>
   );
 }

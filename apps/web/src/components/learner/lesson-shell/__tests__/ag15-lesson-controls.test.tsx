@@ -57,7 +57,7 @@ vi.mock("next-intl", () => ({
 }));
 
 const tutor: TutorShellIdentity = {
-  slug: "math",
+  slug: "homework",
   name: "Astra",
   emoji: "🚀",
   subject: "Math",

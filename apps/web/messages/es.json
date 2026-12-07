@@ -5355,6 +5355,20 @@
         "notifyingAdult": "Avisando a tu adulto...",
         "adultNotified": "Avisamos a tu adulto para que venga a verte.",
         "adultNotifiedNames": "Avisamos a {names} para que vengan a verte."
+      },
+      "wordPrediction": {
+        "label": "Sugerencias de palabras"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "Modo de entrada del bloc",
+        "drawTab": "Dibujar",
+        "keyboardTab": "Escribir",
+        "aacTab": "Tablero AAC",
+        "keyboardLabel": "Escribe tu trabajo",
+        "keyboardPlaceholder": "Escribe tu trabajo para entregar...",
+        "submit": "Entregar trabajo",
+        "turnedIn": "Tu trabajo fue enviado.",
+        "drawingFallback": "Dibujo del bloc"
       }
     },
     "scratchPad": {

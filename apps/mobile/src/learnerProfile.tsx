@@ -75,6 +75,8 @@ interface LearnerProfileState {
   checkWhenUnresponsive: boolean;
   /** AT3 / AG15: dwell duration in ms for eye-gaze / dwell-to-confirm. */
   dwellMs: number;
+  /** AT3 / AG5: configured assistive input method (touch, switch_1, switch_2, eye_gaze, head_pointer, partner_assisted). */
+  aacInputMethod: "touch" | "switch_1" | "switch_2" | "eye_gaze" | "head_pointer" | "partner_assisted";
   theme: TierTheme;
   a11y: A11ySettings;
 }
@@ -196,6 +198,7 @@ export function LearnerProfileProvider({
   const [readAloudRate, setReadAloudRate] = React.useState<number>(ACCESS_SUPPORT_DEFAULTS.readAloudRate);
   const [checkWhenUnresponsive, setCheckWhenUnresponsive] = React.useState<boolean>(false);
   const [dwellMs, setDwellMs] = React.useState<number>(ACCESS_SUPPORT_DEFAULTS.dwellMs);
+  const [aacInputMethod, setAacInputMethod] = React.useState<LearnerProfileState["aacInputMethod"]>("touch");
   const [systemReduceMotion, setSystemReduceMotion] = React.useState(false);
   const { dimmed: calmDimmed, setDimmed: setCalmDimmed, toggleDimmed: toggleCalmDimmed } =
     useMobileCalmDim(learnerId);
@@ -232,6 +235,16 @@ export function LearnerProfileProvider({
           ? (rawRecord.healthSafety as Record<string, unknown>)
           : null;
       if (typeof prefs.aacEnabled === "boolean") setScanningState(prefs.aacEnabled);
+      if (
+        prefs.aacInputMethod === "touch" ||
+        prefs.aacInputMethod === "switch_1" ||
+        prefs.aacInputMethod === "switch_2" ||
+        prefs.aacInputMethod === "eye_gaze" ||
+        prefs.aacInputMethod === "head_pointer" ||
+        prefs.aacInputMethod === "partner_assisted"
+      ) {
+        setAacInputMethod(prefs.aacInputMethod);
+      }
       if (typeof prefs.audioFirst === "boolean") setAudioFirstState(prefs.audioFirst);
       setDyslexiaFriendlyFontState(derived.dyslexiaFont);
       if (typeof prefs.largeText === "boolean") setLargeTextState(prefs.largeText);
@@ -332,6 +345,7 @@ export function LearnerProfileProvider({
         readAloudRate,
         checkWhenUnresponsive,
         dwellMs,
+        aacInputMethod,
         theme: TIERS[tierId],
         a11y,
       };
@@ -347,7 +361,7 @@ export function LearnerProfileProvider({
       hapticsEnabled, setHapticsEnabled,
       extraHints, setExtraHints,
       calmAudioCues, quietCelebration,
-      confirmBeforeSubmit, readAloudRate, checkWhenUnresponsive, dwellMs,
+      confirmBeforeSubmit, readAloudRate, checkWhenUnresponsive, dwellMs, aacInputMethod,
     ],
   );
   return (
@@ -385,6 +399,7 @@ export function useLearnerProfile(): LearnerProfileState {
     readAloudRate: ACCESS_SUPPORT_DEFAULTS.readAloudRate,
     checkWhenUnresponsive: false,
     dwellMs: ACCESS_SUPPORT_DEFAULTS.dwellMs,
+    aacInputMethod: "touch",
     theme: TIERS.early, a11y: safeUnknownA11y(1, false),
   };
 }

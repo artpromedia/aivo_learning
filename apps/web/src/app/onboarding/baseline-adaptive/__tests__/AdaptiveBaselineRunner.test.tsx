@@ -289,4 +289,112 @@ describe("AdaptiveBaselineRunner — Discovery gaps", () => {
 
     view.unmount();
   });
+
+  it("AG5 (AT2): sends switch input as 'switch' (not 'keyboard') on baseline start", async () => {
+    const startBodies: Array<Record<string, unknown>> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: unknown, init?: RequestInit) => {
+        const url = String(input);
+        if (url.endsWith("/start")) {
+          startBodies.push(JSON.parse(String(init?.body ?? "{}")));
+          return new Response(
+            JSON.stringify({ sessionId: "sess-sw", done: false, item: makeItem(1) }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+      }),
+    );
+
+    const view = await renderWithIntl(<AdaptiveBaselineRunner context="learner" exitHref="/learner/home" />);
+    await flush();
+    // Intro -> Assent -> Access
+    await act(async () => {
+      (view.container.querySelector("button") as HTMLButtonElement).click();
+    });
+    await act(async () => {
+      (view.container.querySelector("button") as HTMLButtonElement).click();
+    });
+    const switchBtn = view.container.querySelector<HTMLButtonElement>('[data-testid="baseline-mode-switch"]');
+    expect(switchBtn).toBeTruthy();
+    await act(async () => {
+      switchBtn!.click();
+    });
+    await flush();
+    await act(async () => {
+      const startBtn = [...view.container.querySelectorAll("button")].find((b) =>
+        b.textContent?.includes("Let's start"),
+      ) as HTMLButtonElement;
+      startBtn.click();
+    });
+    await flush();
+
+    expect(startBodies.length).toBeGreaterThanOrEqual(1);
+    const prefs = startBodies[0]?.accessPreferences as { responseMode?: string } | undefined;
+    expect(prefs?.responseMode).toBe("switch");
+    view.unmount();
+  });
+
+  it("AG5 (AT2): renders learner's AAC board in board locale and selects baseline choice via AAC", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: unknown) => {
+        const url = String(input);
+        if (url.includes("/aac-board")) {
+          return new Response(
+            JSON.stringify({ locale: "es", symbols: [{ id: "si", label: "sí" }] }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        if (url.endsWith("/start")) {
+          return new Response(
+            JSON.stringify({
+              sessionId: "sess-aac",
+              done: false,
+              item: makeItem(1),
+              accessContext: { requiresAAC: true },
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+      }),
+    );
+
+    const view = await renderWithIntl(<AdaptiveBaselineRunner context="learner" exitHref="/learner/home" />);
+    await flush();
+    // Intro -> Assent -> Access
+    await act(async () => {
+      (view.container.querySelector("button") as HTMLButtonElement).click();
+    });
+    await act(async () => {
+      (view.container.querySelector("button") as HTMLButtonElement).click();
+    });
+    const aacBtn = view.container.querySelector<HTMLButtonElement>('[data-testid="baseline-mode-aac"]');
+    expect(aacBtn).toBeTruthy();
+    await act(async () => {
+      aacBtn!.click();
+    });
+    await flush();
+    await act(async () => {
+      const startBtn = [...view.container.querySelectorAll("button")].find((b) =>
+        b.textContent?.includes("Let's start"),
+      ) as HTMLButtonElement;
+      startBtn.click();
+    });
+    await flush();
+
+    const boardWrap = view.container.querySelector('[data-testid="baseline-aac-board"]');
+    expect(boardWrap).toBeTruthy();
+    expect(boardWrap?.querySelector('[data-aac-board-locale="es"]')).toBeTruthy();
+    const choiceSymbol = boardWrap?.querySelector<HTMLButtonElement>('[data-aac-symbol-id="choice:b"]');
+    expect(choiceSymbol).toBeTruthy();
+    await act(async () => {
+      choiceSymbol!.click();
+    });
+    const choiceB = view.container.querySelector('[data-testid="baseline-choice-b"]');
+    expect(choiceB?.getAttribute("aria-pressed") ?? choiceB?.getAttribute("aria-checked")).toBe("true");
+    view.unmount();
+  });
 });

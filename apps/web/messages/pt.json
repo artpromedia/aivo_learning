@@ -5301,6 +5301,20 @@
         "notifyingAdult": "Avisando seu adulto...",
         "adultNotified": "Avisamos seu adulto para vir ver como você está.",
         "adultNotifiedNames": "Avisamos {names} para virem ver como você está."
+      },
+      "wordPrediction": {
+        "label": "Sugestões de palavras"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "Modo de entrada do rascunho",
+        "drawTab": "Desenhar",
+        "keyboardTab": "Digitar",
+        "aacTab": "Quadro AAC",
+        "keyboardLabel": "Escreva sua resposta",
+        "keyboardPlaceholder": "Digite sua resposta para entregar...",
+        "submit": "Entregar trabalho",
+        "turnedIn": "Seu trabalho foi enviado.",
+        "drawingFallback": "Desenho do rascunho"
       }
     },
     "scratchPad": {
