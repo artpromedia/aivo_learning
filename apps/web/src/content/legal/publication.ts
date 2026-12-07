@@ -146,7 +146,7 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
     status: "published",
     version: "1.4",
     lastUpdated: "December 6, 2026",
-    contentSha256: "60fd263e52ca699a7e4ed66bd8c798198b972c12544800e664a67d4533f80497",
+    contentSha256: "49105a2b7820dfed65e1fc8f547063d98ce01354b25d6785f01bb81736c491f9",
     summary: "How to delete an AIVO Learning account and what happens to the data.",
     changeSummary: [
       "Documented family safety records in Sections 3 and 4: kept apart from learning data to protect child safety, restricted to safety moderators, and destroyed within 7 years of account or child profile deletion (or sooner on moderator review).",
