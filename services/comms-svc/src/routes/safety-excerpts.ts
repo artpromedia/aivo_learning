@@ -13,7 +13,7 @@ import type { SafetyRetentionRule } from "@aivo/aivo-intelligence-contracts";
 import { emitCommsAudit } from "../lib/audit.js";
 import { enqueueEmail } from "../lib/email-outbox.js";
 import { commsRouteLog } from "../lib/route-log.js";
-import { destroySchoolSafetyRecord } from "../lib/safety-record-retention.js";
+import { destroyFamilySafetyRecordByModerator, destroySchoolSafetyRecord } from "../lib/safety-record-retention.js";
 
 const PARENT_RECORD_REQUEST_RATE = { burst: 5, windowSeconds: 3600 };
 
@@ -125,6 +125,50 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any, rules
     const result = attempt.outcome;
     if (result.status === "not_found") return reply.status(404).send({ error: "Not found" });
     if (result.status !== "destroyed") return reply.status(409).send({ error: result.status });
+    return reply.header("cache-control", "no-store").send(result);
+  });
+
+  app.post("/api/comms/safety-records/:alertId/moderator-decision", { preHandler: caller }, async (req: any, reply) => {
+    const user = req.user as { sub: string; role: string };
+    if (user.role !== "PLATFORM_ADMIN" || !UUID_RE.test(user.sub)) return reply.status(403).send({ error: "Forbidden", code: "not_safety_moderator" });
+    const { alertId } = req.params as { alertId: string };
+    const body = (req.body ?? {}) as { tenantId?: string; dsarRequestId?: string; decision?: string; abuseDisclosureDecision?: boolean };
+    if (!UUID_RE.test(alertId)) return reply.status(404).send({ error: "Not found" });
+    if (!body.tenantId || !UUID_RE.test(body.tenantId) || !body.dsarRequestId || !UUID_RE.test(body.dsarRequestId) || (body.decision !== "destroy" && body.decision !== "keep")) {
+      return reply.status(400).send({ error: "tenantId, dsarRequestId and a destroy or keep decision are required" });
+    }
+    const tenantId = body.tenantId;
+    const dsarRequestId = body.dsarRequestId;
+    const audit = (tx: TenantTransaction, details: Record<string, unknown>) => emitCommsAudit({
+      db: tx, request: req, eventType: "SAFETY_RECORD_MODERATOR_DECISION", tenantId, userId: user.sub,
+      resourceType: "safety_record", resourceId: alertId, details: { decision: body.decision, dsarRequestId, ...details },
+    });
+    const attempt = await withTenantContext(db, tenantId, async (tx) => {
+      const outcome = body.decision === "keep"
+        ? ({ status: "kept" } as const)
+        : await destroyFamilySafetyRecordByModerator(tx, {
+          tenantId, alertId, moderatorId: user.sub, dsarRequestId, abuseDisclosureDecision: body.abuseDisclosureDecision === true,
+        });
+      const logged = await audit(tx, { outcome: outcome.status, ...(outcome.status === "destroyed" ? { destructionId: outcome.destructionId } : {}) });
+      if (!logged) throw new SafetyRecordAuditUnavailable();
+      return { outcome } as const;
+    }).catch((error: unknown) => {
+      if (error instanceof SafetyRecordAuditUnavailable) return { auditUnavailable: true } as const;
+      const refused = safetyDestructionRefusal(error);
+      if (!refused) throw error;
+      return { refused } as const;
+    });
+    if ("auditUnavailable" in attempt) return reply.status(503).send({ error: "Safety audit unavailable" });
+    if ("refused" in attempt) {
+      const { refused } = attempt;
+      const logged = await withTenantContext(db, tenantId, (tx) => audit(tx, { outcome: "refused", refusal: refused.refusal }));
+      if (!logged) return reply.status(503).send({ error: "Safety audit unavailable" });
+      return reply.status(refused.status).send(refused.body);
+    }
+    const result = attempt.outcome;
+    if (result.status === "not_found") return reply.status(404).send({ error: "Not found" });
+    if (result.status === "identity_not_verified") return reply.status(409).send({ error: result.status, code: "parent_identity_not_verified" });
+    if (result.status !== "destroyed" && result.status !== "kept") return reply.status(409).send({ error: result.status });
     return reply.header("cache-control", "no-store").send(result);
   });
 
