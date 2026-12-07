@@ -12,7 +12,8 @@
  *     confirms the effect applied;
  *   - 422 (rejected — closed reasonCode) → `details.brainEffect` flips to
  *     `refused` with the reason, an error is logged, and the row is
- *     retried on the bounded outbox schedule so it shows in /internal/outbox-backlog
+ *     dead-lettered (retryable: false, CC-08): an owner refusal is final, so
+ *     it is never retried or acknowledged as delivered; it shows in /internal/outbox-backlog
  *     and in the reconciliation report as unexplained owner traffic. The
  *     approver never sees a green receipt for an effect that did not land;
  *   - 5xx / 429 / network → retryable (the outbox backs off and retries);
@@ -281,6 +282,6 @@ export async function deliverBrainCommandRow(
   return {
     ok: false,
     error: `owner_rejected:${reasonCode}`,
-    retryable: true,
+    retryable: false,
   };
 }

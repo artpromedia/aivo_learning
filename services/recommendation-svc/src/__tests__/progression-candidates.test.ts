@@ -421,6 +421,43 @@ describe("dedupeAgainstPending", () => {
     expect(dedupeAgainstPending(candidates, [prior], new Date("2026-06-15T11:59:59.999Z"))).toHaveLength(0);
     expect(dedupeAgainstPending(candidates, [prior], new Date("2026-06-15T12:00:00.000Z"))).toHaveLength(1);
   });
+
+  it("an open or recently decided placement-consent card does not block a delivery-level raise", () => {
+    const candidates = buildUpwardDeliveryCandidates(
+      input(
+        [masterySignal({ skillId: "a" }), masterySignal({ skillId: "b" }), masterySignal({ skillId: "c" })],
+        { deliveryLevel: "3", gradeBand: "5" },
+      ),
+    );
+    expect(candidates).toHaveLength(1);
+    const now = new Date("2026-06-15T12:00:00.000Z");
+    for (const status of ["PENDING", "DECLINED", "APPLIED"] as const) {
+      const placementCard = {
+        ...candidates[0]!, id: `placement-${status}`, status,
+        policyVersion: "delivery-policy/2",
+        proposedValue: { subjectKey: "sub-math", from: "3", to: "3" },
+        dedupKey: null,
+        appliedAt: status === "APPLIED" ? "2026-06-14T12:00:00.000Z" : undefined,
+        decidedAt: status === "DECLINED" ? "2026-06-14T12:00:00.000Z" : null,
+      } satisfies ProfileRecommendation;
+      expect(dedupeAgainstPending(candidates, [placementCard], now)).toHaveLength(1);
+    }
+  });
+
+  it("an open delivery-level change still blocks a second raise for the same subject", () => {
+    const candidates = buildUpwardDeliveryCandidates(
+      input(
+        [masterySignal({ skillId: "a" }), masterySignal({ skillId: "b" }), masterySignal({ skillId: "c" })],
+        { deliveryLevel: "3", gradeBand: "5" },
+      ),
+    );
+    const openChange = {
+      ...candidates[0]!, id: "open-1", status: "PENDING",
+      proposedValue: { subjectKey: "sub-math", direction: "lower", from: "4", to: "3" },
+      dedupKey: null,
+    } satisfies ProfileRecommendation;
+    expect(dedupeAgainstPending(candidates, [openChange])).toHaveLength(0);
+  });
 });
 
 // ── Wave C (G1): per-subject placement ─────────────────────────────────────

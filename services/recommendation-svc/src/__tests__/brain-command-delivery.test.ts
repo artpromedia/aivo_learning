@@ -9,7 +9,7 @@
  *   - 200 → receipt `details.brainEffect` flips pending → applied (with the
  *     owner's appliedStateSeq / commandId), row acknowledged;
  *   - 422 (closed reasonCode) → receipt flips to `refused`, the recommendation
- *     fails, and the command remains retryable;
+ *     fails, and the command is dead-lettered (retryable: false);
  *   - 503 → retryable, receipt untouched (still pending);
  *   - BRAIN_SVC_URL unset → retryable `brain_svc_url_unconfigured`.
  * Requires DATABASE_URL (skipped otherwise); the fetch stub never leaves
@@ -213,7 +213,7 @@ describeDb("deliverBrainCommandRow (Postgres receipt write-back)", () => {
     expect(log.error).not.toHaveBeenCalled();
   });
 
-  it("422 rejected → fails, sends a failed notice, and retries without publishing applied events", async () => {
+  it("422 rejected → fails, sends a failed notice, and is dead-lettered without publishing applied events", async () => {
     const id = await appliedRecommendation("4");
     const refusal = {
       detail: {
@@ -247,7 +247,7 @@ describeDb("deliverBrainCommandRow (Postgres receipt write-back)", () => {
     expect(result).toEqual({
       ok: false,
       error: "owner_rejected:INVALID_PAYLOAD",
-      retryable: true,
+      retryable: false,
     });
     expect(await brainEffectOf(id)).toMatchObject({
       status: "refused",
