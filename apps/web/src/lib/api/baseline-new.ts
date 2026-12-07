@@ -295,7 +295,7 @@ export interface BaselineExitTicket {
  * never the ability estimate (ADR 0009 Rule A).
  */
 export interface AccessPreferences {
-  responseMode?: "touch" | "keyboard" | "speech" | "partner" | "aac" | "switch";
+  responseMode?: "touch" | "keyboard" | "speech" | "partner" | "aac";
   readAloud?: "always" | "onRequest" | "off";
   /**
    * B14: the device's microphone permission as the client observed it when

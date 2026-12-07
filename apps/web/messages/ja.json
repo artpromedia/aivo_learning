@@ -29184,7 +29184,13 @@
       "keepInvalid": "理由（1〜500文字）と1年以内の有効な見直し日を入力してください。",
       "decisionDestroyButton": "破棄",
       "decisionDestroyed": "記録を破棄しました（受領番号 {id}）。",
-      "decisionDestroyRefused": "この記録はまだ破棄できません（保管期間中、法的保全中、または判断期限前です）。"
+      "decisionDestroyRefused": "この記録はまだ破棄できません（保管期間中、法的保全中、または判断期限前です）。",
+      "keepConflict": "現在の状態ではこの記録に保管判断を記録できません。",
+      "decisionNotFound": "記録が見つからないか、管理者権限の範囲外です。",
+      "decisionDestroyInvalid": "この家庭記録を処理するには有効なテナントIDが必要です。",
+      "destroyConfirmPrompt": "虐待開示記録 {id} を完全に破棄しますか？この操作は取り消せません。",
+      "destroyConfirmButton": "破棄を確定",
+      "destroyCancelButton": "キャンセル"
     },
     "review": {
       "clear": "クリア",

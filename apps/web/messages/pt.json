@@ -29184,7 +29184,13 @@
       "keepInvalid": "Informe um motivo (1–500 caracteres) e uma data de revisão válida em até 1 ano.",
       "decisionDestroyButton": "Destruir",
       "decisionDestroyed": "Registro destruído (comprovante {id}).",
-      "decisionDestroyRefused": "O registro ainda não pode ser destruído (retenção ativa, bloqueio legal ou data de decisão não atingida)."
+      "decisionDestroyRefused": "O registro ainda não pode ser destruído (retenção ativa, bloqueio legal ou data de decisão não atingida).",
+      "keepConflict": "Não é possível registrar uma decisão de manutenção para este registro no estado atual.",
+      "decisionNotFound": "Registro não encontrado ou fora do seu escopo de guardião.",
+      "decisionDestroyInvalid": "É necessário um ID de locatário válido para agir neste registro familiar.",
+      "destroyConfirmPrompt": "Destruir permanentemente o registro de relato de abuso {id}? Esta ação não pode ser desfeita.",
+      "destroyConfirmButton": "Confirmar destruição",
+      "destroyCancelButton": "Cancelar"
     },
     "review": {
       "clear": "Limpar",

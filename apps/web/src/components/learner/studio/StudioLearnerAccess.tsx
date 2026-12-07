@@ -13,9 +13,13 @@ import {
   useLearnerRenderSettings,
 } from '@/lib/a11y/low-stimulation';
 
-export function StudioLearnerAccess({ children, learnerId, scan, delay, aac = false, readingVars }: {
-  children: React.ReactNode; learnerId?: string; scan?: 'switch_1' | 'switch_2'; delay?: number; aac?: boolean; readingVars?: LearnerPrefCssVars;
+import { useLearnerAccessSwitchActive } from '@/components/learner/access/LearnerAccessInputProvider';
+
+export function StudioLearnerAccess({ children, learnerId, scan, delay, aac = false, readingVars, externalScanner }: {
+  children: React.ReactNode; learnerId?: string; scan?: 'switch_1' | 'switch_2'; delay?: number; aac?: boolean; readingVars?: LearnerPrefCssVars; externalScanner?: boolean;
 }) {
+  const outerSwitchActive = useLearnerAccessSwitchActive();
+  const suppressStudioScanner = Boolean(externalScanner || outerSwitchActive);
   const locale = useLocale();
   const t = useTranslations("studioAccess");
   const profile = useLearnerAccessibilityProfile(readingVars ? undefined : learnerId);
@@ -74,7 +78,12 @@ export function StudioLearnerAccess({ children, learnerId, scan, delay, aac = fa
     >
       <StudioPracticeCoach.Provider value={PracticeCoach}>
         <StudioCommunicationContext.Provider value={value}>
-          <StudioAccessRegion scan={scan} delay={delay} scanInstructions={{ switch_1: t("switch1"), switch_2: t("switch2") }}>
+          <StudioAccessRegion
+            scan={suppressStudioScanner ? undefined : scan}
+            delay={delay}
+            externalScanner={suppressStudioScanner}
+            scanInstructions={{ switch_1: t("switch1"), switch_2: t("switch2") }}
+          >
             {children}
           </StudioAccessRegion>
         </StudioCommunicationContext.Provider>

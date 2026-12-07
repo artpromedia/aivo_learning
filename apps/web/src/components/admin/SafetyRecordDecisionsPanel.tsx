@@ -12,6 +12,12 @@ import {
   type SafetyRecordDecisionItem,
 } from "@/lib/safety/retention";
 
+function minReviewDateIso(): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 function maxReviewDateIso(): string {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + 365);
@@ -30,10 +36,12 @@ function defaultReviewDateIso(): string {
  * Shows decisionDueAt, overdue state, and last keep review date by record ID
  * only — NEVER displays the child's name or words.
  * - Both school records officers and granted safety moderators can record a
- *   keep decision (reason 1–500 chars + review date at most 1 year away).
+ *   keep decision (reason 1–500 chars + review date strictly after today and
+ *   at most 1 year away).
  * - Only a granted safety moderator acting on a family record (when
  *   `canModeratorDestroy` and `tenantId` are supplied) sees the decision-date
- *   destroy action (`POST /api/comms/safety-records/:alertId/decision-destroy`).
+ *   destroy action (`POST /api/comms/safety-records/:alertId/decision-destroy`),
+ *   behind an explicit two-step confirmation.
  */
 export function SafetyRecordDecisionsPanel({
   tenantId,
@@ -49,6 +57,7 @@ export function SafetyRecordDecisionsPanel({
   const [items, setItems] = React.useState<SafetyRecordDecisionItem[]>([]);
   const [loadError, setLoadError] = React.useState<string | null>(null);
   const [openKeepId, setOpenKeepId] = React.useState<string | null>(null);
+  const [confirmDestroyId, setConfirmDestroyId] = React.useState<string | null>(null);
   const [reason, setReason] = React.useState("");
   const [reviewDate, setReviewDate] = React.useState(defaultReviewDateIso);
   const [busyId, setBusyId] = React.useState<string | null>(null);
@@ -62,9 +71,13 @@ export function SafetyRecordDecisionsPanel({
     if (res.status === "success" && res.data) {
       setItems(res.data);
     } else if (res.status === "error") {
-      setLoadError(res.error?.code === "not_records_officer" || res.error?.code === "not_safety_moderator"
-        ? t("decisionsForbidden")
-        : t("decisionsError"));
+      setLoadError(
+        res.error?.code === "not_records_officer" || res.error?.code === "not_safety_moderator"
+          ? t("decisionsForbidden")
+          : res.error?.code === "tenant_required"
+            ? t("decisionDestroyInvalid")
+            : t("decisionsError"),
+      );
     }
     setLoading(false);
   }, [tenantId, t]);
@@ -116,9 +129,13 @@ export function SafetyRecordDecisionsPanel({
         text:
           outcome.status === "invalid"
             ? t("keepInvalid")
-            : outcome.status === "forbidden"
-              ? t("decisionsForbidden")
-              : t("decisionsError"),
+            : outcome.status === "conflict"
+              ? t("keepConflict")
+              : outcome.status === "not_found"
+                ? t("decisionNotFound")
+                : outcome.status === "forbidden"
+                  ? t("decisionsForbidden")
+                  : t("decisionsError"),
       },
     }));
   };
@@ -128,6 +145,7 @@ export function SafetyRecordDecisionsPanel({
     setBusyId(alertId);
     const outcome = await destroyAbuseDisclosureAtDecision(alertId, { tenantId: tenantId.trim() });
     setBusyId(null);
+    setConfirmDestroyId(null);
     if (outcome.status === "destroyed") {
       setItems((prev) => prev.filter((item) => item.alertId !== alertId));
       setDestroyedNotice(t("decisionDestroyed", { id: outcome.destructionId }));
@@ -140,9 +158,13 @@ export function SafetyRecordDecisionsPanel({
         text:
           outcome.status === "retained"
             ? t("decisionDestroyRefused")
-            : outcome.status === "forbidden"
-              ? t("decisionsForbidden")
-              : t("decisionsError"),
+            : outcome.status === "invalid"
+              ? t("decisionDestroyInvalid")
+              : outcome.status === "not_found"
+                ? t("decisionNotFound")
+                : outcome.status === "forbidden"
+                  ? t("decisionsForbidden")
+                  : t("decisionsError"),
       },
     }));
   };
@@ -188,6 +210,7 @@ export function SafetyRecordDecisionsPanel({
           {items.map((item) => {
             const alertStatus = statusByAlert[item.alertId];
             const isKeepOpen = openKeepId === item.alertId;
+            const isConfirmDestroyOpen = confirmDestroyId === item.alertId;
             const showModeratorDestroy =
               canModeratorDestroy && Boolean(tenantId?.trim()) && item.serviceContext === "family";
             return (
@@ -208,6 +231,7 @@ export function SafetyRecordDecisionsPanel({
                       disabled={busyId === item.alertId}
                       data-testid={`safety-decision-keep-toggle-${item.alertId}`}
                       onClick={() => {
+                        setConfirmDestroyId(null);
                         setOpenKeepId(isKeepOpen ? null : item.alertId);
                         setReason("");
                         setReviewDate(defaultReviewDateIso());
@@ -222,7 +246,10 @@ export function SafetyRecordDecisionsPanel({
                         size="sm"
                         disabled={busyId === item.alertId || !item.overdue}
                         data-testid={`safety-decision-destroy-${item.alertId}`}
-                        onClick={() => void handleModeratorDestroy(item.alertId)}
+                        onClick={() => {
+                          setOpenKeepId(null);
+                          setConfirmDestroyId(isConfirmDestroyOpen ? null : item.alertId);
+                        }}
                       >
                         <Trash2 className="mr-1 size-3.5" aria-hidden />
                         {t("decisionDestroyButton")}
@@ -242,6 +269,39 @@ export function SafetyRecordDecisionsPanel({
                     lastKeepReviewAt: item.lastKeep?.reviewAt ?? null,
                   }}
                 />
+
+                {showModeratorDestroy && isConfirmDestroyOpen && (
+                  <div
+                    role="alertdialog"
+                    aria-label={t("destroyConfirmPrompt", { id: item.alertId })}
+                    data-testid={`safety-decision-destroy-confirm-${item.alertId}`}
+                    className="space-y-2 rounded-md border border-red-200 bg-red-50/70 p-3 text-xs text-red-950"
+                  >
+                    <p className="font-semibold">{t("destroyConfirmPrompt", { id: item.alertId })}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        disabled={busyId === item.alertId}
+                        data-testid={`safety-decision-destroy-confirm-yes-${item.alertId}`}
+                        onClick={() => void handleModeratorDestroy(item.alertId)}
+                      >
+                        {t("destroyConfirmButton")}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={busyId === item.alertId}
+                        data-testid={`safety-decision-destroy-confirm-cancel-${item.alertId}`}
+                        onClick={() => setConfirmDestroyId(null)}
+                      >
+                        {t("destroyCancelButton")}
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
                 {isKeepOpen && (
                   <form
@@ -269,6 +329,7 @@ export function SafetyRecordDecisionsPanel({
                       <input
                         type="date"
                         required
+                        min={minReviewDateIso()}
                         max={maxReviewDateIso()}
                         data-testid={`safety-decision-keep-date-${item.alertId}`}
                         value={reviewDate}

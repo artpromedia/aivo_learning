@@ -149,7 +149,7 @@ describe("AG15 — ChoiceGrid confirmBeforeSubmit + eye-gaze dwell-to-confirm (P
     expect(onPick).toHaveBeenCalledWith(1);
   });
 
-  it("supports eye-gaze dwell-to-confirm using dwellMs from the profile", () => {
+  it("does not start dwell on keyboard/scanner focus, names the confirm region, and dwells on pointer enter", () => {
     vi.useFakeTimers();
     const onPick = vi.fn();
     act(() => {
@@ -174,11 +174,23 @@ describe("AG15 — ChoiceGrid confirmBeforeSubmit + eye-gaze dwell-to-confirm (P
     act(() => {
       firstChoice.click();
     });
+    const confirmBar = container.querySelector('[data-testid="choice-confirm-bar"]')!;
+    expect(confirmBar.getAttribute("aria-label")).toBe("Confirm answer");
+
     const confirmBtn = container.querySelector<HTMLButtonElement>(
       '[data-testid="choice-confirm-submit"]',
     )!;
+    // Scanner or keyboard focus must NOT auto-start dwell.
     act(() => {
       confirmBtn.focus();
+      vi.advanceTimersByTime(1500);
+    });
+    expect(confirmBtn.getAttribute("data-dwell-active")).toBe("false");
+    expect(onPick).not.toHaveBeenCalled();
+
+    // Pointer enter starts dwell and submits after dwellMs.
+    act(() => {
+      confirmBtn.dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
     });
     expect(confirmBtn.getAttribute("data-dwell-active")).toBe("true");
 
@@ -353,5 +365,29 @@ describe("AG15 — IdleCheckInPrompt (HM2)", () => {
       vi.advanceTimersByTime(10_000);
     });
     expect(notifyMyAdultMock).not.toHaveBeenCalled();
+  });
+
+  it("focuses the primary action on open and dismisses cleanly on Escape", () => {
+    const onYes = vi.fn();
+    act(() => {
+      root.render(
+        <IdleCheckInPrompt
+          open
+          learnerId="learner-42"
+          onYes={onYes}
+          onBreak={vi.fn()}
+          onHelp={vi.fn()}
+        />,
+      );
+    });
+
+    const yesBtn = container.querySelector<HTMLButtonElement>('[data-testid="idle-checkin-yes"]');
+    expect(yesBtn).not.toBeNull();
+    expect(document.activeElement).toBe(yesBtn);
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(onYes).toHaveBeenCalledTimes(1);
   });
 });

@@ -1744,9 +1744,25 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         learnerId={learnerId}
         assignmentId={session.sessionId}
         contextText={session.step?.prompt ?? null}
+        acceptsStrokes={session.step?.kind === "ink"}
         onTurnIn={(payload) => {
           setScratchOpen(false);
-          if (session.step?.kind === "speak" || session.step?.kind === "intake" || session.step?.kind === "ink") {
+          if (session.step?.kind === "ink") {
+            void session.answer(
+              {
+                sceneResponse: {
+                  mode: payload.text ? "accessible_equivalent" : "scratchpad_ink",
+                  ...(payload.text ? { description: payload.text } : {}),
+                  strokes: payload.strokes,
+                  ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                },
+              },
+              payload.inputMode,
+            );
+          } else if (
+            (session.step?.kind === "speak" || session.step?.kind === "intake") &&
+            payload.text
+          ) {
             void session.answer(
               {
                 text: payload.text,
@@ -1754,7 +1770,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
               },
               payload.inputMode,
             );
-          } else {
+          } else if (payload.text) {
             session.openChat(true);
           }
         }}

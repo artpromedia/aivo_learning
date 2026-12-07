@@ -29184,7 +29184,13 @@
       "keepInvalid": "사유(1–500자)와 1년 이내의 유효한 검토일을 입력하십시오.",
       "decisionDestroyButton": "파기",
       "decisionDestroyed": "기록이 파기되었습니다(영수증 {id}).",
-      "decisionDestroyRefused": "아직 기록을 파기할 수 없습니다(보관 기간 유지, 법적 보류 또는 결정 기한 미도래)."
+      "decisionDestroyRefused": "아직 기록을 파기할 수 없습니다(보관 기간 유지, 법적 보류 또는 결정 기한 미도래).",
+      "keepConflict": "현재 상태에서는 이 기록에 보관 결정을 기록할 수 없습니다.",
+      "decisionNotFound": "기록을 찾을 수 없거나 보관 책임자 권한 범위를 벗어났습니다.",
+      "decisionDestroyInvalid": "이 가족 기록을 처리하려면 유효한 테넌트 ID가 필요합니다.",
+      "destroyConfirmPrompt": "학대 신고 기록 {id}을(를) 영구 파기하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+      "destroyConfirmButton": "파기 확인",
+      "destroyCancelButton": "취소"
     },
     "review": {
       "clear": "해제",

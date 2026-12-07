@@ -489,7 +489,7 @@ describe("0510 — abuse-disclosure custodian decisions (BFF allowlist, badge, a
     );
   });
 
-  it("lets a granted safety moderator destroy an overdue family abuse disclosure and shows the receipt", async () => {
+  it("requires two-step confirmation before a granted safety moderator destroys an overdue family abuse disclosure, sets min review date, and maps 409/404/400 errors", async () => {
     const alertId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
@@ -515,6 +515,24 @@ describe("0510 — abuse-disclosure custodian decisions (BFF allowlist, badge, a
         ),
       )
       .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "conflict" }), {
+          status: 409,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "Not found" }), {
+          status: 404,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "tenantId is required", code: "tenant_required" }), {
+          status: 400,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
         new Response(
           JSON.stringify({ status: "destroyed", destructionId: "mod-dest-456" }),
           { status: 200, headers: { "content-type": "application/json" } },
@@ -532,11 +550,50 @@ describe("0510 — abuse-disclosure custodian decisions (BFF allowlist, badge, a
       expect.objectContaining({ method: "GET" }),
     );
 
+    // Check min attribute on keep review date input + keep 409 and 404 specific errors
+    fireEvent.click(screen.getByTestId(`safety-decision-keep-toggle-${alertId}`));
+    const dateInput = screen.getByTestId(`safety-decision-keep-date-${alertId}`) as HTMLInputElement;
+    expect(dateInput.min).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(dateInput.max).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(dateInput.min < dateInput.max).toBe(true);
+
+    fireEvent.change(screen.getByTestId(`safety-decision-keep-reason-${alertId}`), {
+      target: { value: "Pending agency review" },
+    });
     await act(async () => {
-      fireEvent.click(screen.getByTestId(`safety-decision-destroy-${alertId}`));
+      fireEvent.click(screen.getByTestId(`safety-decision-keep-submit-${alertId}`));
+    });
+    expect(screen.getByTestId(`safety-decision-status-${alertId}`).textContent).toContain(
+      "current state",
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId(`safety-decision-keep-submit-${alertId}`));
+    });
+    expect(screen.getByTestId(`safety-decision-status-${alertId}`).textContent).toContain(
+      "not found or outside your custodian scope",
+    );
+
+    // First click on Destroy MUST NOT send request; it opens confirmation dialog.
+    fireEvent.click(screen.getByTestId(`safety-decision-destroy-${alertId}`));
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(screen.getByTestId(`safety-decision-destroy-confirm-${alertId}`)).toBeTruthy();
+
+    // Confirming when server returns 400 shows specific tenant-invalid message.
+    await act(async () => {
+      fireEvent.click(screen.getByTestId(`safety-decision-destroy-confirm-yes-${alertId}`));
+    });
+    expect(screen.getByTestId(`safety-decision-status-${alertId}`).textContent).toContain(
+      "valid tenant ID",
+    );
+
+    // Re-open confirm and confirm -> 200 destroyed with receipt
+    fireEvent.click(screen.getByTestId(`safety-decision-destroy-${alertId}`));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId(`safety-decision-destroy-confirm-yes-${alertId}`));
     });
     expect(fetchMock).toHaveBeenNthCalledWith(
-      2,
+      5,
       `/api/bff/comms/api/comms/safety-records/${alertId}/decision-destroy`,
       expect.objectContaining({
         method: "POST",

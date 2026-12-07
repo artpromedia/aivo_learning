@@ -28913,7 +28913,13 @@
       "keepInvalid": "Enter a reason (1–500 characters) and a valid review date within 1 year.",
       "decisionDestroyButton": "Destroy",
       "decisionDestroyed": "Record destroyed (receipt {id}).",
-      "decisionDestroyRefused": "Record cannot be destroyed yet (active retention, legal hold, or decision date not reached)."
+      "decisionDestroyRefused": "Record cannot be destroyed yet (active retention, legal hold, or decision date not reached).",
+      "keepConflict": "A keep decision cannot be recorded for this record in its current state.",
+      "decisionNotFound": "Record not found or outside your custodian scope.",
+      "decisionDestroyInvalid": "A valid tenant ID is required to act on this family record.",
+      "destroyConfirmPrompt": "Permanently destroy abuse-disclosure record {id}? This action cannot be undone.",
+      "destroyConfirmButton": "Confirm destroy",
+      "destroyCancelButton": "Cancel"
     },
     "trustCenterTitle": "Trust Center",
     "trustCenterBody": "Our SOC 2 Type II examination is in progress (report expected Q4 2026). Current security practices, the subprocessor register, and our DPA are available to districts, under NDA where applicable.",

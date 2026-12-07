@@ -29184,7 +29184,13 @@
       "keepInvalid": "请输入原因（1–500 个字符）以及 1 年以内的有效复审日期。",
       "decisionDestroyButton": "销毁",
       "decisionDestroyed": "记录已销毁（回执 {id}）。",
-      "decisionDestroyRefused": "当前无法销毁该记录（仍在保留期内、存在法律保全或尚未到达决定日期）。"
+      "decisionDestroyRefused": "当前无法销毁该记录（仍在保留期内、存在法律保全或尚未到达决定日期）。",
+      "keepConflict": "该记录当前状态下无法记录保留决定。",
+      "decisionNotFound": "未找到该记录，或该记录不在您的保管权限范围内。",
+      "decisionDestroyInvalid": "处理此家庭记录需要提供有效的租户编号。",
+      "destroyConfirmPrompt": "确定要永久销毁虐待披露记录 {id} 吗？此操作无法撤销。",
+      "destroyConfirmButton": "确认销毁",
+      "destroyCancelButton": "取消"
     },
     "review": {
       "clear": "清除",

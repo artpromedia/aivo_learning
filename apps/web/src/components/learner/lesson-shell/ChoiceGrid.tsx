@@ -301,6 +301,7 @@ export function ChoiceGrid({
       {confirmBeforeSubmit && pendingChoice !== null && !disabled && (
         <div
           role="region"
+          aria-label={t("confirmSubmit.confirmAction")}
           aria-live="polite"
           data-testid="choice-confirm-bar"
           className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-default bg-surface p-3"
@@ -330,8 +331,6 @@ export function ChoiceGrid({
               onClick={confirmPending}
               onPointerEnter={startDwell}
               onPointerLeave={clearDwell}
-              onFocus={startDwell}
-              onBlur={clearDwell}
               className={cn(
                 "min-h-[56px] rounded-md bg-action px-5 py-2 text-base font-extrabold text-white hover:bg-action-hover",
                 FOCUS_RING,

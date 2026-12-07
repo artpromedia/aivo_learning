@@ -590,7 +590,9 @@ export async function purgeMobileHomeworkScratchpads(learnerId?: string | null):
 }
 
 export interface MobileScratchpadTurnInPayload {
-  text: string;
+  /** Learner-entered text (typed or AAC); null for stroke-only turn-in on ink steps. */
+  text: string | null;
+  strokes: Stroke[];
   inputMode: "type" | "switch" | "aac";
   aacSymbols?: Array<{ id: string; label: string }>;
 }
@@ -601,6 +603,7 @@ export function HomeworkScratchpadSheet({
   assignmentVersion = 1,
   questionNumber = 1,
   contextText,
+  acceptsStrokes = false,
   onTurnIn,
   onClose,
   hitTarget,
@@ -610,6 +613,7 @@ export function HomeworkScratchpadSheet({
   assignmentVersion?: number;
   questionNumber?: number;
   contextText?: string | null;
+  acceptsStrokes?: boolean;
   onTurnIn?: (payload: MobileScratchpadTurnInPayload) => void;
   onClose: () => void;
   hitTarget: number;
@@ -677,7 +681,9 @@ export function HomeworkScratchpadSheet({
   };
 
   const composedText = mode === "aac" ? aacText.trim() : typedWork.trim();
-  const canTurnIn = Boolean(onTurnIn) && (composedText.length > 0 || strokes.length > 0);
+  const canTurnIn =
+    Boolean(onTurnIn) &&
+    (composedText.length > 0 || (acceptsStrokes && strokes.length > 0));
   const predictions = React.useMemo(
     () => (mode === "keyboard" ? predictWords(typedWork, { contextText, limit: 5 }) : []),
     [mode, typedWork, contextText],
@@ -688,7 +694,8 @@ export function HomeworkScratchpadSheet({
     const inputMode: MobileScratchpadTurnInPayload["inputMode"] =
       mode === "aac" ? "aac" : viaSwitch ? "switch" : "type";
     onTurnIn({
-      text: composedText || tLesson("scratchpadTurnIn.drawingFallback"),
+      text: composedText || null,
+      strokes,
       inputMode,
       ...(aacSymbols.length > 0 ? { aacSymbols } : {}),
     });

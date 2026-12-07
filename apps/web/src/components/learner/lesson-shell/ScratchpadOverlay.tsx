@@ -28,7 +28,8 @@ function storageKey(sessionId: string): string {
 }
 
 export interface ScratchpadTurnInPayload {
-  text: string;
+  /** Learner-entered text (typed or AAC); null for stroke-only turn-in on ink steps. */
+  text: string | null;
   inputMode: "type" | "switch" | "aac";
   strokes: CanvasInkValue["strokes"];
   aacSymbols?: Array<{ id: string; label: string }>;
@@ -38,6 +39,7 @@ export function ScratchpadOverlay({
   sessionId,
   reducedMotion,
   contextText,
+  acceptsStrokes = false,
   onTurnIn,
   onClose,
 }: {
@@ -45,6 +47,8 @@ export function ScratchpadOverlay({
   reducedMotion: boolean;
   /** Optional current step prompt for word prediction context. */
   contextText?: string | null;
+  /** True only when the active step accepts drawing strokes directly (e.g. ink steps). */
+  acceptsStrokes?: boolean;
   /** AT7 / AG5: keyboard, switch, or AAC turn-in for scratch-pad work. */
   onTurnIn?: (payload: ScratchpadTurnInPayload) => void;
   onClose: () => void;
@@ -77,7 +81,9 @@ export function ScratchpadOverlay({
     turnInMode === "aac"
       ? aacSequence.map((s) => s.label).join(" ").trim()
       : typedWork.trim();
-  const canTurnIn = Boolean(onTurnIn) && (composedText.length > 0 || value.strokes.length > 0);
+  const canTurnIn =
+    Boolean(onTurnIn) &&
+    (composedText.length > 0 || (acceptsStrokes && value.strokes.length > 0));
 
   const submitTurnIn = React.useCallback(
     (viaSwitch = false) => {
@@ -86,18 +92,19 @@ export function ScratchpadOverlay({
         turnInMode === "aac"
           ? aacSequence.map((s) => s.label).join(" ").trim()
           : typedWork.trim();
-      if (!text && value.strokes.length === 0) return;
+      const hasAcceptedStrokes = acceptsStrokes && value.strokes.length > 0;
+      if (!text && !hasAcceptedStrokes) return;
       const inputMode: ScratchpadTurnInPayload["inputMode"] =
         turnInMode === "aac" ? "aac" : viaSwitch ? "switch" : "type";
       onTurnIn({
-        text: text || t("scratchpadTurnIn.drawingFallback"),
+        text: text || null,
         inputMode,
         strokes: value.strokes,
         ...(aacSequence.length > 0 ? { aacSymbols: aacSequence } : {}),
       });
       setSubmittedNotice(true);
     },
-    [aacSequence, onTurnIn, t, turnInMode, typedWork, value.strokes],
+    [aacSequence, acceptsStrokes, onTurnIn, turnInMode, typedWork, value.strokes],
   );
 
   const drawTabTarget = useLearnerAccessTarget(

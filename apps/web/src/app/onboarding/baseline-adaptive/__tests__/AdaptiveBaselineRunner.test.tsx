@@ -290,8 +290,10 @@ describe("AdaptiveBaselineRunner — Discovery gaps", () => {
     view.unmount();
   });
 
-  it("AG5 (AT2): sends switch input as 'switch' (not 'keyboard') on baseline start", async () => {
+  it("AG5 (AT2): sends valid 'keyboard' on baseline start for switch access while scanning choices and Confirm/Skip controls", async () => {
+    const VALID_SERVER_MODES = new Set(["touch", "keyboard", "speech", "partner", "aac"]);
     const startBodies: Array<Record<string, unknown>> = [];
+    const respondBodies: Array<Record<string, unknown>> = [];
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: unknown, init?: RequestInit) => {
@@ -300,6 +302,13 @@ describe("AdaptiveBaselineRunner — Discovery gaps", () => {
           startBodies.push(JSON.parse(String(init?.body ?? "{}")));
           return new Response(
             JSON.stringify({ sessionId: "sess-sw", done: false, item: makeItem(1) }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        if (url.endsWith("/respond")) {
+          respondBodies.push(JSON.parse(String(init?.body ?? "{}")));
+          return new Response(
+            JSON.stringify({ done: false, nextItem: makeItem(2) }),
             { status: 200, headers: { "content-type": "application/json" } },
           );
         }
@@ -330,13 +339,36 @@ describe("AdaptiveBaselineRunner — Discovery gaps", () => {
     });
     await flush();
 
+    // Finding 1: start request uses server-accepted "keyboard" enum value.
     expect(startBodies.length).toBeGreaterThanOrEqual(1);
     const prefs = startBodies[0]?.accessPreferences as { responseMode?: string } | undefined;
-    expect(prefs?.responseMode).toBe("switch");
+    expect(prefs?.responseMode).toBe("keyboard");
+    expect(VALID_SERVER_MODES.has(prefs?.responseMode ?? "")).toBe(true);
+
+    // Finding 2: choices AND Confirm/Skip/Can't access are all inside the switch scanner.
+    // Activate the first highlighted choice via Space, then step with ArrowRight to Confirm and press Space.
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+    });
+    // Step through remaining targets until Confirm button is highlighted.
+    for (let i = 0; i < 8; i++) {
+      const highlighted = view.container.querySelector('[data-aac-highlighted="true"]');
+      if (highlighted?.textContent?.includes("That's my answer")) break;
+      await act(async () => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+      });
+    }
+    const confirmHighlighted = view.container.querySelector('[data-aac-highlighted="true"]');
+    expect(confirmHighlighted?.textContent).toContain("That's my answer");
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+    });
+    await flush();
+    expect(respondBodies.length).toBe(1);
     view.unmount();
   });
 
-  it("AG5 (AT2): renders learner's AAC board in board locale and selects baseline choice via AAC", async () => {
+  it("AG5 (AT2): renders learner's AAC board in board locale, selects via AAC, and clears symbol sequence on next item", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: unknown) => {
@@ -355,6 +387,12 @@ describe("AdaptiveBaselineRunner — Discovery gaps", () => {
               item: makeItem(1),
               accessContext: { requiresAAC: true },
             }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        if (url.endsWith("/respond")) {
+          return new Response(
+            JSON.stringify({ done: false, nextItem: makeItem(2) }),
             { status: 200, headers: { "content-type": "application/json" } },
           );
         }
@@ -395,6 +433,17 @@ describe("AdaptiveBaselineRunner — Discovery gaps", () => {
     });
     const choiceB = view.container.querySelector('[data-testid="baseline-choice-b"]');
     expect(choiceB?.getAttribute("aria-pressed") ?? choiceB?.getAttribute("aria-checked")).toBe("true");
+
+    // Submit item 1 and confirm symbol sequence is cleared for item 2.
+    const confirmBtn = [...view.container.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("That's my answer"),
+    ) as HTMLButtonElement;
+    await act(async () => {
+      confirmBtn.click();
+    });
+    await flush();
+    const nextBoard = view.container.querySelector('[data-testid="baseline-aac-board"]');
+    expect(nextBoard?.querySelector("output")?.textContent?.trim() ?? "").toBe("");
     view.unmount();
   });
 });

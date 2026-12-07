@@ -163,23 +163,21 @@ function NewTask({
                 view.setTransferText(next.fields.fresh);
               }}
             />
-            {presentation.inputModes.includes('type') && (
-              <details className="aivo-keyboard-fallback" data-testid="studio-aac-keyboard-fallback">
-                <summary>Type with keyboard instead</summary>
-                <label className="aivo-field">
-                  <span>Type my fresh response</span>
-                  <textarea
-                    rows={3}
-                    value={s.transferText}
-                    onChange={(e) => {
-                      view.setTransferText(e.currentTarget.value);
-                      if (work.aacSymbols?.fresh?.length)
-                        view.setTransferWork({ ...work, aacSymbols: { ...work.aacSymbols, fresh: [] } });
-                    }}
-                  />
-                </label>
-              </details>
-            )}
+            <details className="aivo-keyboard-fallback" data-testid="studio-aac-keyboard-fallback">
+              <summary>Type with keyboard instead</summary>
+              <label className="aivo-field">
+                <span>Type my fresh response</span>
+                <textarea
+                  rows={3}
+                  value={s.transferText}
+                  onChange={(e) => {
+                    view.setTransferText(e.currentTarget.value);
+                    if (work.aacSymbols?.fresh?.length)
+                      view.setTransferWork({ ...work, aacSymbols: { ...work.aacSymbols, fresh: [] } });
+                  }}
+                />
+              </label>
+            </details>
           </>
         ) : (
           <label className="aivo-field">

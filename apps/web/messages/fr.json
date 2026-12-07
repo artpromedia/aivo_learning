@@ -29184,7 +29184,13 @@
       "keepInvalid": "Saisissez un motif (1–500 caractères) et une date de révision valide dans un délai d'un an.",
       "decisionDestroyButton": "Détruire",
       "decisionDestroyed": "Dossier détruit (reçu {id}).",
-      "decisionDestroyRefused": "Le dossier ne peut pas encore être détruit (conservation active, gel juridique ou date de décision non atteinte)."
+      "decisionDestroyRefused": "Le dossier ne peut pas encore être détruit (conservation active, gel juridique ou date de décision non atteinte).",
+      "keepConflict": "Impossible d'enregistrer une décision de conservation pour ce dossier dans son état actuel.",
+      "decisionNotFound": "Dossier introuvable ou hors de votre périmètre de dépositaire.",
+      "decisionDestroyInvalid": "Un identifiant d'organisation valide est requis pour agir sur ce dossier familial.",
+      "destroyConfirmPrompt": "Détruire définitivement le dossier de signalement de maltraitance {id} ? Cette action est irréversible.",
+      "destroyConfirmButton": "Confirmer la destruction",
+      "destroyCancelButton": "Annuler"
     },
     "review": {
       "clear": "Effacer",

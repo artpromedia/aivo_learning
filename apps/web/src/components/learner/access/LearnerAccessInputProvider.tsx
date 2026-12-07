@@ -28,6 +28,8 @@ interface RegisteredPointerTarget {
 
 export interface LearnerPointerAccessContextValue {
   inputMethod: AACInputMethod;
+  /** True when this provider has mounted an active switch scanner (AACTargetProvider + AACScanRoot). */
+  switchActive: boolean;
   dwellMs: number;
   dwellTargetId: string | null;
   dwellProgress: number;
@@ -37,6 +39,7 @@ export interface LearnerPointerAccessContextValue {
 
 const DEFAULT_POINTER_CTX: LearnerPointerAccessContextValue = {
   inputMethod: "touch",
+  switchActive: false,
   dwellMs: 0,
   dwellTargetId: null,
   dwellProgress: 0,
@@ -46,6 +49,10 @@ const DEFAULT_POINTER_CTX: LearnerPointerAccessContextValue = {
 
 const LearnerPointerAccessContext =
   React.createContext<LearnerPointerAccessContextValue>(DEFAULT_POINTER_CTX);
+
+export function useLearnerAccessSwitchActive(): boolean {
+  return React.useContext(LearnerPointerAccessContext).switchActive;
+}
 
 export interface LearnerAccessInputProviderProps {
   learnerId?: string;
@@ -258,6 +265,7 @@ export function LearnerAccessInputProvider({
   const pointerCtxValue = React.useMemo<LearnerPointerAccessContextValue>(
     () => ({
       inputMethod,
+      switchActive: switchEnabled,
       dwellMs: pointerDwellEnabled ? dwellMs : 0,
       dwellTargetId: dwellState.targetId,
       dwellProgress: dwellState.progress,
@@ -266,6 +274,7 @@ export function LearnerAccessInputProvider({
     }),
     [
       inputMethod,
+      switchEnabled,
       pointerDwellEnabled,
       dwellMs,
       dwellState.targetId,

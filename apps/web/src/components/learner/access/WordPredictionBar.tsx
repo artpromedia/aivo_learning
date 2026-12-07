@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { applyWordPrediction, predictWords } from "@/lib/a11y/wordPrediction";
 import { useLearnerAccessTarget } from "./LearnerAccessInputProvider";
@@ -58,10 +58,11 @@ export function WordPredictionBar({
   idPrefix = "wp",
   className,
 }: WordPredictionBarProps) {
+  const locale = useLocale();
   const t = useTranslations("learner.lesson");
   const suggestions = React.useMemo(
-    () => predictWords(value, { contextText, limit: 5 }),
-    [value, contextText],
+    () => predictWords(value, { contextText, locale, limit: 5 }),
+    [value, contextText, locale],
   );
 
   if (suggestions.length === 0) return null;

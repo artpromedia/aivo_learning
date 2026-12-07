@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useAACTarget } from "@aivo/aac-bridge";
+import { useFocusTrap } from "@aivo/overlay-kit";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 import { cn } from "@/lib/cn";
 import {
   formatDeliveredToNames,
@@ -31,11 +32,11 @@ export interface IdleCheckInPromptProps {
 /**
  * Reusable idle check-in dialog shared between AG15 (lesson idle) and AG7 (focus/calm).
  *
- * Asks "Are you OK?" with large, switch-scannable "Yes", "I need a break", and
- * "I need help" buttons. When the learner's profile requests
- * `checkWhenUnresponsive` and no answer arrives before `responseTimeoutMs`,
- * sends an `unresponsive` AdultAlert via `notifyMyAdult` rather than only
- * logging `engagement_paused`.
+ * Asks "Are you OK?" with large, switch/eye-gaze/head-pointer accessible
+ * "Yes", "I need a break", and "I need help" buttons. Traps focus, focuses the
+ * primary action on open, and closes on Escape. When the learner's profile
+ * requests `checkWhenUnresponsive` and no answer arrives before
+ * `responseTimeoutMs`, sends an `unresponsive` AdultAlert via `notifyMyAdult`.
  */
 export function IdleCheckInPrompt({
   open,
@@ -56,6 +57,7 @@ export function IdleCheckInPrompt({
   const sentForCycleRef = React.useRef(false);
   const onAlertRef = React.useRef(onUnresponsiveAlertSent);
   onAlertRef.current = onUnresponsiveAlertSent;
+  const yesButtonElRef = React.useRef<HTMLButtonElement | null>(null);
 
   const clearTimer = React.useCallback(() => {
     if (timerRef.current) {
@@ -121,9 +123,32 @@ export function IdleCheckInPrompt({
     onHelp();
   }, [clearTimer, onHelp]);
 
-  const yesTarget = useAACTarget("idle-checkin-yes", t("yes"), handleYes, open);
-  const breakTarget = useAACTarget("idle-checkin-break", t("needBreak"), handleBreak, open);
-  const helpTarget = useAACTarget("idle-checkin-help", t("needHelp"), handleHelp, open);
+  const dialogRef = useFocusTrap<HTMLDivElement>({ active: open, onClose: handleYes });
+
+  React.useEffect(() => {
+    if (!open) return;
+    yesButtonElRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        handleYes();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, handleYes]);
+
+  const yesTarget = useLearnerAccessTarget("idle-checkin-yes", t("yes"), handleYes, open);
+  const breakTarget = useLearnerAccessTarget("idle-checkin-break", t("needBreak"), handleBreak, open);
+  const helpTarget = useLearnerAccessTarget("idle-checkin-help", t("needHelp"), handleHelp, open);
+
+  const setYesRef = React.useCallback(
+    (el: HTMLButtonElement | null) => {
+      yesButtonElRef.current = el;
+      yesTarget.ref(el);
+    },
+    [yesTarget],
+  );
 
   if (!open) return null;
 
@@ -140,7 +165,10 @@ export function IdleCheckInPrompt({
       aria-labelledby="idle-checkin-title"
       data-testid="idle-check-in-prompt"
     >
-      <div className="w-full max-w-md space-y-4 rounded-xl border border-default bg-card p-6 shadow-lg">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-md space-y-4 rounded-xl border border-default bg-card p-6 shadow-lg"
+      >
         <div className="space-y-1 text-center">
           <h2 id="idle-checkin-title" className="font-heading text-xl font-bold text-ink">
             {t("title")}
@@ -150,9 +178,10 @@ export function IdleCheckInPrompt({
 
         <div className="flex flex-col gap-3">
           <button
-            ref={yesTarget.ref}
+            ref={setYesRef}
             type="button"
             data-testid="idle-checkin-yes"
+            data-aac-highlighted={yesTarget.isHighlighted ? "true" : undefined}
             onClick={handleYes}
             className={cn(
               "min-h-[56px] w-full rounded-lg bg-action px-5 py-3 text-base font-bold text-on-accent hover:opacity-95",
@@ -167,6 +196,7 @@ export function IdleCheckInPrompt({
             ref={breakTarget.ref}
             type="button"
             data-testid="idle-checkin-break"
+            data-aac-highlighted={breakTarget.isHighlighted ? "true" : undefined}
             onClick={handleBreak}
             className={cn(
               "min-h-[56px] w-full rounded-lg border-2 border-default bg-surface px-5 py-3 text-base font-bold text-ink hover:bg-card",

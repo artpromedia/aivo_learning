@@ -233,6 +233,39 @@ function BaselineAACOptionDecorator({
   return <>{children({ ref: access.ref, highlighted: access.isHighlighted })}</>;
 }
 
+function BaselineAccessButton({
+  targetId,
+  label,
+  disabled,
+  onClick,
+  className,
+  testId,
+  children,
+}: {
+  targetId: string;
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+  className: string;
+  testId?: string;
+  children: React.ReactNode;
+}) {
+  const access = useLearnerAccessTarget(targetId, label, onClick, !disabled);
+  return (
+    <button
+      ref={access.ref}
+      type="button"
+      data-testid={testId}
+      data-aac-highlighted={access.isHighlighted ? "true" : undefined}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(className, access.isHighlighted && "ring-[3px] ring-action ring-offset-2")}
+    >
+      {children}
+    </button>
+  );
+}
+
 function LegacyAdaptiveBaselineRunner({
   context = "parent",
   facilitatorName,
@@ -516,7 +549,12 @@ function LegacyAdaptiveBaselineRunner({
     readAloudUsedForItem.current = false;
     activeOperationId.current = null;
     setSupportOpened(false);
+    setAacSequence([]);
   }, []);
+
+  React.useEffect(() => {
+    setAacSequence([]);
+  }, [item?.servedItemId]);
 
   React.useEffect(() => {
     if (typeof document === "undefined") return;
@@ -669,8 +707,10 @@ function LegacyAdaptiveBaselineRunner({
     setConnectionLost(null);
     setAccessContextMessage(null);
     setPhase("loading");
-    const wireResponseMode =
-      responseMode as "touch" | "keyboard" | "speech" | "partner" | "aac" | "switch" | null;
+    const wireResponseMode: "touch" | "keyboard" | "speech" | "partner" | "aac" | null =
+      responseMode === "switch"
+        ? "keyboard"
+        : (responseMode as "touch" | "keyboard" | "speech" | "partner" | "aac" | null);
     const preparationSource = params.get("preparationSource");
     const preparationCycle = params.get("preparationCycle");
     const r = await startAdaptiveBaseline(learnerId, {
@@ -2151,7 +2191,13 @@ function LegacyAdaptiveBaselineRunner({
             <LearnerAccessInputProvider
               learnerId={learnerId ?? undefined}
               inputMethodOverride={responseMode === "switch" ? "switch_1" : undefined}
-              enabledOverride={responseMode === "switch" ? true : undefined}
+              enabledOverride={
+                showBreak || themePickerOpen || Boolean(connectionLost) || busy
+                  ? false
+                  : responseMode === "switch"
+                    ? true
+                    : undefined
+              }
             >
               <ChoiceShell
                 className="mt-4"
@@ -2218,45 +2264,48 @@ function LegacyAdaptiveBaselineRunner({
                   </StudioCommunicationContext.Provider>
                 </div>
               )}
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <BaselineAccessButton
+                  targetId="baseline-confirm-answer"
+                  label={t("confirmAnswer")}
+                  disabled={!pendingChoice || busy}
+                  onClick={() => void commit()}
+                  className={cn(
+                    "min-h-[52px] rounded-xl px-7 font-heading text-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                    pendingChoice && !busy
+                      ? "bg-action text-action-fg"
+                      : "cursor-not-allowed bg-surface-hover text-muted",
+                  )}
+                >
+                  {t("confirmAnswer")} <Check className="ms-1 inline size-5" aria-hidden />
+                </BaselineAccessButton>
+                <BaselineAccessButton
+                  targetId="baseline-skip"
+                  testId="baseline-skip"
+                  label={t("skipThisOne")}
+                  disabled={busy}
+                  onClick={() => void skip()}
+                  className="min-h-[52px] rounded-xl border-2 border-default bg-card px-5 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  {t("skipThisOne")}
+                </BaselineAccessButton>
+                <BaselineAccessButton
+                  targetId="baseline-cant-access-skip"
+                  testId="baseline-cant-access-skip"
+                  label={t("cantAccessItem")}
+                  disabled={busy}
+                  onClick={() =>
+                    void skip(undefined, undefined, t("cantAccessToast"), {
+                      kind: "input-method-unavailable",
+                      ...(responseMode ? { responseMode } : {}),
+                    })
+                  }
+                  className="min-h-[48px] rounded-xl border border-default bg-surface px-4 text-sm font-bold text-muted hover:border-action hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  {t("cantAccessItem")}
+                </BaselineAccessButton>
+              </div>
             </LearnerAccessInputProvider>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                disabled={!pendingChoice || busy}
-                onClick={() => void commit()}
-                className={cn(
-                  "min-h-[52px] rounded-xl px-7 font-heading text-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
-                  pendingChoice && !busy
-                    ? "bg-action text-action-fg"
-                    : "cursor-not-allowed bg-surface-hover text-muted",
-                )}
-              >
-                {t("confirmAnswer")} <Check className="ms-1 inline size-5" aria-hidden />
-              </button>
-              <button
-                type="button"
-                data-testid="baseline-skip"
-                disabled={busy}
-                onClick={() => void skip()}
-                className="min-h-[52px] rounded-xl border-2 border-default bg-card px-5 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-              >
-                {t("skipThisOne")}
-              </button>
-              <button
-                type="button"
-                data-testid="baseline-cant-access-skip"
-                disabled={busy}
-                onClick={() =>
-                  void skip(undefined, undefined, t("cantAccessToast"), {
-                    kind: "input-method-unavailable",
-                    ...(responseMode ? { responseMode } : {}),
-                  })
-                }
-                className="min-h-[48px] rounded-xl border border-default bg-surface px-4 text-sm font-bold text-muted hover:border-action hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-              >
-                {t("cantAccessItem")}
-              </button>
-            </div>
             {skipWarning && (
               <p
                 data-testid="baseline-skip-warning"

@@ -18,6 +18,7 @@ import {
 } from "../../../../../../../packages/studio-slices/src/core/servedPresentation";
 import {
   CommunicationBoard,
+  StudioAccessRegion,
   StudioCommunicationContext,
 } from "@aivo/studio-slices/web/access";
 import { ScratchpadOverlay } from "@/components/learner/lesson-shell/ScratchpadOverlay";
@@ -394,5 +395,87 @@ describe("AG5 (AT7) — Word prediction and ScratchpadOverlay keyboard/switch/AA
         aacSymbols: [{ id: "done", label: "all done" }],
       }),
     );
+  });
+
+  it("never fabricates 'Scratchpad drawing' text on drawing-only turn-in, and forwards real strokes only when acceptsStrokes is true", () => {
+    window.localStorage.setItem(
+      "aivo.lesson-scratchpad.v1.sess-draw-only",
+      JSON.stringify({ strokes: [{ color: "#111", width: 3, points: [[0, 0], [10, 10]] }], answerBox: null }),
+    );
+    const onTurnIn = vi.fn();
+
+    // Non-ink step (acceptsStrokes=false): drawing-only keeps Turn-in disabled and never sends fake text.
+    act(() => {
+      root.render(
+        <ScratchpadOverlay
+          sessionId="sess-draw-only"
+          reducedMotion={false}
+          acceptsStrokes={false}
+          onTurnIn={onTurnIn}
+          onClose={vi.fn()}
+        />,
+      );
+    });
+    const turnInBtn = container.querySelector<HTMLButtonElement>('[data-testid="scratchpad-turn-in-button"]')!;
+    expect(turnInBtn.disabled).toBe(true);
+    act(() => {
+      turnInBtn.click();
+    });
+    expect(onTurnIn).not.toHaveBeenCalled();
+
+    // Ink step (acceptsStrokes=true): forwards strokes with text: null (never "Scratchpad drawing").
+    act(() => {
+      root.render(
+        <ScratchpadOverlay
+          sessionId="sess-draw-only"
+          reducedMotion={false}
+          acceptsStrokes
+          onTurnIn={onTurnIn}
+          onClose={vi.fn()}
+        />,
+      );
+    });
+    const inkTurnInBtn = container.querySelector<HTMLButtonElement>('[data-testid="scratchpad-turn-in-button"]')!;
+    expect(inkTurnInBtn.disabled).toBe(false);
+    act(() => {
+      inkTurnInBtn.click();
+    });
+    expect(onTurnIn).toHaveBeenCalledTimes(1);
+    expect(onTurnIn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: null,
+        strokes: [{ color: "#111", width: 3, points: [[0, 0], [10, 10]] }],
+      }),
+    );
+    window.localStorage.removeItem("aivo.lesson-scratchpad.v1.sess-draw-only");
+  });
+
+  it("predicts localized words for non-English locales (Spanish and French)", () => {
+    const esWords = predictWords("resp", { locale: "es-MX" });
+    expect(esWords).toContain("respuesta");
+    const frWords = predictWords("rép", { locale: "fr" });
+    expect(frWords).toContain("réponse");
+    const esStarters = predictWords("", { locale: "es" });
+    expect(esStarters).toContain("Yo");
+    expect(esStarters).not.toContain("Because");
+  });
+
+  it("suppresses StudioAccessRegion's duplicate switch scanner when externalScanner is true (Finding 7)", () => {
+    const onButton = vi.fn();
+    act(() => {
+      root.render(
+        <StudioAccessRegion scan="switch_1" externalScanner>
+          <button type="button" onClick={onButton}>
+            Inner button
+          </button>
+        </StudioAccessRegion>,
+      );
+    });
+    const region = container.querySelector("[data-studio-access]");
+    expect(region?.getAttribute("data-switch-method")).toBeNull();
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+    });
+    expect(onButton).not.toHaveBeenCalled();
   });
 });

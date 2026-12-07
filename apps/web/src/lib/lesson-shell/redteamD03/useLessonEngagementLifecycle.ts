@@ -300,6 +300,30 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
   }, [active, persist, scopeKey, stepId]);
 
   React.useEffect(() => {
+    if (!scope || !active || typeof window === "undefined") return;
+    let lastResetAt = 0;
+    const onActiveInteraction = () => {
+      if (idlePaused.current || appBackgrounded.current || documentHidden.current) return;
+      const now = Date.now();
+      if (now - lastResetAt < 1000) return;
+      lastResetAt = now;
+      scheduleIdle();
+    };
+    window.addEventListener("keydown", onActiveInteraction, { passive: true });
+    window.addEventListener("input", onActiveInteraction, { passive: true });
+    window.addEventListener("pointerdown", onActiveInteraction, { passive: true });
+    window.addEventListener("pointermove", onActiveInteraction, { passive: true });
+    window.addEventListener("touchstart", onActiveInteraction, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onActiveInteraction);
+      window.removeEventListener("input", onActiveInteraction);
+      window.removeEventListener("pointerdown", onActiveInteraction);
+      window.removeEventListener("pointermove", onActiveInteraction);
+      window.removeEventListener("touchstart", onActiveInteraction);
+    };
+  }, [active, scheduleIdle, scope, scopeKey]);
+
+  React.useEffect(() => {
     if (active && scope && !appBackgrounded.current && !documentHidden.current) scheduleIdle();
     else clearIdle();
     return clearIdle;

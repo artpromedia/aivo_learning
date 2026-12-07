@@ -2078,9 +2078,22 @@ export function LessonShellClient({
           sessionId={view.sessionId}
           reducedMotion={reducedMotion}
           contextText={promptText || null}
+          acceptsStrokes={step.kind === "ink"}
           onTurnIn={(payload) => {
             setScratchOpen(false);
-            if (step.kind === "speak" || step.kind === "intake" || step.kind === "ink") {
+            if (step.kind === "ink") {
+              void view.answer(
+                {
+                  sceneResponse: {
+                    mode: payload.text ? "accessible_equivalent" : "scratchpad_ink",
+                    ...(payload.text ? { description: payload.text } : {}),
+                    strokes: payload.strokes,
+                    ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                  },
+                },
+                payload.inputMode,
+              );
+            } else if ((step.kind === "speak" || step.kind === "intake") && payload.text) {
               void view.answer(
                 {
                   text: payload.text,
@@ -2088,7 +2101,7 @@ export function LessonShellClient({
                 },
                 payload.inputMode,
               );
-            } else {
+            } else if (payload.text) {
               openChatWith(payload.text);
             }
           }}
@@ -2096,16 +2109,17 @@ export function LessonShellClient({
         />
       )}
 
-      {/* AT7 / AG5: wire the voice-first TalkBar when the learner chooses voice response. */}
-      {view.responseMethod === "voice" && !view.onBreak && !view.chatOpen && (
+      {/* AT7 / AG5: wire the voice-first TalkBar when the learner chooses voice response
+          (omit on speak steps where SpeakPanel already provides mic + typed input). */}
+      {view.responseMethod === "voice" && step.kind !== "speak" && !view.onBreak && !view.chatOpen && (
         <TalkBar
           tutor={tutor}
-          isSpeakStep={step.kind === "speak"}
+          isSpeakStep={false}
           sessionId={view.sessionId}
           turnId={step.id}
           captureEnabled={realSpeechCapture}
           contextText={promptText || null}
-          onAnswerText={(text) => void view.answer({ text }, "type")}
+          onAnswerText={(text, inputMode) => void view.answer({ text }, inputMode ?? "type")}
           onChatText={(text) => openChatWith(text)}
         />
       )}

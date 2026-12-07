@@ -21,7 +21,7 @@ export interface TalkBarProps {
   interpretationRetryKey?: string | null;
   /** Optional current step prompt for context-aware word prediction (AT7 / AG5). */
   contextText?: string | null;
-  onAnswerText: (text: string) => void;
+  onAnswerText: (text: string, inputMode?: "voice" | "type") => void;
   onChatText: (text: string) => void;
 }
 
@@ -45,6 +45,7 @@ export function TalkBar({
   const locale = useLocale();
   const t = useTranslations("learner.lesson");
   const [text, setText] = React.useState("");
+  const [dictated, setDictated] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const submittedTextRef = React.useRef<string | null>(null);
   const previousTurnIdRef = React.useRef(turnId);
@@ -58,7 +59,10 @@ export function TalkBar({
     eligible,
     captureState,
   } = useSpeechRecognition(
-    (heard) => setText((prev) => (prev ? `${prev} ${heard}` : heard)),
+    (heard) => {
+      setDictated(true);
+      setText((prev) => (prev ? `${prev} ${heard}` : heard));
+    },
     { sessionId, turnId, captureEnabled, locale },
   );
 
@@ -68,6 +72,7 @@ export function TalkBar({
       previousVerdictKeyRef.current = answerVerdictKey;
       submittedTextRef.current = null;
       setText("");
+      setDictated(false);
       return;
     }
 
@@ -85,15 +90,17 @@ export function TalkBar({
     if (listening || captureState === "requesting_permission" || captureState === "finishing") return;
     const value = text.trim();
     if (!value) return;
+    const mode: "voice" | "type" = dictated ? "voice" : "type";
     if (isSpeakStep) {
       submittedTextRef.current = value;
-      onAnswerText(value);
+      onAnswerText(value, mode);
     } else {
       submittedTextRef.current = null;
       onChatText(value);
     }
     setText("");
-  }, [captureState, isSpeakStep, listening, onAnswerText, onChatText, text]);
+    setDictated(false);
+  }, [captureState, dictated, isSpeakStep, listening, onAnswerText, onChatText, text]);
 
   const sendTarget = useLearnerAccessTarget("talkbar-send", t("send"), send, text.trim().length > 0);
 
@@ -105,6 +112,7 @@ export function TalkBar({
             value={text}
             onChange={(next) => {
               setText(next);
+              setDictated(false);
               inputRef.current?.focus();
             }}
             contextText={contextText}
@@ -132,7 +140,10 @@ export function TalkBar({
         <input
           ref={inputRef}
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            setDictated(false);
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();

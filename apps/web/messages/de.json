@@ -29184,7 +29184,13 @@
       "keepInvalid": "Geben Sie einen Grund (1–500 Zeichen) und ein gültiges Prüfdatum innerhalb von 1 Jahr ein.",
       "decisionDestroyButton": "Vernichten",
       "decisionDestroyed": "Eintrag vernichtet (Beleg {id}).",
-      "decisionDestroyRefused": "Der Eintrag kann noch nicht vernichtet werden (laufende Aufbewahrungsfrist, rechtliche Sperre oder Entscheidungsdatum noch nicht erreicht)."
+      "decisionDestroyRefused": "Der Eintrag kann noch nicht vernichtet werden (laufende Aufbewahrungsfrist, rechtliche Sperre oder Entscheidungsdatum noch nicht erreicht).",
+      "keepConflict": "Für diesen Eintrag kann im aktuellen Zustand keine Aufbewahrungsentscheidung gespeichert werden.",
+      "decisionNotFound": "Eintrag nicht gefunden oder außerhalb Ihrer Zuständigkeit.",
+      "decisionDestroyInvalid": "Für diesen Familieneintrag ist eine gültige Mandanten-ID erforderlich.",
+      "destroyConfirmPrompt": "Missbrauchsmeldung {id} endgültig vernichten? Dieser Vorgang kann nicht rückgängig gemacht werden.",
+      "destroyConfirmButton": "Vernichtung bestätigen",
+      "destroyCancelButton": "Abbrechen"
     },
     "review": {
       "clear": "Erledigen",

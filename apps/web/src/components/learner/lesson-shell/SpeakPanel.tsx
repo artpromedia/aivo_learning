@@ -519,7 +519,7 @@ export function SpeakPanel({
             setDictated(false);
             typeInputRef.current?.focus();
           }}
-          contextText={[step.prompt, step.micSeed].filter(Boolean).join(" ")}
+          contextText={[step.prompt, modelHidden ? null : step.micSeed].filter(Boolean).join(" ")}
           disabled={awaitingNext}
           idPrefix={`speak-wp-${step.id}`}
           className="w-full"

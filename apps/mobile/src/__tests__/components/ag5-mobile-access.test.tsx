@@ -141,3 +141,21 @@ test("AG5 mobile HomeworkScratchpadSheet supports keyboard+word-prediction and A
     }),
   );
 });
+
+test("AG5 mobile HomeworkScratchpadSheet never fabricates text when drawing-only on non-ink steps", () => {
+  const onTurnIn = jest.fn();
+  render(
+    <HomeworkScratchpadSheet
+      learnerId="l-1"
+      assignmentId="asg-draw"
+      acceptsStrokes={false}
+      onTurnIn={onTurnIn}
+      onClose={jest.fn()}
+      hitTarget={56}
+    />,
+  );
+
+  // Without typed or AAC work, Turn in stays disabled and never submits fake text.
+  fireEvent.press(screen.getByTestId("scratchpad-turn-in-button"));
+  expect(onTurnIn).not.toHaveBeenCalled();
+});

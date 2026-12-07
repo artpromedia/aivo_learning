@@ -396,6 +396,7 @@ export async function listSafetyRecordDecisions(
 export type KeepAbuseDisclosureOutcome =
   | { status: "kept"; keepDecisionId: string; decisionDueAt: string | null }
   | { status: "invalid"; code?: string }
+  | { status: "conflict"; code?: string }
   | { status: "forbidden" }
   | { status: "not_found" }
   | { status: "error" };
@@ -443,6 +444,9 @@ export async function keepAbuseDisclosureRecord(
     if (res.status === 400) {
       return { status: "invalid", code: typeof body?.code === "string" ? body.code : undefined };
     }
+    if (res.status === 409) {
+      return { status: "conflict", code: typeof body?.code === "string" ? body.code : undefined };
+    }
     if (res.status === 403) return { status: "forbidden" };
     if (res.status === 404) return { status: "not_found" };
     return { status: "error" };
@@ -454,6 +458,7 @@ export async function keepAbuseDisclosureRecord(
 export type DecisionDestroyOutcome =
   | { status: "destroyed"; destructionId: string }
   | { status: "retained" }
+  | { status: "invalid"; code?: string }
   | { status: "forbidden" }
   | { status: "not_found" }
   | { status: "error" };
@@ -485,6 +490,9 @@ export async function destroyAbuseDisclosureAtDecision(
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     if (res.ok && body?.status === "destroyed" && typeof body.destructionId === "string") {
       return { status: "destroyed", destructionId: body.destructionId };
+    }
+    if (res.status === 400) {
+      return { status: "invalid", code: typeof body?.code === "string" ? body.code : undefined };
     }
     if (res.status === 409) return { status: "retained" };
     if (res.status === 403) return { status: "forbidden" };

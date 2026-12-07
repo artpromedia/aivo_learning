@@ -29238,7 +29238,13 @@
       "keepInvalid": "Ingrese un motivo (1–500 caracteres) y una fecha de revisión válida dentro de 1 año.",
       "decisionDestroyButton": "Destruir",
       "decisionDestroyed": "Registro destruido (comprobante {id}).",
-      "decisionDestroyRefused": "El registro aún no puede destruirse (retención activa, retención legal o fecha de decisión no alcanzada)."
+      "decisionDestroyRefused": "El registro aún no puede destruirse (retención activa, retención legal o fecha de decisión no alcanzada).",
+      "keepConflict": "No se puede registrar una decisión de conservación para este registro en su estado actual.",
+      "decisionNotFound": "No se encontró el registro o está fuera de su alcance de custodio.",
+      "decisionDestroyInvalid": "Se requiere un ID de inquilino válido para actuar sobre este registro familiar.",
+      "destroyConfirmPrompt": "¿Destruir permanentemente el registro de revelación de abuso {id}? Esta acción no se puede deshacer.",
+      "destroyConfirmButton": "Confirmar destrucción",
+      "destroyCancelButton": "Cancelar"
     },
     "review": {
       "clear": "Resolver",
