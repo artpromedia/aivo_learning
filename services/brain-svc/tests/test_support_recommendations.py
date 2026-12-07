@@ -87,7 +87,9 @@ def test_canonical_versions_and_subject_qualified_evidence():
                        (:tid, :lid, 'academic', 'reading', '{"currentInstructionalLevel":"5"}', 'session', 'teacher', TIMESTAMPTZ '2026-12-01')
             """), scope)
 
-            names = lambda day: [row["name"] for row in _canonical_accommodations(db, learner, tenant, day)]
+            def names(day: date) -> list[str]:
+                return [row["name"] for row in _canonical_accommodations(db, learner, tenant, day)]
+
             assert names(date(2026, 12, 6)) == ["captions", "breaks"]
             assert names(date(2026, 12, 20)) == ["audio_description", "breaks"]
             candidates = collect_support_review_candidates(db, learner, tenant)

@@ -332,11 +332,15 @@ def collect_support_review_candidates(db: Session, learner_id: str, tenant_id: s
             if axis == "academic" and row["source"] == "baseline" and isinstance(value, dict):
                 if value != current:
                     changes.append({"axis": axis, "subject": field, "evidenceId": str(row["id"])})
-            elif field in _REVIEW_FIELDS.get(axis, ()) and row["source"] in {"iep", "care_team"}:
+            elif (
+                field in _REVIEW_FIELDS.get(axis, ())
+                and row["source"] in {"iep", "care_team"}
                 # Suggested additions only. Continuing or removing a governed
                 # accommodation requires its own plan decision.
-                if value is True and current is not True:
-                    changes.append({"axis": axis, "field": field, "proposedValue": True, "evidenceId": str(row["id"])})
+                and value is True
+                and current is not True
+            ):
+                changes.append({"axis": axis, "field": field, "proposedValue": True, "evidenceId": str(row["id"])})
 
     return {
         "learnerId": learner_id,

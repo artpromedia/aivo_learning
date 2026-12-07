@@ -62,7 +62,7 @@ def _load_registry() -> _Registry | None:
 
 
 _REGISTRY = _load_registry()
-_APOSTROPHES = str.maketrans("‘’ʼ`´", "'''''")
+_APOSTROPHES = str.maketrans("\u2018\u2019\u02bc`\u00b4", "'''''")
 _COMBINING_MARKS = re.compile("[\u0300-\u036f]")
 # The whitespace set of ECMAScript's \s, used by the TypeScript screen.
 _WHITESPACE = re.compile("[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+")

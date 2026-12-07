@@ -31,6 +31,7 @@ from typing import Any
 from ..services.media_gateway import MediaEgressFailed, bind_media_learner
 from .encryption import EncryptedTranscript, decrypt_transcript, encrypt_transcript
 from .events import EventEmitter, hash_learner_id
+from .learner_safety import LearnerSafetyMatch, require_learner_safety_registry
 from .llm_judge import get_default_async_judge
 from .planner import (
     BuddyPlanner,
@@ -38,7 +39,6 @@ from .planner import (
     PlannerUnavailableError,
     get_default_planner,
 )
-from .learner_safety import LearnerSafetyMatch, require_learner_safety_registry
 from .safety import (
     HARD_CATEGORIES,
     SafetyDecision,
